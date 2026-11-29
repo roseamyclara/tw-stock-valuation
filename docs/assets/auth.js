@@ -1,8 +1,16 @@
-/* 會員登入（Supabase Auth）：頂欄登入按鈕、登入／註冊視窗；登入成功後記錄一次登入（IP 與地點由伺服器端解析）。
+/* 會員登入（Supabase Auth）：頂欄登入按鈕、登入／註冊／忘記密碼／設定新密碼視窗；登入成功後記錄一次登入（IP 與地點由伺服器端解析）。
  * 未設定 supabase-config.js 時整個功能隱藏，網站其他部分照常運作。 */
 (function () {
   const cfg = window.SUPABASE_CONFIG || {};
   if (!cfg.url || !cfg.anonKey || !window.supabase) return;
+  const hasRecoveryParam = () => {
+    const hash = String(location.hash || "").replace(/^#/, "");
+    const search = String(location.search || "").replace(/^\?/, "");
+    return new URLSearchParams(hash).get("type") === "recovery" ||
+      new URLSearchParams(search).get("type") === "recovery";
+  };
+  let pendingInitialRecovery = hasRecoveryParam();
+  const redirectUrl = () => location.origin + location.pathname;
   const sb = window.supabase.createClient(cfg.url, cfg.anonKey);
   window.twAuth = sb;
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -22,11 +30,15 @@
     .auth-dialog{border:0;border-radius:16px;padding:0;width:min(380px,92vw);background:var(--surface-1);color:var(--text-primary)}
     .auth-dialog::backdrop{background:rgba(0,0,0,.4)}
     .auth-form{display:flex;flex-direction:column;gap:12px;padding:22px}
+    .auth-form [hidden]{display:none!important}
     .auth-form h3{margin:0;font-size:18px}
+    .auth-form .hint{margin:0;font-size:13px;color:var(--text-secondary);line-height:1.6}
     .auth-form label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--text-secondary)}
     .auth-form input{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-1);color:var(--text-primary)}
     .auth-form .primary{font:inherit;font-weight:700;padding:11px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
+    .auth-form .primary:disabled{opacity:.6;cursor:wait}
     .auth-form .link{font:inherit;font-size:13px;border:0;background:none;color:var(--accent);cursor:pointer;padding:0;align-self:flex-start}
+    .auth-form .row .link{align-self:center}
     .auth-form .msg{font-size:13px;min-height:1.2em;color:var(--down)}
     .auth-form .msg.ok{color:var(--accent)}
     .auth-form .privacy{font-size:11.5px;color:var(--muted);line-height:1.6}
@@ -43,25 +55,85 @@
   dialog.className = "auth-dialog";
   dialog.innerHTML = `<form class="auth-form" method="dialog">
     <div class="row"><h3 id="authTitle">登入</h3><button type="button" class="link" id="authClose" aria-label="關閉">關閉</button></div>
-    <label>Email<input type="email" id="authEmail" autocomplete="email" required></label>
-    <label>密碼<input type="password" id="authPassword" autocomplete="current-password" minlength="6" required></label>
+    <p class="hint" id="authHint" hidden></p>
+    <label id="authEmailWrap">Email<input type="email" id="authEmail" autocomplete="email" required></label>
+    <label id="authPasswordWrap"><span id="authPasswordLabel">密碼</span><input type="password" id="authPassword" autocomplete="current-password" minlength="6" required></label>
+    <label id="authConfirmWrap" hidden>確認新密碼<input type="password" id="authPasswordConfirm" autocomplete="new-password" minlength="6"></label>
     <button type="submit" class="primary" id="authSubmit">登入</button>
     <div class="msg" id="authMsg" role="status"></div>
-    <button type="button" class="link" id="authSwitch">還沒有帳號？註冊</button>
-    <p class="privacy">登入時會記錄登入時間、IP 位址與其對應的大略地點（國家／城市），只用於帳號安全稽核與使用統計。</p>
+    <div class="row" id="authLinks">
+      <button type="button" class="link" id="authSwitch">還沒有帳號？註冊</button>
+      <button type="button" class="link" id="authForgot">忘記密碼？</button>
+    </div>
+    <p class="privacy" id="authPrivacy">登入時會記錄登入時間、IP 位址與其對應的大略地點（國家／城市），只用於帳號安全稽核與使用統計。</p>
   </form>`;
   document.body.appendChild(dialog);
   let mode = "in";
+  let recoveryActive = false;
+  let recoveryCompleted = false;
+  let currentSession = null;
   const $ = (id) => document.getElementById(id);
+
+  function openDialog() {
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function errText(error, fallback) {
+    const m = String(error && error.message || "");
+    if (!m) return fallback;
+    if (/Invalid login credentials/i.test(m)) return "Email 或密碼錯誤";
+    if (/rate limit|only request this after|too many requests|429/i.test(m)) return "請求過於頻繁，請稍候再試。";
+    if (/invalid.*email|unable to validate email/i.test(m)) return "請輸入有效的 Email 格式。";
+    if (/same password|different from the old password/i.test(m)) return "新密碼不可與目前密碼相同，請輸入其他密碼。";
+    if (/at least 6|weak|password should be/i.test(m)) return "密碼長度至少需要 6 個字元。";
+    if (/session missing|not logged in|expired|invalid.*token/i.test(m)) return "重設連結已失效或過期，請重新申請「忘記密碼」。";
+    return fallback ? `${fallback}：${m}` : m;
+  }
+
   const setMode = (m) => {
     mode = m;
-    $("authTitle").textContent = m === "in" ? "登入" : "註冊";
-    $("authSubmit").textContent = m === "in" ? "登入" : "註冊";
-    $("authSwitch").textContent = m === "in" ? "還沒有帳號？註冊" : "已有帳號？登入";
-    $("authPassword").autocomplete = m === "in" ? "current-password" : "new-password";
-    $("authMsg").textContent = "";
+    const isIn = m === "in";
+    const isUp = m === "up";
+    const isForgot = m === "forgot";
+    const isRecovery = m === "recovery";
+    const isDone = m === "recovery-done";
+
+    $("authTitle").textContent = isIn ? "登入" : isUp ? "註冊" : isForgot ? "忘記密碼" : "設定新密碼";
+    $("authSubmit").textContent = isIn ? "登入" : isUp ? "註冊" : isForgot ? "寄送重設密碼信" : isRecovery ? "更新密碼" : "完成";
+    $("authSubmit").disabled = false;
+
+    const hint = $("authHint");
+    hint.hidden = !(isForgot || isRecovery);
+    hint.textContent = isForgot ? "請輸入註冊時的 Email，我們會寄送重設密碼連結到您的信箱。"
+      : isRecovery ? "請設定您的新密碼（至少 6 個字元）。" : "";
+
+    $("authEmailWrap").hidden = isRecovery || isDone;
+    $("authEmail").required = !(isRecovery || isDone);
+
+    $("authPasswordWrap").hidden = isForgot || isDone;
+    $("authPasswordLabel").textContent = isRecovery ? "新密碼" : "密碼";
+    $("authPassword").required = !(isForgot || isDone);
+    $("authPassword").autocomplete = isIn ? "current-password" : "new-password";
+    if (isForgot || isRecovery || isDone) $("authPassword").value = "";
+
+    $("authConfirmWrap").hidden = !isRecovery;
+    $("authPasswordConfirm").required = isRecovery;
+    $("authPasswordConfirm").autocomplete = "new-password";
+    $("authPasswordConfirm").value = "";
+
+    $("authLinks").hidden = isRecovery || isDone;
+    $("authSwitch").hidden = isRecovery || isDone;
+    $("authSwitch").textContent = isIn ? "還沒有帳號？註冊" : isUp ? "已有帳號？登入" : "返回登入";
+    $("authForgot").hidden = !isIn;
+    $("authPrivacy").hidden = isForgot || isRecovery || isDone;
+
+    const msg = $("authMsg");
+    msg.className = isDone ? "msg ok" : "msg";
+    msg.textContent = isDone ? "密碼已更新完成，目前為已登入狀態。" : "";
   };
+
   $("authSwitch").addEventListener("click", () => setMode(mode === "in" ? "up" : "in"));
+  $("authForgot").addEventListener("click", () => setMode("forgot"));
   $("authClose").addEventListener("click", () => dialog.close());
 
   async function recordLogin() {
@@ -70,41 +142,147 @@
 
   dialog.querySelector("form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const email = $("authEmail").value.trim(), password = $("authPassword").value;
+    if (mode === "recovery-done") { dialog.close(); return; }
+    const email = $("authEmail").value.trim();
+    const password = $("authPassword").value;
+    const confirm = $("authPasswordConfirm").value;
     const msg = $("authMsg");
-    msg.className = "msg"; msg.textContent = "處理中…";
-    if (mode === "up") {
-      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
-      if (error) { msg.textContent = error.message; return; }
-      if (data.session) { await recordLogin(); dialog.close(); return; }
-      msg.className = "msg ok"; msg.textContent = "已寄出驗證信，請到信箱點連結完成註冊後再登入。";
+    const submitBtn = $("authSubmit");
+    msg.className = "msg";
+
+    if (mode === "forgot") {
+      if (!email) { msg.textContent = "請輸入 Email。"; return; }
+      msg.textContent = "寄送中…";
+      submitBtn.disabled = true;
+      try {
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: redirectUrl() });
+        if (error) { msg.textContent = errText(error, "寄送失敗，請稍後再試"); return; }
+        msg.className = "msg ok";
+        msg.textContent = "若此 Email 已註冊，我們已寄出重設密碼信，請至信箱查看（也請留意垃圾郵件匣）。";
+      } catch (err) {
+        msg.textContent = errText(err, "寄送失敗，請稍後再試");
+      } finally {
+        submitBtn.disabled = false;
+      }
       return;
     }
-    const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) { msg.textContent = error.message === "Invalid login credentials" ? "Email 或密碼錯誤" : error.message; return; }
-    await recordLogin();
-    dialog.close();
+
+    if (mode === "recovery") {
+      if (password.length < 6) { msg.textContent = "密碼長度至少需要 6 個字元。"; return; }
+      if (password !== confirm) { msg.textContent = "兩次輸入的新密碼不一致，請重新確認。"; return; }
+      msg.textContent = "更新中…";
+      submitBtn.disabled = true;
+      try {
+        const { data, error } = await sb.auth.updateUser({ password });
+        if (error) { msg.textContent = errText(error, "更新密碼失敗"); return; }
+        recoveryActive = false;
+        recoveryCompleted = true;
+        pendingInitialRecovery = false;
+        if (hasRecoveryParam()) {
+          try {
+            const cleanParams = new URLSearchParams(location.search || "");
+            cleanParams.delete("type");
+            const qs = cleanParams.toString();
+            history.replaceState(null, "", location.pathname + (qs ? `?${qs}` : ""));
+          } catch (_) {}
+        }
+        setMode("recovery-done");
+        const nextSession = (data && data.session) || ((await sb.auth.getSession()).data || {}).session || currentSession;
+        await render(nextSession);
+      } catch (err) {
+        msg.textContent = errText(err, "更新密碼失敗");
+      } finally {
+        submitBtn.disabled = false;
+      }
+      return;
+    }
+
+    msg.textContent = "處理中…";
+    submitBtn.disabled = true;
+    try {
+      if (mode === "up") {
+        const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: redirectUrl() } });
+        if (error) { msg.textContent = errText(error, "註冊失敗"); return; }
+        if (data && data.session) { await recordLogin(); dialog.close(); return; }
+        msg.className = "msg ok"; msg.textContent = "已寄出驗證信，請到信箱點連結完成註冊後再登入。";
+        return;
+      }
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) { msg.textContent = errText(error, "登入失敗"); return; }
+      await recordLogin();
+      dialog.close();
+    } catch (err) {
+      msg.textContent = errText(err, mode === "up" ? "註冊失敗" : "登入失敗");
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  document.addEventListener("click", () => {
+    const pop = holder.querySelector(".auth-pop");
+    if (pop) pop.hidden = true;
   });
 
   async function render(session) {
+    currentSession = session || null;
     if (!session) {
       holder.innerHTML = `<button type="button" class="auth-btn">登入</button>`;
-      holder.querySelector("button").addEventListener("click", () => { setMode("in"); dialog.showModal(); });
+      holder.querySelector("button").addEventListener("click", () => { setMode("in"); openDialog(); });
       return;
     }
     let isAdmin = false;
     try { const { data } = await sb.rpc("is_login_admin"); isAdmin = !!data; } catch (_) {}
-    holder.innerHTML = `<button type="button" class="auth-btn" aria-haspopup="true">${esc(session.user.email.split("@")[0])} ▾</button>
-      <div class="auth-pop" hidden><div class="who">${esc(session.user.email)}</div>
+    const email = (session.user && session.user.email) || "";
+    const label = email ? email.split("@")[0] : "帳號";
+    holder.innerHTML = `<button type="button" class="auth-btn" aria-haspopup="true">${esc(label)} ▾</button>
+      <div class="auth-pop" hidden><div class="who">${esc(email)}</div>
+      ${recoveryActive ? '<button type="button" data-recovery>設定新密碼</button>' : ""}
       ${isAdmin ? '<a href="admin.html">訪客分析後台</a>' : ""}<button type="button" data-out>登出</button></div>`;
     const pop = holder.querySelector(".auth-pop");
     holder.querySelector(".auth-btn").addEventListener("click", (e) => { e.stopPropagation(); pop.hidden = !pop.hidden; });
-    document.addEventListener("click", () => { pop.hidden = true; });
+    const recBtn = holder.querySelector("[data-recovery]");
+    if (recBtn) recBtn.addEventListener("click", () => { pop.hidden = true; setMode("recovery"); openDialog(); });
     holder.querySelector("[data-out]").addEventListener("click", () => sb.auth.signOut());
   }
 
-  sb.auth.getSession().then(({ data }) => render(data.session));
+  function enterRecovery(session) {
+    recoveryActive = true;
+    currentSession = session || currentSession;
+    if (mode !== "recovery") setMode("recovery");
+    openDialog();
+    render(currentSession);
+  }
+
+  sb.auth.getSession().then(({ data }) => {
+    const session = data && data.session;
+    if (pendingInitialRecovery && !recoveryCompleted && session) {
+      enterRecovery(session);
+      return;
+    }
+    render(session);
+  });
+
   sb.auth.onAuthStateChange((event, session) => {
-    if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") render(session);
+    if (event === "PASSWORD_RECOVERY") {
+      enterRecovery(session);
+      return;
+    }
+    if (event === "SIGNED_IN") {
+      if (recoveryActive || (pendingInitialRecovery && !recoveryCompleted)) {
+        enterRecovery(session);
+        return;
+      }
+      render(session);
+      return;
+    }
+    if (event === "SIGNED_OUT") {
+      recoveryActive = false;
+      pendingInitialRecovery = false;
+      render(null);
+      return;
+    }
+    if (event === "USER_UPDATED") {
+      render(session);
+    }
   });
 })();
