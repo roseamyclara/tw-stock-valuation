@@ -146,20 +146,36 @@ jobs:
             echo "[$(taipei_now_str)] 重複執行檢查通過，無其他進行中的排程器"
           fi
 
-          # 2. 計算今日（台北時間）週一至五尚未到達的時段
-          dow=$(taipei_fmt "%u" "$START_EPOCH")
-          today=$(taipei_fmt "%Y-%m-%d" "$START_EPOCH")
+          # 2. 決定目標交易日（台北時間）：若今日為週一至五且尚有未到達時段則為今日，否則改排隔日；目標日為週末則結束
+          now_check=$(now_epoch)
+          today=$(taipei_fmt "%Y-%m-%d" "$now_check")
+          today_dow=$(taipei_fmt "%u" "$now_check")
 
-          if [ "$dow" -gt 5 ]; then
-            echo "[$(taipei_now_str)] 今日 ${today} 非週一至五交易日 (dow=${dow})，結束執行"
+          target_date=""
+          if [ "$today_dow" -le 5 ]; then
+            for slot in "${SLOTS[@]}"; do
+              slot_epoch=$(TZ=Asia/Taipei date -d "${today} ${slot}:00" +%s)
+              if [ "$slot_epoch" -gt "$now_check" ]; then
+                target_date="$today"
+                break
+              fi
+            done
+          fi
+
+          if [ -z "$target_date" ]; then
+            target_date=$(TZ=Asia/Taipei date -d "${today} +1 day" +%Y-%m-%d)
+          fi
+
+          target_dow=$(TZ=Asia/Taipei date -d "${target_date}" +%u)
+          if [ "$target_dow" -gt 5 ]; then
+            echo "[$(taipei_now_str)] 目標日期 ${target_date} 非週一至五交易日 (dow=${target_dow})，結束執行"
             exit 0
           fi
 
           future_slots=()
           future_epochs=()
-          now_check=$(now_epoch)
           for slot in "${SLOTS[@]}"; do
-            slot_epoch=$(TZ=Asia/Taipei date -d "${today} ${slot}:00" +%s)
+            slot_epoch=$(TZ=Asia/Taipei date -d "${target_date} ${slot}:00" +%s)
             if [ "$slot_epoch" -gt "$now_check" ]; then
               future_slots+=("$slot")
               future_epochs+=("$slot_epoch")
@@ -167,11 +183,11 @@ jobs:
           done
 
           if [ "${#future_slots[@]}" -eq 0 ]; then
-            echo "[$(taipei_now_str)] 今日 ${today} 已無尚未到達的排程時段，結束執行"
+            echo "[$(taipei_now_str)] 目標日期 ${target_date} 已無尚未到達的排程時段，結束執行"
             exit 0
           fi
 
-          echo "[$(taipei_now_str)] 今日 ${today} 待執行時段: ${future_slots[*]}"
+          echo "[$(taipei_now_str)] 目標日期 ${target_date} 待執行時段: ${future_slots[*]}"
 
           # 3. 逐一等待並觸發 update.yml；若會超過執行時間上限則接力交棒
           had_error=0
@@ -186,7 +202,7 @@ jobs:
               if [ "$early_epoch" -lt "$handoff_epoch" ]; then
                 handoff_epoch="$early_epoch"
               fi
-              echo "[$(taipei_now_str)] 下一時段 ${today} ${slot} 超出本次時間上限 ($(taipei_fmt '%H:%M:%S' "$DEADLINE_EPOCH"))，將於 $(taipei_fmt '%H:%M:%S' "$handoff_epoch") 交棒接力"
+              echo "[$(taipei_now_str)] 下一時段 ${target_date} ${slot} 超出本次時間上限 ($(taipei_fmt '%Y-%m-%d %H:%M:%S' "$DEADLINE_EPOCH"))，將於 $(taipei_fmt '%Y-%m-%d %H:%M:%S' "$handoff_epoch") 交棒接力"
               sleep_until "$handoff_epoch" "交棒時間 ($(taipei_fmt '%Y-%m-%d %H:%M:%S' "$handoff_epoch"))"
               echo "[$(taipei_now_str)] 觸發接力排程器: gh workflow run tw-dispatcher.yml -f continuation=true --ref main"
               if [ "${DRY_RUN:-0}" = "1" ]; then
@@ -198,19 +214,19 @@ jobs:
               exit "$had_error"
             fi
 
-            sleep_until "$slot_epoch" "時段 ${today} ${slot}"
-            echo "[$(taipei_now_str)] 到達時段 ${today} ${slot}，觸發 update.yml"
+            sleep_until "$slot_epoch" "時段 ${target_date} ${slot}"
+            echo "[$(taipei_now_str)] 到達時段 ${target_date} ${slot}，觸發 update.yml"
             if [ "${DRY_RUN:-0}" = "1" ]; then
               echo "[$(taipei_now_str)] [DRY_RUN] 模擬執行 gh workflow run update.yml --ref main"
             else
               if gh_retry gh workflow run update.yml --repo "$GH_REPO" --ref main; then
-                echo "[$(taipei_now_str)] 已成功觸發 update.yml (時段 ${today} ${slot})"
+                echo "[$(taipei_now_str)] 已成功觸發 update.yml (時段 ${target_date} ${slot})"
               else
-                echo "[$(taipei_now_str)] ERROR: 無法觸發 update.yml (時段 ${today} ${slot})，將繼續後續時段" >&2
+                echo "[$(taipei_now_str)] ERROR: 無法觸發 update.yml (時段 ${target_date} ${slot})，將繼續後續時段" >&2
                 had_error=1
               fi
             fi
           done
 
-          echo "[$(taipei_now_str)] 今日 ${today} 所有剩餘時段已處理完畢 (had_error=${had_error})"
+          echo "[$(taipei_now_str)] 目標日期 ${target_date} 所有剩餘時段已處理完畢 (had_error=${had_error})"
           exit "$had_error"
