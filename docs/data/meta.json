@@ -1,12 +1,12 @@
 {
- "asOf": "2026-11-30",
- "updatedAt": "2026-12-01T08:11:47",
+ "asOf": "2026-12-01",
+ "updatedAt": "2026-12-02T00:05:48",
  "counts": {
   "listed": 1088,
   "otc": 892,
-  "esb": 393
+  "esb": 396
  },
- "total": 2373,
+ "total": 2376,
  "sources": {
   "listed_daily": 1088,
   "listed_profile": 1098,
@@ -14,11 +14,12 @@
   "listed_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
-    "2026-10": 1091
+    "2026-10": 1088,
+    "2026-11": 3
    },
-   "currentMonthCount": 0,
-   "olderMonthCount": 1091,
-   "checkedAt": "2026-12-01T08:10:04+08:00",
+   "currentMonthCount": 3,
+   "olderMonthCount": 1088,
+   "checkedAt": "2026-12-02T00:04:09+08:00",
    "sources": [
     {
      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -27,33 +28,31 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_10.csv",
-     "rows": 0,
-     "status": "unavailable",
-     "error": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_10.csv: HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /nas/t21/sii/t21sc03_115_10.csv (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))"
+     "rows": 1090,
+     "status": "ok"
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_11.csv",
-     "rows": 0,
-     "status": "unavailable",
-     "error": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_11.csv: HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /nas/t21/sii/t21sc03_115_11.csv (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))"
+     "rows": 3,
+     "status": "ok"
     }
    ]
   },
   "listed_income": 1084,
-  "otc_quotes": 13700,
-  "otc_profile": 899,
-  "otc_pe": 896,
-  "otc_revenue": 901,
+  "otc_quotes": 13704,
+  "otc_profile": 900,
+  "otc_pe": 897,
+  "otc_revenue": 900,
   "otc_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
     "2026-08": 1,
     "2026-09": 1,
-    "2026-10": 899
+    "2026-10": 898
    },
    "currentMonthCount": 0,
-   "olderMonthCount": 901,
-   "checkedAt": "2026-12-01T08:11:35+08:00",
+   "olderMonthCount": 900,
+   "checkedAt": "2026-12-02T00:04:59+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
@@ -62,31 +61,33 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_10.csv",
-     "rows": 899,
-     "status": "ok"
+     "rows": 0,
+     "status": "unavailable",
+     "error": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_10.csv: HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /nas/t21/otc/t21sc03_115_10.csv (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))"
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_11.csv",
      "rows": 0,
      "status": "unavailable",
-     "error": "月營收 CSV 為空或資料月份不符"
+     "error": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_11.csv: HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /nas/t21/otc/t21sc03_115_11.csv (Caused by NewConnectionError(\"HTTPSConnection(host='mopsov.twse.com.tw', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))"
     }
    ]
   },
   "otc_income": 902,
-  "esb_quotes": 377,
-  "esb_profile": 377,
-  "esb_revenue": 389,
+  "esb_quotes": 379,
+  "esb_profile": 379,
+  "esb_revenue": 390,
   "esb_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
     "2026-08": 5,
     "2026-09": 9,
-    "2026-10": 375
+    "2026-10": 372,
+    "2026-11": 4
    },
-   "currentMonthCount": 0,
-   "olderMonthCount": 389,
-   "checkedAt": "2026-12-01T08:11:47+08:00",
+   "currentMonthCount": 4,
+   "olderMonthCount": 386,
+   "checkedAt": "2026-12-02T00:05:48+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/t187ap05_R",
@@ -95,20 +96,20 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_10.csv",
-     "rows": 373,
-     "status": "ok"
+     "rows": 0,
+     "status": "unavailable",
+     "error": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_10.csv: HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /nas/t21/rotc/t21sc03_115_10.csv (Caused by NewConnectionError(\"HTTPSConnection(host='mopsov.twse.com.tw', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))"
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_11.csv",
-     "rows": 0,
-     "status": "unavailable",
-     "error": "月營收 CSV 為空或資料月份不符"
+     "rows": 4,
+     "status": "ok"
     }
    ]
   }
  },
  "withPE": 1535,
  "withPS": 2318,
- "withRevenue": 2366,
+ "withRevenue": 2367,
  "withFinancials": 1971
 }
