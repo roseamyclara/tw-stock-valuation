@@ -1,0 +1,216 @@
+name: 每日更新排程器
+
+# 因 GitHub Actions 的 on: schedule 可能延遲數小時或漏排，而 workflow_dispatch 會立即執行，
+# 本排程器透過多組提早喚醒的 cron 啟動，在台北交易日（週一至五）依序等待至各時段
+# （13:40、14:40、15:10、16:40、19:25）再以 workflow_dispatch 準時觸發 update.yml。
+# 若等待下一個時段會超過單次執行上限（340 分鐘，低於 job 355 分鐘逾時），
+# 會先等待至交棒時間再以 continuation=true 接力啟動下一個排程器後結束。
+on:
+  workflow_dispatch:
+    inputs:
+      continuation:
+        description: "由前一個排程器接力啟動（跳過重複檢查）"
+        type: boolean
+        required: false
+        default: false
+  schedule:
+    # 多組喚醒排程（避開 :00 / :30），即使 GitHub 排程延遲 8–12 小時仍能在收盤時段前啟動
+    - cron: "11 22 * * 0-4"
+      timezone: "Asia/Taipei"
+    - cron: "11 2,6,10 * * 1-5"
+      timezone: "Asia/Taipei"
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: 等待交易日時段並觸發每日更新
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CONTINUATION: ${{ inputs.continuation || 'false' }}
+        run: |
+          set -euo pipefail
+
+          readonly MAX_ELAPSED_SECS=$((340 * 60))
+          readonly HANDOFF_LEAD_SECS=300
+          readonly SLOTS=("13:40" "14:40" "15:10" "16:40" "19:25")
+
+          now_epoch() {
+            if [ -n "${NOW_EPOCH:-}" ]; then
+              printf '%s\n' "$NOW_EPOCH"
+            else
+              date +%s
+            fi
+          }
+
+          taipei_fmt() {
+            local fmt="$1"
+            local epoch="${2:-$(now_epoch)}"
+            TZ=Asia/Taipei date -d "@${epoch}" "+${fmt}"
+          }
+
+          taipei_now_str() {
+            taipei_fmt "%Y-%m-%d %H:%M:%S %Z"
+          }
+
+          gh_retry() {
+            local attempt=1
+            local max_attempts=3
+            local rc=0
+            local err_file
+            err_file=$(mktemp)
+            while [ "$attempt" -le "$max_attempts" ]; do
+              local out=""
+              if out=$("$@" 2>"$err_file"); then
+                rm -f "$err_file"
+                if [ -n "$out" ]; then
+                  printf '%s\n' "$out"
+                fi
+                return 0
+              else
+                rc=$?
+                local err_msg=""
+                err_msg=$(cat "$err_file" 2>/dev/null || true)
+                echo "[$(taipei_now_str)] WARN: 指令失敗 (第 ${attempt}/${max_attempts} 次, exit=${rc}): $*" >&2
+                if [ -n "$out" ]; then
+                  echo "[$(taipei_now_str)] WARN: stdout: $out" >&2
+                fi
+                if [ -n "$err_msg" ]; then
+                  echo "[$(taipei_now_str)] WARN: stderr: $err_msg" >&2
+                fi
+                if [ "$attempt" -lt "$max_attempts" ]; then
+                  local backoff=$((attempt * 5))
+                  echo "[$(taipei_now_str)] WARN: ${backoff} 秒後重試..." >&2
+                  if [ "${DRY_RUN:-0}" != "1" ]; then
+                    sleep "$backoff"
+                  fi
+                fi
+              fi
+              attempt=$((attempt + 1))
+            done
+            rm -f "$err_file"
+            echo "[$(taipei_now_str)] ERROR: 指令連續失敗 ${max_attempts} 次: $*" >&2
+            return "$rc"
+          }
+
+          sleep_until() {
+            local target_epoch="$1"
+            local label="$2"
+            while true; do
+              local now
+              now=$(now_epoch)
+              local rem=$((target_epoch - now))
+              if [ "$rem" -le 0 ]; then
+                break
+              fi
+              if [ "${DRY_RUN:-0}" = "1" ]; then
+                echo "[$(taipei_now_str)] [DRY_RUN] 模擬等待 ${rem} 秒直到 ${label}"
+                NOW_EPOCH="$target_epoch"
+                break
+              fi
+              local chunk="$rem"
+              if [ "$chunk" -gt 1800 ]; then
+                chunk=1800
+              fi
+              echo "[$(taipei_now_str)] 等待 ${label}（剩餘 ${rem} 秒，本次休眠 ${chunk} 秒）"
+              sleep "$chunk"
+            done
+          }
+
+          START_EPOCH=$(now_epoch)
+          DEADLINE_EPOCH=$((START_EPOCH + MAX_ELAPSED_SECS))
+          SELF_RUN_ID="${GITHUB_RUN_ID:-}"
+
+          echo "[$(taipei_now_str)] 排程器啟動 (run_id=${SELF_RUN_ID:-local}, continuation=${CONTINUATION}, deadline=$(taipei_fmt '%Y-%m-%d %H:%M:%S' "$DEADLINE_EPOCH"))"
+
+          # 1. 重複執行檢查（接力啟動時略過，因前一個執行即將結束）
+          if [ "${CONTINUATION:-false}" = "true" ]; then
+            echo "[$(taipei_now_str)] 接力啟動 (continuation=true)，跳過重複執行檢查"
+          elif [ "${DRY_RUN:-0}" = "1" ]; then
+            echo "[$(taipei_now_str)] [DRY_RUN] 略過 gh run list 重複執行檢查"
+          else
+            runs_json=$(gh_retry gh run list --repo "$GH_REPO" --workflow tw-dispatcher.yml --limit 20 --json databaseId,status)
+            other_runs=$(printf '%s' "$runs_json" | jq -r --arg self "$SELF_RUN_ID" \
+              '[.[] | select((.databaseId | tostring) != $self and (.status == "in_progress" or .status == "queued")) | "\(.databaseId)(\(.status))"] | join(", ")')
+            if [ -n "$other_runs" ]; then
+              echo "[$(taipei_now_str)] 偵測到其他執行中／排隊中的排程器: ${other_runs}，本次結束"
+              exit 0
+            fi
+            echo "[$(taipei_now_str)] 重複執行檢查通過，無其他進行中的排程器"
+          fi
+
+          # 2. 計算今日（台北時間）週一至五尚未到達的時段
+          dow=$(taipei_fmt "%u" "$START_EPOCH")
+          today=$(taipei_fmt "%Y-%m-%d" "$START_EPOCH")
+
+          if [ "$dow" -gt 5 ]; then
+            echo "[$(taipei_now_str)] 今日 ${today} 非週一至五交易日 (dow=${dow})，結束執行"
+            exit 0
+          fi
+
+          future_slots=()
+          future_epochs=()
+          now_check=$(now_epoch)
+          for slot in "${SLOTS[@]}"; do
+            slot_epoch=$(TZ=Asia/Taipei date -d "${today} ${slot}:00" +%s)
+            if [ "$slot_epoch" -gt "$now_check" ]; then
+              future_slots+=("$slot")
+              future_epochs+=("$slot_epoch")
+            fi
+          done
+
+          if [ "${#future_slots[@]}" -eq 0 ]; then
+            echo "[$(taipei_now_str)] 今日 ${today} 已無尚未到達的排程時段，結束執行"
+            exit 0
+          fi
+
+          echo "[$(taipei_now_str)] 今日 ${today} 待執行時段: ${future_slots[*]}"
+
+          # 3. 逐一等待並觸發 update.yml；若會超過執行時間上限則接力交棒
+          had_error=0
+          for i in "${!future_slots[@]}"; do
+            slot="${future_slots[$i]}"
+            slot_epoch="${future_epochs[$i]}"
+
+            if [ "$slot_epoch" -gt "$DEADLINE_EPOCH" ]; then
+              # 若時段緊接在 deadline 之後，提早於時段前 5 分鐘交棒，避免子排程器啟動後錯過該時段
+              handoff_epoch="$DEADLINE_EPOCH"
+              early_epoch=$((slot_epoch - HANDOFF_LEAD_SECS))
+              if [ "$early_epoch" -lt "$handoff_epoch" ]; then
+                handoff_epoch="$early_epoch"
+              fi
+              echo "[$(taipei_now_str)] 下一時段 ${today} ${slot} 超出本次時間上限 ($(taipei_fmt '%H:%M:%S' "$DEADLINE_EPOCH"))，將於 $(taipei_fmt '%H:%M:%S' "$handoff_epoch") 交棒接力"
+              sleep_until "$handoff_epoch" "交棒時間 ($(taipei_fmt '%Y-%m-%d %H:%M:%S' "$handoff_epoch"))"
+              echo "[$(taipei_now_str)] 觸發接力排程器: gh workflow run tw-dispatcher.yml -f continuation=true --ref main"
+              if [ "${DRY_RUN:-0}" = "1" ]; then
+                echo "[$(taipei_now_str)] [DRY_RUN] 模擬執行 gh workflow run tw-dispatcher.yml -f continuation=true --ref main"
+              else
+                gh_retry gh workflow run tw-dispatcher.yml --repo "$GH_REPO" -f continuation=true --ref main
+              fi
+              echo "[$(taipei_now_str)] 接力排程器已送出，本次結束"
+              exit "$had_error"
+            fi
+
+            sleep_until "$slot_epoch" "時段 ${today} ${slot}"
+            echo "[$(taipei_now_str)] 到達時段 ${today} ${slot}，觸發 update.yml"
+            if [ "${DRY_RUN:-0}" = "1" ]; then
+              echo "[$(taipei_now_str)] [DRY_RUN] 模擬執行 gh workflow run update.yml --ref main"
+            else
+              if gh_retry gh workflow run update.yml --repo "$GH_REPO" --ref main; then
+                echo "[$(taipei_now_str)] 已成功觸發 update.yml (時段 ${today} ${slot})"
+              else
+                echo "[$(taipei_now_str)] ERROR: 無法觸發 update.yml (時段 ${today} ${slot})，將繼續後續時段" >&2
+                had_error=1
+              fi
+            fi
+          done
+
+          echo "[$(taipei_now_str)] 今日 ${today} 所有剩餘時段已處理完畢 (had_error=${had_error})"
+          exit "$had_error"
