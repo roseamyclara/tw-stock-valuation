@@ -1,0 +1,296 @@
+/* Cobalt design tokens + dual light/dark mode + Taiwan stock semantics (紅漲綠跌) */
+:root {
+  color-scheme: light dark;
+
+  /* Spacing scale (strict 4px ladder + 2px hairline nudge) */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  /* Fixed app type scale (ratio 1.2; no fluid marketing heads) */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-md: 1rem;         /* 16px */
+  --text-lg: 1.2rem;       /* 19.2px */
+  --text-xl: 1.44rem;      /* 23px */
+  --text-2xl: 1.728rem;    /* 27.6px */
+  --text-3xl: 2.074rem;    /* 33.2px */
+  --text-display-s: 1.44rem;
+  --text-display: 1.728rem;
+  --text-section: 1.25rem;
+  --text-title: 1rem;
+  --text-lead: 1rem;
+
+  /* Motion (state only, exponential ease-out) */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+
+  /* Layout geometry */
+  --container: 1440px;
+  --gutter: 24px;
+  --gap-columns: 24px;
+  --topbar-h: 56px;
+  --hit: 44px;
+
+  /* Z-index ladder */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+
+  /* Cobalt Light palette (cool slate paper, hue 250–262) */
+  --color-paper: oklch(98.6% 0.005 250);
+  --color-paper-2: oklch(96.0% 0.008 252);
+  --color-paper-3: oklch(92.8% 0.011 252);
+  --color-key-face: oklch(99.3% 0.003 250);
+  --color-key-edge: oklch(80% 0.016 254);
+
+  --color-ink: oklch(21% 0.028 262);
+  --color-ink-2: oklch(35% 0.022 260);
+  --color-muted: oklch(47% 0.018 258);
+  --color-faint: oklch(56% 0.015 256);
+
+  --color-rule: oklch(88% 0.010 252);
+  --color-rule-soft: oklch(92.5% 0.008 252);
+  --color-rule-2: oklch(75% 0.014 254);
+  --color-field-edge: oklch(50% 0.020 258);
+  --color-grid: oklch(91% 0.009 252);
+  --color-axis: oklch(72% 0.014 254);
+
+  --color-graphite: oklch(21% 0.024 262);
+  --color-graphite-2: oklch(26.5% 0.026 262);
+  --color-graphite-ink: oklch(93% 0.010 250);
+  --color-graphite-muted: oklch(69% 0.022 256);
+
+  /* Accent: Electric Cobalt (hue 258, restrained <5% footprint) */
+  --color-accent: oklch(49% 0.19 258);
+  --color-accent-2: oklch(74% 0.13 254);
+  --color-accent-deep: oklch(41% 0.19 260);
+  --color-accent-edge: oklch(38% 0.16 260);
+  --color-accent-wash: oklch(94.5% 0.028 256);
+  --color-accent-line: oklch(66% 0.12 258);
+  --color-accent-ink: oklch(98.6% 0.005 250);
+  --color-focus: oklch(49% 0.19 258);
+  --color-selection: oklch(49% 0.19 258 / 0.18);
+
+  /* Semantic & Taiwan financial convention (紅漲綠跌) */
+  --color-error: oklch(50% 0.195 24);
+  --color-success: oklch(46% 0.135 156);
+  --color-up: oklch(50% 0.195 24);
+  --color-down: oklch(46% 0.135 156);
+  --color-up-soft: oklch(95.5% 0.022 24);
+  --color-down-soft: oklch(95.5% 0.020 156);
+  --color-up-line: oklch(74% 0.085 24);
+  --color-down-line: oklch(72% 0.072 156);
+
+  /* Chart series (Cobalt + ochre + jade) */
+  --series-1: oklch(49% 0.18 258);
+  --series-2: oklch(57% 0.15 54);
+  --series-3: oklch(48% 0.13 160);
+
+  /* Admin analytics charts & sequential cobalt heatmap ramp */
+  --viz-1: var(--series-1);
+  --viz-2: var(--series-2);
+  --seq-0: oklch(93% 0.024 256);
+  --seq-1: oklch(86% 0.048 256);
+  --seq-2: oklch(77% 0.082 257);
+  --seq-3: oklch(67% 0.118 258);
+  --seq-4: oklch(56% 0.152 258);
+  --seq-5: oklch(45% 0.165 259);
+  --seq-6: oklch(34% 0.145 260);
+  --cell-empty: var(--color-paper-2);
+
+  /* Typography (Cobalt Latin/numeral faces + Traditional Chinese stack) */
+  --font-display: "Familjen Grotesk", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-outlier: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --tracking-display: -0.02em;
+  --display-weight: 600;
+  --body-weight: 400;
+
+  /* Radii & rules */
+  --radius-xs: 2px;
+  --radius-input: 6px;
+  --radius-card: 8px;
+  --radius-pill: 999px;
+  --rule-hair: 1px;
+  --rule-bar: 2px;
+
+  /* Elevation (subtle tinted light shadow only; dark mode disables shadows) */
+  --shadow-card: 0 1px 2px oklch(21% 0.028 262 / 0.05);
+  --shadow-pop: 0 6px 18px -4px oklch(21% 0.028 262 / 0.12);
+  --scrim: oklch(15% 0.020 262 / 0.44);
+
+  /* Compatibility aliases for untouched JS (auth.js, admin.js, insider.js, op-ui.js) */
+  --page: var(--color-paper);
+  --surface-1: var(--color-paper);
+  --surface-2: var(--color-paper-2);
+  --surface-3: var(--color-paper-3);
+  --text-primary: var(--color-ink);
+  --text-secondary: var(--color-ink-2);
+  --muted: var(--color-muted);
+  --faint: var(--color-faint);
+  --border: var(--color-rule);
+  --border-soft: var(--color-rule-soft);
+  --border-strong: var(--color-rule-2);
+  --grid: var(--color-grid);
+  --axis: var(--color-axis);
+  --accent: var(--color-accent);
+  --accent-hover: var(--color-accent-deep);
+  --accent-2: var(--color-accent-2);
+  --accent-ink: var(--color-accent-ink);
+  --accent-soft: var(--color-accent-wash);
+  --accent-line: var(--color-accent-line);
+  --focus: var(--color-focus);
+  --selection: var(--color-selection);
+  --up: var(--color-up);
+  --down: var(--color-down);
+  --up-soft: var(--color-up-soft);
+  --down-soft: var(--color-down-soft);
+  --chip: var(--color-paper-2);
+  --chip-hover: var(--color-paper-3);
+  --shadow-1: var(--shadow-card);
+  --shadow-2: var(--shadow-pop);
+  --shadow-3: var(--shadow-pop);
+  --print-rule: oklch(76% 0.008 252);
+}
+
+/* Dark mode: derived from Cobalt graphite (elevation steps lighter, shadows off) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: oklch(15.5% 0.016 260);
+  --color-paper-2: oklch(19.5% 0.018 260);
+  --color-paper-3: oklch(23.5% 0.020 260);
+  --color-key-face: oklch(22% 0.019 260);
+  --color-key-edge: oklch(32% 0.020 258);
+
+  --color-ink: oklch(93% 0.010 250);
+  --color-ink-2: oklch(80% 0.014 254);
+  --color-muted: oklch(68% 0.016 256);
+  --color-faint: oklch(55% 0.014 256);
+
+  --color-rule: oklch(29% 0.018 258);
+  --color-rule-soft: oklch(24.5% 0.016 258);
+  --color-rule-2: oklch(39% 0.020 258);
+  --color-field-edge: oklch(50% 0.022 258);
+  --color-grid: oklch(25% 0.016 258);
+  --color-axis: oklch(42% 0.018 258);
+
+  --color-accent: oklch(70% 0.155 258);
+  --color-accent-2: oklch(78% 0.13 254);
+  --color-accent-deep: oklch(76% 0.145 256);
+  --color-accent-edge: oklch(58% 0.14 258);
+  --color-accent-wash: oklch(24% 0.044 258);
+  --color-accent-line: oklch(54% 0.115 258);
+  --color-accent-ink: oklch(15.5% 0.016 260);
+  --color-focus: oklch(73% 0.165 258);
+  --color-selection: oklch(70% 0.155 258 / 0.28);
+
+  --color-error: oklch(71% 0.165 24);
+  --color-success: oklch(72% 0.135 156);
+  --color-up: oklch(71% 0.165 24);
+  --color-down: oklch(72% 0.135 156);
+  --color-up-soft: oklch(23.5% 0.045 24);
+  --color-down-soft: oklch(23.5% 0.038 156);
+  --color-up-line: oklch(50% 0.11 24);
+  --color-down-line: oklch(48% 0.09 156);
+
+  --series-1: oklch(71% 0.145 258);
+  --series-2: oklch(75% 0.135 60);
+  --series-3: oklch(72% 0.125 162);
+
+  --seq-0: oklch(22% 0.030 258);
+  --seq-1: oklch(28% 0.052 258);
+  --seq-2: oklch(35% 0.080 258);
+  --seq-3: oklch(44% 0.110 258);
+  --seq-4: oklch(55% 0.135 258);
+  --seq-5: oklch(68% 0.140 257);
+  --seq-6: oklch(82% 0.105 255);
+
+  --body-weight: 400;
+  --shadow-card: none;
+  --shadow-pop: none;
+  --scrim: oklch(8% 0.012 262 / 0.64);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-paper: oklch(15.5% 0.016 260);
+    --color-paper-2: oklch(19.5% 0.018 260);
+    --color-paper-3: oklch(23.5% 0.020 260);
+    --color-key-face: oklch(22% 0.019 260);
+    --color-key-edge: oklch(32% 0.020 258);
+
+    --color-ink: oklch(93% 0.010 250);
+    --color-ink-2: oklch(80% 0.014 254);
+    --color-muted: oklch(68% 0.016 256);
+    --color-faint: oklch(55% 0.014 256);
+
+    --color-rule: oklch(29% 0.018 258);
+    --color-rule-soft: oklch(24.5% 0.016 258);
+    --color-rule-2: oklch(39% 0.020 258);
+    --color-field-edge: oklch(50% 0.022 258);
+    --color-grid: oklch(25% 0.016 258);
+    --color-axis: oklch(42% 0.018 258);
+
+    --color-accent: oklch(70% 0.155 258);
+    --color-accent-2: oklch(78% 0.13 254);
+    --color-accent-deep: oklch(76% 0.145 256);
+    --color-accent-edge: oklch(58% 0.14 258);
+    --color-accent-wash: oklch(24% 0.044 258);
+    --color-accent-line: oklch(54% 0.115 258);
+    --color-accent-ink: oklch(15.5% 0.016 260);
+    --color-focus: oklch(73% 0.165 258);
+    --color-selection: oklch(70% 0.155 258 / 0.28);
+
+    --color-error: oklch(71% 0.165 24);
+    --color-success: oklch(72% 0.135 156);
+    --color-up: oklch(71% 0.165 24);
+    --color-down: oklch(72% 0.135 156);
+    --color-up-soft: oklch(23.5% 0.045 24);
+    --color-down-soft: oklch(23.5% 0.038 156);
+    --color-up-line: oklch(50% 0.11 24);
+    --color-down-line: oklch(48% 0.09 156);
+
+    --series-1: oklch(71% 0.145 258);
+    --series-2: oklch(75% 0.135 60);
+    --series-3: oklch(72% 0.125 162);
+
+    --seq-0: oklch(22% 0.030 258);
+    --seq-1: oklch(28% 0.052 258);
+    --seq-2: oklch(35% 0.080 258);
+    --seq-3: oklch(44% 0.110 258);
+    --seq-4: oklch(55% 0.135 258);
+    --seq-5: oklch(68% 0.140 257);
+    --seq-6: oklch(82% 0.105 255);
+
+    --body-weight: 400;
+    --shadow-card: none;
+    --shadow-pop: none;
+    --scrim: oklch(8% 0.012 262 / 0.64);
+  }
+}
+
+@media (max-width: 48rem) {
+  :root {
+    --gutter: 16px;
+    --gap-columns: 16px;
+    --topbar-h: 52px;
+  }
+}

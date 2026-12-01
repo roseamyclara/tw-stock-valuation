@@ -4,21 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c0e12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1118" media="(prefers-color-scheme: dark)">
 <title>美股估值追蹤｜台股觀測站</title>
 <meta name="description" content="美國上市公司的本益比、股價營收比、淨值比與季度營收／獲利成長率，財報取自 SEC EDGAR 官方 XBRL 開放資料，每交易日自動更新。">
-<link rel="stylesheet" href="assets/style.css?v=20261115-ui">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261202-hallmark">
 <script>
 /* 先套用使用者存過的深淺色，避免載入時閃一下；完整邏輯在 us.js */
 (function () {
+  var d = document.documentElement;
+  d.classList.add("js");
   try {
     var t = localStorage.getItem("theme");
     if (t !== "light" && t !== "dark") return;
-    var d = document.documentElement;
     d.setAttribute("data-theme", t);
     document.querySelector('meta[name="color-scheme"]').setAttribute("content", t);
-    var c = t === "dark" ? "#0c0e12" : "#f6f7f9";
+    var c = t === "dark" ? "#0e1118" : "#f7f8fb";
     document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute("content", c); });
   } catch (_) {}
 })();
@@ -52,7 +56,7 @@
     <h1>美股<br>現在貴不貴</h1>
     <p class="lede">
       美國上市公司的本益比、股價營收比與淨值比，加上最近一季的營收與獲利年增率。
-      財報全部取自 SEC EDGAR 的官方 XBRL 開放資料。
+      財報全部取自 <abbr>SEC</abbr> <abbr>EDGAR</abbr> 的官方 <abbr>XBRL</abbr> 開放資料。
     </p>
     <div class="hero-stats" id="heroStats"></div>
   </section>
@@ -62,7 +66,7 @@
       <h2>市場估值水準</h2>
       <p class="note">
         全市場成分股的中位數，市值加權值另列於卡片下方。
-        <strong>美國公司不公布月營收</strong>——只有季報，所以這裡的成長率是
+        <strong>美國公司不公布月營收</strong>，只有季報，所以這裡的成長率是
         「最近一季 vs 去年同季」，跟台股頁的月營收年增率不是同一個東西。
       </p>
     </div>
@@ -94,7 +98,7 @@
     <details class="disclosure">
       <summary>資料怎麼來的？有哪些限制？</summary>
       <p class="note">
-        財報數字來自 <a href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces" rel="noopener">SEC EDGAR 的 XBRL frames API</a>，
+        財報數字來自 <a href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces" rel="noopener"><abbr>SEC</abbr> <abbr>EDGAR</abbr></a> 的 <abbr>XBRL</abbr> frames <abbr>API</abbr>，
         本益比與 EPS 用最近四季（TTM）。四季齊全時直接相加；第四季多數公司不單獨申報
         （數字併在年報裡），湊不齊時改用「上一個完整年度 ＋ 今年至今 － 去年同期至今」推算，
         兩條都湊不齊就留白。股價營收比為市值 ÷ 近四季營收，淨值比為市值 ÷ 股東權益。
@@ -127,7 +131,7 @@
 
   <footer>
     <p>
-      財報來源：<a href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces" rel="noopener">SEC EDGAR XBRL API</a>。
+      財報來源：<a href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces" rel="noopener"><abbr>SEC</abbr> <abbr>EDGAR</abbr> <abbr>XBRL</abbr> <abbr>API</abbr></a>。
       本站僅整理公開資料，不構成投資建議。
       <a href="https://github.com/roseamyclara/tw-stock-valuation" rel="noopener">原始碼</a>
     </p>
@@ -144,6 +148,6 @@
 <div class="counterapi" ns="roseamyclara.github.io" action="view" key="tw-stock-valuation" invisible="true" aria-hidden="true"></div>
 <div class="counterapi" ns="roseamyclara.github.io" action="visitor" key="tw-stock-valuation" unique="true" invisible="true" aria-hidden="true"></div>
 
-<script src="assets/us.js?v=20261115-ui"></script>
+<script src="assets/us.js?v=20261202-hallmark"></script>
 </body>
 </html>

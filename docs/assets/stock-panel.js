@@ -296,7 +296,7 @@
   ].join("");
 
   function renderCaptain(r) {
-    const head = `<h4>法說會重點${r.dataDate ? ` · ${esc(String(r.dataDate).replace(/-/g, '/'))}` : ''}</h4>`;
+    const head = `<h4>法說會重點${r.dataDate ? `<span class="rs-date-tag">${esc(String(r.dataDate).replace(/-/g, '/'))}</span>` : ''}</h4>`;
     if (r.nodata || r.template === "nodata") return `${head}<p class="note">尚無法說會資料。</p>`;
     return head + [
       rsBlock("產業及產品", rsTags(r["產業及產品"])),
@@ -417,9 +417,9 @@
       const [period, value] = latestOpValue(field);
       const row = period ? (opPeriods[period] || {}) : {};
       const source = sourceField && row[sourceField]
-        ? (["notes", "ixbrl_notes", "pdf_notes"].includes(row[sourceField]) ? " · 附註" : row[sourceField] === "balance_sheet" ? " · 主表" : "")
+        ? (["notes", "ixbrl_notes", "pdf_notes"].includes(row[sourceField]) ? "<span>附註</span>" : row[sourceField] === "balance_sheet" ? "<span>主表</span>" : "")
         : "";
-      return `<div class="op-kpi"><div class="k">${title}</div><div class="v">${value == null ? "—" : human(value)}</div><div class="op-sub">${period || "尚無資料"}${source} · YoY ${period ? (cell(opDelta(period, field, "yoy"), 1, true)) : "—"}</div></div>`;
+      return `<div class="op-kpi"><div class="k">${title}</div><div class="v">${value == null ? "—" : human(value)}</div><div class="op-sub"><span>${period || "尚無資料"}</span>${source}<span>YoY ${period ? (cell(opDelta(period, field, "yoy"), 1, true)) : "—"}</span></div></div>`;
     };
 
     const psHistory = d.psHist || [];
@@ -524,7 +524,7 @@
         <div class="tooltip" id="stockTip" hidden></div>
       </div></div>
       <h4>歷年股價營收比（P/S）</h4>
-      <p class="note" id="psHistoryNote">${esc(psNote)} <a href="https://github.com/roseamyclara/tw-stock-valuation/blob/main/docs/ps-history-sources.md" target="_blank" rel="noopener">資料來源與計算說明 ↗</a></p>
+      <p class="note" id="psHistoryNote">${esc(psNote)} <a href="https://github.com/roseamyclara/tw-stock-valuation/blob/main/docs/ps-history-sources.md" target="_blank" rel="noopener">資料來源與計算說明</a></p>
       <div class="card" style="margin-top:12px"><div class="chart-wrap">
         <div class="chart-scroll"><svg class="chart" id="stockPsChart" role="img" aria-label="${esc(base.n)} 歷年股價營收比"></svg></div>
         <div class="tooltip" id="stockPsTip" hidden></div>
@@ -663,7 +663,7 @@
       { unit: "倍", height: MOBILE.matches ? 200 : 240, showMonths: psHistory.length <= 24,
         tooltipNote: month => {
           const p = psHistory.find(p => p.ym === month);
-          return p ? `${p.d} · 營收 ${p.revenueMonth || "期別不明"} · ${p.basis}` : "";
+          return p ? `${p.d} 營收 ${p.revenueMonth || "期別不明"}（${p.basis}）` : "";
         } });
     return { code, close };
   }

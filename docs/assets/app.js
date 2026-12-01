@@ -125,8 +125,8 @@
     themeBtn.innerHTML = dark ? SUN : MOON;
     themeBtn.setAttribute("aria-label", dark ? "切換為淺色" : "切換為深色");
   };
-  // 瀏覽器列顏色與表單控制項的 color-scheme 跟著主題走（色值與 style.css 的 --page 一致）
-  const THEME_COLOR = { light: "#f6f7f9", dark: "#0c0e12" };
+  // 瀏覽器列顏色與表單控制項的 color-scheme 跟著主題走（色值與 tokens.css 的 --color-paper 一致）
+  const THEME_COLOR = { light: "#f7f8fb", dark: "#0e1118" };
   const syncThemeMeta = (t) => {
     document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", t || "light dark");
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
@@ -148,8 +148,7 @@
     document.startViewTransition(update);
   };
 
-  // 可選欄位：桌機預設展開；860px 以下預設收合，讓個股清單先出現在畫面上
-  if (!MOBILE.matches) for (const id of ["columnPicker", "recordPicker"]) { const d = $(id); if (d) d.open = true; }
+  // 可選欄位：預設收合讓個股清單先出現在首屏，點選或拖曳表頭時展開
   try {
     const saved = localStorage.getItem("theme");
     if (saved) applyTheme(saved);
@@ -256,7 +255,7 @@
     const marketPath = { listed: "sii", otc: "otc", esb: "rotc" }[r.m];
     const source = rev.source && /^https:\/\/(mopsov\.twse\.com\.tw|openapi\.twse\.com\.tw|www\.tpex\.org\.tw)\//.test(rev.source)
       ? rev.source : `https://mopsov.twse.com.tw/nas/t21/${marketPath}/`;
-    return `<div class="revenue-note"><span>${esc(text)}</span><small>${esc(rev.ym || "")} · 公司申報原文 <a href="${esc(source)}" target="_blank" rel="noopener noreferrer">官方來源 ↗</a></small></div>`;
+    return `<div class="revenue-note"><span>${esc(text)}</span><small>${esc(rev.ym || "")} 公司申報原文 <a href="${esc(source)}" target="_blank" rel="noopener noreferrer">官方來源</a></small></div>`;
   }
 
   function profitRecord(r) {
@@ -584,6 +583,7 @@
   if (scroller) {
     scroller.addEventListener("scroll", syncOverflowHint, { passive: true });
     window.addEventListener("resize", syncOverflowHint);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncOverflowHint);
     for (const [id, direction] of [["tablePrev", -1], ["tableNext", 1]]) {
       $(id)?.addEventListener("click", () => scroller.scrollBy({
         left: direction * Math.max(200, scroller.clientWidth - 248),
@@ -696,6 +696,7 @@
 
     $("more").hidden = state.view.length <= state.shown;
     syncOverflowHint();
+    requestAnimationFrame(syncOverflowHint);
 
     // 點標籤是篩選，不是打開個股。再點一次同一個就取消。
     const onPick = (el, code) => (e) => {
@@ -1059,7 +1060,7 @@
 
     // 更新時間在窄螢幕以 CSS 隱藏，只留資料日期，避免頂欄被截斷
     $("asof").innerHTML = meta && meta.asOf
-      ? `${meta.asOf}<span class="asof-more">・快照更新於 ${esc((meta.updatedAt || "").replace("T", " ").slice(0, 16))}</span>`
+      ? `${meta.asOf}<span class="asof-more">快照更新於 ${esc((meta.updatedAt || "").replace("T", " ").slice(0, 16))}</span>`
       : "尚無資料 — 請先在 GitHub Actions 執行一次「每日更新」";
 
     if (meta) {

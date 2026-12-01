@@ -65,7 +65,7 @@
     themeBtn.setAttribute("aria-label", dark ? "切換為淺色" : "切換為深色");
   };
   // 瀏覽器列顏色與表單控制項的 color-scheme 跟著主題走（色值與 style.css 的 --page、app.js 一致）
-  const THEME_COLOR = { light: "#f6f7f9", dark: "#0c0e12" };
+  const THEME_COLOR = { light: "#f7f8fb", dark: "#0e1118" };
   const syncThemeMeta = (t) => {
     document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", t || "light dark");
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
@@ -139,7 +139,7 @@
         <div class="fig"><div class="v">${fmt(d.pe) ?? '<span class="dash">—</span>'}</div><div class="k">本益比中位數</div></div>
         <div class="fig"><div class="v">${fmt(d.ps) ?? '<span class="dash">—</span>'}</div><div class="k">股價營收比中位數</div></div>
       </div>
-      <div class="cnt">${d.count} 檔${d.cap ? "・總市值 " + human(d.cap) : ""}</div>
+      <div class="cnt">${d.count} 檔${d.cap ? "　總市值 " + human(d.cap) : ""}</div>
       ${weighted ? `<div class="cnt">市值加權：${weighted}</div>` : ""}
     </article>`;
   }
@@ -463,7 +463,7 @@
     state.rows = rows || []; state.tags = tags || {};
 
     $("asof").innerHTML = meta && meta.asOf
-      ? `${meta.asOf}<span class="asof-more">・更新於 ${esc((meta.updatedAt || "").replace("T", " ").slice(0, 16))}</span>`
+      ? `${meta.asOf}<span class="asof-more">更新於 ${esc((meta.updatedAt || "").replace("T", " ").slice(0, 16))}</span>`
       : "尚無資料 — 請先在 GitHub Actions 執行一次「美股每日更新」";
 
     if (meta) {

@@ -4,21 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c0e12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1118" media="(prefers-color-scheme: dark)">
 <title>三率篩選｜台股觀測站</title>
 <meta name="description" content="依毛利率、營業利益率、淨利率的季增、年增、連續成長與轉虧為盈篩選台股，資料取自公開資訊觀測站官方公開資料。">
-<link rel="stylesheet" href="assets/style.css?v=20261115-ui">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261202-hallmark">
 <script>
 /* 先套用使用者存過的深淺色，避免載入時閃一下；完整邏輯在 screener.js */
 (function () {
+  var d = document.documentElement;
+  d.classList.add("js");
   try {
     var t = localStorage.getItem("theme");
     if (t !== "light" && t !== "dark") return;
-    var d = document.documentElement;
     d.setAttribute("data-theme", t);
     document.querySelector('meta[name="color-scheme"]').setAttribute("content", t);
-    var c = t === "dark" ? "#0c0e12" : "#f6f7f9";
+    var c = t === "dark" ? "#0e1118" : "#f7f8fb";
     document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute("content", c); });
   } catch (_) {}
 })();
@@ -179,7 +183,7 @@
   </footer>
 </div>
 
-<script src="assets/stock-panel.js?v=20261128-research"></script>
-<script src="assets/screener.js?v=20261115-ui"></script>
+<script src="assets/stock-panel.js?v=20261202-hallmark"></script>
+<script src="assets/screener.js?v=20261202-hallmark"></script>
 </body>
 </html>

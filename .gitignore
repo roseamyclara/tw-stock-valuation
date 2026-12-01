@@ -5,3 +5,5 @@ scripts/probe-report.md
 .DS_Store
 
 .ps_backfill_cache/
+.hallmark/
+docs/.hallmark/

@@ -38,7 +38,7 @@
     themeBtn.setAttribute("aria-label", dark ? "切換為淺色" : "切換為深色");
   };
   // 瀏覽器列顏色與表單控制項的 color-scheme 跟著主題走（色值與 style.css 的 --page、app.js 一致）
-  const THEME_COLOR = { light: "#f6f7f9", dark: "#0c0e12" };
+  const THEME_COLOR = { light: "#f7f8fb", dark: "#0e1118" };
   const syncThemeMeta = (t) => {
     document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", t || "light dark");
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
@@ -329,10 +329,10 @@
   // 在本頁直接開面板，篩選結果留在底下。開啟時 pushState 加上 #stock=代號（保留篩選查詢字串），
   // 上一頁只會關閉面板；關閉鈕、Esc、點背景則回到開面板前的那一筆歷史。
   StockPanel.setAddons([
-    "assets/op-ui.js?v=20261007-select-redraw-fix",
-    "assets/insider.js?v=20261018-finhist",
-    "assets/op-layout-fix.js?v=20261008-insider-visible",
-    "assets/receipts-hide.js?v=20261031-panel",
+    "assets/op-ui.js?v=20261202-hallmark",
+    "assets/insider.js?v=20261202-hallmark",
+    "assets/op-layout-fix.js?v=20261202-hallmark",
+    "assets/receipts-hide.js?v=20261202-hallmark",
   ]);
   const hashStock = () => (/^#stock=([0-9A-Za-z]+)$/.exec(location.hash) || [])[1] || null;
   const urlFor = (code) => location.pathname + location.search + (code ? `#stock=${encodeURIComponent(code)}` : "");
@@ -408,7 +408,7 @@
     const newest = data.asOf.quarter;
     const other = state.rows.filter((r) => r.q !== newest).length;
 
-    $("asof").textContent = `財報 ${newest}・市值 ${data.asOf.cap || "—"}`;
+    $("asof").innerHTML = `<span>財報 ${esc(newest)}</span><span class="asof-more">市值 ${esc(data.asOf.cap || "—")}</span>`;
     $("scrNote").innerHTML =
       `財報季別：<strong>${esc(newest)}</strong>（全市場多數公司已公布的最新一季）；${other} 家公司的最新一季與此不同，名稱旁以季別標示（灰底為落後、框線為已公布較新一季）。`
       + `市值為 ${esc(data.asOf.cap || "—")} 收盤，滑桿上限為最大市值 ${esc(top.name)} ${capText(top.cap)}。`;

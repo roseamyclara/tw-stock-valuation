@@ -4,21 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c0e12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1118" media="(prefers-color-scheme: dark)">
 <title>台股觀測站｜價格、產業與估值</title>
 <meta name="description" content="台灣股市上市、上櫃、興櫃的估值、營收、合約負債與存貨趨勢追蹤，資料取自證交所、櫃買中心與公開資訊觀測站官方公開資料。">
-<link rel="stylesheet" href="assets/style.css?v=20261115-ui">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261202-hallmark">
 <script>
 /* 先套用使用者存過的深淺色，避免載入時閃一下；完整邏輯在 app.js */
 (function () {
+  var d = document.documentElement;
+  d.classList.add("js");
   try {
     var t = localStorage.getItem("theme");
     if (t !== "light" && t !== "dark") return;
-    var d = document.documentElement;
     d.setAttribute("data-theme", t);
     document.querySelector('meta[name="color-scheme"]').setAttribute("content", t);
-    var c = t === "dark" ? "#0c0e12" : "#f6f7f9";
+    var c = t === "dark" ? "#0e1118" : "#f7f8fb";
     document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute("content", c); });
   } catch (_) {}
 })();
@@ -159,8 +163,8 @@
     <div class="table-tools">
       <span id="tableScrollHint" class="table-hint"></span>
       <div class="table-nav" role="group" aria-label="捲動表格">
-        <button id="tablePrev" type="button" aria-label="向左捲動表格" disabled>←</button>
-        <button id="tableNext" type="button" aria-label="向右捲動表格" disabled>→</button>
+        <button id="tablePrev" type="button" aria-label="向左捲動表格" disabled><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button id="tableNext" type="button" aria-label="向右捲動表格" disabled><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </div>
     <!-- 桌機：表頭與固定欄位在同一個捲動容器內 -->
@@ -204,13 +208,13 @@
 <div class="counterapi" ns="roseamyclara.github.io" action="view" key="tw-stock-valuation" invisible="true" aria-hidden="true"></div>
 <div class="counterapi" ns="roseamyclara.github.io" action="visitor" key="tw-stock-valuation" unique="true" invisible="true" aria-hidden="true"></div>
 
-<script src="assets/stock-panel.js?v=20261128-research"></script>
-<script src="assets/app.js?v=20261115-ui"></script>
-<script src="assets/op-ui.js?v=20261115-ui"></script>
-<script src="assets/insider.js?v=20261115-ui"></script>
-<script src="assets/op-layout-fix.js?v=20261115-ui"></script>
-<script src="assets/supabase-config.js?v=20261115-ui"></script>
-<script src="assets/visit.js?v=20261115-ui"></script>
-<script src="assets/receipts-hide.js?v=20261115-ui"></script>
+<script src="assets/stock-panel.js?v=20261202-hallmark"></script>
+<script src="assets/app.js?v=20261202-hallmark"></script>
+<script src="assets/op-ui.js?v=20261202-hallmark"></script>
+<script src="assets/insider.js?v=20261202-hallmark"></script>
+<script src="assets/op-layout-fix.js?v=20261202-hallmark"></script>
+<script src="assets/supabase-config.js?v=20261202-hallmark"></script>
+<script src="assets/visit.js?v=20261202-hallmark"></script>
+<script src="assets/receipts-hide.js?v=20261202-hallmark"></script>
 </body>
 </html>

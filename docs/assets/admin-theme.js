@@ -13,7 +13,7 @@
     btn.innerHTML = dark ? SUN : MOON;
     btn.setAttribute("aria-label", dark ? "切換為淺色" : "切換為深色");
   };
-  const THEME_COLOR = { light: "#f6f7f9", dark: "#0c0e12" };
+  const THEME_COLOR = { light: "#f7f8fb", dark: "#0e1118" };
   const apply = (t) => {
     if (t !== "light" && t !== "dark") t = null;
     if (t) root.setAttribute("data-theme", t); else root.removeAttribute("data-theme");
