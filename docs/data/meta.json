@@ -1,6 +1,6 @@
 {
  "asOf": "2026-12-01",
- "updatedAt": "2026-12-02T08:15:38",
+ "updatedAt": "2026-12-02T12:19:15",
  "counts": {
   "listed": 1088,
   "otc": 892,
@@ -19,7 +19,7 @@
    },
    "currentMonthCount": 3,
    "olderMonthCount": 1088,
-   "checkedAt": "2026-12-02T08:12:40+08:00",
+   "checkedAt": "2026-12-02T12:18:18+08:00",
    "sources": [
     {
      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -34,8 +34,9 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_11.csv",
-     "rows": 3,
-     "status": "ok"
+     "rows": 0,
+     "status": "unavailable",
+     "error": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_11.csv: HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /nas/t21/sii/t21sc03_115_11.csv (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))"
     }
    ]
   },
@@ -43,17 +44,18 @@
   "otc_quotes": 13704,
   "otc_profile": 900,
   "otc_pe": 897,
-  "otc_revenue": 900,
+  "otc_revenue": 902,
   "otc_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
     "2026-08": 1,
     "2026-09": 1,
-    "2026-10": 898
+    "2026-10": 891,
+    "2026-11": 9
    },
-   "currentMonthCount": 0,
-   "olderMonthCount": 900,
-   "checkedAt": "2026-12-02T08:14:05+08:00",
+   "currentMonthCount": 9,
+   "olderMonthCount": 893,
+   "checkedAt": "2026-12-02T12:18:57+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
@@ -62,33 +64,31 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_10.csv",
-     "rows": 0,
-     "status": "unavailable",
-     "error": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_10.csv: HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /nas/t21/otc/t21sc03_115_10.csv (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))"
+     "rows": 900,
+     "status": "ok"
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_11.csv",
-     "rows": 0,
-     "status": "unavailable",
-     "error": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_11.csv: HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /nas/t21/otc/t21sc03_115_11.csv (Caused by ConnectTimeoutError(<HTTPSConnection(host='mopsov.twse.com.tw', port=443) at 0x7bd5d2e418e0>, 'Connection to mopsov.twse.com.tw timed out. (connect timeout=25)'))"
+     "rows": 9,
+     "status": "ok"
     }
    ]
   },
   "otc_income": 902,
   "esb_quotes": 379,
   "esb_profile": 379,
-  "esb_revenue": 390,
+  "esb_revenue": 391,
   "esb_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
     "2026-08": 5,
     "2026-09": 9,
     "2026-10": 372,
-    "2026-11": 4
+    "2026-11": 5
    },
-   "currentMonthCount": 4,
+   "currentMonthCount": 5,
    "olderMonthCount": 386,
-   "checkedAt": "2026-12-02T08:15:38+08:00",
+   "checkedAt": "2026-12-02T12:19:15+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/t187ap05_R",
@@ -97,21 +97,19 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_10.csv",
-     "rows": 0,
-     "status": "unavailable",
-     "error": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_10.csv: HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /nas/t21/rotc/t21sc03_115_10.csv (Caused by ConnectTimeoutError(<HTTPSConnection(host='mopsov.twse.com.tw', port=443) at 0x7bd5d3414bf0>, 'Connection to mopsov.twse.com.tw timed out. (connect timeout=25)'))"
+     "rows": 373,
+     "status": "ok"
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_11.csv",
-     "rows": 0,
-     "status": "unavailable",
-     "error": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_11.csv: HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /nas/t21/rotc/t21sc03_115_11.csv (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))"
+     "rows": 5,
+     "status": "ok"
     }
    ]
   }
  },
  "withPE": 1535,
- "withPS": 2318,
- "withRevenue": 2367,
+ "withPS": 2319,
+ "withRevenue": 2368,
  "withFinancials": 1971
 }
