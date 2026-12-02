@@ -1,6 +1,6 @@
 {
  "asOf": "2026-12-01",
- "updatedAt": "2026-12-02T12:19:15",
+ "updatedAt": "2026-12-02T13:42:01",
  "counts": {
   "listed": 1088,
   "otc": 892,
@@ -14,12 +14,12 @@
   "listed_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
-    "2026-10": 1088,
-    "2026-11": 3
+    "2026-10": 1087,
+    "2026-11": 4
    },
-   "currentMonthCount": 3,
-   "olderMonthCount": 1088,
-   "checkedAt": "2026-12-02T12:18:18+08:00",
+   "currentMonthCount": 4,
+   "olderMonthCount": 1087,
+   "checkedAt": "2026-12-02T13:41:10+08:00",
    "sources": [
     {
      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -28,15 +28,13 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_10.csv",
-     "rows": 0,
-     "status": "unavailable",
-     "error": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_10.csv: HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /nas/t21/sii/t21sc03_115_10.csv (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))"
+     "rows": 1090,
+     "status": "ok"
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_11.csv",
-     "rows": 0,
-     "status": "unavailable",
-     "error": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_11.csv: HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /nas/t21/sii/t21sc03_115_11.csv (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))"
+     "rows": 4,
+     "status": "ok"
     }
    ]
   },
@@ -55,7 +53,7 @@
    },
    "currentMonthCount": 9,
    "olderMonthCount": 893,
-   "checkedAt": "2026-12-02T12:18:57+08:00",
+   "checkedAt": "2026-12-02T13:41:47+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
@@ -88,7 +86,7 @@
    },
    "currentMonthCount": 5,
    "olderMonthCount": 386,
-   "checkedAt": "2026-12-02T12:19:15+08:00",
+   "checkedAt": "2026-12-02T13:42:01+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/t187ap05_R",
