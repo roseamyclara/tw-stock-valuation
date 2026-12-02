@@ -171,6 +171,10 @@
       if (a.dataset.page === page) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
+    if (page === "stocks") {
+      syncOverflowHint();
+      requestAnimationFrame(syncOverflowHint);
+    }
     if (page === "records") loadRecords();
     if (page === "movers") renderMovers();
     window.scrollTo(0, 0);
@@ -567,8 +571,8 @@
   }
 
   // 固定高度的表格捲動區；表頭與左右捲動共用同一個容器。
-  const shell = document.querySelector(".table-shell");
-  const scroller = document.querySelector(".table-scroll");
+  const shell = document.querySelector("#stocks .table-shell");
+  const scroller = document.querySelector("#stocks .table-scroll");
   function syncOverflowHint() {
     if (!shell || !scroller || !$("tableScrollHint")) return;
     const max = scroller.scrollWidth - scroller.clientWidth;
@@ -584,6 +588,12 @@
     scroller.addEventListener("scroll", syncOverflowHint, { passive: true });
     window.addEventListener("resize", syncOverflowHint);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncOverflowHint);
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(syncOverflowHint);
+      ro.observe(scroller);
+      const tbl = $("tbl");
+      if (tbl) ro.observe(tbl);
+    }
     for (const [id, direction] of [["tablePrev", -1], ["tableNext", 1]]) {
       $(id)?.addEventListener("click", () => scroller.scrollBy({
         left: direction * Math.max(200, scroller.clientWidth - 248),
@@ -591,16 +601,34 @@
       }));
     }
   }
+  const recordShell = document.querySelector("#recordsSection .table-shell");
+  const recordScroller = document.querySelector("#recordsSection .table-scroll");
+  function syncRecordOverflowHint() {
+    if (!recordShell || !recordScroller) return;
+    const max = recordScroller.scrollWidth - recordScroller.clientWidth;
+    recordShell.classList.toggle("has-more", max > 1 && max - recordScroller.scrollLeft > 2);
+  }
+  if (recordScroller) {
+    recordScroller.addEventListener("scroll", syncRecordOverflowHint, { passive: true });
+    window.addEventListener("resize", syncRecordOverflowHint);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncRecordOverflowHint);
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(syncRecordOverflowHint);
+      ro.observe(recordScroller);
+      const recTbl = recordScroller.querySelector("table");
+      if (recTbl) ro.observe(recTbl);
+    }
+  }
   bindColumnDrop($("columnPool"), true);
   bindColumnDrop(scroller);
   // 只有確實放到網頁中、表格外時移除；取消拖曳不影響欄位。
   document.addEventListener("dragover", e => {
-    if (!draggedColumn || e.target.closest(".table-scroll")) return;
+    if (!draggedColumn || e.target.closest("#stocks .table-scroll")) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = "move";
   });
   document.addEventListener("drop", e => {
-    if (!draggedColumn || e.target.closest(".table-scroll")) return;
+    if (!draggedColumn || e.target.closest("#stocks .table-scroll")) return;
     e.preventDefault();
     const key = draggedColumn;
     draggedColumn = null;
@@ -1021,6 +1049,8 @@
     }));
     $("recordBody").querySelectorAll("tr[data-c]").forEach((tr) =>
       tr.addEventListener("click", (e) => { if (!e.target.closest("a")) openStock(tr.dataset.c); }));
+    syncRecordOverflowHint();
+    requestAnimationFrame(syncRecordOverflowHint);
   }
 
   function draw() { renderMovers(); }
