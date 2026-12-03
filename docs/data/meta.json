@@ -1,6 +1,6 @@
 {
- "asOf": "2026-12-02",
- "updatedAt": "2026-12-03T16:56:45",
+ "asOf": "2026-12-03",
+ "updatedAt": "2026-12-03T19:27:06",
  "counts": {
   "listed": 1088,
   "otc": 892,
@@ -8,18 +8,18 @@
  },
  "total": 2376,
  "sources": {
-  "listed_daily": 1088,
+  "listed_daily": 1087,
   "listed_profile": 1098,
   "listed_revenue": 1091,
   "listed_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
-    "2026-10": 1047,
-    "2026-11": 44
+    "2026-10": 1040,
+    "2026-11": 51
    },
-   "currentMonthCount": 44,
-   "olderMonthCount": 1047,
-   "checkedAt": "2026-12-03T16:55:32+08:00",
+   "currentMonthCount": 51,
+   "olderMonthCount": 1040,
+   "checkedAt": "2026-12-03T19:25:42+08:00",
    "sources": [
     {
      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -33,7 +33,7 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_11.csv",
-     "rows": 44,
+     "rows": 51,
      "status": "ok"
     }
    ]
@@ -42,18 +42,18 @@
   "otc_quotes": 13766,
   "otc_profile": 900,
   "otc_pe": 897,
-  "otc_revenue": 902,
+  "otc_revenue": 900,
   "otc_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
     "2026-08": 1,
     "2026-09": 1,
-    "2026-10": 859,
-    "2026-11": 41
+    "2026-10": 852,
+    "2026-11": 46
    },
-   "currentMonthCount": 41,
-   "olderMonthCount": 861,
-   "checkedAt": "2026-12-03T16:56:27+08:00",
+   "currentMonthCount": 46,
+   "olderMonthCount": 854,
+   "checkedAt": "2026-12-03T19:26:55+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
@@ -62,12 +62,13 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_10.csv",
-     "rows": 900,
-     "status": "ok"
+     "rows": 0,
+     "status": "unavailable",
+     "error": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_10.csv: HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /nas/t21/otc/t21sc03_115_10.csv (Caused by NewConnectionError(\"HTTPSConnection(host='mopsov.twse.com.tw', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))"
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_11.csv",
-     "rows": 41,
+     "rows": 46,
      "status": "ok"
     }
    ]
@@ -81,12 +82,12 @@
    "months": {
     "2026-08": 5,
     "2026-09": 9,
-    "2026-10": 362,
-    "2026-11": 15
+    "2026-10": 361,
+    "2026-11": 16
    },
-   "currentMonthCount": 15,
-   "olderMonthCount": 376,
-   "checkedAt": "2026-12-03T16:56:44+08:00",
+   "currentMonthCount": 16,
+   "olderMonthCount": 375,
+   "checkedAt": "2026-12-03T19:27:05+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/t187ap05_R",
@@ -100,14 +101,14 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_11.csv",
-     "rows": 15,
+     "rows": 16,
      "status": "ok"
     }
    ]
   }
  },
  "withPE": 1535,
- "withPS": 2319,
+ "withPS": 2318,
  "withRevenue": 2368,
  "withFinancials": 1971
 }
