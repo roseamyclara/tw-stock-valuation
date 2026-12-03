@@ -663,7 +663,6 @@
       return;
     }
     const isAnd = state.searchMode === "and";
-    const scores = terms.length ? new Map() : null;
     let v = state.rows.filter((r) => {
       if (state.filterMarket && r.m !== state.filterMarket) return false;
       if (state.industry && r.i !== state.industry) return false;
@@ -673,13 +672,12 @@
         const code = (r.c || "").toLowerCase();
         const name = (r.n || "").toLowerCase();
         const tags = tagsOf(r.c).map((t) => t.toLowerCase());
-        const hitName = (q) => code.includes(q) || name.includes(q);
-        const hitTag = (q) => tags.some((t) => t.includes(q));
-        const hitBasic = (q) => hitName(q) || hitTag(q);
+        const hitBasic = (q) => code.includes(q) || name.includes(q) || tags.some((t) => t.includes(q));
         const basicMatched = isAnd ? terms.every(hitBasic) : terms.some(hitBasic);
-        const cap = skipCapForNumericCode ? "" : ((capIndex && capIndex[r.c]) || "");
         if (!basicMatched) {
           // 基礎欄位（代號、名稱、業務標籤）不足以命中時，再比對法說會重點
+          if (skipCapForNumericCode) return false;
+          const cap = capIndex && capIndex[r.c];
           if (!cap) return false;
           const fullMatched = isAnd
             ? terms.every((q) => hitBasic(q) || cap.includes(q))
@@ -687,26 +685,12 @@
           if (!fullMatched) return false;
           capHits.add(r.c);
         }
-        // 相關度分數：每個關鍵字取最高命中層級（代號／名稱 > 業務標籤 > 僅法說會重點）
-        let nameHits = 0, tagHits = 0, capOnlyHits = 0;
-        for (const q of terms) {
-          if (hitName(q)) nameHits++;
-          else if (hitTag(q)) tagHits++;
-          else if (cap && cap.includes(q)) capOnlyHits++;
-        }
-        scores.set(r.c, [nameHits, tagHits, capOnlyHits]);
       }
       return true;
     });
-    // 搜尋欄非空時先依相關度排序，同分再依目前欄位排序（預設市值由大到小）
+    // 依序比對每個排序條件，先分出勝負的那個決定順序
     const sorts = activeSorts();
     v.sort((a, b) => {
-      if (scores) {
-        const sa = scores.get(a.c), sb = scores.get(b.c);
-        if (sa[0] !== sb[0]) return sb[0] - sa[0];
-        if (sa[1] !== sb[1]) return sb[1] - sa[1];
-        if (sa[2] !== sb[2]) return sb[2] - sa[2];
-      }
       for (const s of sorts) {
         const x = valueOf(a, s.k), y = valueOf(b, s.k);
         if (x == null && y == null) continue;
