@@ -770,6 +770,7 @@ svg.chart circle.pt { stroke: var(--color-paper); stroke-width: 2; }
 .search input:hover { background: var(--color-paper-2); }
 .search input:focus-visible { outline-color: var(--color-focus); border-color: var(--color-ink-2); }
 .search input::-webkit-search-cancel-button { cursor: pointer; }
+.search-mode button { padding: 0 var(--space-sm); }
 
 .select {
   position: relative;
@@ -2268,6 +2269,7 @@ footer a:hover {
   .sort-mobile,
   .return-mobile { display: inline-flex; }
   .filters > .seg { width: 100%; }
+  .filters > .seg.search-mode { width: auto; max-width: 100%; justify-self: start; }
 
   /* 16px on mobile inputs prevents iOS zoom; 44px touch targets */
   .search input,
@@ -2362,7 +2364,8 @@ footer a:hover {
   .seg-scroll > .seg,
   .seg-scroll > .select { width: 100%; }
   .seg-scroll > .select select { width: 100%; max-width: none; }
-  .seg button { padding: 0 var(--space-xs); }
+  .seg button,
+  .search-mode button { padding: 0 var(--space-xs); }
 
   .grow {
     grid-template-columns: minmax(0, 7.2em) minmax(0, 1fr) auto;

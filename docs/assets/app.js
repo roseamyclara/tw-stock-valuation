@@ -37,7 +37,7 @@
     performance: { stocks: {} }, returnPeriod: "d1", revenueNotes: {}, profitGrowth: {stocks:{}}, fxGains: {stocks:{}}, operating: {stocks:{}}, insider: {stocks:{}}, selectedColumns: ["p", "cap", "priceReturn", "pe", "ps", "rev_yoy", "rev_cum", "contract_yoy", "customer_receipts_yoy", "net_yoy", "rev_note"],
     // sorts: [{k, dir}]，最多 3 個，陣列順序就是優先序（索引 0 最優先）
     // 空陣列代表沒設任何條件，套用 DEFAULT_SORTS
-    sorts: [], filterMarket: "", industry: "", tag: "", q: "",
+    sorts: [], filterMarket: "", industry: "", tag: "", q: "", searchMode: "or",
     shown: 200, period: "d1", moverMarket: "listed", moverDir: "up", records: null, recordKind: "price_high", recordMarket: "", recordShown: 50, recordSort: null, recordReturn: "d1", recordExtra: ["p", "cap", "ret", "pe", "ps", "rev_yoy", "rev_cum", "contract_yoy", "customer_receipts_yoy", "net_yoy", "rev_note"],
   };
 
@@ -638,24 +638,35 @@
 
 
   function applyFilters() {
-    const terms = state.q.toLowerCase().split(/\s+/u).filter(Boolean);
+    const terms = state.q.toLowerCase().split(/[\s\u3000]+/u).filter(Boolean);
     capHits = new Set();
     // 純數字搜尋且已命中某支股票代號時，不再用法說會全文把其他股票加進來
     // （避免來源網址裡的數字片段誤中，例如 6875 命中迅得 6438 的 1458 新聞網址）
-    const qTrim = state.q.trim();
+    const qTrim = state.q.replace(/^[\s\u3000]+|[\s\u3000]+$/gu, "");
     const skipCapForNumericCode = /^[0-9]+$/.test(qTrim) && state.rows.some((r) => r.c.includes(qTrim));
+    const isAnd = state.searchMode === "and";
     let v = state.rows.filter((r) => {
       if (state.filterMarket && r.m !== state.filterMarket) return false;
       if (state.industry && r.i !== state.industry) return false;
       if (state.tag && !tagsOf(r.c).includes(state.tag)) return false;
-      // 空白分隔的條件採 OR；市場、產業與標籤篩選仍同時適用。
-      if (terms.length && !terms.some(q => r.c.includes(q) || (r.n || "").toLowerCase().includes(q)
-                 || tagsOf(r.c).some((t) => t.toLowerCase().includes(q)))) {
-        // 代號、名稱、業務標籤都沒命中時，再比對法說會重點
-        if (skipCapForNumericCode) return false;
-        const cap = capIndex && capIndex[r.c];
-        if (!cap || !terms.some((q) => cap.includes(q))) return false;
-        capHits.add(r.c);
+      // 空白分隔的條件依 searchMode 採 OR（任一符合）或 AND（全部符合）；市場、產業與標籤篩選仍同時適用。
+      if (terms.length) {
+        const code = (r.c || "").toLowerCase();
+        const name = (r.n || "").toLowerCase();
+        const tags = tagsOf(r.c).map((t) => t.toLowerCase());
+        const hitBasic = (q) => code.includes(q) || name.includes(q) || tags.some((t) => t.includes(q));
+        const basicMatched = isAnd ? terms.every(hitBasic) : terms.some(hitBasic);
+        if (!basicMatched) {
+          // 基礎欄位（代號、名稱、業務標籤）不足以命中時，再比對法說會重點
+          if (skipCapForNumericCode) return false;
+          const cap = capIndex && capIndex[r.c];
+          if (!cap) return false;
+          const fullMatched = isAnd
+            ? terms.every((q) => hitBasic(q) || cap.includes(q))
+            : terms.some((q) => cap.includes(q));
+          if (!fullMatched) return false;
+          capHits.add(r.c);
+        }
       }
       return true;
     });
@@ -1055,6 +1066,20 @@
 
   function draw() { renderMovers(); }
 
+  // 還原上次的搜尋條件模式（預設 OR；不合法的值退回 OR）
+  try {
+    const savedMode = localStorage.getItem("searchMode");
+    if (savedMode === "and" || savedMode === "or") state.searchMode = savedMode;
+  } catch (_) {}
+  const searchModeSegEl = $("searchModeSeg");
+  if (searchModeSegEl) {
+    searchModeSegEl.querySelectorAll("button").forEach((b) => {
+      b.setAttribute("aria-pressed", b.dataset.mode === state.searchMode ? "true" : "false");
+    });
+    const idx = [...searchModeSegEl.querySelectorAll("button")].findIndex((b) => b.getAttribute("aria-pressed") === "true");
+    searchModeSegEl.style.setProperty("--i", Math.max(0, idx));
+  }
+
   // ---------------------------------------------------------------- 啟動
   (async function init() {
     const [meta, market, rows, tags, movers, history, tdcc, performance, revenueNotes, profitGrowth, operating, insider, fxGains] = await Promise.all([
@@ -1133,6 +1158,12 @@
       state.industry = e.target.value; state.tag = ""; state.shown = 200; applyFilters();
     });
     $("more").addEventListener("click", () => { state.shown += 300; renderBody(); });
+    bindSeg("searchModeSeg", "mode", "searchMode", () => {
+      try { localStorage.setItem("searchMode", state.searchMode); } catch (_) {}
+      state.shown = 200;
+      if (state.q.trim()) ensureCapIndex();
+      applyFilters();
+    });
     bindSeg("marketSeg", "market", "filterMarket", () => { state.shown = 200; applyFilters(); });
     bindSeg("periodSeg", "period", "period", renderMovers);
     bindSeg("moverMarketSeg", "mm", "moverMarket", renderMovers);

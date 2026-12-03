@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261203-fit">
+<link rel="stylesheet" href="assets/style.css?v=20261203-andor">
 <script>
 /* 先套用使用者存過的深淺色，避免載入時閃一下；完整邏輯在 app.js */
 (function () {
@@ -132,7 +132,11 @@
       <div class="filters">
         <div class="search">
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8"/><path d="m13.5 13.5 3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <input type="search" id="q" placeholder="代號、名稱、標籤或法說會" enterkeyhint="search" autocomplete="off" aria-label="搜尋代號、名稱、業務標籤或法說會重點，多個條件以空格分隔">
+          <input type="search" id="q" placeholder="代號、名稱、標籤或法說會" enterkeyhint="search" autocomplete="off" aria-label="搜尋代號、名稱、業務標籤或法說會重點，多個條件以空格分隔，可切換任一符合或全部符合">
+        </div>
+        <div class="seg search-mode" id="searchModeSeg" role="group" aria-label="多關鍵字搜尋條件" style="--n:2">
+          <button type="button" data-mode="or" aria-pressed="true" aria-label="任一符合（OR）：符合任一個關鍵字即顯示" title="任一符合（OR）：符合任一個關鍵字即顯示">任一符合 (OR)</button>
+          <button type="button" data-mode="and" aria-pressed="false" aria-label="全部符合（AND）：須同時符合所有關鍵字" title="全部符合（AND）：須同時符合所有關鍵字">全部符合 (AND)</button>
         </div>
         <div class="seg" id="marketSeg" role="group" aria-label="選擇市場" style="--n:4">
           <button type="button" data-market="" aria-pressed="true">全部</button>
@@ -209,7 +213,7 @@
 <div class="counterapi" ns="roseamyclara.github.io" action="visitor" key="tw-stock-valuation" unique="true" invisible="true" aria-hidden="true"></div>
 
 <script src="assets/stock-panel.js?v=20261202-hallmark"></script>
-<script src="assets/app.js?v=20261202-lastcol"></script>
+<script src="assets/app.js?v=20261203-andor"></script>
 <script src="assets/op-ui.js?v=20261202-hallmark"></script>
 <script src="assets/insider.js?v=20261202-hallmark"></script>
 <script src="assets/op-layout-fix.js?v=20261202-hallmark"></script>
