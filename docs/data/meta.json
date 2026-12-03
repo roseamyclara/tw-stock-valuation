@@ -1,6 +1,6 @@
 {
  "asOf": "2026-12-02",
- "updatedAt": "2026-12-03T14:42:11",
+ "updatedAt": "2026-12-03T15:12:35",
  "counts": {
   "listed": 1088,
   "otc": 892,
@@ -19,7 +19,7 @@
    },
    "currentMonthCount": 28,
    "olderMonthCount": 1063,
-   "checkedAt": "2026-12-03T14:40:52+08:00",
+   "checkedAt": "2026-12-03T15:10:57+08:00",
    "sources": [
     {
      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -42,18 +42,18 @@
   "otc_quotes": 13711,
   "otc_profile": 900,
   "otc_pe": 897,
-  "otc_revenue": 902,
+  "otc_revenue": 900,
   "otc_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
     "2026-08": 1,
     "2026-09": 1,
-    "2026-10": 871,
+    "2026-10": 869,
     "2026-11": 29
    },
    "currentMonthCount": 29,
-   "olderMonthCount": 873,
-   "checkedAt": "2026-12-03T14:41:28+08:00",
+   "olderMonthCount": 871,
+   "checkedAt": "2026-12-03T15:12:24+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
@@ -62,8 +62,9 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_10.csv",
-     "rows": 900,
-     "status": "ok"
+     "rows": 0,
+     "status": "unavailable",
+     "error": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_10.csv: HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /nas/t21/otc/t21sc03_115_10.csv (Caused by NewConnectionError(\"HTTPSConnection(host='mopsov.twse.com.tw', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))"
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_11.csv",
@@ -86,7 +87,7 @@
    },
    "currentMonthCount": 13,
    "olderMonthCount": 378,
-   "checkedAt": "2026-12-03T14:42:11+08:00",
+   "checkedAt": "2026-12-03T15:12:35+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/t187ap05_R",
