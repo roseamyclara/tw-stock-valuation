@@ -193,6 +193,15 @@
   onScroll();
   toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
+  // 頂欄在窄螢幕換行時高度會改變，動態量測更新 --topbar-h，避免篩選列滑到頂欄底下
+  if (topbar) {
+    const measureTopbar = () =>
+      document.documentElement.style.setProperty("--topbar-h", topbar.offsetHeight + "px");
+    measureTopbar();
+    if (window.ResizeObserver) new ResizeObserver(measureTopbar).observe(topbar);
+    else window.addEventListener("resize", measureTopbar);
+  }
+
   // 釘住的篩選列高度會隨換行改變，量出來給表頭的 sticky top 用
   const stockBar = document.querySelector(".stock-bar");
   if (stockBar) {
@@ -1113,10 +1122,12 @@
     returnMobile.addEventListener("change", (e) => changeReturnPeriod(e.target.value));
     if (tdcc && tdcc.d) state.tdcc = tdcc;
 
-    // 更新時間在窄螢幕以 CSS 隱藏，只留資料日期，避免頂欄被截斷
-    $("asof").innerHTML = meta && meta.asOf
-      ? `${meta.asOf}<span class="asof-more">快照更新於 ${esc((meta.updatedAt || "").replace("T", " ").slice(0, 16))}</span>`
-      : "尚無資料 — 請先在 GitHub Actions 執行一次「每日更新」";
+    const asof = $("asof");
+    if (asof) {
+      asof.innerHTML = meta && meta.asOf
+        ? `${meta.asOf}<span class="asof-more">快照更新於 ${esc((meta.updatedAt || "").replace("T", " ").slice(0, 16))}</span>`
+        : "尚無資料 — 請先在 GitHub Actions 執行一次「每日更新」";
+    }
 
     if (meta) {
       $("coverage").textContent =

@@ -110,6 +110,14 @@
   onScroll();
   toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
+  if (topbar) {
+    const measureTopbar = () =>
+      document.documentElement.style.setProperty("--topbar-h", topbar.offsetHeight + "px");
+    measureTopbar();
+    if (window.ResizeObserver) new ResizeObserver(measureTopbar).observe(topbar);
+    else window.addEventListener("resize", measureTopbar);
+  }
+
   const stockBar = document.querySelector(".stock-bar");
   if (stockBar) {
     const measure = () =>
@@ -462,9 +470,12 @@
     state.meta = meta; state.market = market;
     state.rows = rows || []; state.tags = tags || {};
 
-    $("asof").innerHTML = meta && meta.asOf
-      ? `${meta.asOf}<span class="asof-more">更新於 ${esc((meta.updatedAt || "").replace("T", " ").slice(0, 16))}</span>`
-      : "尚無資料 — 請先在 GitHub Actions 執行一次「美股每日更新」";
+    const asof = $("asof");
+    if (asof) {
+      asof.innerHTML = meta && meta.asOf
+        ? `${meta.asOf}<span class="asof-more">更新於 ${esc((meta.updatedAt || "").replace("T", " ").slice(0, 16))}</span>`
+        : "尚無資料 — 請先在 GitHub Actions 執行一次「美股每日更新」";
+    }
 
     if (meta) {
       $("coverage").textContent =

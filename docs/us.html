@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261203-andor">
+<link rel="stylesheet" href="assets/style.css?v=20261203-nav">
 <script>
 /* 先套用使用者存過的深淺色，避免載入時閃一下；完整邏輯在 us.js */
 (function () {
@@ -38,19 +38,17 @@
       <span class="brand-txt">台股觀測站</span>
       <span class="brand-sub">美股</span>
     </a>
-    <span class="asof" id="asof">載入中…</span>
+    <!-- 台股／美股／三率篩選切換。手機顯示短標籤；完整名稱以 .t-full 提供給輔助科技 -->
+    <nav class="page-tabs" aria-label="選擇市場與頁面" style="--tabs:3">
+      <a href="./"><span class="t-full">台股估值</span><span class="t-short" aria-hidden="true">台股</span></a>
+      <a href="us.html" aria-current="page"><span class="t-full">美股估值</span><span class="t-short" aria-hidden="true">美股</span></a>
+      <a href="screener.html"><span class="t-full">三率篩選</span><span class="t-short" aria-hidden="true">三率篩選</span></a>
+    </nav>
     <button class="icon-btn" id="themeToggle" type="button" aria-label="切換深淺色"></button>
   </div>
 </header>
 
 <div class="wrap" id="top">
-
-  <!-- 台股／美股／三率篩選切換。手機顯示短標籤；完整名稱以 .t-full 提供給輔助科技 -->
-  <nav class="page-tabs" aria-label="選擇市場與頁面" style="--tabs:3">
-    <a href="./"><span class="t-full">台股估值</span><span class="t-short" aria-hidden="true">台股</span></a>
-    <a href="us.html" aria-current="page"><span class="t-full">美股估值</span><span class="t-short" aria-hidden="true">美股</span></a>
-    <a href="screener.html"><span class="t-full">三率篩選</span><span class="t-short" aria-hidden="true">三率篩選</span></a>
-  </nav>
 
   <section class="hero">
     <h1>美股<br>現在貴不貴</h1>
@@ -136,6 +134,7 @@
       <a href="https://github.com/roseamyclara/tw-stock-valuation" rel="noopener">原始碼</a>
     </p>
     <p id="coverage"></p>
+    <p class="asof" id="asof">載入中…</p>
   </footer>
 </div>
 
@@ -148,6 +147,6 @@
 <div class="counterapi" ns="roseamyclara.github.io" action="view" key="tw-stock-valuation" invisible="true" aria-hidden="true"></div>
 <div class="counterapi" ns="roseamyclara.github.io" action="visitor" key="tw-stock-valuation" unique="true" invisible="true" aria-hidden="true"></div>
 
-<script src="assets/us.js?v=20261202-hallmark"></script>
+<script src="assets/us.js?v=20261203-nav"></script>
 </body>
 </html>
