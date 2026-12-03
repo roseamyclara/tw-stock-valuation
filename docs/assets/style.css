@@ -248,7 +248,7 @@
 }
 .section-head h2,
 .stock-bar-head h2 {
-  font-size: var(--text-xl);
+  font-size: var(--text-section);
   line-height: 1.25;
   color: var(--color-ink);
 }
@@ -1065,7 +1065,11 @@ svg.chart circle.pt { stroke: var(--color-paper); stroke-width: 2; }
   background: var(--color-paper);
   color: var(--color-ink);
 }
-#stocks .table-scroll { scroll-padding-left: 248px; }
+#stocks .table-scroll {
+  --tbl-col1-w: 56px;
+  --tbl-col2-w: 112px;
+  scroll-padding-left: calc(var(--tbl-col1-w) + var(--tbl-col2-w) + 4px);
+}
 
 table {
   border-collapse: separate;
@@ -1160,24 +1164,39 @@ td.ind {
   margin-left: var(--space-2xs);
 }
 
-/* Sticky code & name columns on horizontal scroll */
-#tbl { min-width: 960px; }
-#tbl th { vertical-align: bottom; }
+/* Sticky code & name columns on horizontal scroll; compact desktop proportions */
+#tbl {
+  --tbl-col1-w: 56px;
+  --tbl-col2-w: 112px;
+  min-width: 0;
+  font-size: var(--text-xs);
+  line-height: 1.38;
+}
+#tbl thead th {
+  padding: 8px 6px;
+  white-space: normal;
+  line-height: 1.3;
+  vertical-align: bottom;
+  overflow-wrap: break-word;
+}
+#tbl tbody td {
+  padding: 7px 6px;
+}
 #tbl th:first-child,
 #tbl td:first-child {
-  width: 72px;
-  min-width: 72px;
-  max-width: 72px;
+  width: var(--tbl-col1-w);
+  min-width: var(--tbl-col1-w);
+  max-width: var(--tbl-col1-w);
   position: sticky;
   left: 0;
 }
 #tbl th:nth-child(2),
 #tbl td:nth-child(2) {
-  width: 172px;
-  min-width: 172px;
-  max-width: 172px;
+  width: var(--tbl-col2-w);
+  min-width: var(--tbl-col2-w);
+  max-width: var(--tbl-col2-w);
   position: sticky;
-  left: 72px;
+  left: var(--tbl-col1-w);
   white-space: normal;
   overflow-wrap: break-word;
   border-right: var(--rule-hair) solid var(--color-rule-2);
@@ -1194,10 +1213,34 @@ td.ind {
 }
 #tbl tr:hover td:first-child,
 #tbl tr:hover td:nth-child(2) { background: var(--color-paper-2); }
-#tbl td.ind { min-width: 170px; width: 224px; }
+#tbl td.name-cell .mkt,
+#tbl td.name-cell .cap-hit {
+  margin-left: 3px;
+  padding: 0 3px;
+}
+#tbl td.ind {
+  min-width: 110px;
+  width: auto;
+  max-width: 168px;
+}
+#tbl td.ind .tag {
+  padding: 1px 5px;
+  margin: 1px 3px 1px 0;
+  line-height: 1.35;
+}
+#tbl .return-sort,
+#tbl .insider-sort {
+  min-height: 22px;
+}
 #tbl .return-period,
 #tbl .insider-period,
-#tbl .insider-holding-period { margin-left: auto; }
+#tbl .insider-holding-period {
+  margin-left: auto;
+  margin-top: 2px;
+  padding: 2px 4px;
+  min-height: 26px;
+  max-width: 74px;
+}
 #tbl th[draggable="true"] { cursor: grab; user-select: none; }
 #tbl th[draggable="true"]:active { cursor: grabbing; }
 #tbl th[draggable="true"]:hover { color: var(--color-accent); }
@@ -1280,21 +1323,30 @@ td.ind {
 
 /* Notes & sub-labels (minimum 12px for Gate 75) */
 .revenue-note-cell {
-  min-width: 260px;
-  max-width: 400px;
+  min-width: 220px;
+  max-width: 360px;
   white-space: normal;
   text-align: left;
 }
+#tbl .revenue-note-cell {
+  min-width: 10em;
+  max-width: 300px;
+  width: auto;
+}
 .revenue-note {
-  min-width: 220px;
+  min-width: 0;
   max-width: 400px;
   white-space: normal;
   overflow-wrap: break-word;
-  line-height: 1.55;
+  line-height: 1.5;
   text-align: left;
   font-size: var(--text-xs);
   font-weight: 400;
   color: var(--color-ink-2);
+}
+#tbl .revenue-note {
+  max-width: none;
+  line-height: 1.45;
 }
 .revenue-note small {
   display: block;
@@ -1314,6 +1366,30 @@ th[data-k="rev_note"] { cursor: grab; text-align: left; }
   font-weight: 400;
   color: var(--color-muted);
   white-space: nowrap;
+}
+
+@media (min-width: 861px) and (max-width: 1180px) {
+  #stocks .table-scroll,
+  #tbl {
+    --tbl-col1-w: 50px;
+    --tbl-col2-w: 98px;
+  }
+  #tbl thead th {
+    padding: 7px 4px;
+  }
+  #tbl tbody td {
+    padding: 6px 4px;
+  }
+  #tbl td.ind {
+    min-width: 90px;
+    max-width: 126px;
+  }
+  #tbl .revenue-note-cell {
+    min-width: 8.5em;
+  }
+  #tbl .profit-period {
+    white-space: normal;
+  }
 }
 
 /* Insider flow: Taiwan convention */
