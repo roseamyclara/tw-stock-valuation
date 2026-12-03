@@ -44,14 +44,17 @@
   const tagsOf = (code) => state.tags[code] || [];
 
   // 搜尋也比對個股面板「法說會重點」的文字：索引檔 data/research/captain_search.json（{代號: 文字}，
-  // 由 scripts/import_research.py 產生），第一次輸入搜尋字時才載入；載入前只比對代號、名稱、業務標籤。
-  // capHits：本次搜尋只靠法說會重點命中的代號，名稱旁加註「法說會」。
+  // 由 scripts/import_research.py 產生），第一次輸入搜尋字時才載入；載入完成後再套用篩選。
+  // capHits：本次搜尋靠法說會重點才命中的代號，名稱旁加註「法說會」。
   let capIndex = null, capIndexP = null, capHits = new Set();
   function ensureCapIndex() {
     return capIndexP || (capIndexP = getJSON("data/research/captain_search.json", {}).then((v) => {
       capIndex = {};
-      for (const [c, t] of Object.entries(v || {})) capIndex[c] = String(t).toLowerCase();
+      if (v && typeof v === "object") {
+        for (const [c, t] of Object.entries(v)) capIndex[c] = String(t).toLowerCase();
+      }
       if (state.q.trim()) applyFilters();
+      return capIndex;
     }));
   }
   const capHitMark = (c) => (capHits.has(c) ? ` <span class="cap-hit" title="搜尋字出現在法說會重點">法說會</span>` : "");
@@ -647,13 +650,20 @@
 
 
   function applyFilters() {
-    const terms = state.q.toLowerCase().split(/[\s\u3000]+/u).filter(Boolean);
+    const terms = [...new Set(state.q.toLowerCase().split(/[\s\u3000]+/u).filter(Boolean))];
     capHits = new Set();
     // 純數字搜尋且已命中某支股票代號時，不再用法說會全文把其他股票加進來
     // （避免來源網址裡的數字片段誤中，例如 6875 命中迅得 6438 的 1458 新聞網址）
     const qTrim = state.q.replace(/^[\s\u3000]+|[\s\u3000]+$/gu, "");
     const skipCapForNumericCode = /^[0-9]+$/.test(qTrim) && state.rows.some((r) => r.c.includes(qTrim));
+    // 非純代號搜尋且法說會索引尚未載入時，先等索引載入完成再由 ensureCapIndex 重跑篩選，避免 AND 短暫顯示 0 檔
+    if (terms.length && !skipCapForNumericCode && capIndex === null) {
+      $("count").textContent = "載入法說會索引中…";
+      ensureCapIndex();
+      return;
+    }
     const isAnd = state.searchMode === "and";
+    const scores = terms.length ? new Map() : null;
     let v = state.rows.filter((r) => {
       if (state.filterMarket && r.m !== state.filterMarket) return false;
       if (state.industry && r.i !== state.industry) return false;
@@ -663,12 +673,13 @@
         const code = (r.c || "").toLowerCase();
         const name = (r.n || "").toLowerCase();
         const tags = tagsOf(r.c).map((t) => t.toLowerCase());
-        const hitBasic = (q) => code.includes(q) || name.includes(q) || tags.some((t) => t.includes(q));
+        const hitName = (q) => code.includes(q) || name.includes(q);
+        const hitTag = (q) => tags.some((t) => t.includes(q));
+        const hitBasic = (q) => hitName(q) || hitTag(q);
         const basicMatched = isAnd ? terms.every(hitBasic) : terms.some(hitBasic);
+        const cap = skipCapForNumericCode ? "" : ((capIndex && capIndex[r.c]) || "");
         if (!basicMatched) {
           // 基礎欄位（代號、名稱、業務標籤）不足以命中時，再比對法說會重點
-          if (skipCapForNumericCode) return false;
-          const cap = capIndex && capIndex[r.c];
           if (!cap) return false;
           const fullMatched = isAnd
             ? terms.every((q) => hitBasic(q) || cap.includes(q))
@@ -676,12 +687,26 @@
           if (!fullMatched) return false;
           capHits.add(r.c);
         }
+        // 相關度分數：每個關鍵字取最高命中層級（代號／名稱 > 業務標籤 > 僅法說會重點）
+        let nameHits = 0, tagHits = 0, capOnlyHits = 0;
+        for (const q of terms) {
+          if (hitName(q)) nameHits++;
+          else if (hitTag(q)) tagHits++;
+          else if (cap && cap.includes(q)) capOnlyHits++;
+        }
+        scores.set(r.c, [nameHits, tagHits, capOnlyHits]);
       }
       return true;
     });
-    // 依序比對每個排序條件，先分出勝負的那個決定順序
+    // 搜尋欄非空時先依相關度排序，同分再依目前欄位排序（預設市值由大到小）
     const sorts = activeSorts();
     v.sort((a, b) => {
+      if (scores) {
+        const sa = scores.get(a.c), sb = scores.get(b.c);
+        if (sa[0] !== sb[0]) return sb[0] - sa[0];
+        if (sa[1] !== sb[1]) return sb[1] - sa[1];
+        if (sa[2] !== sb[2]) return sb[2] - sa[2];
+      }
       for (const s of sorts) {
         const x = valueOf(a, s.k), y = valueOf(b, s.k);
         if (x == null && y == null) continue;
@@ -1162,7 +1187,6 @@
 
     $("q").addEventListener("input", (e) => {
       state.q = e.target.value; state.shown = 200;
-      if (state.q.trim()) ensureCapIndex();
       applyFilters();
     });
     $("industry").addEventListener("change", (e) => {
@@ -1172,7 +1196,6 @@
     bindSeg("searchModeSeg", "mode", "searchMode", () => {
       try { localStorage.setItem("searchMode", state.searchMode); } catch (_) {}
       state.shown = 200;
-      if (state.q.trim()) ensureCapIndex();
       applyFilters();
     });
     bindSeg("marketSeg", "market", "filterMarket", () => { state.shown = 200; applyFilters(); });
