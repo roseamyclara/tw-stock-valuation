@@ -1,6 +1,6 @@
 {
- "asOf": "2026-12-03",
- "updatedAt": "2026-12-04T16:41:26",
+ "asOf": "2026-12-04",
+ "updatedAt": "2026-12-04T19:27:09",
  "counts": {
   "listed": 1088,
   "otc": 892,
@@ -14,12 +14,12 @@
   "listed_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
-    "2026-10": 997,
-    "2026-11": 94
+    "2026-10": 964,
+    "2026-11": 127
    },
-   "currentMonthCount": 94,
-   "olderMonthCount": 997,
-   "checkedAt": "2026-12-04T16:40:41+08:00",
+   "currentMonthCount": 127,
+   "olderMonthCount": 964,
+   "checkedAt": "2026-12-04T19:25:49+08:00",
    "sources": [
     {
      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -33,7 +33,7 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_11.csv",
-     "rows": 94,
+     "rows": 127,
      "status": "ok"
     }
    ]
@@ -48,12 +48,12 @@
    "months": {
     "2026-08": 1,
     "2026-09": 1,
-    "2026-10": 825,
-    "2026-11": 75
+    "2026-10": 804,
+    "2026-11": 96
    },
-   "currentMonthCount": 75,
-   "olderMonthCount": 827,
-   "checkedAt": "2026-12-04T16:41:16+08:00",
+   "currentMonthCount": 96,
+   "olderMonthCount": 806,
+   "checkedAt": "2026-12-04T19:26:28+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
@@ -67,26 +67,26 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_11.csv",
-     "rows": 75,
+     "rows": 96,
      "status": "ok"
     }
    ]
   },
   "otc_income": 903,
   "esb_quotes": 378,
-  "esb_profile": 379,
+  "esb_profile": 378,
   "esb_revenue": 391,
   "esb_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
     "2026-08": 5,
     "2026-09": 9,
-    "2026-10": 343,
-    "2026-11": 34
+    "2026-10": 329,
+    "2026-11": 48
    },
-   "currentMonthCount": 34,
-   "olderMonthCount": 357,
-   "checkedAt": "2026-12-04T16:41:26+08:00",
+   "currentMonthCount": 48,
+   "olderMonthCount": 343,
+   "checkedAt": "2026-12-04T19:27:09+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/t187ap05_R",
@@ -100,14 +100,14 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_11.csv",
-     "rows": 34,
+     "rows": 48,
      "status": "ok"
     }
    ]
   }
  },
  "withPE": 1535,
- "withPS": 2318,
+ "withPS": 2314,
  "withRevenue": 2368,
  "withFinancials": 1971
 }
