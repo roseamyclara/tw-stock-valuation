@@ -1,6 +1,6 @@
 {
  "asOf": "2026-12-04",
- "updatedAt": "2026-12-04T23:16:58",
+ "updatedAt": "2026-12-04T23:52:22",
  "counts": {
   "listed": 1088,
   "otc": 892,
@@ -19,7 +19,7 @@
    },
    "currentMonthCount": 127,
    "olderMonthCount": 964,
-   "checkedAt": "2026-12-04T23:15:41+08:00",
+   "checkedAt": "2026-12-04T23:51:11+08:00",
    "sources": [
     {
      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -53,7 +53,7 @@
    },
    "currentMonthCount": 97,
    "olderMonthCount": 805,
-   "checkedAt": "2026-12-04T23:16:19+08:00",
+   "checkedAt": "2026-12-04T23:52:10+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
@@ -86,7 +86,7 @@
    },
    "currentMonthCount": 48,
    "olderMonthCount": 343,
-   "checkedAt": "2026-12-04T23:16:58+08:00",
+   "checkedAt": "2026-12-04T23:52:22+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/t187ap05_R",
