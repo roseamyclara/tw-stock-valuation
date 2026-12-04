@@ -1,6 +1,6 @@
 {
  "asOf": "2026-12-04",
- "updatedAt": "2026-12-04T23:52:22",
+ "updatedAt": "2026-12-05T03:49:22",
  "counts": {
   "listed": 1088,
   "otc": 892,
@@ -19,7 +19,7 @@
    },
    "currentMonthCount": 127,
    "olderMonthCount": 964,
-   "checkedAt": "2026-12-04T23:51:11+08:00",
+   "checkedAt": "2026-12-05T03:47:37+08:00",
    "sources": [
     {
      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -42,18 +42,18 @@
   "otc_quotes": 13719,
   "otc_profile": 900,
   "otc_pe": 897,
-  "otc_revenue": 902,
+  "otc_revenue": 900,
   "otc_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
     "2026-08": 1,
     "2026-09": 1,
-    "2026-10": 803,
+    "2026-10": 801,
     "2026-11": 97
    },
    "currentMonthCount": 97,
-   "olderMonthCount": 805,
-   "checkedAt": "2026-12-04T23:52:10+08:00",
+   "olderMonthCount": 803,
+   "checkedAt": "2026-12-05T03:49:09+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
@@ -62,8 +62,9 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_10.csv",
-     "rows": 900,
-     "status": "ok"
+     "rows": 0,
+     "status": "unavailable",
+     "error": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_10.csv: HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /nas/t21/otc/t21sc03_115_10.csv (Caused by ConnectTimeoutError(<HTTPSConnection(host='mopsov.twse.com.tw', port=443) at 0x77941fd7e120>, 'Connection to mopsov.twse.com.tw timed out. (connect timeout=25)'))"
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_11.csv",
@@ -86,7 +87,7 @@
    },
    "currentMonthCount": 48,
    "olderMonthCount": 343,
-   "checkedAt": "2026-12-04T23:52:22+08:00",
+   "checkedAt": "2026-12-05T03:49:22+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/t187ap05_R",
