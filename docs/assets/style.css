@@ -1969,23 +1969,55 @@ footer a:hover {
 }
 #recordsSection .card-h { font-size: var(--text-lg); }
 #recordsSection .column-picker { margin: var(--space-sm) 0; }
-#recordsSection .table-scroll { width: fit-content; max-width: 100%; }
+#recordsSection .table-scroll {
+  --rec-col1-w: 56px;
+  --rec-col2-w: 112px;
+  scroll-padding-left: calc(var(--rec-col1-w) + var(--rec-col2-w) + 4px);
+}
 #recordsSection .card { overflow: visible; }
-.rec-table { width: auto; min-width: 0; }
-.rec-table th:first-child,
-.rec-table td:first-child {
+#recordsSection .rec-table {
+  --rec-col1-w: 56px;
+  --rec-col2-w: 112px;
+  width: 100%;
+  min-width: 0;
+  font-size: var(--text-xs);
+  line-height: 1.38;
+}
+#recordsSection .rec-table thead th {
+  padding: 8px 6px;
+  white-space: normal;
+  line-height: 1.3;
+  vertical-align: bottom;
+  overflow-wrap: break-word;
+}
+#recordsSection .rec-table tbody td {
+  padding: 7px 6px;
+}
+#recordsSection .rec-table th:first-child,
+#recordsSection .rec-table td:first-child {
   position: sticky;
   left: 0;
-  width: 64px;
-  min-width: 64px;
+  width: var(--rec-col1-w);
+  min-width: var(--rec-col1-w);
+  max-width: var(--rec-col1-w);
 }
-.rec-table th:nth-child(2),
-.rec-table td:nth-child(2) {
+#recordsSection .rec-table th:nth-child(2),
+#recordsSection .rec-table td:nth-child(2) {
   position: sticky;
-  left: 64px;
-  min-width: 120px;
+  left: var(--rec-col1-w);
+  width: var(--rec-col2-w);
+  min-width: var(--rec-col2-w);
+  max-width: var(--rec-col2-w);
+  white-space: normal;
+  overflow-wrap: break-word;
   border-right: var(--rule-hair) solid var(--color-rule-2);
   text-align: left;
+}
+#recordsSection .rec-table td:nth-child(2) .tag {
+  margin: 0 0 0 3px;
+  padding: 0 3px;
+  line-height: 1.35;
+  vertical-align: 1px;
 }
 .rec-table td:first-child,
 .rec-table td:nth-child(2) { z-index: 2; background: var(--color-paper); }
@@ -1993,20 +2025,72 @@ footer a:hover {
 .rec-table th:nth-child(2) { z-index: 3; background: var(--color-paper-2); }
 .rec-table tr:hover td:first-child,
 .rec-table tr:hover td:nth-child(2) { background: var(--color-paper-2); }
-.rec-table thead th:nth-child(3) { text-align: right; }
-.rec-table thead th:last-child { text-align: left; }
-.rec-table td.ind { white-space: normal; text-align: left; }
-.rec-table thead th[data-k="tags"] { text-align: left; }
-.rec-table .return-period { margin-top: var(--space-2xs); font-size: var(--text-xs); }
-.rec-table th.rec-extra { cursor: grab; }
-.rec-table th,
-.rec-table td { padding-left: var(--space-xs); padding-right: var(--space-xs); }
-.rec-table .rec-tags {
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
-  gap: var(--space-2xs);
+#recordsSection .rec-table thead th:nth-child(3) { text-align: right; }
+#recordsSection .rec-table thead th:last-child { text-align: left; }
+#recordsSection .rec-table td.ind {
+  white-space: normal;
+  text-align: left;
+  min-width: 100px;
+  width: auto;
+  max-width: 156px;
 }
-.rec-table td.revenue-note-cell { min-width: 220px; max-width: 320px; }
+#recordsSection .rec-table thead th[data-k="tags"] { text-align: left; }
+#recordsSection .rec-table .return-period {
+  margin-left: auto;
+  margin-top: 2px;
+  padding: 2px 4px;
+  min-height: 26px;
+  max-width: 74px;
+  font-size: var(--text-xs);
+}
+#recordsSection .rec-table th.rec-extra { cursor: grab; }
+#recordsSection .rec-table .rec-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 3px;
+}
+#recordsSection .rec-table td.ind .tag {
+  padding: 1px 5px;
+  margin: 0;
+  line-height: 1.35;
+}
+#recordsSection .rec-table td.revenue-note-cell {
+  min-width: 10em;
+  max-width: 300px;
+  width: auto;
+  white-space: normal;
+}
+#recordsSection .rec-table .revenue-note {
+  max-width: none;
+  line-height: 1.45;
+}
+
+@media (min-width: 861px) and (max-width: 1180px) {
+  #recordsSection .table-scroll,
+  #recordsSection .rec-table {
+    --rec-col1-w: 50px;
+    --rec-col2-w: 96px;
+  }
+  #recordsSection .rec-table thead th {
+    padding: 7px 4px;
+  }
+  #recordsSection .rec-table tbody td {
+    padding: 6px 4px;
+  }
+  #recordsSection .rec-table td.ind {
+    min-width: 84px;
+    max-width: 116px;
+  }
+  #recordsSection .rec-table .return-period {
+    max-width: 68px;
+  }
+  #recordsSection .rec-table td.revenue-note-cell {
+    min-width: 8.5em;
+  }
+  #recordsSection .rec-table .profit-period {
+    white-space: normal;
+  }
+}
 
 /* ============================================================ Margin screener */
 .scr-form {
@@ -2308,9 +2392,10 @@ footer a:hover {
   .return-period,
   .insider-period,
   .insider-holding-period,
-  .rec-table .return-period {
+  #recordsSection .rec-table .return-period {
     font-size: var(--text-md);
     min-height: 36px;
+    max-width: none;
   }
   .seg button,
   .column-chip,
