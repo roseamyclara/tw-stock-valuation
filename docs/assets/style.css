@@ -2342,7 +2342,142 @@ footer a:hover {
   background: none;
   border: var(--rule-hair) solid var(--color-rule-2);
 }
-#screener .scr-table { width: 100%; }
+#screener .table-scroll {
+  --scr-col1-w: 56px;
+  --scr-col2-w: 112px;
+  scroll-padding-left: calc(var(--scr-col1-w) + var(--scr-col2-w) + 4px);
+}
+#screener .scr-table {
+  --scr-col1-w: 56px;
+  --scr-col2-w: 112px;
+  table-layout: fixed;
+  width: 100%;
+  min-width: 0;
+  font-size: var(--text-xs);
+  line-height: 1.38;
+}
+#screener .scr-table thead th {
+  padding: 8px 6px;
+  white-space: normal;
+  line-height: 1.3;
+  vertical-align: bottom;
+  overflow-wrap: break-word;
+}
+#screener .scr-table thead th:nth-child(3) { text-align: right; }
+#screener .scr-table tbody td {
+  padding: 7px 6px;
+}
+#screener .scr-table tbody td.spark-cell {
+  padding-top: var(--space-2xs);
+  padding-bottom: var(--space-2xs);
+}
+#screener .scr-table th:first-child,
+#screener .scr-table tbody tr:not(.empty) td:first-child {
+  position: sticky;
+  left: 0;
+  width: var(--scr-col1-w);
+  min-width: var(--scr-col1-w);
+  max-width: var(--scr-col1-w);
+}
+#screener .scr-table th:nth-child(2),
+#screener .scr-table tbody tr:not(.empty) td:nth-child(2) {
+  position: sticky;
+  left: var(--scr-col1-w);
+  width: var(--scr-col2-w);
+  min-width: var(--scr-col2-w);
+  max-width: var(--scr-col2-w);
+  white-space: normal;
+  overflow-wrap: break-word;
+  border-right: var(--rule-hair) solid var(--color-rule-2);
+  text-align: left;
+}
+#screener .scr-table td.name-cell .scr-lag {
+  margin-left: 3px;
+  padding: 0 3px;
+  line-height: 1.35;
+}
+#screener .scr-table tbody td:has(.scr-flag) {
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.3;
+}
+#screener .scr-table .scr-flag {
+  white-space: normal;
+  line-height: 1.25;
+  padding: 1px 3px;
+}
+#screener .scr-table .profit-period {
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.25;
+}
+#screener .scr-table th[data-k="spark"] {
+  width: 104px;
+}
+#screener .scr-table .spark {
+  max-width: 100%;
+  height: auto;
+}
+#screener .scr-table:has(th[data-k="q1"]) th[data-k="cap"] { width: 6.4%; }
+#screener .scr-table:has(th[data-k="q1"]) th[data-k="rev"] { width: 5.7%; }
+#screener .scr-table:has(th[data-k="q1"]) th[data-k="r0"],
+#screener .scr-table:has(th[data-k="q1"]) th[data-k="r1"],
+#screener .scr-table:has(th[data-k="q1"]) th[data-k="r2"] { width: 6.1%; }
+#screener .scr-table:has(th[data-k="q1"]) th[data-k="q0"],
+#screener .scr-table:has(th[data-k="q1"]) th[data-k="q1"],
+#screener .scr-table:has(th[data-k="q1"]) th[data-k="q2"] { width: 7.6%; }
+#screener .scr-table:has(th[data-k="q1"]) tbody td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#screener .scr-table:has(th[data-k="q1"]) tbody td.code {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+#screener .scr-table tr.empty td {
+  position: static;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  z-index: auto;
+  background: transparent;
+  padding: var(--space-lg);
+  text-align: center;
+}
+
+@media (min-width: 861px) and (max-width: 1180px) {
+  #screener .table-scroll,
+  #screener .scr-table {
+    --scr-col1-w: 48px;
+    --scr-col2-w: 88px;
+  }
+  #screener .scr-table thead th {
+    padding: 7px 4px;
+  }
+  #screener .scr-table tbody td {
+    padding: 6px 4px;
+  }
+  #screener .scr-table tbody td.spark-cell {
+    padding-top: var(--space-2xs);
+    padding-bottom: var(--space-2xs);
+  }
+  #screener .scr-table th[data-k="spark"] {
+    width: 86px;
+  }
+  #screener .scr-table:has(th[data-k="q1"]) thead th {
+    padding: 7px 3px;
+  }
+  #screener .scr-table:has(th[data-k="q1"]) tbody td {
+    padding: 6px 3px;
+  }
+  #screener .scr-table:has(th[data-k="q1"]) tbody td.spark-cell {
+    padding-top: var(--space-2xs);
+    padding-bottom: var(--space-2xs);
+  }
+  #screener .scr-table:has(th[data-k="q1"]) th[data-k="spark"] {
+    width: 80px;
+  }
+}
 
 /* ============================================================ Responsive */
 @media (max-width: 860px) {
@@ -2354,6 +2489,40 @@ footer a:hover {
   #screener .table-scroll,
   #recordsSection .table-shell,
   #recordsSection .table-scroll { display: block; }
+  #screener .table-scroll,
+  #screener .scr-table {
+    --scr-col1-w: 50px;
+    --scr-col2-w: 92px;
+  }
+  #screener .scr-table {
+    table-layout: auto;
+    width: max-content;
+    min-width: 100%;
+  }
+  #screener .scr-table th[data-k="spark"],
+  #screener .scr-table:has(th[data-k="q1"]) th[data-k="cap"],
+  #screener .scr-table:has(th[data-k="q1"]) th[data-k="rev"],
+  #screener .scr-table:has(th[data-k="q1"]) th[data-k="r0"],
+  #screener .scr-table:has(th[data-k="q1"]) th[data-k="r1"],
+  #screener .scr-table:has(th[data-k="q1"]) th[data-k="r2"],
+  #screener .scr-table:has(th[data-k="q1"]) th[data-k="q0"],
+  #screener .scr-table:has(th[data-k="q1"]) th[data-k="q1"],
+  #screener .scr-table:has(th[data-k="q1"]) th[data-k="q2"] {
+    width: auto;
+  }
+  #screener .scr-table:has(th[data-k="q1"]) tbody td {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+  #screener .scr-table tbody tr:not(.empty) td:nth-child(2),
+  #screener .scr-table tbody td:has(.scr-flag) {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  #screener .scr-table .spark {
+    width: 92px;
+    max-width: none;
+  }
 
   .stock-bar {
     position: static;
