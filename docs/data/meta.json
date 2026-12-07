@@ -1,6 +1,6 @@
 {
  "asOf": "2026-12-04",
- "updatedAt": "2026-12-07T13:42:04",
+ "updatedAt": "2026-12-07T14:42:42",
  "counts": {
   "listed": 1088,
   "otc": 892,
@@ -14,12 +14,12 @@
   "listed_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
-    "2026-10": 943,
-    "2026-11": 148
+    "2026-10": 896,
+    "2026-11": 195
    },
-   "currentMonthCount": 148,
-   "olderMonthCount": 943,
-   "checkedAt": "2026-12-07T13:40:48+08:00",
+   "currentMonthCount": 195,
+   "olderMonthCount": 896,
+   "checkedAt": "2026-12-07T14:41:00+08:00",
    "sources": [
     {
      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -33,7 +33,7 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_11.csv",
-     "rows": 148,
+     "rows": 195,
      "status": "ok"
     }
    ]
@@ -48,12 +48,12 @@
    "months": {
     "2026-08": 1,
     "2026-09": 1,
-    "2026-10": 794,
-    "2026-11": 106
+    "2026-10": 789,
+    "2026-11": 111
    },
-   "currentMonthCount": 106,
-   "olderMonthCount": 796,
-   "checkedAt": "2026-12-07T13:41:53+08:00",
+   "currentMonthCount": 111,
+   "olderMonthCount": 791,
+   "checkedAt": "2026-12-07T14:42:31+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
@@ -67,7 +67,7 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_11.csv",
-     "rows": 106,
+     "rows": 111,
      "status": "ok"
     }
    ]
@@ -81,12 +81,12 @@
    "months": {
     "2026-08": 5,
     "2026-09": 9,
-    "2026-10": 321,
-    "2026-11": 56
+    "2026-10": 320,
+    "2026-11": 57
    },
-   "currentMonthCount": 56,
-   "olderMonthCount": 335,
-   "checkedAt": "2026-12-07T13:42:04+08:00",
+   "currentMonthCount": 57,
+   "olderMonthCount": 334,
+   "checkedAt": "2026-12-07T14:42:42+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/t187ap05_R",
@@ -100,14 +100,14 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_11.csv",
-     "rows": 56,
+     "rows": 57,
      "status": "ok"
     }
    ]
   }
  },
  "withPE": 1535,
- "withPS": 2314,
+ "withPS": 2315,
  "withRevenue": 2368,
  "withFinancials": 1971
 }
