@@ -1,6 +1,6 @@
 {
- "asOf": "2026-12-04",
- "updatedAt": "2026-12-07T16:41:36",
+ "asOf": "2026-12-07",
+ "updatedAt": "2026-12-07T19:27:53",
  "counts": {
   "listed": 1088,
   "otc": 892,
@@ -14,12 +14,12 @@
   "listed_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
-    "2026-10": 829,
-    "2026-11": 262
+    "2026-10": 798,
+    "2026-11": 293
    },
-   "currentMonthCount": 262,
-   "olderMonthCount": 829,
-   "checkedAt": "2026-12-07T16:40:49+08:00",
+   "currentMonthCount": 293,
+   "olderMonthCount": 798,
+   "checkedAt": "2026-12-07T19:25:56+08:00",
    "sources": [
     {
      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -33,7 +33,7 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_11.csv",
-     "rows": 262,
+     "rows": 293,
      "status": "ok"
     }
    ]
@@ -42,18 +42,18 @@
   "otc_quotes": 13734,
   "otc_profile": 900,
   "otc_pe": 897,
-  "otc_revenue": 902,
+  "otc_revenue": 900,
   "otc_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
     "2026-08": 1,
     "2026-09": 1,
-    "2026-10": 717,
-    "2026-11": 183
+    "2026-10": 656,
+    "2026-11": 242
    },
-   "currentMonthCount": 183,
-   "olderMonthCount": 719,
-   "checkedAt": "2026-12-07T16:41:25+08:00",
+   "currentMonthCount": 242,
+   "olderMonthCount": 658,
+   "checkedAt": "2026-12-07T19:27:41+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
@@ -62,12 +62,13 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_10.csv",
-     "rows": 900,
-     "status": "ok"
+     "rows": 0,
+     "status": "unavailable",
+     "error": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_10.csv: HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /nas/t21/otc/t21sc03_115_10.csv (Caused by ConnectTimeoutError(<HTTPSConnection(host='mopsov.twse.com.tw', port=443) at 0x77d0c0cb55b0>, 'Connection to mopsov.twse.com.tw timed out. (connect timeout=25)'))"
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_11.csv",
-     "rows": 183,
+     "rows": 242,
      "status": "ok"
     }
    ]
@@ -81,12 +82,12 @@
    "months": {
     "2026-08": 5,
     "2026-09": 9,
-    "2026-10": 310,
-    "2026-11": 67
+    "2026-10": 282,
+    "2026-11": 95
    },
-   "currentMonthCount": 67,
-   "olderMonthCount": 324,
-   "checkedAt": "2026-12-07T16:41:36+08:00",
+   "currentMonthCount": 95,
+   "olderMonthCount": 296,
+   "checkedAt": "2026-12-07T19:27:53+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/t187ap05_R",
@@ -100,14 +101,14 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_11.csv",
-     "rows": 67,
+     "rows": 95,
      "status": "ok"
     }
    ]
   }
  },
  "withPE": 1535,
- "withPS": 2315,
+ "withPS": 2319,
  "withRevenue": 2368,
  "withFinancials": 1971
 }
