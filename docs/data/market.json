@@ -8,7 +8,7 @@
    "pe": 14.83,
    "ps": 1.44,
    "peWeighted": 18.65,
-   "psWeighted": 2.05,
+   "psWeighted": 2.02,
    "withPE": 873,
    "withPS": 1079
   },
@@ -19,7 +19,7 @@
    "pe": 16.09,
    "ps": 1.81,
    "peWeighted": 16.85,
-   "psWeighted": 2.18,
+   "psWeighted": 2.17,
    "withPE": 662,
    "withPS": 887
   },
@@ -30,9 +30,9 @@
    "pe": null,
    "ps": 2.29,
    "peWeighted": null,
-   "psWeighted": 2.74,
+   "psWeighted": 2.73,
    "withPE": 0,
-   "withPS": 353
+   "withPS": 354
   }
  }
 }
