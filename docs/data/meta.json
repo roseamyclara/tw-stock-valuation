@@ -1,6 +1,6 @@
 {
  "asOf": "2026-12-07",
- "updatedAt": "2026-12-08T04:43:09",
+ "updatedAt": "2026-12-08T08:38:05",
  "counts": {
   "listed": 1088,
   "otc": 892,
@@ -14,12 +14,12 @@
   "listed_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
-    "2026-10": 797,
-    "2026-11": 294
+    "2026-10": 796,
+    "2026-11": 295
    },
-   "currentMonthCount": 294,
-   "olderMonthCount": 797,
-   "checkedAt": "2026-12-08T04:42:10+08:00",
+   "currentMonthCount": 295,
+   "olderMonthCount": 796,
+   "checkedAt": "2026-12-08T08:36:41+08:00",
    "sources": [
     {
      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -33,7 +33,7 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_11.csv",
-     "rows": 294,
+     "rows": 295,
      "status": "ok"
     }
    ]
@@ -53,7 +53,7 @@
    },
    "currentMonthCount": 244,
    "olderMonthCount": 658,
-   "checkedAt": "2026-12-08T04:42:55+08:00",
+   "checkedAt": "2026-12-08T08:37:37+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
@@ -86,7 +86,7 @@
    },
    "currentMonthCount": 96,
    "olderMonthCount": 295,
-   "checkedAt": "2026-12-08T04:43:09+08:00",
+   "checkedAt": "2026-12-08T08:38:05+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/t187ap05_R",
