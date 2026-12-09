@@ -1,6 +1,6 @@
 {
  "asOf": "2026-12-09",
- "updatedAt": "2026-12-09T19:26:35",
+ "updatedAt": "2026-12-10T03:19:34",
  "counts": {
   "listed": 1088,
   "otc": 892,
@@ -14,12 +14,12 @@
   "listed_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
-    "2026-10": 397,
-    "2026-11": 694
+    "2026-10": 393,
+    "2026-11": 698
    },
-   "currentMonthCount": 694,
-   "olderMonthCount": 397,
-   "checkedAt": "2026-12-09T19:25:45+08:00",
+   "currentMonthCount": 698,
+   "olderMonthCount": 393,
+   "checkedAt": "2026-12-10T03:18:53+08:00",
    "sources": [
     {
      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -33,7 +33,7 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_11.csv",
-     "rows": 694,
+     "rows": 698,
      "status": "ok"
     }
    ]
@@ -48,12 +48,12 @@
    "months": {
     "2026-08": 1,
     "2026-09": 1,
-    "2026-10": 305,
-    "2026-11": 595
+    "2026-10": 300,
+    "2026-11": 600
    },
-   "currentMonthCount": 595,
-   "olderMonthCount": 307,
-   "checkedAt": "2026-12-09T19:26:23+08:00",
+   "currentMonthCount": 600,
+   "olderMonthCount": 302,
+   "checkedAt": "2026-12-10T03:19:25+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
@@ -67,7 +67,7 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_11.csv",
-     "rows": 595,
+     "rows": 600,
      "status": "ok"
     }
    ]
@@ -81,12 +81,12 @@
    "months": {
     "2026-08": 5,
     "2026-09": 9,
-    "2026-10": 155,
-    "2026-11": 225
+    "2026-10": 150,
+    "2026-11": 230
    },
-   "currentMonthCount": 225,
-   "olderMonthCount": 169,
-   "checkedAt": "2026-12-09T19:26:35+08:00",
+   "currentMonthCount": 230,
+   "olderMonthCount": 164,
+   "checkedAt": "2026-12-10T03:19:33+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/t187ap05_R",
@@ -100,7 +100,7 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_11.csv",
-     "rows": 225,
+     "rows": 230,
      "status": "ok"
     }
    ]
