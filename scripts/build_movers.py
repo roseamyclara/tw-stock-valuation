@@ -1,7 +1,8 @@
 """算漲幅排行與「最近在漲什麼族群」。
 
 讀 prices.json（每日收盤價）、latest.json（名稱／市場）、
-tags_merged.json（業務標籤，若不存在則退回 tags.json），
+tags_merged.json（業務標籤，若不存在則退回 tags.json）與
+scripts/new_area_themes.json（法說會重點新領域主題清單），
 輸出 docs/data/movers.json：
 
     {"asOf": "2026-08-28",
@@ -9,8 +10,10 @@ tags_merged.json（業務標籤，若不存在則退回 tags.json），
        "d1": {"days": 1, "from": "2026-08-27",
               "markets": {"listed": [ {c,n,r,p,t}, ... ], "otc": [...], "esb": [...]},   # 漲幅由高到低
               "losers":  {"listed": [...], "otc": [...], "esb": [...]},                # 跌幅由低到高
-              "groups": [ {tag, n, med, top:[代號], members:[[代號,漲跌幅%], ...]}, ... ],     # 中位數由高到低，members 由高到低
-              "groupsDown": [ {tag, n, med, top:[代號], members:[[代號,漲跌幅%], ...]}, ... ]}}} # 中位數由低到高，members 由低到高
+              "groups": [ {tag, n, med, top:[代號], members:[[代號,漲跌幅%], ...]}, ... ],     # 全部標籤，中位數由高到低
+              "groupsDown": [ {tag, n, med, top:[代號], members:[[代號,漲跌幅%], ...]}, ... ], # 全部標籤，中位數由低到高
+              "newAreaGroups": [ {tag, n, med, top:[代號], members:[[代號,漲跌幅%], ...]}, ... ],     # 新領域主題，中位數 > 0 由高到低
+              "newAreaGroupsDown": [ {tag, n, med, top:[代號], members:[[代號,漲跌幅%], ...]}, ... ]}}} # 新領域主題，中位數 < 0 由低到高
 
 族群用「中位數」排名而不是平均：一檔飆股就能把平均拉起來，中位數要多數成員
 一起漲才會高，比較接近「這個族群在動」的直覺。
@@ -19,10 +22,13 @@ from __future__ import annotations
 
 import sys
 from collections import defaultdict
+from pathlib import Path
 from statistics import median
 
 from util import DATA_DIR, log, read_json, rnd, write_json
 
+SCRIPT_DIR = Path(__file__).resolve().parent
+THEMES_PATH = SCRIPT_DIR / "new_area_themes.json"
 PERIODS = {"d1": 1, "d5": 5, "d10": 10, "d30": 30}
 TOP_N = 40          # 每個市場列出的檔數
 MIN_GROUP = 3       # 族群至少要有幾檔才納入排名
@@ -37,6 +43,12 @@ def main() -> int:
     if not tags_path.exists():
         tags_path = DATA_DIR / "tags.json"
     tags = read_json(tags_path, {}) or {}
+    themes_cfg = read_json(THEMES_PATH, {}) or {}
+    new_area_tags = {
+        item["tag"]
+        for item in (themes_cfg.get("themes") or [])
+        if isinstance(item, dict) and item.get("tag")
+    }
     if not prices or not prices.get("dates") or not rows:
         log("缺少 prices.json 或 latest.json，跳過")
         return 0
@@ -136,6 +148,14 @@ def main() -> int:
             {"tag": g["tag"], "n": g["n"], "med": g["med"], "top": g["bottom"], "members": g["membersDown"]}
             for g in reversed(groups) if (g["med"] or 0) < 0
         ][:TOP_GROUPS]
+        new_up = [
+            {"tag": g["tag"], "n": g["n"], "med": g["med"], "top": g["top"], "members": g["membersUp"]}
+            for g in groups if g["tag"] in new_area_tags and (g["med"] or 0) > 0
+        ]
+        new_down = [
+            {"tag": g["tag"], "n": g["n"], "med": g["med"], "top": g["bottom"], "members": g["membersDown"]}
+            for g in reversed(groups) if g["tag"] in new_area_tags and (g["med"] or 0) < 0
+        ]
 
         out["periods"][key] = {
             "days": n,
@@ -145,8 +165,13 @@ def main() -> int:
             "losers": losers,
             "groups": up,
             "groupsDown": down,
+            "newAreaGroups": new_up,
+            "newAreaGroupsDown": new_down,
         }
-        log(f"{key}（{dates[base_i]} → {dates[last]}）：{len(returns)} 檔、{len(groups)} 個族群")
+        log(
+            f"{key}（{dates[base_i]} → {dates[last]}）：{len(returns)} 檔、"
+            f"{len(groups)} 個族群（新領域 漲 {len(new_up)}／跌 {len(new_down)}）"
+        )
 
     write_json(DATA_DIR / "movers.json", out)
     return 0

@@ -342,11 +342,23 @@
   padding: var(--space-md) 0;
   min-width: 0;
 }
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-2xs);
+  min-width: 0;
+}
 .card-h {
   margin-bottom: var(--space-2xs);
   font-size: var(--text-md);
   font-weight: 600;
   color: var(--color-ink);
+}
+.card-head .card-h {
+  margin-bottom: 0;
+  min-width: 0;
 }
 
 /* ---- US market summary tile (clean ruled header, no thick side stripe) ---- */
@@ -455,6 +467,20 @@
 .seg button[aria-pressed="true"] {
   color: var(--color-ink);
   font-weight: 600;
+}
+.seg.seg-sm {
+  padding: var(--space-3xs);
+}
+.seg.seg-sm::before {
+  top: var(--space-3xs);
+  bottom: var(--space-3xs);
+  left: var(--space-3xs);
+  width: calc((100% - var(--space-2xs)) / var(--n));
+}
+.seg.seg-sm button {
+  min-height: 26px;
+  padding: 0 var(--space-xs);
+  font-size: var(--text-xs);
 }
 
 .seg-scroll {
@@ -2698,6 +2724,7 @@ footer a:hover {
   .column-chip,
   .more,
   .clear-filter { min-height: var(--hit); }
+  .seg.seg-sm button { min-height: 30px; }
   .column-picker-heading .cp-hint { display: none; }
   .filters .select-pre { font-size: var(--text-sm); }
 

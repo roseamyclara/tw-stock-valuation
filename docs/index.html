@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261211-tagmembers">
+<link rel="stylesheet" href="assets/style.css?v=20261211-grouptoggle">
 <script>
 /* 先套用使用者存過的深淺色，避免載入時閃一下；完整邏輯在 app.js */
 (function () {
@@ -78,7 +78,13 @@
 
     <div class="movers-grid">
       <div class="card">
-        <h3 class="card-h" id="groupTitle">最近在漲什麼</h3>
+        <div class="card-head">
+          <h3 class="card-h" id="groupTitle">最近在漲什麼</h3>
+          <div class="seg seg-sm" id="groupVerSeg" role="group" aria-label="族群分類版本" style="--n:2;--i:1">
+            <button type="button" data-gver="new" aria-pressed="false">新版</button>
+            <button type="button" data-gver="old" aria-pressed="true">舊版</button>
+          </div>
+        </div>
         <p class="note" id="groupNote">依業務標籤分組，取組內漲跌幅中位數由高到低排序。中位數要多數成員一起漲才會高，一檔飆股拉不動。</p>
         <div id="groupBars"></div>
       </div>
@@ -214,7 +220,7 @@
 <div class="counterapi" ns="roseamyclara.github.io" action="visitor" key="tw-stock-valuation" unique="true" invisible="true" aria-hidden="true"></div>
 
 <script src="assets/stock-panel.js?v=20261202-hallmark"></script>
-<script src="assets/app.js?v=20261211-tagmembers"></script>
+<script src="assets/app.js?v=20261211-grouptoggle"></script>
 <script src="assets/op-ui.js?v=20261202-hallmark"></script>
 <script src="assets/insider.js?v=20261202-hallmark"></script>
 <script src="assets/op-layout-fix.js?v=20261202-hallmark"></script>

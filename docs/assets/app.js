@@ -38,7 +38,7 @@
     // sorts: [{k, dir}]，最多 3 個，陣列順序就是優先序（索引 0 最優先）
     // 空陣列代表沒設任何條件，套用 DEFAULT_SORTS
     sorts: [], filterMarket: "", industry: "", tag: "", q: "", searchMode: "or",
-    shown: 200, period: "d1", moverMarket: "listed", moverDir: "up", records: null, recordKind: "price_high", recordMarket: "", recordShown: 50, recordSort: null, recordReturn: "d1", recordExtra: ["p", "cap", "ret", "pe", "ps", "rev_yoy", "rev_cum", "contract_yoy", "net_yoy", "rev_note"],
+    shown: 200, period: "d1", moverMarket: "listed", moverDir: "up", moverGroupVer: "old", records: null, recordKind: "price_high", recordMarket: "", recordShown: 50, recordSort: null, recordReturn: "d1", recordExtra: ["p", "cap", "ret", "pe", "ps", "rev_yoy", "rev_cum", "contract_yoy", "net_yoy", "rev_note"],
   };
 
   const tagsOf = (code) => state.tags[code] || [];
@@ -858,11 +858,16 @@
     if (!mv.periods[state.period]) state.period = keys[0];
     const p = mv.periods[state.period];
     const down = state.moverDir === "down";
+    const isNew = state.moverGroupVer === "new";
     const word = down ? "跌幅" : "漲幅";
     $("groupTitle").textContent = down ? "最近在跌什麼" : "最近在漲什麼";
-    $("groupNote").textContent = down
-      ? "依業務標籤分組，取組內漲跌幅中位數由低到高排序。中位數要多數成員一起跌才會低，一檔重挫拉不動。"
-      : "依業務標籤分組，取組內漲跌幅中位數由高到低排序。中位數要多數成員一起漲才會高，一檔飆股拉不動。";
+    $("groupNote").textContent = isNew
+      ? (down
+          ? "依法說會重點的新領域主題分組，取組內漲跌幅中位數由低到高排序。"
+          : "依法說會重點的新領域主題分組，取組內漲跌幅中位數由高到低排序。")
+      : (down
+          ? "依業務標籤分組，取組內漲跌幅中位數由低到高排序。中位數要多數成員一起跌才會低，一檔重挫拉不動。"
+          : "依業務標籤分組，取組內漲跌幅中位數由高到低排序。中位數要多數成員一起漲才會高，一檔飆股拉不動。");
 
     note.innerHTML = `以 <strong>${p.from}</strong> 收盤為基準，比到 <strong>${mv.asOf}</strong>，`
       + `共 ${p.days} 個交易日。`
@@ -872,7 +877,11 @@
     if (!state.rowByCode || state.rowByCode.size !== state.rows.length) {
       state.rowByCode = new Map(state.rows.map((r) => [r.c, r]));
     }
-    const gs = ((down ? p.groupsDown : p.groups) || []).filter((g) => g.med != null).slice(0, 12);
+    const rawGroups = isNew
+      ? (down ? p.newAreaGroupsDown : p.newAreaGroups)
+      : (down ? p.groupsDown : p.groups);
+    const filteredGroups = (Array.isArray(rawGroups) ? rawGroups : []).filter((g) => g.med != null);
+    const gs = isNew ? filteredGroups : filteredGroups.slice(0, 12);
     const maxAbs = Math.max(...gs.map((g) => Math.abs(g.med)), 1);
     const groupMembersOf = (g) => {
       if (Array.isArray(g.members)) {
@@ -888,6 +897,14 @@
         .map((row) => ({ code: row.c, name: row.n || "", r: null }));
     };
 
+    const emptyGroupMsg = isNew
+      ? (!Array.isArray(rawGroups)
+          ? "新領域族群資料要等下一次每日更新產生。"
+          : `這個期間沒有中位數${down ? "下跌" : "上漲"}的新領域族群。`)
+      : (down && !p.groupsDown
+          ? "跌幅族群要等下一次每日更新產生。"
+          : `這個期間沒有中位數${down ? "下跌" : "上漲"}的族群。`);
+
     const barsEl = $("groupBars");
     barsEl.innerHTML = gs.length
       ? gs.map((g, idx) => {
@@ -895,7 +912,7 @@
           const cls = g.med >= 0 ? "up" : "down";
           return `<div class="gitem">
             <button type="button" class="grow" data-idx="${idx}" data-tag="${esc(g.tag)}" data-w="${w.toFixed(1)}" aria-expanded="false">
-              <span class="gname">${esc(g.tag)}</span>
+              <span class="gname" title="${esc(g.tag)}">${esc(g.tag)}</span>
               <span class="gbar"><span class="gfill ${cls}"></span></span>
               <span class="gval ${g.med >= 0 ? "pos" : "neg"}">${g.med > 0 ? "+" : ""}${fmt(g.med, 1)}%</span>
               <span class="gn">${g.n} 檔</span>
@@ -903,7 +920,7 @@
             <div class="gpanel" hidden></div>
           </div>`;
         }).join("")
-      : `<p class="note">${down && !p.groupsDown ? "跌幅族群要等下一次每日更新產生。" : `這個期間沒有中位數${down ? "下跌" : "上漲"}的族群。`}</p>`;
+      : `<p class="note">${emptyGroupMsg}</p>`;
 
     // 下一幀才設寬度，讓長條有一次生長動畫
     requestAnimationFrame(() => {
@@ -1177,6 +1194,20 @@
     searchModeSegEl.style.setProperty("--i", Math.max(0, idx));
   }
 
+  // 還原上次的族群版本（預設舊版；不合法的值退回舊版）
+  try {
+    const savedGroupVer = localStorage.getItem("moverGroupVersion");
+    if (savedGroupVer === "new" || savedGroupVer === "old") state.moverGroupVer = savedGroupVer;
+  } catch (_) {}
+  const groupVerSegEl = $("groupVerSeg");
+  if (groupVerSegEl) {
+    groupVerSegEl.querySelectorAll("button").forEach((b) => {
+      b.setAttribute("aria-pressed", b.dataset.gver === state.moverGroupVer ? "true" : "false");
+    });
+    const idx = [...groupVerSegEl.querySelectorAll("button")].findIndex((b) => b.getAttribute("aria-pressed") === "true");
+    groupVerSegEl.style.setProperty("--i", Math.max(0, idx));
+  }
+
   // ---------------------------------------------------------------- 啟動
   (async function init() {
     const [meta, market, rows, tags, movers, history, tdcc, performance, revenueNotes, profitGrowth, operating, insider, fxGains] = await Promise.all([
@@ -1266,6 +1297,10 @@
     bindSeg("periodSeg", "period", "period", renderMovers);
     bindSeg("moverMarketSeg", "mm", "moverMarket", renderMovers);
     bindSeg("moverDirSeg", "dir", "moverDir", renderMovers);
+    bindSeg("groupVerSeg", "gver", "moverGroupVer", () => {
+      try { localStorage.setItem("moverGroupVersion", state.moverGroupVer); } catch (_) {}
+      renderMovers();
+    });
     bindSeg("recordMarketSeg", "rm", "recordMarket", () => { state.recordShown = 50; renderRecords(); });
     $("recordKind").addEventListener("change", (e) => { state.recordKind = e.target.value; state.recordShown = 50; state.recordSort = null; renderRecords(); });
     $("recordMore").addEventListener("click", () => { state.recordShown += 100; renderRecords(); });
