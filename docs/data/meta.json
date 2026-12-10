@@ -1,6 +1,6 @@
 {
  "asOf": "2026-12-09",
- "updatedAt": "2026-12-10T15:11:54",
+ "updatedAt": "2026-12-10T16:42:19",
  "counts": {
   "listed": 1088,
   "otc": 892,
@@ -14,12 +14,12 @@
   "listed_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
-    "2026-10": 161,
-    "2026-11": 930
+    "2026-10": 87,
+    "2026-11": 1004
    },
-   "currentMonthCount": 930,
-   "olderMonthCount": 161,
-   "checkedAt": "2026-12-10T15:10:56+08:00",
+   "currentMonthCount": 1004,
+   "olderMonthCount": 87,
+   "checkedAt": "2026-12-10T16:41:12+08:00",
    "sources": [
     {
      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -33,13 +33,13 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_11.csv",
-     "rows": 930,
+     "rows": 1004,
      "status": "ok"
     }
    ]
   },
   "listed_income": 1084,
-  "otc_quotes": 13802,
+  "otc_quotes": 13805,
   "otc_profile": 900,
   "otc_pe": 897,
   "otc_revenue": 902,
@@ -48,12 +48,12 @@
    "months": {
     "2026-08": 1,
     "2026-09": 1,
-    "2026-10": 155,
-    "2026-11": 745
+    "2026-10": 83,
+    "2026-11": 817
    },
-   "currentMonthCount": 745,
-   "olderMonthCount": 157,
-   "checkedAt": "2026-12-10T15:11:39+08:00",
+   "currentMonthCount": 817,
+   "olderMonthCount": 85,
+   "checkedAt": "2026-12-10T16:42:06+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
@@ -67,7 +67,7 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_11.csv",
-     "rows": 745,
+     "rows": 817,
      "status": "ok"
     }
    ]
@@ -81,12 +81,12 @@
    "months": {
     "2026-08": 5,
     "2026-09": 9,
-    "2026-10": 120,
-    "2026-11": 261
+    "2026-10": 58,
+    "2026-11": 323
    },
-   "currentMonthCount": 261,
-   "olderMonthCount": 134,
-   "checkedAt": "2026-12-10T15:11:54+08:00",
+   "currentMonthCount": 323,
+   "olderMonthCount": 72,
+   "checkedAt": "2026-12-10T16:42:19+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/t187ap05_R",
@@ -100,7 +100,7 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_11.csv",
-     "rows": 261,
+     "rows": 323,
      "status": "ok"
     }
    ]
