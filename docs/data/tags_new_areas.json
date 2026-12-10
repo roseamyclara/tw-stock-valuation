@@ -3359,8 +3359,8 @@
       ]
     },
     "邊緣AI": {
-      "count": 56,
-      "addedCount": 52,
+      "count": 50,
+      "addedCount": 48,
       "members": [
         {
           "code": "2371",
@@ -3373,7 +3373,7 @@
         {
           "code": "2395",
           "name": "研華",
-          "added": false,
+          "added": true,
           "source": "captain.新領域",
           "match": "邊緣 AI",
           "snippet": "…位成立三年，2026 年成長 200–300%，2030 願景為邊緣 AI 平台解決方案全球領導者（法說彙整）；美國設計匯入預估年營收 6…"
@@ -3527,7 +3527,7 @@
           "name": "磐儀",
           "added": true,
           "source": "captain.新領域",
-          "match": "邊緣運算",
+          "match": "AI 邊緣運算",
           "snippet": "AI 邊緣運算：EdgeX-6000 搭載 NVIDIA／AMD AI 加速卡…"
         },
         {
@@ -3551,7 +3551,7 @@
           "name": "天鉞電",
           "added": true,
           "source": "captain.新領域",
-          "match": "邊緣運算",
+          "match": "邊緣運算 AI",
           "snippet": "由單一產品製造商轉型安全科技解決方案商，免訂閱、邊緣運算 AI 與 Matter 整合（p.17-21）。"
         },
         {
@@ -3591,16 +3591,8 @@
           "name": "青雲",
           "added": true,
           "source": "captain.新領域",
-          "match": "邊緣運算",
-          "snippet": "…心、企業級應用）；每年增加 2-3 種代理品項（p30）；AI 邊緣運算解決方案代理 Aetina 安提（p21-22）。"
-        },
-        {
-          "code": "6174",
-          "name": "安碁",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "邊緣運算",
-          "snippet": "差分振盪器切入 AI Server、HPC 與邊緣運算，312.5MHz 差分振盪器送樣中、預計第四季量產（法說彙整）…"
+          "match": "AI 邊緣運算",
+          "snippet": "…資料中心、企業級應用）；每年增加 2-3 種代理品項（p30）；AI 邊緣運算解決方案代理 Aetina 安提（p21-22）。"
         },
         {
           "code": "6206",
@@ -3609,14 +3601,6 @@
           "source": "captain.新領域",
           "match": "邊緣 AI",
           "snippet": "Payment POS、邊緣 AI Box PC、視覺 AI 與 AIaaS（p.11）；2019…"
-        },
-        {
-          "code": "6224",
-          "name": "聚鼎",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "邊緣運算",
-          "snippet": "…護 Total Solution（p11-13）；AI 伺服器/邊緣運算新一代 PPTC、800V CLM 技術路線（p14-15）；美…"
         },
         {
           "code": "6233",
@@ -3629,7 +3613,7 @@
         {
           "code": "6245",
           "name": "立端",
-          "added": false,
+          "added": true,
           "source": "captain.新領域",
           "match": "邊緣 AI",
           "snippet": "推出邊緣 AI 全新產品線 AstraEdge（p7）；Edge AI 邊緣運…"
@@ -3651,20 +3635,12 @@
           "snippet": "…AI 高功耗熱管理（p18-19）、ICPS 智慧工控（機器人、Edge AI、鐵道、p20-22）；顯示卡散熱模組 1 月起出貨、伺服器散熱…"
         },
         {
-          "code": "6414",
-          "name": "樺漢",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "邊緣運算",
-          "snippet": "Physical AI（IPC 3.0）：以邊緣運算平臺切入自主移動機器人 AMR、Humanoid 人形機器人、智…"
-        },
-        {
           "code": "6465",
           "name": "威潤",
           "added": true,
-          "source": "captain.新領域",
-          "match": "邊緣運算",
-          "snippet": "2026–2027 三大成長引擎：混合通訊追蹤器、AI 影像與邊緣運算平台（AI700 搭 NVIDIA Jetson Orin）、M…"
+          "source": "captain.新領域摘要",
+          "match": "AI 邊緣運算",
+          "snippet": "混合追蹤器、AI 邊緣運算、MVNO 訂閱（p.11）"
         },
         {
           "code": "6475",
@@ -3679,8 +3655,8 @@
           "name": "勝品",
           "added": true,
           "source": "captain.新領域",
-          "match": "Edge Computing",
-          "snippet": "…trol（門禁系統）整合，提供完整安控解決方案（p12）。AI Edge Computing影像分析技術，提高攝影機端運算能力（p12）。與VMS（影片管理…"
+          "match": "AI Edge",
+          "snippet": "…Control（門禁系統）整合，提供完整安控解決方案（p12）。AI Edge Computing影像分析技術，提高攝影機端運算能力（p12）…"
         },
         {
           "code": "6569",
@@ -3711,7 +3687,7 @@
           "name": "鑫創電子",
           "added": false,
           "source": "captain.新領域",
-          "match": "邊緣運算",
+          "match": "AI 邊緣運算",
           "snippet": "集中資源發展 AI 邊緣運算電腦、AI 機器視覺、HMI；長期整合機器人技術進軍 AI 機器…"
         },
         {
@@ -3721,22 +3697,6 @@
           "source": "captain.新領域",
           "match": "Edge AI",
           "snippet": "以「ACE Plus」邁向平台化：AI Agent/數位員工與 Edge AI、數據中台與雲端訂閱、SOC 升級為 AI 資安監控、AI 預測…"
-        },
-        {
-          "code": "6776",
-          "name": "展碁國際",
-          "added": true,
-          "source": "captain.新領域摘要",
-          "match": "邊緣運算",
-          "snippet": "Bluechip 澳紐通路、AI/邊緣運算（p.6、p.15）"
-        },
-        {
-          "code": "6922",
-          "name": "宸曜",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "邊緣運算",
-          "snippet": "2027年發展重點：業務成長——重點專案增加、國防與邊緣運算成長；產品創新——持續深耕產品研發、新興市場投入；全球據點——主…"
         },
         {
           "code": "7562",
@@ -3775,7 +3735,7 @@
           "name": "巨虹",
           "added": true,
           "source": "captain.新領域",
-          "match": "邊緣運算",
+          "match": "AI 邊緣運算",
           "snippet": "聚焦 AI 邊緣運算產品發展，開拓利基型應用產品；佈局醫材通路與智慧醫療應用，延伸…"
         },
         {
@@ -3783,16 +3743,8 @@
           "name": "保銳",
           "added": true,
           "source": "captain.新領域",
-          "match": "邊緣運算",
-          "snippet": "…COMPUTEX 2026 首次展出，相關技術將逐步導入 AI 邊緣運算及部分地端運算設備（p11）。ODM 業務：積極導入 ODM 業…"
-        },
-        {
-          "code": "8176",
-          "name": "智捷",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "邊緣運算",
-          "snippet": "Wi-Fi 7機種進入量產，整合自有網管、邊緣運算與AI智慧應用（網路優化、能效管理），形成一體化解決方案，帶動網…"
+          "match": "AI 邊緣運算",
+          "snippet": "…源於 COMPUTEX 2026 首次展出，相關技術將逐步導入 AI 邊緣運算及部分地端運算設備（p11）。ODM 業務：積極導入 ODM 業…"
         },
         {
           "code": "8271",
@@ -8269,8 +8221,8 @@
       ]
     },
     "太空": {
-      "count": 9,
-      "addedCount": 9,
+      "count": 8,
+      "addedCount": 8,
       "members": [
         {
           "code": "1582",
@@ -8279,14 +8231,6 @@
           "source": "captain.新領域",
           "match": "太空",
           "snippet": "太空事業：低軌衛星用戶端（EMI Shielding、Antenna…"
-        },
-        {
-          "code": "2313",
-          "name": "華通",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "軌道資料中心",
-          "snippet": "…ch、CPO）；低軌衛星 HDI、RF+FPC（衛星、地面接收、軌道資料中心）；AI 手機/AI PC/AI 眼鏡；人形機器人、車載、量子電…"
         },
         {
           "code": "2337",
@@ -8347,8 +8291,8 @@
       ]
     },
     "量子運算": {
-      "count": 16,
-      "addedCount": 16,
+      "count": 10,
+      "addedCount": 10,
       "members": [
         {
           "code": "2313",
@@ -8357,14 +8301,6 @@
           "source": "captain.新領域",
           "match": "量子電腦",
           "snippet": "…料中心）；AI 手機/AI PC/AI 眼鏡；人形機器人、車載、量子電腦（p4）；泰國廠（p6）。"
-        },
-        {
-          "code": "3529",
-          "name": "力旺",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "後量子",
-          "snippet": "…ng 亂數產生器速度為傳統 TRNG 的 100 倍（p24）；後量子密碼 PUFPQC 完整覆蓋 NIST FIPS 203／204…"
         },
         {
           "code": "3581",
@@ -8381,14 +8317,6 @@
           "source": "captain.新領域",
           "match": "量子計算",
           "snippet": "…o 獲 TFDA 領證通知（p.5）；子公司參與睿泉生技（AI、量子計算製藥技術）種子輪（p.5）。"
-        },
-        {
-          "code": "4919",
-          "name": "新唐",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "後量子",
-          "snippet": "MCU 匯入後量子加密（PQC）；M55M1 機器學習 MCU 與 AI 視覺模組…"
         },
         {
           "code": "5201",
@@ -8415,28 +8343,12 @@
           "snippet": "…P 延伸至 AR/VR、雲端、自駕、無人機；人形機器人 NPI；量子運算 OCS PCB（法說彙整）。"
         },
         {
-          "code": "6263",
-          "name": "普萊德",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "後量子",
-          "snippet": "…AI 智慧安全監控平台、400G AI 資料中心交換器、零信任與後量子（PQC）資安、低碳 ITS 交通網路、歐盟 CRA 合規（p.…"
-        },
-        {
           "code": "6442",
           "name": "光聖",
           "added": true,
           "source": "captain.新領域",
           "match": "量子運算",
           "snippet": "…p.11、p.14-15）；生醫（OCT、PCR、拉曼光譜儀）、量子運算測試、航太國防高頻連接（p.16-20）。"
-        },
-        {
-          "code": "6590",
-          "name": "普鴻",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "後量子",
-          "snippet": "推出後量子密碼加解密設備、Pro Trust 系列授權訂閱制產品（p17）…"
         },
         {
           "code": "6829",
@@ -8461,22 +8373,6 @@
           "source": "ryza.expansion",
           "match": "量子電腦",
           "snippet": "量子電腦低溫傳輸介面模組化（p26–28）；醫療（脂肪萃取裝置、拋棄式內…"
-        },
-        {
-          "code": "8054",
-          "name": "安國",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "PQC",
-          "snippet": "…記憶體頻寬約1.22TB/s，較對標產品高約49%，具DVFS與PQC優勢（p17；法說彙整）。Chiplet客製化運算平台：CPU＋…"
-        },
-        {
-          "code": "8272",
-          "name": "全景軟體",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "後量子",
-          "snippet": "後量子多重簽章專利、PKI/HSM/KMS 後量子遷移（p7、p12）…"
         }
       ]
     }
