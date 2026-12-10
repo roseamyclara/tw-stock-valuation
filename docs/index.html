@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261205-scrfit">
+<link rel="stylesheet" href="assets/style.css?v=20261211-tagmembers">
 <script>
 /* 先套用使用者存過的深淺色，避免載入時閃一下；完整邏輯在 app.js */
 (function () {
@@ -155,6 +155,9 @@
       </div>
     </div>
 
+    <!-- 已選業務標籤的成分股列（沒有選標籤時隱藏） -->
+    <div class="tag-members" id="tagMembers" hidden></div>
+
     <!-- 可選欄位：手機預設收合（app.js 依視窗寬度決定），避免一大片標籤擋住個股清單 -->
     <details class="column-picker" id="columnPicker">
       <summary class="column-picker-heading"><strong><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>可選欄位</strong><span class="cp-meta" id="columnPoolMeta"></span><span class="cp-hint">點選或拖入表格即可加入，拖回此區即可移除</span><span class="cp-chev" aria-hidden="true"></span></summary>
@@ -211,7 +214,7 @@
 <div class="counterapi" ns="roseamyclara.github.io" action="visitor" key="tw-stock-valuation" unique="true" invisible="true" aria-hidden="true"></div>
 
 <script src="assets/stock-panel.js?v=20261202-hallmark"></script>
-<script src="assets/app.js?v=20261204-records"></script>
+<script src="assets/app.js?v=20261211-tagmembers"></script>
 <script src="assets/op-ui.js?v=20261202-hallmark"></script>
 <script src="assets/insider.js?v=20261202-hallmark"></script>
 <script src="assets/op-layout-fix.js?v=20261202-hallmark"></script>

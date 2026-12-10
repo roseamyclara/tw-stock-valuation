@@ -733,6 +733,27 @@
     </div>`;
   }
 
+  function renderTagMembers() {
+    const box = $("tagMembers");
+    if (!box) return;
+    if (!state.tag) {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+    const list = state.view;
+    box.hidden = false;
+    box.innerHTML = `<div class="tm-head">業務標籤「<strong>${esc(state.tag)}</strong>」：${list.length} 檔</div>`
+      + (list.length
+        ? `<div class="tm-list">${list.map((r) =>
+            `<button type="button" class="tag tm-chip" data-c="${esc(r.c)}"><span class="gm-code">${esc(r.c)}</span><span class="gm-name">${esc(r.n)}</span></button>`
+          ).join("")}</div>`
+        : `<div class="tm-empty">目前篩選條件下沒有符合的個股。</div>`);
+    box.querySelectorAll(".tm-chip").forEach((btn) =>
+      btn.addEventListener("click", () => openStock(btn.dataset.c))
+    );
+  }
+
   function renderBody() {
     const slice = state.view.slice(0, state.shown);
 
@@ -750,6 +771,8 @@
       state.tag = ""; state.industry = ""; $("industry").value = "";
       state.shown = 200; applyFilters();
     });
+
+    renderTagMembers();
 
     $("more").hidden = state.view.length <= state.shown;
     syncOverflowHint();
@@ -845,34 +868,90 @@
       + `共 ${p.days} 個交易日。`
       + (p.counts.esb ? "" : "<strong>興櫃的中長天期漲跌幅要等資料累積</strong>——官方沒有整批的興櫃歷史每日行情端點，只能從本站開始逐日收集。");
 
-    // ---- 族群長條 ----
+    // ---- 族群長條（手風琴展開成員股票） ----
+    if (!state.rowByCode || state.rowByCode.size !== state.rows.length) {
+      state.rowByCode = new Map(state.rows.map((r) => [r.c, r]));
+    }
     const gs = ((down ? p.groupsDown : p.groups) || []).filter((g) => g.med != null).slice(0, 12);
     const maxAbs = Math.max(...gs.map((g) => Math.abs(g.med)), 1);
-    $("groupBars").innerHTML = gs.length
-      ? gs.map((g) => {
+    const groupMembersOf = (g) => {
+      if (Array.isArray(g.members)) {
+        return g.members.map(([code, r]) => ({
+          code: String(code),
+          name: state.rowByCode.get(String(code))?.n || "",
+          r: typeof r === "number" ? r : null,
+        }));
+      }
+      // 舊版 movers.json 無 members 時，退回使用已載入標籤（含新領域）且存在於 latest.json 的股票
+      return state.rows
+        .filter((row) => tagsOf(row.c).includes(g.tag))
+        .map((row) => ({ code: row.c, name: row.n || "", r: null }));
+    };
+
+    const barsEl = $("groupBars");
+    barsEl.innerHTML = gs.length
+      ? gs.map((g, idx) => {
           const w = (Math.abs(g.med) / maxAbs) * 100;
           const cls = g.med >= 0 ? "up" : "down";
-          return `<button type="button" class="grow" data-tag="${esc(g.tag)}" data-w="${w.toFixed(1)}">
-            <span class="gname">${esc(g.tag)}</span>
-            <span class="gbar"><span class="gfill ${cls}"></span></span>
-            <span class="gval ${g.med >= 0 ? "pos" : "neg"}">${g.med > 0 ? "+" : ""}${fmt(g.med, 1)}%</span>
-            <span class="gn">${g.n} 檔</span>
-          </button>`;
+          return `<div class="gitem">
+            <button type="button" class="grow" data-idx="${idx}" data-tag="${esc(g.tag)}" data-w="${w.toFixed(1)}" aria-expanded="false">
+              <span class="gname">${esc(g.tag)}</span>
+              <span class="gbar"><span class="gfill ${cls}"></span></span>
+              <span class="gval ${g.med >= 0 ? "pos" : "neg"}">${g.med > 0 ? "+" : ""}${fmt(g.med, 1)}%</span>
+              <span class="gn">${g.n} 檔</span>
+            </button>
+            <div class="gpanel" hidden></div>
+          </div>`;
         }).join("")
       : `<p class="note">${down && !p.groupsDown ? "跌幅族群要等下一次每日更新產生。" : `這個期間沒有中位數${down ? "下跌" : "上漲"}的族群。`}</p>`;
 
     // 下一幀才設寬度，讓長條有一次生長動畫
     requestAnimationFrame(() => {
-      $("groupBars").querySelectorAll(".grow").forEach((b) => {
+      barsEl.querySelectorAll(".grow").forEach((b) => {
         b.querySelector(".gfill").style.width = b.dataset.w + "%";
       });
     });
 
-    $("groupBars").querySelectorAll(".grow").forEach((b) =>
+    barsEl.querySelectorAll(".grow").forEach((b) =>
       b.addEventListener("click", () => {
-        state.tag = b.dataset.tag; state.industry = ""; $("industry").value = "";
-        state.shown = 200; applyFilters();
-        document.getElementById("stocks").scrollIntoView({ behavior: "smooth", block: "start" });
+        const wasOpen = b.getAttribute("aria-expanded") === "true";
+        barsEl.querySelectorAll(".gitem").forEach((item) => {
+          item.querySelector(".grow")?.setAttribute("aria-expanded", "false");
+          const panel = item.querySelector(".gpanel");
+          if (panel) panel.hidden = true;
+        });
+        if (wasOpen) return;
+
+        const g = gs[Number(b.dataset.idx)];
+        const panel = b.closest(".gitem")?.querySelector(".gpanel");
+        if (!g || !panel) return;
+        const members = groupMembersOf(g);
+        panel.innerHTML = `<div class="gpanel-head">${esc(g.tag)} 成分股 ${members.length} 檔</div>`
+          + (members.length
+            ? `<div class="gpanel-list">${members.map((m) => {
+                const rHtml = m.r == null
+                  ? ""
+                  : `<span class="gm-r ${m.r > 0 ? "pos" : m.r < 0 ? "neg" : ""}">${m.r > 0 ? "+" : ""}${fmt(m.r, 1)}%</span>`;
+                return `<button type="button" class="tag gm-chip" data-c="${esc(m.code)}"><span class="gm-code">${esc(m.code)}</span><span class="gm-name">${esc(m.name)}</span>${rHtml}</button>`;
+              }).join("")}</div>`
+            : `<div class="tm-empty">目前沒有對應的成分股。</div>`)
+          + `<div class="gpanel-foot"><button type="button" class="gpanel-link">在個股指標查看 →</button></div>`;
+
+        panel.querySelectorAll(".gm-chip").forEach((chip) =>
+          chip.addEventListener("click", () => openStock(chip.dataset.c))
+        );
+        panel.querySelector(".gpanel-link")?.addEventListener("click", () => {
+          state.tag = g.tag;
+          state.industry = "";
+          $("industry").value = "";
+          state.shown = 200;
+          applyFilters();
+          if (location.hash !== "#stocks") location.hash = "#stocks";
+          else showPage();
+        });
+
+        b.setAttribute("aria-expanded", "true");
+        panel.hidden = false;
       })
     );
 
@@ -1104,7 +1183,7 @@
       getJSON("data/meta.json", null),
       getJSON("data/market.json", null),
       getJSON("data/latest.json", []),
-      getJSON("data/tags.json", {}),
+      getJSON("data/tags_merged.json", null).then((t) => (t && Object.keys(t).length ? t : getJSON("data/tags.json", {}))),
       getJSON("data/movers.json", null),
       getJSON("data/market_history.json", null),
       getJSON("data/tdcc.json", null),
@@ -1122,6 +1201,7 @@
     state.operating = operating || {stocks:{}};
     state.insider = insider || {stocks:{}};
     state.rows = rows || []; state.tags = tags || {}; state.movers = movers;
+    state.rowByCode = new Map(state.rows.map((r) => [r.c, r]));
     state.history = history;
     if (performance && performance.stocks) state.performance = performance;
     SP.setData({ rows: state.rows, tags: state.tags, fxGains: state.fxGains });

@@ -1,6 +1,7 @@
 """算漲幅排行與「最近在漲什麼族群」。
 
-讀 prices.json（每日收盤價）、latest.json（名稱／市場）、tags.json（業務標籤），
+讀 prices.json（每日收盤價）、latest.json（名稱／市場）、
+tags_merged.json（業務標籤，若不存在則退回 tags.json），
 輸出 docs/data/movers.json：
 
     {"asOf": "2026-08-28",
@@ -8,8 +9,8 @@
        "d1": {"days": 1, "from": "2026-08-27",
               "markets": {"listed": [ {c,n,r,p,t}, ... ], "otc": [...], "esb": [...]},   # 漲幅由高到低
               "losers":  {"listed": [...], "otc": [...], "esb": [...]},                # 跌幅由低到高
-              "groups": [ {tag, n, med, top:[代號]}, ... ],         # 中位數由高到低，top 為組內漲最多
-              "groupsDown": [ {tag, n, med, top:[代號]}, ... ]}}}   # 中位數由低到高，top 為組內跌最多
+              "groups": [ {tag, n, med, top:[代號], members:[[代號,漲跌幅%], ...]}, ... ],     # 中位數由高到低，members 由高到低
+              "groupsDown": [ {tag, n, med, top:[代號], members:[[代號,漲跌幅%], ...]}, ... ]}}} # 中位數由低到高，members 由低到高
 
 族群用「中位數」排名而不是平均：一檔飆股就能把平均拉起來，中位數要多數成員
 一起漲才會高，比較接近「這個族群在動」的直覺。
@@ -32,7 +33,10 @@ LIMIT = 0.105       # 上市櫃單日漲跌幅上限 10%，含跳檔誤差；超
 def main() -> int:
     prices = read_json(DATA_DIR / "prices.json", None)
     rows = read_json(DATA_DIR / "latest.json", [])
-    tags = read_json(DATA_DIR / "tags.json", {}) or {}
+    tags_path = DATA_DIR / "tags_merged.json"
+    if not tags_path.exists():
+        tags_path = DATA_DIR / "tags.json"
+    tags = read_json(tags_path, {}) or {}
     if not prices or not prices.get("dates") or not rows:
         log("缺少 prices.json 或 latest.json，跳過")
         return 0
@@ -105,25 +109,33 @@ def main() -> int:
         # 族群：把每個標籤底下所有有報酬率的成員聚在一起
         by_tag: dict[str, list[tuple[str, float]]] = defaultdict(list)
         for code, r in returns.items():
-            for t in tags.get(code, []):
+            for t in dict.fromkeys(tags.get(code, [])):
                 by_tag[t].append((code, r))
         groups = []
         for tag, members in by_tag.items():
             if len(members) < MIN_GROUP:
                 continue
             vals = [r for _, r in members]
-            members.sort(key=lambda x: (-x[1], x[0]))
+            members_up = sorted(members, key=lambda x: (-x[1], x[0]))
+            members_down = sorted(members, key=lambda x: (x[1], x[0]))
             groups.append({
                 "tag": tag,
                 "n": len(members),
                 "med": rnd(median(vals)),
-                "top": [c for c, _ in members[:3]],
-                "bottom": [c for c, _ in members[::-1][:3]],
+                "top": [c for c, _ in members_up[:3]],
+                "bottom": [c for c, _ in members_down[:3]],
+                "membersUp": [[c, rnd(r)] for c, r in members_up],
+                "membersDown": [[c, rnd(r)] for c, r in members_down],
             })
         groups.sort(key=lambda g: (-(g["med"] or 0), g["tag"]))
-        up = [{k: g[k] for k in ("tag", "n", "med", "top")} for g in groups if (g["med"] or 0) > 0][:TOP_GROUPS]
-        down = [{"tag": g["tag"], "n": g["n"], "med": g["med"], "top": g["bottom"]}
-                for g in reversed(groups) if (g["med"] or 0) < 0][:TOP_GROUPS]
+        up = [
+            {"tag": g["tag"], "n": g["n"], "med": g["med"], "top": g["top"], "members": g["membersUp"]}
+            for g in groups if (g["med"] or 0) > 0
+        ][:TOP_GROUPS]
+        down = [
+            {"tag": g["tag"], "n": g["n"], "med": g["med"], "top": g["bottom"], "members": g["membersDown"]}
+            for g in reversed(groups) if (g["med"] or 0) < 0
+        ][:TOP_GROUPS]
 
         out["periods"][key] = {
             "days": n,

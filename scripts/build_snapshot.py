@@ -441,6 +441,13 @@ def main() -> int:
     import build_profit_growth
     build_profit_growth.main()
 
+    log("合併法說會新領域業務標籤…")
+    try:
+        import build_tags
+        build_tags.main()
+    except Exception as exc:  # noqa: BLE001
+        log(f"業務標籤合併失敗（略過，不影響後續步驟）：{exc}")
+
     log("計算漲幅排行與族群…")
     import build_movers
     build_movers.main()

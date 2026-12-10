@@ -122,7 +122,14 @@ python -m http.server -d ../docs 8000   # 開 http://localhost:8000
 { "6170": ["外籍移工", "匯款", "電信加值"], "2330": ["晶圓代工", "先進製程", "CoWoS"] }
 ```
 
-每日更新流程不會動到這個檔案。
+每日更新流程不會動到人工維護的 `tags.json`。
+
+另外，網站實際載入的是 `docs/data/tags_merged.json`：由 `scripts/build_tags.py`
+在每日更新流程中（`build_movers.py` 之前）自動產生，以人工 `tags.json` 為主，
+再依主題字典 `scripts/new_area_themes.json` 從個股「法說會重點」的新領域欄位
+辨識新領域主題標籤（如無人機、人形機器人、矽光子、CPO、低軌衛星、液冷散熱等），
+做保守的同義詞正規化與去重後附加於人工標籤之後（只收錄 `latest.json` 中的代號），
+並同步輸出 `docs/data/tags_new_areas.json` 供抽查比對。內容未變時不改寫檔案。
 
 ## 美股頁（docs/us.html）
 
@@ -220,7 +227,7 @@ SEC 要求 User-Agent 帶得到人的聯絡方式。GitHub Actions 會讀 repo v
 | 獲利數字、獲利成長率 | 每季 | 每天檢查，財報發布後跟著更新 |
 | 各年度估值走勢 `history/` | 每交易日刷新當月、跨月自動新增 | |
 | 個股歷史頁 `stock/` | 每交易日重建，內容實際上每月變一次 | |
-| **業務標籤 `tags.json`** | **不會自動更新** | 人工整理，要改直接編輯該檔 |
+| **業務標籤 `tags.json`／`tags_merged.json`** | 人工檔不動；合併檔隨每日更新自動重算 | `tags_merged.json` 以人工 `tags.json` 加上法說會重點新領域主題產生 |
 | 美股 `data/us/` | 每交易日 | 由「美股每日更新」workflow 產生，美東 16:17、17:17、19:17 |
 | 美股標籤 `data/us/tags.json` | **不會自動更新** | 由主題 ETF 持股反推，要更新得重跑產生器 |
 
