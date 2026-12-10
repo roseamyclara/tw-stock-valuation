@@ -1307,6 +1307,23 @@
     bindRecordDrop();
     showPage();
 
+    // 初始渲染後於閒置時背景預先載入面板共用資料；滑鼠移過個股列／卡片／排行／成分股時預先載入該股資料
+    const idlePrefetch = () => SP.prefetch();
+    if (typeof requestIdleCallback === "function") requestIdleCallback(idlePrefetch, { timeout: 2000 });
+    else setTimeout(idlePrefetch, 1500);
+
+    let lastPrefetched = "";
+    document.addEventListener("pointerover", (e) => {
+      const target = e.target;
+      if (!target || !target.closest) return;
+      if (target.closest("button[data-tag], button[data-ind]")) return;
+      const el = target.closest("#tbody tr[data-c], .scard[data-c], #rankList li[data-c], #recordBody tr[data-c], .tm-chip[data-c], .gm-chip[data-c]");
+      const code = el && el.dataset.c;
+      if (!code || code === lastPrefetched) return;
+      lastPrefetched = code;
+      SP.prefetchStock(code);
+    }, { passive: true });
+
     // 其他頁（例如三率篩選）以 index.html?stock=代號 連過來時，直接打開該股詳細面板
     const deepLink = new URLSearchParams(location.search).get("stock");
     if (deepLink && state.rows.some((r) => r.c === deepLink)) openStock(deepLink);

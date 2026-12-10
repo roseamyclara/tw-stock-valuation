@@ -20,7 +20,9 @@
       .map(({ index }) => index);
     if (indexes.length) table.dataset.hiddenReceiptIndexes = indexes.join(",");
     const finalIndexes = (table.dataset.hiddenReceiptIndexes || "").split(",").filter(Boolean).map(Number);
-    ensureStyle().textContent = finalIndexes.map((i) => `#tbl th:nth-child(${i + 1}),#tbl td:nth-child(${i + 1}){display:none!important}`).join("\n");
+    const css = finalIndexes.map((i) => `#tbl th:nth-child(${i + 1}),#tbl td:nth-child(${i + 1}){display:none!important}`).join("\n");
+    const style = ensureStyle();
+    if (style.textContent !== css) style.textContent = css;
   }
   function clean(root = document) {
     hideTableColumn();
@@ -29,6 +31,30 @@
       if (hiddenKeys.has(key) || key === "customerReceiptsTotal" || key === "contractAndReceipts" || el.textContent.includes(label)) el.remove();
     });
   }
-  new MutationObserver(() => clean()).observe(document.body, { childList: true, subtree: true });
+  const isCounterNode = (node) => {
+    const el = node && node.nodeType === 1 ? node : node && node.parentElement;
+    return !!(el && el.closest && el.closest(".counterapi"));
+  };
+  const isCounterApiOnly = (mutations) =>
+    mutations.length > 0 && mutations.every((m) => {
+      if (isCounterNode(m.target)) return true;
+      const nodes = [...m.addedNodes, ...m.removedNodes];
+      return nodes.length > 0 && nodes.every((n) => n.nodeType === 1 && n.classList.contains("counterapi"));
+    });
+  let scheduled = false;
+  function scheduleClean() {
+    if (scheduled) return;
+    scheduled = true;
+    const flush = () => {
+      scheduled = false;
+      clean();
+    };
+    if (!document.hidden && typeof requestAnimationFrame === "function") requestAnimationFrame(flush);
+    else Promise.resolve().then(flush);
+  }
+  new MutationObserver((mutations) => {
+    if (isCounterApiOnly(mutations)) return;
+    scheduleClean();
+  }).observe(document.body, { childList: true, subtree: true });
   clean();
 })();

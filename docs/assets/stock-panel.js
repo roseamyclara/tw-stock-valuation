@@ -35,11 +35,25 @@
     return `<span class="${cls}">${v > 0 ? "+" : ""}${s}</span>`;
   };
 
+  const jsonCache = new Map();
+  function fetchJSON(path) {
+    let p = jsonCache.get(path);
+    if (!p) {
+      p = fetch(path).then((r) => {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      }).catch((err) => {
+        if (jsonCache.get(path) === p) jsonCache.delete(path);
+        throw err;
+      });
+      jsonCache.set(path, p);
+    }
+    return p;
+  }
+
   async function getJSON(path, fallback) {
     try {
-      const r = await fetch(path, { cache: "no-cache" });
-      if (!r.ok) throw new Error(r.status);
-      return await r.json();
+      return await fetchJSON(path);
     } catch (_) {
       return fallback;
     }
@@ -74,8 +88,9 @@
     return conferencesP || (conferencesP = getJSON("data/conferences.json", { stocks: {} })
       .then((v) => (data.conferences = v)));
   }
-  /** 面板增強腳本（op-ui.js、insider.js…）：其他頁在第一次開面板前才依序載入 */
+  /** 面板增強腳本（op-ui.js、insider.js…）：其他頁在背景依序載入 */
   function ensureAddons() {
+    if (!addonList.length) return Promise.resolve();
     return addonsP || (addonsP = Promise.all(addonList.map((src) => new Promise((done) => {
       const s = document.createElement("script");
       s.src = src;
@@ -83,6 +98,23 @@
       s.onload = s.onerror = () => done();
       document.head.appendChild(s);
     }))));
+  }
+
+  function prefetch() {
+    ensureBase();
+    ensureRecords();
+    ensureConferences();
+    rsMeta();
+    ensureAddons();
+  }
+
+  function prefetchStock(code) {
+    if (!code) return;
+    const c = String(code).trim();
+    if (!c) return;
+    getJSON(`data/stock/${c}.json`, null);
+    getJSON(`data/operating/${c}.json`, null);
+    getJSON(`data/fin_history/${c}.json`, null);
   }
 
   // 外匯損益占淨利：外幣兌換利益（損失）取自 iXBRL 財報附註，需與損益表同一期別才計算。
@@ -358,24 +390,35 @@
     await ensureBase();
     const base = data.rows.find((r) => r.c === code);
     if (!base) return null;
+    // records.json、conferences.json 與增強腳本改在背景載入，不擋住面板開啟。
+    const recP = ensureRecords();
+    const confP = ensureConferences();
+    ensureAddons();
     // 個股檔只存歷史；營運先行指標另按需載入，不增加首頁初始下載量。
     const [dRaw, opRaw, fhRaw] = await Promise.all([
       getJSON(`data/stock/${code}.json`, null),
       getJSON(`data/operating/${code}.json`, null),
       getJSON(`data/fin_history/${code}.json`, null),
-      ensureRecords(),
-      ensureConferences(),
-      ensureAddons(),
     ]);
     // 最新一期法說會：優先連到官方簡報檔，沒有簡報檔再連公司網站的法說會資訊
-    const conf = ((data.conferences || {}).stocks || {})[code];
-    const confHref = conf && (conf[1] ? `https://mopsov.twse.com.tw/nas/STR/${encodeURIComponent(conf[1])}` : conf[3]);
-    const confLink = confHref
-      ? `<a href="${esc(confHref)}" target="_blank" rel="noopener">最新法說會${conf[1] ? "簡報" : ""}（${esc(conf[0])}）</a>`
-      : "";
+    const renderConfLink = () => {
+      const conf = ((data.conferences || {}).stocks || {})[code];
+      const confHref = conf && (conf[1] ? `https://mopsov.twse.com.tw/nas/STR/${encodeURIComponent(conf[1])}` : conf[3]);
+      return confHref
+        ? `<a href="${esc(confHref)}" target="_blank" rel="noopener">最新法說會${conf[1] ? "簡報" : ""}（${esc(conf[0])}）</a>`
+        : "";
+    };
     // 出現在創新高與新低榜的項目，在詳細頁最上方醒目標注；可同時多個
-    const recordHits = Object.keys(RECORD_KINDS).filter((k) =>
-      ((data.records.lists || {})[k] || []).some((it) => it.c === code));
+    const renderRecordBadges = () => {
+      const hits = Object.keys(RECORD_KINDS).filter((k) =>
+        (((data.records && data.records.lists) || {})[k] || []).some((it) => it.c === code));
+      return hits.map((k) =>
+        `<a class="record-badge${k === "price_low" || k === "ps_q05" ? " low" : ""}" href="${esc(opts.recordsHref || "#records")}" data-kind="${k}">${esc(RECORD_KINDS[k][0])}</a>`).join("");
+    };
+    const hasRecords = data.records !== null;
+    const recordBadgesHtml = hasRecords ? renderRecordBadges() : "";
+    const hasConferences = data.conferences !== null;
+    const confLink = hasConferences ? renderConfLink() : "";
     const fh = fhRaw || {};
     const revMonths = Object.keys(fh.rev || {}).sort();
     const marginQuarters = Object.keys(fh.margin || {}).sort();
@@ -432,6 +475,7 @@
 
     const ov = document.createElement("div");
     ov.className = "overlay";
+    ov.dataset.code = code;
     ov.innerHTML = `<div class="panel" role="dialog" aria-modal="true" aria-label="${esc(base.n)} 詳細">
       <div class="panel-grip" aria-hidden="true"></div>
       <div class="panel-head">
@@ -440,8 +484,9 @@
         <span class="ind-lbl">${esc(base.i || "")}</span>
         <button class="close" type="button" aria-label="關閉">${CLOSE_ICON}</button>
       </div>
-      ${recordHits.length ? `<div class="record-badges" aria-label="創新高與新低榜">${recordHits.map((k) =>
-        `<a class="record-badge${k === "price_low" || k === "ps_q05" ? " low" : ""}" href="${esc(opts.recordsHref || "#records")}" data-kind="${k}">${esc(RECORD_KINDS[k][0])}</a>`).join("")}</div>` : ""}
+      ${hasRecords
+        ? (recordBadgesHtml ? `<div class="record-badges" aria-label="創新高與新低榜">${recordBadgesHtml}</div>` : "")
+        : `<div class="record-badges" aria-label="創新高與新低榜" hidden style="display:none"></div>`}
       ${tagsOf(base.c).length
         ? `<div class="panel-tags">${tagsOf(base.c).map((t) => `<span class="tag static">${esc(t)}</span>`).join("")}</div>`
         : ""}
@@ -452,7 +497,9 @@
         <div><div class="k">淨值比</div><div class="v">${fmt(base.pb) ?? "—"}</div></div>
         <div><div class="k">市值</div><div class="v">${human(base.cap) ?? "—"}</div></div>
       </div>
-      ${confLink ? `<div class="links">${confLink}</div>` : ""}
+      ${hasConferences
+        ? (confLink ? `<div class="links">${confLink}</div>` : "")
+        : `<div class="links" hidden style="display:none"></div>`}
       <div class="research"></div>
       <h4>營收</h4>
       <p class="note">最新月份 ${rev.ym || "—"}${
@@ -543,14 +590,49 @@
       if (opts.onClose) opts.onClose();
     };
     function esc2(e) { if (e.key === "Escape") close(); }
+    const bindRecordBadges = (root) => {
+      root.querySelectorAll(".record-badge").forEach((a) => a.addEventListener("click", () => {
+        if (opts.onRecordBadge) opts.onRecordBadge(a.dataset.kind, close);
+        else close();
+      }));
+    };
     ov.querySelector(".close").addEventListener("click", close);
-    ov.querySelectorAll(".record-badge").forEach((a) => a.addEventListener("click", () => {
-      if (opts.onRecordBadge) opts.onRecordBadge(a.dataset.kind, close);
-      else close();
-    }));
+    bindRecordBadges(ov);
     ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
     document.addEventListener("keydown", esc2);
     ov.querySelector(".close").focus();
+    // records.json 與 conferences.json 若開啟時尚未載完，載完且面板仍為同一檔股票時補上
+    if (!hasRecords) {
+      recP.then(() => {
+        if (closed || !ov.isConnected || ov.dataset.code !== code) return;
+        const box = ov.querySelector(".record-badges");
+        if (!box) return;
+        const html = renderRecordBadges();
+        if (html) {
+          box.innerHTML = html;
+          box.hidden = false;
+          box.style.display = "";
+          bindRecordBadges(box);
+        } else {
+          box.remove();
+        }
+      });
+    }
+    if (!hasConferences) {
+      confP.then(() => {
+        if (closed || !ov.isConnected || ov.dataset.code !== code) return;
+        const box = ov.querySelector(".links");
+        if (!box) return;
+        const html = renderConfLink();
+        if (html) {
+          box.innerHTML = html;
+          box.hidden = false;
+          box.style.display = "";
+        } else {
+          box.remove();
+        }
+      });
+    }
     // 隊友調查只在面板開啟後按需載入，不擋住數字與圖表
     loadResearch(code, ov.querySelector(".research"));
 
@@ -677,8 +759,10 @@
       data.fxGains = fxGains && fxGains.stocks ? fxGains : { stocks: {} };
       baseP = Promise.resolve();
     },
-    /** 其他頁：設定第一次開面板前要載入的增強腳本 */
+    /** 其他頁：設定背景載入的增強腳本 */
     setAddons(list) { addonList = list || []; },
+    prefetch,
+    prefetchStock,
     ensureRecords,
     fxRecord, fxValue, RECORD_KINDS,
     util: { fmt, human, esc, cell, getJSON },

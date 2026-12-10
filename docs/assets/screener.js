@@ -329,10 +329,10 @@
   // 在本頁直接開面板，篩選結果留在底下。開啟時 pushState 加上 #stock=代號（保留篩選查詢字串），
   // 上一頁只會關閉面板；關閉鈕、Esc、點背景則回到開面板前的那一筆歷史。
   StockPanel.setAddons([
-    "assets/op-ui.js?v=20261202-hallmark",
-    "assets/insider.js?v=20261202-hallmark",
-    "assets/op-layout-fix.js?v=20261202-hallmark",
-    "assets/receipts-hide.js?v=20261202-hallmark",
+    "assets/op-ui.js?v=20261211-detailperf",
+    "assets/insider.js?v=20261211-detailperf",
+    "assets/op-layout-fix.js?v=20261211-detailperf",
+    "assets/receipts-hide.js?v=20261211-detailperf",
   ]);
   const hashStock = () => (/^#stock=([0-9A-Za-z]+)$/.exec(location.hash) || [])[1] || null;
   const urlFor = (code) => location.pathname + location.search + (code ? `#stock=${encodeURIComponent(code)}` : "");
@@ -462,9 +462,20 @@
       const tr = e.target.closest("tr[data-c]");
       if (tr && e.key === "Enter" && !e.target.closest("a")) openRow(tr.dataset.c);
     });
+    let lastPrefetched = "";
+    $("scrBody").addEventListener("pointerover", (e) => {
+      const tr = e.target && e.target.closest ? e.target.closest("tr[data-c]") : null;
+      const code = tr && tr.dataset.c;
+      if (!code || code === lastPrefetched) return;
+      lastPrefetched = code;
+      StockPanel.prefetchStock(code);
+    }, { passive: true });
     $("more").addEventListener("click", () => { state.shown += 300; render(); });
 
     applyFilters();
+    const idlePrefetch = () => StockPanel.prefetch();
+    if (typeof requestIdleCallback === "function") requestIdleCallback(idlePrefetch, { timeout: 2000 });
+    else setTimeout(idlePrefetch, 1500);
     // 直接開 screener.html?…#stock=代號 時打開該股面板
     if (hashStock()) showStock(hashStock(), false);
   })();

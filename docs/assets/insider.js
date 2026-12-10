@@ -87,18 +87,27 @@
   async function loadData() {
     if (flowData) return flowData;
     if (!loading) {
-      loading = fetch(DATA_URL, { cache: "no-cache" })
-        .then((r) => (r.ok ? r.json() : null)).catch(() => null)
-        .then((d) => (flowData = d && d.stocks ? d : { stocks: {} }));
+      const shared = window.StockPanel?.util?.getJSON;
+      const req = shared
+        ? shared(DATA_URL, null)
+        : fetch(DATA_URL).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      loading = req.then((d) => (flowData = d && d.stocks ? d : { stocks: {} }));
     }
     return loading;
   }
 
   async function monthlyPrices(code) {
-    if (!stockCache.has(code)) {
-      stockCache.set(code, fetch(`data/stock/${code}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+    const path = `data/stock/${code}.json`;
+    const shared = window.StockPanel?.util?.getJSON;
+    let d;
+    if (shared) {
+      d = await shared(path, null);
+    } else {
+      if (!stockCache.has(code)) {
+        stockCache.set(code, fetch(path).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+      }
+      d = await stockCache.get(code);
     }
-    const d = await stockCache.get(code);
     const map = new Map();
     for (const row of (d && d.hist) || []) if (row && row[4] != null) map.set(row[0], Number(row[4]));
     return map;
@@ -329,6 +338,17 @@
     }
   }
 
+  const isCounterNode = (node) => {
+    const el = node && node.nodeType === 1 ? node : node && node.parentElement;
+    return !!(el && el.closest && el.closest(".counterapi"));
+  };
+  const isCounterApiOnly = (mutations) =>
+    mutations.length > 0 && mutations.every((m) => {
+      if (isCounterNode(m.target)) return true;
+      const nodes = [...m.addedNodes, ...m.removedNodes];
+      return nodes.length > 0 && nodes.every((n) => n.nodeType === 1 && n.classList.contains("counterapi"));
+    });
+
   function sync() {
     if (!flowData) return;
     ensureStyle();
@@ -337,10 +357,17 @@
   function scheduleSync() {
     if (pending) return;
     pending = true;
-    setTimeout(() => { pending = false; sync(); }, 0);
+    const flush = () => {
+      pending = false;
+      sync();
+    };
+    if (!document.hidden && typeof requestAnimationFrame === "function") requestAnimationFrame(flush);
+    else Promise.resolve().then(flush);
   }
 
   loadData().then(scheduleSync);
-  new MutationObserver(() => { if (flowData) scheduleSync(); })
-    .observe(document.body, { childList: true, subtree: true });
+  new MutationObserver((mutations) => {
+    if (!flowData || isCounterApiOnly(mutations)) return;
+    scheduleSync();
+  }).observe(document.body, { childList: true, subtree: true });
 })();

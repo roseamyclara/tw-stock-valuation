@@ -23,6 +23,13 @@
   const fmt = (v, d = 2) =>
     v === null || v === undefined || Number.isNaN(v) ? null : Number(v).toFixed(d);
 
+  function getOperating(code) {
+    const path = `data/operating/${code}.json`;
+    const shared = window.StockPanel?.util?.getJSON;
+    if (shared) return shared(path, null);
+    return fetch(path).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  }
+
   function injectStyle() {
     if (document.getElementById("op-ui-style")) return;
     const style = document.createElement("style");
@@ -258,7 +265,7 @@
     svg.innerHTML = `<text x="450" y="125" text-anchor="middle" class="tick">載入中…</text>`;
     const code = panel.querySelector(".panel-head h3")?.textContent.trim().match(/^\d+/)?.[0];
     if (!code) return;
-    const data = await fetch(`data/operating/${code}.json`, { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null);
+    const data = await getOperating(code);
     const periods = data?.periods || {};
     preparePeriods(periods);
     const labels = Object.keys(periods).sort();
@@ -290,7 +297,7 @@
 
     const code = panel.querySelector(".panel-head h3")?.textContent.trim().match(/^\d+/)?.[0];
     if (!code) return;
-    const data = await fetch(`data/operating/${code}.json`, { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null);
+    const data = await getOperating(code);
     const periods = data?.periods || {};
     preparePeriods(periods);
     const labels = Object.keys(periods).sort();
@@ -353,8 +360,36 @@
     enhanceSelectedMetricChart(panel);
   }
 
-  const observer = new MutationObserver(() => {
+  const isCounterNode = (node) => {
+    const el = node && node.nodeType === 1 ? node : node && node.parentElement;
+    return !!(el && el.closest && el.closest(".counterapi"));
+  };
+  const isCounterApiOnly = (mutations) =>
+    mutations.length > 0 && mutations.every((m) => {
+      if (isCounterNode(m.target)) return true;
+      const nodes = [...m.addedNodes, ...m.removedNodes];
+      return nodes.length > 0 && nodes.every((n) => n.nodeType === 1 && n.classList.contains("counterapi"));
+    });
+
+  let scheduled = false;
+  function scanPanels() {
     document.querySelectorAll(".overlay .panel").forEach(enhance);
+  }
+  function scheduleScan() {
+    if (scheduled) return;
+    scheduled = true;
+    const flush = () => {
+      scheduled = false;
+      scanPanels();
+    };
+    if (!document.hidden && typeof requestAnimationFrame === "function") requestAnimationFrame(flush);
+    else Promise.resolve().then(flush);
+  }
+
+  const observer = new MutationObserver((mutations) => {
+    if (isCounterApiOnly(mutations)) return;
+    scheduleScan();
   });
   observer.observe(document.body, { childList: true, subtree: true });
+  scanPanels();
 })();
