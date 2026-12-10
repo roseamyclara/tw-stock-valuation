@@ -6,9 +6,9 @@
    "count": 1088,
    "cap": 126471719885267,
    "pe": 14.91,
-   "ps": 1.44,
+   "ps": 1.45,
    "peWeighted": 18.53,
-   "psWeighted": 2.0,
+   "psWeighted": 1.99,
    "withPE": 873,
    "withPS": 1077
   },
@@ -19,7 +19,7 @@
    "pe": 16.18,
    "ps": 1.79,
    "peWeighted": 16.97,
-   "psWeighted": 2.17,
+   "psWeighted": 2.16,
    "withPE": 662,
    "withPS": 886
   },
