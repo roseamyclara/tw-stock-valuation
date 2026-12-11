@@ -1,8 +1,8 @@
 {
   "themes": {
     "無人機": {
-      "count": 69,
-      "addedCount": 69,
+      "count": 70,
+      "addedCount": 70,
       "members": [
         {
           "code": "1617",
@@ -539,6 +539,14 @@
           "source": "captain.新領域",
           "match": "無人機",
           "snippet": "車用 AC 控制器、感測器、Digital Camera；無人機 1M/2M Camera；瑞芳廠擴大並導入 MES（p.11）…"
+        },
+        {
+          "code": "8272",
+          "name": "全景軟體",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "…模組，應用場景含金融與科技業、AI伺服器供應鏈、車用電子供應鏈與無人機供應鏈（p22）。後量子密碼（PQC）遷移：提供密碼資產盤點、量…"
         },
         {
           "code": "8416",
@@ -3765,8 +3773,8 @@
       ]
     },
     "AI伺服器": {
-      "count": 164,
-      "addedCount": 157,
+      "count": 165,
+      "addedCount": 158,
       "members": [
         {
           "code": "1504",
@@ -5039,6 +5047,14 @@
           "source": "captain.新領域",
           "match": "AI 資料中心",
           "snippet": "…、OBC 快充、5G 濾波（p13）；石墨烯 TIM2 應用於 AI 資料中心（p14）；半導體封裝解黏膜（法說彙整）。"
+        },
+        {
+          "code": "8272",
+          "name": "全景軟體",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI伺服器",
+          "snippet": "…ction CLM與HSM硬體安全模組，應用場景含金融與科技業、AI伺服器供應鏈、車用電子供應鏈與無人機供應鏈（p22）。後量子密碼（PQ…"
         },
         {
           "code": "8431",
@@ -7101,8 +7117,8 @@
       ]
     },
     "氫能": {
-      "count": 22,
-      "addedCount": 21,
+      "count": 23,
+      "addedCount": 22,
       "members": [
         {
           "code": "1229",
@@ -7265,6 +7281,14 @@
           "snippet": "AI 算力中心 BBU、快速充電站、大型儲能／氫能系統（p18、p30）；無碳排能源系統：天然氣除碳產氫＋高能量密…"
         },
         {
+          "code": "8097",
+          "name": "常珵",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "氫能",
+          "snippet": "固態儲氫新事業：以鎂基複合材料與模組化儲氫切入氫能儲存與供能市場，差異化在低壓操作、長時儲存與熱能整合，模組設計規…"
+        },
+        {
           "code": "8996",
           "name": "高力",
           "added": false,
@@ -7283,8 +7307,8 @@
       ]
     },
     "儲能": {
-      "count": 57,
-      "addedCount": 52,
+      "count": 58,
+      "addedCount": 53,
       "members": [
         {
           "code": "1504",
@@ -7717,6 +7741,14 @@
           "source": "captain.新領域",
           "match": "儲能",
           "snippet": "…風險，覆蓋90%以上核心應用（CAN Bus：工程重機、電動車、儲能BMS、船舶；Modbus：工廠PLC、樓宇空調、智慧電表、醫療…"
+        },
+        {
+          "code": "8097",
+          "name": "常珵",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "…5.5 wt.%、操作壓力3.5 MPa（p9）；應用由再生能源儲能延伸至工業製程、半導體、AI算力櫃、離網通訊、離島微電網及資料中…"
         },
         {
           "code": "8111",
