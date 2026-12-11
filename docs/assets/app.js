@@ -863,8 +863,8 @@
     $("groupTitle").textContent = down ? "最近在跌什麼" : "最近在漲什麼";
     $("groupNote").textContent = isNew
       ? (down
-          ? "依法說會重點的新領域主題分組，取組內漲跌幅中位數由低到高排序。"
-          : "依法說會重點的新領域主題分組，取組內漲跌幅中位數由高到低排序。")
+          ? "依法說會重點的新領域主題分組，取成分股漲跌幅的後 25% 分位（P25）由低到高排序。"
+          : "依法說會重點的新領域主題分組，取成分股漲跌幅的前 25% 分位（P75）由高到低排序。")
       : (down
           ? "依業務標籤分組，取組內漲跌幅中位數由低到高排序。中位數要多數成員一起跌才會低，一檔重挫拉不動。"
           : "依業務標籤分組，取組內漲跌幅中位數由高到低排序。中位數要多數成員一起漲才會高，一檔飆股拉不動。");
@@ -880,9 +880,10 @@
     const rawGroups = isNew
       ? (down ? p.newAreaGroupsDown : p.newAreaGroups)
       : (down ? p.groupsDown : p.groups);
-    const filteredGroups = (Array.isArray(rawGroups) ? rawGroups : []).filter((g) => g.med != null);
+    const metricOf = (g) => (isNew ? (g.q ?? g.med) : g.med);
+    const filteredGroups = (Array.isArray(rawGroups) ? rawGroups : []).filter((g) => metricOf(g) != null);
     const gs = isNew ? filteredGroups : filteredGroups.slice(0, 12);
-    const maxAbs = Math.max(...gs.map((g) => Math.abs(g.med)), 1);
+    const maxAbs = Math.max(...gs.map((g) => Math.abs(metricOf(g))), 1);
     const groupMembersOf = (g) => {
       if (Array.isArray(g.members)) {
         return g.members.map(([code, r]) => ({
@@ -900,21 +901,32 @@
     const emptyGroupMsg = isNew
       ? (!Array.isArray(rawGroups)
           ? "新領域族群資料要等下一次每日更新產生。"
-          : `這個期間沒有中位數${down ? "下跌" : "上漲"}的新領域族群。`)
+          : (down
+              ? "這個期間沒有後 25% 分位下跌的新領域族群。"
+              : "這個期間沒有前 25% 分位上漲的新領域族群。"))
       : (down && !p.groupsDown
           ? "跌幅族群要等下一次每日更新產生。"
           : `這個期間沒有中位數${down ? "下跌" : "上漲"}的族群。`);
 
+    const qTag = down ? "後25%" : "前25%";
+    const qTip = down
+      ? "成分股漲跌幅的第 25 百分位（後 25% 的股票至少跌這麼多）"
+      : "成分股漲跌幅的第 75 百分位（前 25% 的股票至少漲這麼多）";
+
     const barsEl = $("groupBars");
     barsEl.innerHTML = gs.length
       ? gs.map((g, idx) => {
-          const w = (Math.abs(g.med) / maxAbs) * 100;
-          const cls = g.med >= 0 ? "up" : "down";
+          const val = metricOf(g);
+          const hasQ = isNew && g.q != null;
+          const w = (Math.abs(val) / maxAbs) * 100;
+          const cls = val >= 0 ? "up" : "down";
+          const qHtml = hasQ ? ` <span class="gq">${qTag}</span>` : "";
+          const titleAttr = hasQ ? ` title="${qTip}"` : "";
           return `<div class="gitem">
-            <button type="button" class="grow" data-idx="${idx}" data-tag="${esc(g.tag)}" data-w="${w.toFixed(1)}" aria-expanded="false">
+            <button type="button" class="grow${hasQ ? " is-q" : ""}" data-idx="${idx}" data-tag="${esc(g.tag)}" data-w="${w.toFixed(1)}" aria-expanded="false">
               <span class="gname" title="${esc(g.tag)}">${esc(g.tag)}</span>
               <span class="gbar"><span class="gfill ${cls}"></span></span>
-              <span class="gval ${g.med >= 0 ? "pos" : "neg"}">${g.med > 0 ? "+" : ""}${fmt(g.med, 1)}%</span>
+              <span class="gval ${val >= 0 ? "pos" : "neg"}"${titleAttr}>${val > 0 ? "+" : ""}${fmt(val, 1)}%${qHtml}</span>
               <span class="gn">${g.n} 檔</span>
             </button>
             <div class="gpanel" hidden></div>

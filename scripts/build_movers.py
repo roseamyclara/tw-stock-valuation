@@ -12,18 +12,22 @@ scripts/new_area_themes.json（法說會重點新領域主題清單），
               "losers":  {"listed": [...], "otc": [...], "esb": [...]},                # 跌幅由低到高
               "groups": [ {tag, n, med, top:[代號], members:[[代號,漲跌幅%], ...]}, ... ],     # 全部標籤，中位數由高到低
               "groupsDown": [ {tag, n, med, top:[代號], members:[[代號,漲跌幅%], ...]}, ... ], # 全部標籤，中位數由低到高
-              "newAreaGroups": [ {tag, n, med, top:[代號], members:[[代號,漲跌幅%], ...]}, ... ],     # 新領域主題，中位數 > 0 由高到低
-              "newAreaGroupsDown": [ {tag, n, med, top:[代號], members:[[代號,漲跌幅%], ...]}, ... ]}}} # 新領域主題，中位數 < 0 由低到高
+              "newAreaGroups": [ {tag, n, med, q, top:[代號], members:[[代號,漲跌幅%], ...]}, ... ],     # 新領域主題，q=P75 > 0 由高到低
+              "newAreaGroupsDown": [ {tag, n, med, q, top:[代號], members:[[代號,漲跌幅%], ...]}, ... ]}}} # 新領域主題，q=P25 < 0 由低到高
 
-族群用「中位數」排名而不是平均：一檔飆股就能把平均拉起來，中位數要多數成員
-一起漲才會高，比較接近「這個族群在動」的直覺。
+舊版全部標籤族群用「中位數（med）」排名而不是平均：一檔飆股就能把平均拉起來，中位數要
+多數成員一起漲才會高，比較接近「這個族群在動」的直覺。
+
+新版新領域主題族群（newAreaGroups／newAreaGroupsDown）成員跨度較廣，改用四分位數
+（statistics.quantiles(vals, n=4, method="inclusive")）：漲幅取第 75 百分位數（P75 > 0，
+由高到低）、跌幅取第 25 百分位數（P25 < 0，由低到高），輸出在 q 欄位，並保留 med 供參考。
 """
 from __future__ import annotations
 
 import sys
 from collections import defaultdict
 from pathlib import Path
-from statistics import median
+from statistics import median, quantiles
 
 from util import DATA_DIR, log, read_json, rnd, write_json
 
@@ -128,12 +132,15 @@ def main() -> int:
             if len(members) < MIN_GROUP:
                 continue
             vals = [r for _, r in members]
+            p25, _, p75 = quantiles(vals, n=4, method="inclusive")
             members_up = sorted(members, key=lambda x: (-x[1], x[0]))
             members_down = sorted(members, key=lambda x: (x[1], x[0]))
             groups.append({
                 "tag": tag,
                 "n": len(members),
                 "med": rnd(median(vals)),
+                "p75": rnd(p75),
+                "p25": rnd(p25),
                 "top": [c for c, _ in members_up[:3]],
                 "bottom": [c for c, _ in members_down[:3]],
                 "membersUp": [[c, rnd(r)] for c, r in members_up],
@@ -148,13 +155,16 @@ def main() -> int:
             {"tag": g["tag"], "n": g["n"], "med": g["med"], "top": g["bottom"], "members": g["membersDown"]}
             for g in reversed(groups) if (g["med"] or 0) < 0
         ][:TOP_GROUPS]
+        new_area = [g for g in groups if g["tag"] in new_area_tags]
         new_up = [
-            {"tag": g["tag"], "n": g["n"], "med": g["med"], "top": g["top"], "members": g["membersUp"]}
-            for g in groups if g["tag"] in new_area_tags and (g["med"] or 0) > 0
+            {"tag": g["tag"], "n": g["n"], "med": g["med"], "q": g["p75"], "top": g["top"], "members": g["membersUp"]}
+            for g in sorted(new_area, key=lambda g: (-(g["p75"] or 0), g["tag"]))
+            if (g["p75"] or 0) > 0
         ]
         new_down = [
-            {"tag": g["tag"], "n": g["n"], "med": g["med"], "top": g["bottom"], "members": g["membersDown"]}
-            for g in reversed(groups) if g["tag"] in new_area_tags and (g["med"] or 0) < 0
+            {"tag": g["tag"], "n": g["n"], "med": g["med"], "q": g["p25"], "top": g["bottom"], "members": g["membersDown"]}
+            for g in sorted(new_area, key=lambda g: ((g["p25"] or 0), g["tag"]))
+            if (g["p25"] or 0) < 0
         ]
 
         out["periods"][key] = {

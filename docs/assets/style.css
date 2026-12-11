@@ -570,6 +570,9 @@ svg.chart circle.pt { stroke: var(--color-paper); stroke-width: 2; }
   color: inherit;
   transition: background-color var(--dur-micro) var(--ease-out);
 }
+.grow.is-q {
+  grid-template-columns: 7.8em minmax(0, 1fr) 8.2em 3.6em;
+}
 .grow:hover { background: var(--color-paper-2); }
 .grow:active { background: var(--color-paper-3); }
 .grow[aria-expanded="true"] {
@@ -607,6 +610,15 @@ svg.chart circle.pt { stroke: var(--color-paper); stroke-width: 2; }
   font-weight: 500;
   text-align: right;
   font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+.gq {
+  margin-left: 0.15em;
+  font-family: var(--font-body);
+  font-size: 0.78em;
+  font-weight: 400;
+  color: var(--color-muted);
+  letter-spacing: 0;
 }
 .gn {
   font-size: var(--text-xs);
@@ -2826,7 +2838,8 @@ footer a:hover {
   .seg button,
   .search-mode button { padding: 0 var(--space-xs); }
 
-  .grow {
+  .grow,
+  .grow.is-q {
     grid-template-columns: minmax(0, 7.2em) minmax(0, 1fr) auto;
     grid-template-rows: auto auto;
     gap: 2px var(--space-xs);
