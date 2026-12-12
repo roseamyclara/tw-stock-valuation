@@ -359,6 +359,9 @@
 .card-head .card-h {
   margin-bottom: 0;
   min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ---- US market summary tile (clean ruled header, no thick side stripe) ---- */

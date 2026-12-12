@@ -860,7 +860,13 @@
     const down = state.moverDir === "down";
     const isNew = state.moverGroupVer === "new";
     const word = down ? "跌幅" : "漲幅";
-    $("groupTitle").textContent = down ? "最近在跌什麼" : "最近在漲什麼";
+    const marketGroups = p.groupsByMarket && p.groupsByMarket[state.moverMarket];
+    const groupSrc = marketGroups || p;
+    const marketLabel = LABEL[state.moverMarket] || "";
+    const baseGroupTitle = down ? "最近在跌什麼" : "最近在漲什麼";
+    $("groupTitle").textContent = marketGroups && marketLabel
+      ? `${baseGroupTitle} · ${marketLabel}`
+      : baseGroupTitle;
     $("groupNote").textContent = isNew
       ? (down
           ? "依法說會重點的新領域主題分組，取成分股漲跌幅的後 25% 分位（P25）由低到高排序。"
@@ -878,8 +884,8 @@
       state.rowByCode = new Map(state.rows.map((r) => [r.c, r]));
     }
     const rawGroups = isNew
-      ? (down ? p.newAreaGroupsDown : p.newAreaGroups)
-      : (down ? p.groupsDown : p.groups);
+      ? (down ? groupSrc.newAreaGroupsDown : groupSrc.newAreaGroups)
+      : (down ? groupSrc.groupsDown : groupSrc.groups);
     const metricOf = (g) => (isNew ? (g.q ?? g.med) : g.med);
     const filteredGroups = (Array.isArray(rawGroups) ? rawGroups : []).filter((g) => metricOf(g) != null);
     const gs = isNew ? filteredGroups : filteredGroups.slice(0, 12);
@@ -892,21 +898,22 @@
           r: typeof r === "number" ? r : null,
         }));
       }
-      // 舊版 movers.json 無 members 時，退回使用已載入標籤（含新領域）且存在於 latest.json 的股票
+      // 舊版 movers.json 無 members 時，退回使用已載入標籤（含新領域）且屬於目前市場的股票
       return state.rows
-        .filter((row) => tagsOf(row.c).includes(g.tag))
+        .filter((row) => row.m === state.moverMarket && tagsOf(row.c).includes(g.tag))
         .map((row) => ({ code: row.c, name: row.n || "", r: null }));
     };
 
+    const scopePrefix = marketGroups && marketLabel ? `${marketLabel}在` : "";
     const emptyGroupMsg = isNew
       ? (!Array.isArray(rawGroups)
           ? "新領域族群資料要等下一次每日更新產生。"
           : (down
-              ? "這個期間沒有後 25% 分位下跌的新領域族群。"
-              : "這個期間沒有前 25% 分位上漲的新領域族群。"))
-      : (down && !p.groupsDown
+              ? `${scopePrefix}這個期間沒有後 25% 分位下跌的新領域族群。`
+              : `${scopePrefix}這個期間沒有前 25% 分位上漲的新領域族群。`))
+      : (down && !Array.isArray(groupSrc.groupsDown)
           ? "跌幅族群要等下一次每日更新產生。"
-          : `這個期間沒有中位數${down ? "下跌" : "上漲"}的族群。`);
+          : `${scopePrefix}這個期間沒有中位數${down ? "下跌" : "上漲"}的族群。`);
 
     const qTag = down ? "後25%" : "前25%";
     const qTip = down
