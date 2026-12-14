@@ -1,8 +1,8 @@
 {
   "themes": {
     "無人機": {
-      "count": 70,
-      "addedCount": 70,
+      "count": 72,
+      "addedCount": 72,
       "members": [
         {
           "code": "1617",
@@ -277,6 +277,14 @@
           "snippet": "…mount 產線，自用或提供代工（p15）；自走搬運機器人、光纖無人機、FPGA SFP 等新品（p18）。"
         },
         {
+          "code": "5291",
+          "name": "邑昇",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "…，半導體散熱材料）（p3）。PCB成長動能—低軌衛星、終端設備、無人機：低軌衛星含On Board Computer、UHF Radi…"
+        },
+        {
           "code": "5309",
           "name": "系統電",
           "added": true,
@@ -411,6 +419,14 @@
           "source": "captain.新領域",
           "match": "無人機",
           "snippet": "…吋當量），用於先進封裝 TGV（p7；法說彙整）；矽光子鍍膜、無人機 NIR 光學鍍膜、AI+AR Glass 高折玻璃（p8-9）…"
+        },
+        {
+          "code": "6792",
+          "name": "詠業",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "…具定位天線及防干擾天線相關產品，增加天線產品成長動能（p12）；無人機天線以民用為主、已出貨，正積極投入軍用規格（含防干擾技術），與工…"
         },
         {
           "code": "6818",
@@ -821,8 +837,8 @@
       ]
     },
     "機器人": {
-      "count": 108,
-      "addedCount": 108,
+      "count": 109,
+      "addedCount": 109,
       "members": [
         {
           "code": "1504",
@@ -1382,7 +1398,7 @@
           "added": true,
           "source": "captain.新領域",
           "match": "機器人",
-          "snippet": "新產品幾乎全為高單價多層板；中長期佈局 AI 伺服器、機器人、低軌衛星；2Q26 資本支出 5.26 億元、1H 累計 9.…"
+          "snippet": "…幅度可望遠高於30%且新增訂單幾乎全為高單價多層板（法說彙整）。機器人與車用：已參與美系客戶機器人設計、預計明年下半年定案、今年不量產…"
         },
         {
           "code": "6272",
@@ -1503,6 +1519,14 @@
           "source": "captain.新領域",
           "match": "機器人",
           "snippet": "推出產線線邊倉智能化方案：智能櫃系統、AGV 配送、機器人自動補料及 AI 智能補給（p7-9）；系統整合投入 AI 與專…"
+        },
+        {
+          "code": "6792",
+          "name": "詠業",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…貨，正積極投入軍用規格（含防干擾技術），與工研院及學術單位合作，機器人天線尚在開發（法說彙整）；低軌衛星地面端天線已有美國、日本客戶並…"
         },
         {
           "code": "6796",
@@ -1708,7 +1732,7 @@
           "added": true,
           "source": "captain.新領域",
           "match": "矽光子",
-          "snippet": "首次量產出貨 12 吋矽光子 IC；先進封裝與矽光子為關鍵成長動能，新加坡 P4 擴充矽光子…"
+          "snippet": "矽光子：首次量產出貨12吋矽光子積體電路，2027年推出通用平臺，薄膜…"
         },
         {
           "code": "3016",
@@ -2399,8 +2423,8 @@
       ]
     },
     "低軌衛星": {
-      "count": 36,
-      "addedCount": 35,
+      "count": 38,
+      "addedCount": 37,
       "members": [
         {
           "code": "1582",
@@ -2531,6 +2555,14 @@
           "snippet": "低軌衛星全系列接收器上蓋、下蓋、支架、散熱片（p.20-21）；新世代伺…"
         },
         {
+          "code": "5291",
+          "name": "邑昇",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "低軌衛星",
+          "snippet": "…先進材料（2024年，半導體散熱材料）（p3）。PCB成長動能—低軌衛星、終端設備、無人機：低軌衛星含On Board Computer…"
+        },
+        {
           "code": "5457",
           "name": "宣德",
           "added": true,
@@ -2584,7 +2616,7 @@
           "added": true,
           "source": "captain.新領域",
           "match": "低軌衛星",
-          "snippet": "新產品幾乎全為高單價多層板；中長期佈局 AI 伺服器、機器人、低軌衛星；2Q26 資本支出 5.26 億元、1H 累計 9.07 億元…"
+          "snippet": "…計、預計明年下半年定案、今年不量產；車用產品已量產（法說彙整）。低軌衛星：已參與低軌衛星接收端天線設計，初期量體有限，未來各品牌採用衛星…"
         },
         {
           "code": "6426",
@@ -2625,6 +2657,14 @@
           "source": "captain.新領域",
           "match": "低軌衛星",
           "snippet": "PTFE 高頻基板設備（通訊、車用、低軌衛星）（p.10）；泰國春武里設服務據點（p.5）。"
+        },
+        {
+          "code": "6792",
+          "name": "詠業",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "低軌衛星",
+          "snippet": "…技術），與工研院及學術單位合作，機器人天線尚在開發（法說彙整）；低軌衛星地面端天線已有美國、日本客戶並已出貨，但量不大、未切入Space…"
         },
         {
           "code": "6818",
@@ -3367,8 +3407,8 @@
       ]
     },
     "邊緣AI": {
-      "count": 50,
-      "addedCount": 48,
+      "count": 51,
+      "addedCount": 49,
       "members": [
         {
           "code": "2371",
@@ -3603,6 +3643,14 @@
           "snippet": "…資料中心、企業級應用）；每年增加 2-3 種代理品項（p30）；AI 邊緣運算解決方案代理 Aetina 安提（p21-22）。"
         },
         {
+          "code": "6202",
+          "name": "盛群",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "邊緣AI",
+          "snippet": "…測器，下一階段推廣CO+煙霧複合器（p11；法說彙整）。健康保健邊緣AI：積極部署邊緣人工智慧（Edge AI）應用研究與開發，健康照護…"
+        },
+        {
           "code": "6206",
           "name": "飛捷",
           "added": true,
@@ -3773,8 +3821,8 @@
       ]
     },
     "AI伺服器": {
-      "count": 165,
-      "addedCount": 158,
+      "count": 167,
+      "addedCount": 160,
       "members": [
         {
           "code": "1504",
@@ -4205,8 +4253,8 @@
           "name": "台灣大",
           "added": true,
           "source": "captain.新領域",
-          "match": "AIDC",
-          "snippet": "收購精誠擴大企業 ICT；AIDC 透過 SLI 模式與基礎設施開發商及 neocloud 夥伴擴…"
+          "match": "AI資料中心",
+          "snippet": "Telco+企業電信事業：資料中心（含AI資料中心）、企業資通訊、資安、IoT物聯網、OP開店包、行動廣告聯播網（…"
         },
         {
           "code": "3048",
@@ -4489,6 +4537,14 @@
           "snippet": "AI 機櫃/液冷、航太 A350 認證（p.9-15）"
         },
         {
+          "code": "5291",
+          "name": "邑昇",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI Server",
+          "snippet": "…）、ALSiC鋁碳化矽材料上蓋（GPU上蓋片）、高剛性散熱銅箔（AI Server、電池、手機等）（p11）；封面標示為德鑫半導體聯盟成員（p1）…"
+        },
+        {
           "code": "5351",
           "name": "鈺創",
           "added": true,
@@ -4609,6 +4665,14 @@
           "snippet": "…產線預計 2026/05 中下旬投產；針對 Blackwell/Rubin 平台，潔淨度標準推升至 <50um（p20）、目標上半年 25…"
         },
         {
+          "code": "6202",
+          "name": "盛群",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI伺服器",
+          "snippet": "AI伺服器散熱風扇MCU：與國內ODM／散熱大廠合作，12V風扇產品終端驗…"
+        },
+        {
           "code": "6213",
           "name": "聯茂",
           "added": true,
@@ -4661,8 +4725,8 @@
           "name": "台郡",
           "added": true,
           "source": "captain.新領域",
-          "match": "AI 伺服器",
-          "snippet": "新產品幾乎全為高單價多層板；中長期佈局 AI 伺服器、機器人、低軌衛星；2Q26 資本支出 5.26 億元、1H 累…"
+          "match": "AI伺服器",
+          "snippet": "AI伺服器漏液感測：液體感測Sensor已出貨、為主要供應商，下半年加入其…"
         },
         {
           "code": "6272",
@@ -5503,8 +5567,8 @@
       ]
     },
     "800G/1.6T光通訊": {
-      "count": 41,
-      "addedCount": 41,
+      "count": 43,
+      "addedCount": 43,
       "members": [
         {
           "code": "2241",
@@ -5521,6 +5585,14 @@
           "source": "captain.新領域",
           "match": "高速光通訊",
           "snippet": "…基礎建設，聚焦 AIDC 電能管理、散熱解決方案、系統級機櫃及高速光通訊（p.16）；800VDC Power Rack、2.6MW 企…"
+        },
+        {
+          "code": "2303",
+          "name": "聯電",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "3.2T",
+          "snippet": "…電路，2027年推出通用平臺，薄膜鈮酸鋰方案最適合400G以上、3.2T已量產（法說彙整）。先進封裝：超過10家活躍客戶、35項以上新產…"
         },
         {
           "code": "2345",
@@ -5699,6 +5771,14 @@
           "snippet": "…027Q2 完成、下半年量產（法說彙整）；模組 Roadmap 1.6T NPO → 3.2T NPO → 6.4T NPO → 32T…"
         },
         {
+          "code": "5291",
+          "name": "邑昇",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "800G",
+          "snippet": "…（p6）。PCB成長動能—AI高速互聯與電源供應：AI高速互聯含800G Switch、1.6T Switch、Backplane、Mi…"
+        },
+        {
           "code": "6141",
           "name": "柏承",
           "added": true,
@@ -5837,7 +5917,7 @@
       ]
     },
     "先進封裝": {
-      "count": 83,
+      "count": 84,
       "addedCount": 83,
       "members": [
         {
@@ -5878,7 +5958,7 @@
           "added": true,
           "source": "captain.新領域",
           "match": "先進封裝",
-          "snippet": "首次量產出貨 12 吋矽光子 IC；先進封裝與矽光子為關鍵成長動能，新加坡 P4 擴充矽光子無塵室、台南 1…"
+          "snippet": "…，薄膜鈮酸鋰方案最適合400G以上、3.2T已量產（法說彙整）。先進封裝：超過10家活躍客戶、35項以上新產品洽談中，提供中介層搭配直接…"
         },
         {
           "code": "2360",
@@ -6055,6 +6135,14 @@
           "source": "captain.新領域",
           "match": "chiplet",
           "snippet": "…I 加速器五月起量產、整個 3Q26 持續放量（p9）；下一代 chiplet 設計目標 2026 年底 tape-out、2027 年底量產…"
+        },
+        {
+          "code": "3711",
+          "name": "日月光投控",
+          "added": false,
+          "source": "captain.新領域",
+          "match": "先進封裝",
+          "snippet": "LEAP先進封裝與測試擴產：2026年上半年LEAP服務和測試業務成長更為強勁，…"
         },
         {
           "code": "4542",
@@ -6911,8 +6999,8 @@
       ]
     },
     "碳化矽/氮化鎵": {
-      "count": 25,
-      "addedCount": 25,
+      "count": 26,
+      "addedCount": 26,
       "members": [
         {
           "code": "2317",
@@ -6985,6 +7073,14 @@
           "source": "captain.新領域",
           "match": "GaN",
           "snippet": "量子點雷射磊晶片送樣、200G VCSEL 驗證；GaN 二次磊晶過渡至量產；MBE 機台銷售新模式（法說彙整）；美國新…"
+        },
+        {
+          "code": "5291",
+          "name": "邑昇",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "碳化矽",
+          "snippet": "…atsink（BGA封裝）、濺鍍石墨銅片（SSD）、ALSiC鋁碳化矽材料上蓋（GPU上蓋片）、高剛性散熱銅箔（AI Server、電…"
         },
         {
           "code": "6173",
@@ -7307,8 +7403,8 @@
       ]
     },
     "儲能": {
-      "count": 58,
-      "addedCount": 53,
+      "count": 59,
+      "addedCount": 54,
       "members": [
         {
           "code": "1504",
@@ -7581,6 +7677,14 @@
           "source": "captain.新領域",
           "match": "BESS",
           "snippet": "…2000MW 抽蓄水力、ISABELLA 1000MW 太陽能、BESS、大馬尼拉 WtE（p18-22）；越南列為下一拓展目標（法說彙…"
+        },
+        {
+          "code": "6202",
+          "name": "盛群",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "…測試與終端客戶驗證，目標明年量產，一個模組一顆IC（法說彙整）。儲能安防：鋰電池煙霧偵測產品已於中國量產，單一客戶今年出貨約600~…"
         },
         {
           "code": "6226",
@@ -7943,8 +8047,8 @@
       ]
     },
     "國防軍工": {
-      "count": 38,
-      "addedCount": 38,
+      "count": 39,
+      "addedCount": 39,
       "members": [
         {
           "code": "1460",
@@ -8147,6 +8251,14 @@
           "snippet": "…AI 機器人電腦（p19-21）；應用市場鎖定 AI 智慧交通、國防軍事、自動化、醫療（p22）；拓展美洲、印度、東南亞、東北亞（p…"
         },
         {
+          "code": "6792",
+          "name": "詠業",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "軍用",
+          "snippet": "…產品成長動能（p12）；無人機天線以民用為主、已出貨，正積極投入軍用規格（含防干擾技術），與工研院及學術單位合作，機器人天線尚在開發…"
+        },
+        {
           "code": "6818",
           "name": "連騰",
           "added": true,
@@ -8253,8 +8365,8 @@
       ]
     },
     "太空": {
-      "count": 8,
-      "addedCount": 8,
+      "count": 9,
+      "addedCount": 9,
       "members": [
         {
           "code": "1582",
@@ -8295,6 +8407,14 @@
           "source": "captain.新領域",
           "match": "太空",
           "snippet": "…等新應用，對應 AI 晶片大型化趨勢（法說彙整）。從晶圓到地面與太空資料中心：終端客戶涵蓋晶片與互連供應、雲端營運與自研晶片、Age…"
+        },
+        {
+          "code": "6792",
+          "name": "詠業",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "SpaceX",
+          "snippet": "…；低軌衛星地面端天線已有美國、日本客戶並已出貨，但量不大、未切入SpaceX，天空端仍在Design-in階段（法說彙整）。壓電新應用：持續…"
         },
         {
           "code": "7717",
