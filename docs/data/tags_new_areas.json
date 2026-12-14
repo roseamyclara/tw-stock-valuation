@@ -562,7 +562,7 @@
           "added": true,
           "source": "captain.新領域",
           "match": "無人機",
-          "snippet": "…模組，應用場景含金融與科技業、AI伺服器供應鏈、車用電子供應鏈與無人機供應鏈（p22）。後量子密碼（PQC）遷移：提供密碼資產盤點、量…"
+          "snippet": "…組，應用場景涵蓋金融與科技業、AI伺服器供應鏈、車用電子供應鏈及無人機供應鏈（p22）。PQC後量子密碼遷移：提供密碼資產盤點、量子風…"
         },
         {
           "code": "8416",
@@ -2733,8 +2733,8 @@
       ]
     },
     "液冷散熱": {
-      "count": 55,
-      "addedCount": 51,
+      "count": 56,
+      "addedCount": 52,
       "members": [
         {
           "code": "1569",
@@ -2815,6 +2815,14 @@
           "source": "captain.新領域",
           "match": "液冷",
           "snippet": "…8）氣冷方案，單台伺服器配置15-20顆風扇（簡報 p.10）；液冷產品線：機櫃級CDU、櫃內RPU/CDU、水冷板、水泵（簡報 p…"
+        },
+        {
+          "code": "2423",
+          "name": "固緯",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "液冷",
+          "snippet": "…電子、電動車、電源與工業4.0（p22）。AI伺服器產業鏈：聚焦液冷驗證、高功率電源與電子負載需求，持續深化AI資料中心客戶合作（p…"
         },
         {
           "code": "2436",
@@ -3407,8 +3415,8 @@
       ]
     },
     "邊緣AI": {
-      "count": 51,
-      "addedCount": 49,
+      "count": 52,
+      "addedCount": 50,
       "members": [
         {
           "code": "2371",
@@ -3593,6 +3601,14 @@
           "source": "captain.新領域",
           "match": "邊緣 AI",
           "snippet": "…線纜與 CSP 合作；線性重驅動器鎖定 AI 伺服器 OSFP；邊緣 AI 運算（法說彙整）。"
+        },
+        {
+          "code": "5203",
+          "name": "訊連",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "邊緣運算AI",
+          "snippet": "…：優化產品支援NVIDIA新推出AI PC晶片（p12），持續將邊緣運算AI功能移植至NVIDIA RTX Spark（N1x）平台、與國際…"
         },
         {
           "code": "5251",
@@ -3821,8 +3837,8 @@
       ]
     },
     "AI伺服器": {
-      "count": 167,
-      "addedCount": 160,
+      "count": 169,
+      "addedCount": 162,
       "members": [
         {
           "code": "1504",
@@ -3965,8 +3981,8 @@
           "name": "旺宏",
           "added": true,
           "source": "captain.新領域",
-          "match": "AI server",
-          "snippet": "…B eMMC 預計 4Q26 量產；太空業務獲歐洲太空總署認證；AI server 對高密度 NOR 需求倍增（法說彙整）。"
+          "match": "AI伺服器",
+          "snippet": "…定需求，車用高容量NOR需求逐步轉至SLC NAND（p15）。AI伺服器NOR：AI server帶動NOR用量倍增趨勢，公司聚焦高可靠…"
         },
         {
           "code": "2340",
@@ -4087,6 +4103,14 @@
           "source": "captain.新領域",
           "match": "AI伺服器",
           "snippet": "AI伺服器散熱：AMD HELIOS、AWS Trn3等AI平台帶動散熱需…"
+        },
+        {
+          "code": "2423",
+          "name": "固緯",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI伺服器",
+          "snippet": "…方向涵蓋電池產業、汽車電子、電動車、電源與工業4.0（p22）。AI伺服器產業鏈：聚焦液冷驗證、高功率電源與電子負載需求，持續深化AI資料…"
         },
         {
           "code": "2425",
@@ -4849,6 +4873,14 @@
           "snippet": "工業 X-ray：TGV/WLP/PLP 先進封裝檢測、AI 伺服器液冷冷板與電池檢測（p.10-13）；印度在地生產與美洲維修（p…"
         },
         {
+          "code": "6862",
+          "name": "三集瑞-KY",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI伺服器",
+          "snippet": "AI伺服器／BBU磁性元件：應用占比由PC類產品為主轉向AI/伺服器與BB…"
+        },
+        {
           "code": "6913",
           "name": "鴻呈",
           "added": true,
@@ -5118,7 +5150,7 @@
           "added": true,
           "source": "captain.新領域",
           "match": "AI伺服器",
-          "snippet": "…ction CLM與HSM硬體安全模組，應用場景含金融與科技業、AI伺服器供應鏈、車用電子供應鏈與無人機供應鏈（p22）。後量子密碼（PQ…"
+          "snippet": "…tion CLM與HSM硬體安全模組，應用場景涵蓋金融與科技業、AI伺服器供應鏈、車用電子供應鏈及無人機供應鏈（p22）。PQC後量子密碼…"
         },
         {
           "code": "8431",
@@ -5163,8 +5195,8 @@
       ]
     },
     "HVDC": {
-      "count": 26,
-      "addedCount": 26,
+      "count": 28,
+      "addedCount": 28,
       "members": [
         {
           "code": "1623",
@@ -5237,6 +5269,14 @@
           "source": "captain.新領域",
           "match": "HVDC",
           "snippet": "…0G以上高速交換機市場年複合成長率28.5%（簡報 p.12）；HVDC電源機櫃散熱（簡報 p.13）；人形機器人散熱，2035年全球人…"
+        },
+        {
+          "code": "2423",
+          "name": "固緯",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "HVDC",
+          "snippet": "…（p53）；高功率PSU模組預計下半年進入客戶評估，固態變壓器、HVDC測試裝置正與重點客戶開發中（法說彙整）。新產品：上半年發表第三代…"
         },
         {
           "code": "3003",
@@ -5319,6 +5359,14 @@
           "snippet": "AI 伺服器 HVDC 800V/1MW 檢測（p12、p19）"
         },
         {
+          "code": "6862",
+          "name": "三集瑞-KY",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "HVDC",
+          "snippet": "…用6.07%（p7）。AC/DC電源轉換磁件：BBU、800V HVDC PSU與SST固態變壓器磁件，SST前期設計樣品已通過35kV…"
+        },
+        {
           "code": "6920",
           "name": "恆勁科技",
           "added": true,
@@ -5377,8 +5425,8 @@
       ]
     },
     "BBU": {
-      "count": 23,
-      "addedCount": 21,
+      "count": 24,
+      "addedCount": 22,
       "members": [
         {
           "code": "2351",
@@ -5531,6 +5579,14 @@
           "source": "captain.新領域",
           "match": "BBU",
           "snippet": "…室：高功率 AI 伺服器 Power Rack/CDU/PSU/BBU、交直流充電樁、電廠、軌道交通、船舶航海設備檢測（p12、p19…"
+        },
+        {
+          "code": "6862",
+          "name": "三集瑞-KY",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "BBU",
+          "snippet": "AI伺服器／BBU磁性元件：應用占比由PC類產品為主轉向AI/伺服器與BBU，20…"
         },
         {
           "code": "7740",
@@ -6809,8 +6865,8 @@
       ]
     },
     "ASIC": {
-      "count": 23,
-      "addedCount": 22,
+      "count": 24,
+      "addedCount": 23,
       "members": [
         {
           "code": "2356",
@@ -6939,6 +6995,14 @@
           "source": "captain.新領域",
           "match": "ASIC",
           "snippet": "…2026/04 Tape-out（法說彙整）；與精立科合作切入 ASIC/Chiplet（法說彙整）。"
+        },
+        {
+          "code": "6862",
+          "name": "三集瑞-KY",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "ASIC",
+          "snippet": "…~1412全尺寸產品開發（p8、p11）。電源模塊電感：與IC/ASIC方案商合作開發第一級（48~52V/12V）與第二級（12V/1…"
         },
         {
           "code": "7828",
@@ -8382,7 +8446,7 @@
           "added": true,
           "source": "captain.新領域",
           "match": "太空",
-          "snippet": "…預計 2027 量產；32GB eMMC 預計 4Q26 量產；太空業務獲歐洲太空總署認證；AI server 對高密度 NOR 需…"
+          "snippet": "…公司聚焦高可靠、高品質、高價NOR，比重將大幅增加（法說彙整）。太空Flash：太空業務獲歐洲太空總署認證為唯一貨架可用Flash，…"
         },
         {
           "code": "3491",

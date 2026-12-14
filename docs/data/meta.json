@@ -1,6 +1,6 @@
 {
  "asOf": "2026-12-14",
- "updatedAt": "2026-12-14T19:26:55",
+ "updatedAt": "2026-12-15T07:13:18",
  "counts": {
   "listed": 1088,
   "otc": 892,
@@ -19,7 +19,7 @@
    },
    "currentMonthCount": 1082,
    "olderMonthCount": 9,
-   "checkedAt": "2026-12-14T19:25:52+08:00",
+   "checkedAt": "2026-12-15T07:12:24+08:00",
    "sources": [
     {
      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -52,7 +52,7 @@
    },
    "currentMonthCount": 900,
    "olderMonthCount": 2,
-   "checkedAt": "2026-12-14T19:26:45+08:00",
+   "checkedAt": "2026-12-15T07:13:06+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
@@ -85,7 +85,7 @@
    },
    "currentMonthCount": 379,
    "olderMonthCount": 19,
-   "checkedAt": "2026-12-14T19:26:55+08:00",
+   "checkedAt": "2026-12-15T07:13:18+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/t187ap05_R",
@@ -94,12 +94,12 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_10.csv",
-     "rows": 372,
+     "rows": 371,
      "status": "ok"
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_11.csv",
-     "rows": 379,
+     "rows": 378,
      "status": "ok"
     }
    ]
