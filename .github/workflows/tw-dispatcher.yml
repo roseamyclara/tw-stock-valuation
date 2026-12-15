@@ -2,7 +2,7 @@ name: 每日更新排程器
 
 # 因 GitHub Actions 的 on: schedule 可能延遲數小時或漏排，而 workflow_dispatch 會立即執行，
 # 本排程器透過多組提早喚醒的 cron 啟動，在台北交易日（週一至五）依序等待至各時段
-# （13:40、14:40、15:10、16:40、19:25）再以 workflow_dispatch 準時觸發 update.yml。
+# （13:40、14:40、15:10、16:40、19:25、20:30、21:30、22:30）再以 workflow_dispatch 準時觸發 update.yml。
 # 若等待下一個時段會超過單次執行上限（340 分鐘，低於 job 355 分鐘逾時），
 # 會先等待至交棒時間再以 continuation=true 接力啟動下一個排程器後結束。
 on:
@@ -40,7 +40,8 @@ jobs:
 
           readonly MAX_ELAPSED_SECS=$((340 * 60))
           readonly HANDOFF_LEAD_SECS=300
-          readonly SLOTS=("13:40" "14:40" "15:10" "16:40" "19:25")
+          readonly SLOTS=("13:40" "14:40" "15:10" "16:40" "19:25" "20:30" "21:30" "22:30")
+          readonly GRACE_SECS=$((75 * 60))
 
           now_epoch() {
             if [ -n "${NOW_EPOCH:-}" ]; then
@@ -146,7 +147,7 @@ jobs:
             echo "[$(taipei_now_str)] 重複執行檢查通過，無其他進行中的排程器"
           fi
 
-          # 2. 決定目標交易日（台北時間）：若今日為週一至五且尚有未到達時段則為今日，否則改排隔日；目標日為週末則結束
+          # 2. 決定目標交易日（台北時間）：若今日為週一至五且尚有可補跑或未到達時段則為今日，否則改排隔日；目標日為週末則結束
           now_check=$(now_epoch)
           today=$(taipei_fmt "%Y-%m-%d" "$now_check")
           today_dow=$(taipei_fmt "%u" "$now_check")
@@ -155,7 +156,7 @@ jobs:
           if [ "$today_dow" -le 5 ]; then
             for slot in "${SLOTS[@]}"; do
               slot_epoch=$(TZ=Asia/Taipei date -d "${today} ${slot}:00" +%s)
-              if [ "$slot_epoch" -gt "$now_check" ]; then
+              if (( slot_epoch + GRACE_SECS >= now_check )); then
                 target_date="$today"
                 break
               fi
@@ -176,7 +177,12 @@ jobs:
           future_epochs=()
           for slot in "${SLOTS[@]}"; do
             slot_epoch=$(TZ=Asia/Taipei date -d "${target_date} ${slot}:00" +%s)
-            if [ "$slot_epoch" -gt "$now_check" ]; then
+            if (( slot_epoch + GRACE_SECS >= now_check )); then
+              # 多個時段同時逾時，只補最近一個，避免連續觸發。
+              if (( slot_epoch <= now_check )); then
+                future_slots=()
+                future_epochs=()
+              fi
               future_slots+=("$slot")
               future_epochs+=("$slot_epoch")
             fi
@@ -215,11 +221,44 @@ jobs:
             fi
 
             sleep_until "$slot_epoch" "時段 ${target_date} ${slot}"
+            # 備援排程提早 2–3 分鐘。接力時也要查已完成和排隊中的更新。
+            extra=false
+            lead=180
+            case "$slot" in
+              19:25) lead=120 ;;
+              20:30|21:30|22:30) extra=true; lead=0 ;;
+            esac
+            since=$((slot_epoch - lead))
+            if [ "${DRY_RUN:-0}" = "1" ]; then
+              runs=${DRY_RUN_UPDATES:-[]}
+            elif ! runs=$(gh_retry gh run list --repo "$GH_REPO" --workflow update.yml --branch main --limit 100 --json createdAt,status); then
+              echo "::error::無法確認時段是否已執行，略過 $slot"
+              had_error=1
+              continue
+            fi
+            if jq -e --argjson since "$since" --argjson extra "$extra" '
+              any(.[]; (.createdAt | fromdateiso8601) >= $since or
+                ($extra and .status != "completed"))' <<<"$runs" >/dev/null; then
+              echo "略過 $slot：已有更新紀錄或更新進行中"
+              continue
+            fi
+            if $extra; then
+              if [ "${DRY_RUN:-0}" = "1" ]; then
+                as_of=${DRY_RUN_AS_OF:-}
+              elif ! as_of=$(gh_retry gh api "repos/$GH_REPO/contents/docs/data/meta.json?ref=main" -H "Accept: application/vnd.github.raw+json" --jq '.asOf'); then
+                echo "::warning::無法確認資料日期，仍嘗試更新"
+                as_of=""
+              fi
+              if [[ "$as_of" == "$target_date" || "$as_of" > "$target_date" ]]; then
+                echo "略過 $slot：資料已更新至 $as_of"
+                continue
+              fi
+            fi
             echo "[$(taipei_now_str)] 到達時段 ${target_date} ${slot}，觸發 update.yml"
             if [ "${DRY_RUN:-0}" = "1" ]; then
               echo "[$(taipei_now_str)] [DRY_RUN] 模擬執行 gh workflow run update.yml --ref main"
             else
-              if gh_retry gh workflow run update.yml --repo "$GH_REPO" --ref main; then
+              if gh workflow run update.yml --repo "$GH_REPO" --ref main; then
                 echo "[$(taipei_now_str)] 已成功觸發 update.yml (時段 ${target_date} ${slot})"
               else
                 echo "[$(taipei_now_str)] ERROR: 無法觸發 update.yml (時段 ${target_date} ${slot})，將繼續後續時段" >&2

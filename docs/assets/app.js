@@ -1331,9 +1331,24 @@
 
     const asof = $("asof");
     if (asof) {
-      asof.innerHTML = meta && meta.asOf
-        ? `${meta.asOf}<span class="asof-more">快照更新於 ${esc((meta.updatedAt || "").replace("T", " ").slice(0, 16))}</span>`
-        : "尚無資料 — 請先在 GitHub Actions 執行一次「每日更新」";
+      if (meta?.asOf) {
+        const taipei = new Intl.DateTimeFormat("sv-SE", {
+          timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit",
+          hour: "2-digit", hourCycle: "h23",
+        });
+        const parts = Object.fromEntries(taipei.formatToParts().map(p => [p.type, p.value]));
+        const today = `${parts.year}-${parts.month}-${parts.day}`;
+        const weekday = new Date(today).getUTCDay();
+        asof.textContent = `資料日期 ${meta.asOf}`;
+        if (weekday >= 1 && weekday <= 5 && Number(parts.hour) >= 17 && meta.asOf < today) {
+          const notice = document.createElement("span");
+          notice.className = "asof-more";
+          notice.textContent = "今日資料尚未公布";
+          asof.append(notice);
+        }
+      } else {
+        asof.textContent = "尚無資料";
+      }
     }
 
     if (meta) {
