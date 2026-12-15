@@ -307,8 +307,7 @@
   const rsCustomers = (list) => rsTable(["產業別", "客戶", "供應產品"],
     (list || []).map((x) => [x.sector, x.names, x.supply]));
   const rsEvents = (list) => (Array.isArray(list) && list.length
-    ? `<ul class="rs-events">${list.map((e) => `<li><span class="rs-ev-date">${esc(e.date)}</span>${e.type ? `<span class="tag static">${esc(e.type)}</span>` : ""}<div class="rs-text">${rsLink(e.description ?? e.text ?? "")}</div>${
-        e.source ? `<div class="rs-src">來源：${rsLink(e.source)}</div>` : ""}</li>`).join("")}</ul>`
+    ? `<ul class="rs-events">${list.map((e) => `<li><span class="rs-ev-date">${esc(e.date)}</span>${e.type ? `<span class="tag static">${esc(e.type)}</span>` : ""}<div class="rs-text">${rsLink(e.description ?? e.text ?? "")}</div></li>`).join("")}</ul>`
     : `<p class="rs-text na">無</p>`);
   const rsPipeline = (list) => {
     if (!Array.isArray(list)) return "";
@@ -456,13 +455,9 @@
       const period = [...opLabels].reverse().find(p => opPeriods[p] && opPeriods[p][field] != null);
       return period ? [period, opPeriods[period][field]] : [null, null];
     };
-    const opSummaryBox = (title, field, sourceField = null) => {
+    const opSummaryBox = (title, field) => {
       const [period, value] = latestOpValue(field);
-      const row = period ? (opPeriods[period] || {}) : {};
-      const source = sourceField && row[sourceField]
-        ? (["notes", "ixbrl_notes", "pdf_notes"].includes(row[sourceField]) ? "<span>附註</span>" : row[sourceField] === "balance_sheet" ? "<span>主表</span>" : "")
-        : "";
-      return `<div class="op-kpi"><div class="k">${title}</div><div class="v">${value == null ? "—" : human(value)}</div><div class="op-sub"><span>${period || "尚無資料"}</span>${source}<span>YoY ${period ? (cell(opDelta(period, field, "yoy"), 1, true)) : "—"}</span></div></div>`;
+      return `<div class="op-kpi"><div class="k">${title}</div><div class="v">${value == null ? "—" : human(value)}</div><div class="op-sub"><span>${period || "尚無資料"}</span><span>YoY ${period ? (cell(opDelta(period, field, "yoy"), 1, true)) : "—"}</span></div></div>`;
     };
 
     const psHistory = d.psHist || [];
@@ -525,10 +520,10 @@
         <div><div class="k">外匯損益占淨利%</div><div class="v">${cell(fxValue(base), 1, true)}</div></div>
       </div>
       <h4>營運先行指標</h4>
-      <p class="note">合約負債先讀資產負債表主表；主表未單獨列示時，再讀官方 iXBRL／PDF 財報附註。客戶暫收款獨立儲存。合計圖非會計科目，只供營運觀察；合約負債使用已揭露總額，未揭露總額時使用流動部分。缺值維持空白，不以 0 代替。</p>
+      <p class="note">客戶暫收款獨立儲存。合計圖非會計科目，只供營運觀察；合約負債使用已揭露總額，未揭露總額時使用流動部分。缺值維持空白，不以 0 代替。</p>
       <div class="op-summary">
-        ${opSummaryBox("合約負債（總額／流動）", "contractObserved", "data_source")}
-        ${opSummaryBox("客戶暫收款", "customerReceiptsTotal", "customerReceiptsTotalSource")}
+        ${opSummaryBox("合約負債（總額／流動）", "contractObserved")}
+        ${opSummaryBox("客戶暫收款", "customerReceiptsTotal")}
         ${opSummaryBox("存貨", "inventory")}
         ${opSummaryBox("財報期營收", "revenue")}
       </div>
@@ -555,7 +550,7 @@
       <p class="note" id="opSourceNote"></p>
       <div class="card"><div class="op-chart-head"><strong id="opSelectedTitle">合約負債</strong><span id="opSelectedUnit">億元</span></div><div class="chart-wrap"><div class="chart-scroll"><svg class="chart" id="opSelectedChart" role="img" aria-label="所選營運指標"></svg></div><div class="tooltip" id="opSelectedTip" hidden></div></div></div>
       <h4 id="finHistHead">歷年月營收</h4>
-      <p class="note">${revMonths.length ? `公開資訊觀測站每月營收彙總表，${revMonths[0]} 至 ${revMonths[revMonths.length - 1]}，每月一筆；缺值留白。` : "歷年月營收每日自動補抓中，尚無這家公司的資料。"}</p>
+      <p class="note">${revMonths.length ? `每月營收，${revMonths[0]} 至 ${revMonths[revMonths.length - 1]}，每月一筆；缺值留白。` : "歷年月營收每日自動補抓中，尚無這家公司的資料。"}</p>
       <div class="op-controls" role="group" aria-label="月營收圖表模式">
         <button type="button" data-rev-mode="amount" aria-pressed="true">金額</button>
         <button type="button" data-rev-mode="mom" aria-pressed="false">MoM</button>
@@ -563,7 +558,7 @@
       </div>
       <div class="card"><div class="op-chart-head"><strong>月營收</strong><span id="revHistUnit">億元</span></div><div class="chart-wrap"><div class="chart-scroll"><svg class="chart" id="revHistChart" role="img" aria-label="${esc(base.n)} 歷年月營收"></svg></div><div class="tooltip" id="revHistTip" hidden></div></div></div>
       <h4>歷年毛利率、營業利益率、淨利率</h4>
-      <p class="note">${marginQuarters.length ? `公開資訊觀測站財務比較 E 點通單季數字，${marginQuarters[0]} 至 ${marginQuarters[marginQuarters.length - 1]}；淨利率為稅後純益率。金融業沒有毛利率與營業利益率，缺值留白。` : "利潤率每日自動補抓中，尚無這家公司的資料。"}</p>
+      <p class="note">${marginQuarters.length ? `單季數字，${marginQuarters[0]} 至 ${marginQuarters[marginQuarters.length - 1]}；淨利率為稅後純益率。金融業沒有毛利率與營業利益率，缺值留白。` : "利潤率每日自動補抓中，尚無這家公司的資料。"}</p>
       <div class="card"><div class="op-chart-head"><strong>單季毛利率、營業利益率、淨利率</strong><span>%</span></div><div class="op-chart-head" style="justify-content:flex-start;gap:14px;font-size:12px"><span><i style="display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--accent);vertical-align:3px;margin-right:5px"></i>毛利率</span><span><i style="display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--series-1);vertical-align:3px;margin-right:5px"></i>營業利益率</span><span><i style="display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--series-2);vertical-align:3px;margin-right:5px"></i>淨利率</span></div><div class="chart-wrap"><div class="chart-scroll"><svg class="chart" id="marginChart" role="img" aria-label="${esc(base.n)} 歷年毛利率、營業利益率、淨利率"></svg></div><div class="tooltip" id="marginTip" hidden></div></div></div>
       <h4>歷年本益比</h4>
       <div class="card" style="margin-top:12px"><div class="chart-wrap">
@@ -571,7 +566,7 @@
         <div class="tooltip" id="stockTip" hidden></div>
       </div></div>
       <h4>歷年股價營收比（P/S）</h4>
-      <p class="note" id="psHistoryNote">${esc(psNote)} <a href="https://github.com/roseamyclara/tw-stock-valuation/blob/main/docs/ps-history-sources.md" target="_blank" rel="noopener">資料來源與計算說明</a></p>
+      <p class="note" id="psHistoryNote">${esc(psNote)}</p>
       <div class="card" style="margin-top:12px"><div class="chart-wrap">
         <div class="chart-scroll"><svg class="chart" id="stockPsChart" role="img" aria-label="${esc(base.n)} 歷年股價營收比"></svg></div>
         <div class="tooltip" id="stockPsTip" hidden></div>
@@ -666,13 +661,9 @@
       const sourceLines = opLabels.map(period => {
         const row = opPeriods[period];
         if (row[field] == null) return null;
-        const contractSource = row.contractTotal != null ? row.contractTotalSource : row.contractCurrentSource;
-        const source = field === "customerReceiptsTotal" ? row.customerReceiptsTotalSource
-          : field === "contractObserved" || field === "contractAndReceipts" ? contractSource : null;
-        if (!source) return null;
         const basis = (field === "contractObserved" || field === "contractAndReceipts")
           ? (row.contractTotal != null ? "總額" : "流動部分") : "";
-        return `${period}：${source === "balance_sheet" ? "主表" : "附註"}${basis ? `（${basis}）` : ""}`;
+        return basis ? `${period}：${basis}` : null;
       }).filter(Boolean);
       ov.querySelector("#opSourceNote").textContent = sourceLines.join("；");
       lineChart(ov.querySelector("#opSelectedChart"), ov.querySelector("#opSelectedTip"),

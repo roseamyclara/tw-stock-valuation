@@ -333,7 +333,7 @@
   function stockCard(r) {
     const ts = tagsOf(r.c);
     const tags = ts.length
-      ? ts.slice(0, 4).map((t) => `<button type="button" class="tag${state.tag === t ? " is-active" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")
+      ? ts.map((t) => `<button type="button" class="tag${state.tag === t ? " is-active" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")
       : "";
     const metrics = [
       ["本益比", cell(r.pe)],
@@ -441,7 +441,7 @@
         <div><div class="k">季淨利年增%</div><div class="v">${cell(fin.net_yoy, 1, true)}</div></div>
       </div>
       <div class="links">
-        <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=${encodeURIComponent(r.c)}&type=10-K&dateb=&owner=include&count=10" target="_blank" rel="noopener">SEC 申報文件</a>
+        <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=${encodeURIComponent(r.c)}&type=10-K&dateb=&owner=include&count=10" target="_blank" rel="noopener">申報文件</a>
       </div>
     </div>`;
     document.body.appendChild(ov);
@@ -479,8 +479,7 @@
 
     if (meta) {
       $("coverage").textContent =
-        `共 ${meta.total} 檔：有本益比 ${meta.withPE}、有股價營收比 ${meta.withPS}、有報價 ${meta.withPrice}。`
-        + `　報價來源：${meta.priceSource === "none" ? "未取得（僅 SEC 官方資料）" : meta.priceSource}。`;
+        `共 ${meta.total} 檔：有本益比 ${meta.withPE}、有股價營收比 ${meta.withPS}、有報價 ${meta.withPrice}。`;
     }
 
     const allTags = [...new Set(Object.values(state.tags).flat())].sort((a, b) => a.localeCompare(b, "zh-Hant"));

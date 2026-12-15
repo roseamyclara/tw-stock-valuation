@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f7f8fb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1118" media="(prefers-color-scheme: dark)">
 <title>三率篩選｜台股觀測站</title>
-<meta name="description" content="依毛利率、營業利益率、淨利率的季增、年增、連續成長與轉虧為盈篩選台股，資料取自公開資訊觀測站官方公開資料。">
+<meta name="description" content="依毛利率、營業利益率、淨利率的季增、年增、連續成長與轉虧為盈篩選台股。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -28,6 +28,7 @@
 })();
 </script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='2' y='2' width='12' height='12' rx='1' fill='%236b7280'/><path d='M3 6h10M3 10h10M7 3v10' stroke='white'/></svg>">
+<link rel="stylesheet" href="assets/mobile.css">
 </head>
 <body class="off-hours scr-page">
 
@@ -67,6 +68,7 @@
         </div>
       </div>
 
+      <button id="advancedFilters" class="filter-toggle" type="button" aria-expanded="false">進階篩選與計算規則</button>
       <div class="scr-grid">
         <fieldset class="scr-field">
           <legend>對比上季（相對變化 %）</legend>
@@ -161,7 +163,11 @@
         <i style="--c:var(--series-3)"></i>淨利率
       </span>
     </div>
-    <div class="table-shell">
+    <div class="list-tools">
+        <label>排序<select id="listSort"></select></label>
+      </div>
+      <div id="mobileResults" class="stock-cards"></div>
+      <div class="table-shell">
       <div class="table-scroll" tabindex="0" role="region" aria-label="篩選結果表格，可上下左右捲動">
         <table class="rec-table scr-table">
           <thead><tr id="scrHead"></tr></thead>
@@ -174,15 +180,14 @@
 
   <footer>
     <p>
-      資料來源：<a href="https://mopsfin.twse.com.tw/" rel="noopener">公開資訊觀測站－財務比較 E 點通</a>（單季毛利率、營業利益率、稅後純益率）、
-      公開資訊觀測站每月營業收入彙總、<a href="https://openapi.twse.com.tw/" rel="noopener">臺灣證券交易所</a>與<a href="https://www.tpex.org.tw/openapi/" rel="noopener">證券櫃檯買賣中心</a> OpenAPI（市值）。
       本站僅整理公開資料，不構成投資建議。
     </p>
     <p class="asof" id="asof">載入中…</p>
   </footer>
 </div>
 
-<script src="assets/stock-panel.js?v=20261211-detailperf"></script>
-<script src="assets/screener.js?v=20261211-detailperf"></script>
+<script src="assets/mobile.js"></script>
+<script src="assets/stock-panel.js?v=20261215-mobile"></script>
+<script src="assets/screener.js?v=20261215-mobile"></script>
 </body>
 </html>

@@ -238,7 +238,7 @@
     panel.querySelectorAll("#opCombinedNote, .op-turnover-note").forEach((el) => el.remove());
     panel.querySelectorAll("p.note").forEach((el) => {
       if (!el.textContent.includes(CUSTOMER_LABEL)) return;
-      el.textContent = "合約負債先讀資產負債表主表；主表未單獨列示時，再讀官方 iXBRL／PDF 財報附註。合約負債使用已揭露總額，未揭露總額時使用流動部分。缺值維持空白，不以 0 代替。";
+      el.textContent = "合約負債使用已揭露總額，未揭露總額時使用流動部分。缺值維持空白，不以 0 代替。";
     });
   }
 
@@ -317,10 +317,8 @@
           sourceNote.textContent = labels.map((period) => {
             const row = periods[period];
             if (!row || row.contractObserved == null) return null;
-            const source = row.contractTotal != null ? row.contractTotalSource : row.contractCurrentSource;
-            if (!source) return null;
             const basis = row.contractTotal != null ? "總額" : "流動部分";
-            return `${period}：${source === "balance_sheet" ? "主表" : "附註"}（${basis}）`;
+            return `${period}：${basis}`;
           }).filter(Boolean).join("；");
         } else {
           sourceNote.textContent = "";

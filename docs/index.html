@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f7f8fb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1118" media="(prefers-color-scheme: dark)">
 <title>台股觀測站｜價格、產業與估值</title>
-<meta name="description" content="台灣股市上市、上櫃、興櫃的估值、營收、合約負債與存貨趨勢追蹤，資料取自證交所、櫃買中心與公開資訊觀測站官方公開資料。">
+<meta name="description" content="台灣股市上市、上櫃、興櫃的估值、營收、合約負債與存貨趨勢追蹤。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -28,6 +28,7 @@
 })();
 </script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='2' y='2' width='12' height='12' rx='1' fill='%236b7280'/><path d='M3 6h10M3 10h10M7 3v10' stroke='white'/></svg>">
+<link rel="stylesheet" href="assets/mobile.css">
 </head>
 <body class="off-hours">
 
@@ -117,6 +118,11 @@
         <summary class="column-picker-heading"><strong><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>可選欄位</strong><span class="cp-meta" id="recordPoolMeta"></span><span class="cp-hint">點選或拖入表格即可加入，把表頭拖回此區即可移除</span><span class="cp-chev" aria-hidden="true"></span></summary>
         <div id="recordPool" class="column-zone" role="group" aria-label="可選榜單欄位，拖回此處移除"></div>
       </details>
+      <div class="list-tools">
+        <label>排序<select id="listSort"></select></label>
+        <label id="listPeriod">漲跌幅期間<select id="listReturn"></select></label>
+      </div>
+      <div id="mobileResults" class="stock-cards"></div>
       <div class="table-shell"><div class="table-scroll" tabindex="0" role="region" aria-label="榜單表格，可上下左右捲動">
         <table class="rec-table"><thead><tr id="recordHead"></tr></thead><tbody id="recordBody"></tbody></table>
       </div></div>
@@ -137,6 +143,7 @@
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8"/><path d="m13.5 13.5 3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           <input type="search" id="q" placeholder="代號、名稱、標籤或法說會" enterkeyhint="search" autocomplete="off" aria-label="搜尋代號、名稱、業務標籤或法說會重點，多個條件以空格分隔，可切換任一符合或全部符合">
         </div>
+        <button id="stockFilters" class="filter-toggle" type="button" aria-expanded="false">篩選與排序</button>
         <div class="seg search-mode" id="searchModeSeg" role="group" aria-label="多關鍵字搜尋條件" style="--n:2">
           <button type="button" data-mode="or" aria-pressed="true" aria-label="任一符合（OR）：符合任一個關鍵字即顯示" title="任一符合（OR）：符合任一個關鍵字即顯示">任一符合 (OR)</button>
           <button type="button" data-mode="and" aria-pressed="false" aria-label="全部符合（AND）：須同時符合所有關鍵字" title="全部符合（AND）：須同時符合所有關鍵字">全部符合 (AND)</button>
@@ -197,10 +204,6 @@
 
   <footer>
     <p>
-      資料來源：<a href="https://openapi.twse.com.tw/" rel="noopener">臺灣證券交易所 OpenAPI</a>、
-      <a href="https://www.tpex.org.tw/openapi/" rel="noopener">證券櫃檯買賣中心 OpenAPI</a>、
-      <a href="https://opendata.tdcc.com.tw/" rel="noopener">臺灣集中保管結算所開放資料</a>、
-      <a href="https://mopsfin.twse.com.tw/" rel="noopener">公開資訊觀測站－財務比較 E 點通</a>。
       合約負債、存貨與財報期營收未揭露時保留空白，不視為 0。本站僅整理公開資料，不構成投資建議。
       <a href="https://github.com/roseamyclara/tw-stock-valuation" rel="noopener">原始碼</a>
     </p>
@@ -219,10 +222,11 @@
 <div class="counterapi" ns="roseamyclara.github.io" action="view" key="tw-stock-valuation" invisible="true" aria-hidden="true"></div>
 <div class="counterapi" ns="roseamyclara.github.io" action="visitor" key="tw-stock-valuation" unique="true" invisible="true" aria-hidden="true"></div>
 
-<script src="assets/stock-panel.js?v=20261211-detailperf"></script>
-<script src="assets/app.js?v=20261212-marketgroups"></script>
-<script src="assets/op-ui.js?v=20261211-detailperf"></script>
-<script src="assets/insider.js?v=20261211-detailperf"></script>
+<script src="assets/mobile.js"></script>
+<script src="assets/stock-panel.js?v=20261215-mobile"></script>
+<script src="assets/app.js?v=20261215-mobile"></script>
+<script src="assets/op-ui.js?v=20261215-mobile"></script>
+<script src="assets/insider.js?v=20261215-mobile"></script>
 <script src="assets/op-layout-fix.js?v=20261211-detailperf"></script>
 <script src="assets/supabase-config.js?v=20261202-hallmark"></script>
 <script src="assets/visit.js?v=20261202-hallmark"></script>

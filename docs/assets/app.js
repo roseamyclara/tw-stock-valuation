@@ -100,10 +100,10 @@
     if (v == null) return `<span class="na">—</span>${small}`;
     const lotsTxt = (x) => (x == null ? "—" : `${x > 0 ? "+" : ""}${fmt(x, Math.abs(x) >= 100 ? 0 : 2)} 張`);
     const tip = [
-      `${month} 內部人總持股 ${fmt(h.latestLots, 0)} 張（IRB110）`,
+      `${month} 內部人總持股 ${fmt(h.latestLots, 0)} 張`,
       `本月增減 ${lotsTxt(v)}（集中市場買賣＋員工股/RSU）`,
       h.rsu ? `其中員工股/RSU ${lotsTxt(h.rsu)}` : "",
-      h.verified === false ? "注意：申報明細加總與 IRB110 不符" : "",
+      h.verified === false ? "注意：申報明細加總與月報總額不符" : "",
     ].filter(Boolean).join("\n");
     const rsu = h.rsu ? ' <span class="est" title="含員工股/RSU">RSU</span>' : "";
     return `<span title="${esc(tip)}">${cell(v, 2, true)}</span>${rsu}${small}`;
@@ -268,10 +268,7 @@
     if (note == null) return "";
     const clean = String(note).trim();
     const text = !clean || /^[—–－-]+$/.test(clean) ? "公司未填寫原因" : clean;
-    const marketPath = { listed: "sii", otc: "otc", esb: "rotc" }[r.m];
-    const source = rev.source && /^https:\/\/(mopsov\.twse\.com\.tw|openapi\.twse\.com\.tw|www\.tpex\.org\.tw)\//.test(rev.source)
-      ? rev.source : `https://mopsov.twse.com.tw/nas/t21/${marketPath}/`;
-    return `<div class="revenue-note"><span>${esc(text)}</span><small>${esc(rev.ym || "")} 公司申報原文 <a href="${esc(source)}" target="_blank" rel="noopener noreferrer">官方來源</a></small></div>`;
+    return `<div class="revenue-note"><span>${esc(text)}</span><small>${esc(rev.ym || "")}</small></div>`;
   }
 
   function profitRecord(r) {
@@ -393,8 +390,9 @@
       next.splice(at < 0 ? next.length : at, 0, key);
     }
     state.selectedColumns = next;
-    state.sorts = state.sorts.filter(s => FIXED_COLUMNS.includes(s.k) || next.includes(s.k));
-    paintHead();
+    if (remove) state.sorts = state.sorts.filter(s => s.k !== key);
+    saveSorts();
+    syncSortUI();
     renderColumnPicker();
     applyFilters();
     $("columnStatus").textContent = `${columnLabel(COLS.find(c => c.k === key))}已${remove ? "移回可選欄位" : "放入表格"}`;
@@ -443,6 +441,10 @@
     const available = COLS.filter(c => !FIXED_COLUMNS.includes(c.k) && !state.selectedColumns.includes(c.k));
     const meta = $("columnPoolMeta");
     if (meta) meta.textContent = available.length ? `${available.length} 項可加入` : "已全部加入";
+    if (MOBILE.matches) {
+      return mobilePicker(pool, COLS.filter(c => !FIXED_COLUMNS.includes(c.k)), state.selectedColumns,
+        columnLabel, (key, remove) => changeColumn(key, null, remove));
+    }
     pool.innerHTML = available.map(c => `<button type="button" class="column-chip" draggable="true" data-column="${c.k}" aria-label="加入${columnLabel(c)}">＋ ${columnLabel(c)}</button>`).join("") || '<span class="column-empty">所有欄位都已加入；拖曳表頭到此處即可移除</span>';
     pool.querySelectorAll("[data-column]").forEach(el => {
       const key = el.dataset.column;
@@ -518,8 +520,18 @@
     });
   }
 
+  function saveSorts() {
+    try { localStorage.setItem("stockSorts", JSON.stringify(state.sorts)); } catch (_) {}
+  }
+
   function renderHead() {
-    paintHead();
+    try {
+      const saved = JSON.parse(localStorage.getItem("stockSorts"));
+      if (Array.isArray(saved)) {
+        state.sorts = saved.filter(s => s && COLS.some(c => c.k === s.k)
+          && [1, -1].includes(s.dir)).slice(0, MAX_SORTS);
+      }
+    } catch (_) {}
 
     const sel = $("sortMobile");
     sel.innerHTML = SORTABLE.map((k) => {
@@ -527,11 +539,12 @@
       const t = c.sel || c.t;
       return `<option value="${k}">${t}　由大到小</option><option value="${k}:asc">${t}　由小到大</option>`;
     }).join("");
-    sel.value = DEFAULT_SORTS[0].k;
+    syncSortUI();
     // 手機的下拉選單維持單欄排序：選了就取代掉整組條件
     sel.addEventListener("change", (e) => {
       const [k, dir] = e.target.value.split(":");
       state.sorts = [{ k, dir: dir === "asc" ? 1 : -1 }];
+      saveSorts();
       state.shown = 200;
       applyFilters();
       syncSortUI();
@@ -553,6 +566,7 @@
       if (state.sorts.length >= MAX_SORTS) { toast(`最多同時排序 ${MAX_SORTS} 欄，請先取消一個`); return; }
       state.sorts.push({ k, dir: firstDir(k) });
     }
+    saveSorts();
     state.shown = 200;
     applyFilters();
     syncSortUI();
@@ -711,7 +725,7 @@
   function stockCard(r) {
     const ts = tagsOf(r.c);
     const tags = ts.length
-      ? ts.slice(0, 4).map((t) => `<button type="button" class="tag${state.tag === t ? " is-active" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")
+      ? ts.map((t) => `<button type="button" class="tag${state.tag === t ? " is-active" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")
       : (r.i ? `<button type="button" class="tag ind-tag${state.industry === r.i ? " is-active" : ""}" data-ind="${esc(r.i)}">${esc(r.i)}</button>` : "");
     const metrics = visibleCols().filter(c => !["c", "n", "i", "p", "cap"].includes(c.k))
       .map(c => [c.k === "priceReturn" ? RETURN_PERIODS[state.returnPeriod] + "漲跌幅%" : (c.sel || c.t), c.get(r)]);
@@ -757,10 +771,15 @@
   function renderBody() {
     const slice = state.view.slice(0, state.shown);
 
-    $("tbody").innerHTML = slice
+    $("tbody").innerHTML = MOBILE.matches ? "" : slice
       .map((r, rowIndex) => `<tr data-row="${rowIndex + 1}" data-c="${r.c}">${visibleCols().map((c) => `<td data-row="${rowIndex + 1}" class="${c.cls || ""}">${c.get(r) ?? '<span class="na">—</span>'}</td>`).join("")}</tr>`)
       .join("");
-    $("cards").innerHTML = slice.map(stockCard).join("");
+    $("cards").innerHTML = MOBILE.matches ? slice.map(stockCard).join("") : "";
+    const primary = activeSorts()[0];
+    const label = COLS.find(c => c.k === primary.k)?.t || "";
+    const summary = [state.searchMode === "and" ? "AND" : "", LABEL[state.filterMarket],
+      label + (primary.dir > 0 ? " ↑" : " ↓")];
+    $("stockFilters").textContent = "篩選與排序　" + summary.filter(Boolean).join(" · ");
 
     const active = state.tag || state.industry;
     $("count").innerHTML = active
@@ -887,7 +906,8 @@
       ? (down ? groupSrc.newAreaGroupsDown : groupSrc.newAreaGroups)
       : (down ? groupSrc.groupsDown : groupSrc.groups);
     const metricOf = (g) => (isNew ? (g.q ?? g.med) : g.med);
-    const filteredGroups = (Array.isArray(rawGroups) ? rawGroups : []).filter((g) => metricOf(g) != null);
+    const filteredGroups = (Array.isArray(rawGroups) ? rawGroups : [])
+      .filter(g => metricOf(g) != null && (!isNew || (g.n ?? g.members?.length) >= 3));
     const gs = isNew ? filteredGroups : filteredGroups.slice(0, 12);
     const maxAbs = Math.max(...gs.map((g) => Math.abs(metricOf(g))), 1);
     const groupMembersOf = (g) => {
@@ -997,7 +1017,8 @@
     $("rankTitle").textContent = `${LABEL[state.moverMarket]}${word}排行`;
     $("rankList").innerHTML = list.length
       ? list.slice(0, 25).map((s) => {
-          const ts = (s.t && s.t.length ? s.t : (s.i ? [s.i] : []));
+          const tags = MOBILE.matches ? [...new Set([...(s.t || []), ...tagsOf(s.c)])] : s.t;
+          const ts = tags?.length ? tags : (s.i ? [s.i] : []);
           return `<li data-c="${s.c}">
             <div class="rinfo">
               <div class="rhead"><span class="rc">${s.c}</span><span class="rn">${esc(s.n)}</span></div>
@@ -1106,12 +1127,28 @@
     renderRecords();
   }
 
+  function mobilePicker(pool, columns, selected, label, toggle) {
+    pool.replaceChildren(...columns.map(c => {
+      const button = document.createElement("button");
+      const active = selected.includes(c.k);
+      button.type = "button";
+      button.className = "column-chip";
+      button.setAttribute("aria-pressed", active);
+      button.textContent = (active ? "✓ " : "＋ ") + label(c);
+      button.onclick = () => toggle(c.k, active);
+      return button;
+    }));
+  }
+
   function renderRecordPicker(all, shown) {
     const pool = $("recordPool");
     const on = new Set(shown.map((c) => c.k));
     const avail = all.filter((c) => !c.fixed && !on.has(c.k));
     const meta = $("recordPoolMeta");
     if (meta) meta.textContent = avail.length ? `${avail.length} 項可加入` : "已全部加入";
+    if (MOBILE.matches) {
+      return mobilePicker(pool, all.filter(c => !c.fixed), state.recordExtra, c => c.t, changeRecordColumn);
+    }
     pool.innerHTML = avail.map((c) =>
       `<button type="button" class="column-chip" draggable="true" data-rec-col="${c.k}" aria-label="加入${esc(c.t)}">＋ ${esc(c.t)}</button>`).join("")
       || '<span class="column-empty">所有欄位都已加入；拖曳表頭到此處即可移除</span>';
@@ -1139,7 +1176,10 @@
     const first = TEXT_KEYS.has(k) ? 1 : -1;
     if (!cur || cur.k !== k) state.recordSort = { k, dir: first };
     else if (cur.dir === first) state.recordSort = { k, dir: -first };
-    else state.recordSort = null;
+    else {
+      state.recordSort = null;
+      try { localStorage.removeItem("recordSort:" + state.recordKind); } catch (_) {}
+    }
     state.recordShown = 50;
     renderRecords();
   }
@@ -1148,12 +1188,20 @@
     const rec = state.records;
     if (!rec) return;
     const [title, rule, unit] = RECORD_KINDS[state.recordKind];
+    const sortKey = "recordSort:" + state.recordKind;
+    if (!state.recordSort) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(sortKey));
+        if (saved && [1, -1].includes(saved.dir)) state.recordSort = saved;
+      } catch (_) {}
+    }
     const a = rec.asOf || {};
-    $("recordsNote").textContent = `股價 ${a.price || "—"}、月營收 ${a.revenue || "—"}、財報 ${a.quarter || "—"}、合約負債 ${a.contract || "—"}。點欄位標題排序：第一次由大到小、再點一次由小到大、第三次回到市值排序。`;
+    $("recordsNote").textContent = `股價 ${a.price || "—"}、月營收 ${a.revenue || "—"}、財報 ${a.quarter || "—"}、合約負債 ${a.contract || "—"}。` + (MOBILE.matches ? "" : "點欄位標題排序：第一次由大到小、再點一次由小到大、第三次回到市值排序。");
     if (!state.rowByCode || state.rowByCode.size !== state.rows.length) state.rowByCode = new Map(state.rows.map((r) => [r.c, r]));
     const allCols = recordColumns(state.recordKind, unit);
     const cols = visibleRecordColumns(allCols);
-    if (state.recordSort && !cols.some((c) => c.k === state.recordSort.k)) state.recordSort = null;
+    if (state.recordSort && state.recordSort.k !== "cap" && !cols.some((c) => c.k === state.recordSort.k)) state.recordSort = null;
+    try { localStorage.setItem(sortKey, JSON.stringify(state.recordSort)); } catch (_) {}
     const sort = state.recordSort || { k: "cap", dir: -1 };
     const col = cols.find((c) => c.k === sort.k) || { val: (it) => it.cap ?? null };
     renderRecordPicker(allCols, cols);
@@ -1171,6 +1219,26 @@
     });
     $("recordTitle").textContent = `${title}（${list.length} 檔）`;
     $("recordRule").textContent = rule;
+    $("recordMore").style.display = list.length > state.recordShown ? "" : "none";
+    if (MOBILE.matches) {
+      $("listPeriod").hidden = !cols.some(c => c.k === "ret");
+      const period = $("listReturn");
+      period.replaceChildren(...RECORD_RETURN.map(([k, label]) => new Option(label, k)));
+      period.value = state.recordReturn;
+      period.onchange = () => { state.recordReturn = period.value; renderRecords(); };
+      const sortable = cols.some(c => c.k === "cap") ? cols : [...cols, { k: "cap", t: "市值" }];
+      MobileList.render(sortable, sort, next => {
+        state.recordSort = next;
+        state.recordShown = 50;
+        renderRecords();
+      }, list.slice(0, state.recordShown), ({ it, r }) => {
+        const tags = tagsOf(it.c);
+        return MobileList.card(esc(it.c), esc(it.n), LABEL[it.m] || "",
+          (tags.length ? tags : [it.i].filter(Boolean)).map(esc),
+          cols.slice(3).map(c => [c.k === "ret" ? RETURN_PERIODS[state.recordReturn] + c.t : c.t, c.get(it, r)]));
+      }, openStock, "目前沒有符合的個股。");
+      return;
+    }
     $("recordHead").innerHTML = cols.map((c) => {
       const on = state.recordSort && state.recordSort.k === c.k;
       const aria = on ? (state.recordSort.dir > 0 ? "ascending" : "descending") : "none";
@@ -1181,7 +1249,7 @@
       ? list.slice(0, state.recordShown).map(({ it, r }) =>
           `<tr data-c="${it.c}">${cols.map((c) => `<td class="${c.cls || ""}">${c.get(it, r)}</td>`).join("")}</tr>`).join("")
       : `<tr><td colspan="${cols.length}" class="na" style="text-align:left">目前沒有符合的個股。</td></tr>`;
-    $("recordMore").style.display = list.length > state.recordShown ? "" : "none";
+
     $("recordHead").querySelectorAll("th").forEach((th) => th.addEventListener("click", (e) => {
       if (!e.target.closest("select")) sortRecordsBy(th.dataset.k);
     }));
@@ -1348,6 +1416,11 @@
     if (deepLink && state.rows.some((r) => r.c === deepLink)) openStock(deepLink);
 
     // 桌機／手機切換時重畫圖表尺寸
-    MOBILE.addEventListener("change", () => draw());
+    MOBILE.addEventListener("change", () => {
+      renderColumnPicker();
+      renderBody();
+      renderRecords();
+      draw();
+    });
   })();
 })();

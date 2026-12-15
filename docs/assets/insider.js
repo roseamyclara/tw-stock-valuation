@@ -128,7 +128,7 @@
     svg.innerHTML = "";
     if (!data.length) {
       const t = mk("text", { x: W / 2, y: H / 2, "text-anchor": "middle", class: "tick" });
-      t.textContent = "尚無 IRB110 月報";
+      t.textContent = "尚無 月報";
       svg.appendChild(t);
       return;
     }
@@ -222,7 +222,7 @@
       cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i));
       const p = prices.get(d.month);
       const rows = [
-        ["內部人總持股（IRB110）", `${fmtLots(d.total)} 張`],
+        ["內部人總持股", `${fmtLots(d.total)} 張`],
       ];
       if (d.counted != null) rows.push(["本月增減", `${fmtLots(d.counted, true)} 張`]);
       if (d.meta.market) rows.push(["　集中市場買賣", `${fmtLots(d.meta.market, true)} 張`]);
@@ -255,8 +255,8 @@
   }
 
   function monthRow(m) {
-    const verified = m.meta.verified === true ? '<span class="ins-badge ok">✓ 明細與 IRB110 相符</span>'
-      : m.meta.verified === false ? `<span class="ins-badge warn">明細加總 ${fmtLots(m.meta.detailTotal)} 張與 IRB110 不符</span>` : "";
+    const verified = m.meta.verified === true ? '<span class="ins-badge ok">✓ 明細與月報總額 相符</span>'
+      : m.meta.verified === false ? `<span class="ins-badge warn">明細加總 ${fmtLots(m.meta.detailTotal)} 張與月報總額 不符</span>` : "";
     const counted = m.breakdown.length ? personLines(m.breakdown, "counted") : '<p class="note">本月沒有買賣或員工股取得。</p>';
     const body = `<div class="ins-status">${verified}</div>${counted}`;
     return `<details class="ins-month">
@@ -287,8 +287,8 @@
     const last = list[list.length - 1];
 
     const statusBadges = [];
-    if (h.verified === true) statusBadges.push('<span class="ins-badge ok">✓ 申報明細與 IRB110 逐股相符</span>');
-    if (h.verified === false) statusBadges.push('<span class="ins-badge warn">申報明細與 IRB110 不符，請以官方為準</span>');
+    if (h.verified === true) statusBadges.push('<span class="ins-badge ok">✓ 申報明細與月報總額 逐股相符</span>');
+    if (h.verified === false) statusBadges.push('<span class="ins-badge warn">申報明細與月報總額 不符，請以官方為準</span>');
     if (h.rsu) statusBadges.push(`<span class="ins-badge rsu">含員工股/RSU ${fmtLots(h.rsu, true)} 張</span>`);
 
     const sec = document.createElement("div");
@@ -297,7 +297,7 @@
       <h4>內部人持股 vs 股價</h4>
       ${last ? `
       <div class="kv ins-kv">
-        <div><div class="k">內部人總持股</div><div class="v">${fmtLots(h.latestLots)}<small>${esc(h.latestMonth)}・IRB110 張</small></div></div>
+        <div><div class="k">內部人總持股</div><div class="v">${fmtLots(h.latestLots)}<small>${esc(h.latestMonth)}・張</small></div></div>
         <div><div class="k">本月增減</div><div class="v">${lotsHtml(h.monthlyChange)}<small>集中市場買賣＋員工股/RSU</small></div></div>
         <div><div class="k">其中員工股/RSU</div><div class="v">${h.detail ? lotsHtml(h.rsu ?? 0) : '<span class="na">—</span>'}<small>經理人取得</small></div></div>
       </div>
@@ -316,14 +316,14 @@
         </div>
         <div class="ins-head"><span>月份</span><span class="r">總持股（張）</span><span class="r">增減（張）</span><span></span></div>
         <div class="ins-months">${list.filter((m) => m.counted != null).slice(-6).reverse().map(monthRow).join("")}</div>
-      </div>` : '<p class="note">IRB110 月報沒有這家公司的內部人持股資料。</p>'}
+      </div>` : '<p class="note">月報沒有這家公司的內部人持股資料。</p>'}
 
       <details class="disclosure ins-method">
-        <summary>計算方式與資料來源</summary>
+        <summary>計算方式</summary>
         <ul>
-          <li><b>總持股</b>只用證交所 IRB110：董事監察人實際持有＋經理人實際持有。不含百分之十以上大股東欄（常與法人董事重複）、法人代表人分戶與保留運用決定權信託。</li>
+          <li><b>總持股</b>＝董事監察人實際持有＋經理人實際持有。不含百分之十以上大股東欄（常與法人董事重複）、法人代表人分戶與保留運用決定權信託。</li>
           <li>同一人兼任多職、同一法人董事派多位代表人，都只算一次。</li>
-          <li><b>本月增減</b>只計公開資訊觀測站內部人持股異動事後申報表的集中市場買進−賣出，以及經理人取得的<b>員工股/RSU</b>（明確標示）。</li>
+          <li><b>本月增減</b>只計集中市場買進−賣出，以及經理人取得的<b>員工股/RSU</b>（明確標示）。</li>
           <li>「選任時持股」與目前持股的差距是任期內累計，不當成單月增減。</li>
         </ul>
       </details>`;

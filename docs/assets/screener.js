@@ -124,8 +124,11 @@
     for (const f of FIELDS) if (p.has(f)) $(f).value = p.get(f);
     for (const [id, key] of Object.entries(CHECKS)) $(id).checked = p.get(key) === "1";
     for (const f of Object.keys(FLOORS)) $(f + "On").checked = p.has(f);
-    const s = p.get("sort");
-    if (s) state.sort = { k: s.replace(/^-/, ""), dir: s.startsWith("-") ? -1 : 1 };
+    let s = p.get("sort");
+    if (!location.search) {
+      try { s = localStorage.getItem("screenerSort"); } catch (_) {}
+    }
+    if (s && columns().some(c => !c.nosort && c.k === s.replace(/^-/, ""))) state.sort = { k: s.replace(/^-/, ""), dir: s.startsWith("-") ? -1 : 1 };
   }
 
   function writeUrl() {
@@ -138,6 +141,7 @@
     }
     for (const [id, key] of Object.entries(CHECKS)) if ($(id).checked) p.set(key, "1");
     if (state.sort.k !== "cap" || state.sort.dir !== -1) p.set("sort", (state.sort.dir < 0 ? "-" : "") + state.sort.k);
+    try { localStorage.setItem("screenerSort", p.get("sort") || ""); } catch (_) {}
     const qs = p.toString();
     // 保留開著的個股面板（#stock=代號）與其歷史狀態
     history.replaceState(history.state, "", (qs ? `?${qs}` : location.pathname) + location.hash);
@@ -214,7 +218,7 @@
       ...[0, 1, 2].map((k) => ({ k: "r" + k, t: SHORT[k], v: (r) => r.cur[k] })),
     ];
     for (const k of METRIC[state.metric]) {
-      const pre = state.metric === "all" ? SHORT[k] + " " : "";
+      const pre = state.metric === "all" || MobileList.media.matches ? SHORT[k] + " " : "";
       cols.push({ k: "q" + k, t: pre + "對比上季", v: (r) => r.qoq[k].v, chg: "qoq", m: k });
       cols.push({ k: "y" + k, t: pre + "對比去年同季", v: (r) => r.yoy[k].v, chg: "yoy", m: k });
     }
@@ -277,24 +281,25 @@
     return signed(ch.v);
   }
 
-  function cellHtml(col, r) {
+  function cellHtml(col, r, mobile = false) {
+    const cell = (value, cls = "") => mobile ? value : `<td${cls ? ` class="${cls}"` : ""}>${value}</td>`;
     const newest = state.data.asOf.quarter;
     switch (col.k) {
       case "c": return `<td class="code"><a href="#stock=${encodeURIComponent(r.c)}">${esc(r.c)}</a></td>`;
       case "name": {
         const lag = r.q !== newest
           ? ` <span class="scr-lag${r.q < newest ? "" : " ahead"}" title="${r.q < newest ? "財報落後：最新只有" : "已公布較新一季："}${esc(r.q)}">${esc(r.q)}</span>` : "";
-        return `<td class="name-cell">${esc(r.name)}${lag}</td>`;
+        return cell(esc(r.name) + lag, "name-cell");
       }
-      case "cap": return `<td>${capText(r.cap) ?? NA}</td>`;
-      case "rev": return `<td>${fmt(r.rev, r.rev != null && r.rev >= 100 ? 0 : 2) ?? NA}</td>`;
-      case "spark": return `<td class="spark-cell">${sparkline(r)}</td>`;
+      case "cap": return cell(capText(r.cap) ?? NA);
+      case "rev": return cell(fmt(r.rev, r.rev != null && r.rev >= 100 ? 0 : 2) ?? NA);
+      case "spark": return cell(sparkline(r), "spark-cell");
     }
-    if (col.chg) return `<td>${changeCell(r[col.chg][col.m])}</td>`;
+    if (col.chg) return cell(changeCell(r[col.chg][col.m]));
     const k = Number(col.k.slice(1));
     const v = r.cur[k];
     const hl = METRIC[state.metric].includes(k) && state.metric !== "all" ? " scr-hl" : "";
-    return `<td class="${hl.trim()}">${v == null ? NA : `<span class="${v < 0 ? "neg" : ""}">${v.toFixed(2)}%</span>`}</td>`;
+    return cell(v == null ? NA : `<span class="${v < 0 ? "neg" : ""}">${v.toFixed(2)}%</span>`, hl.trim());
   }
 
   function renderHead() {
@@ -306,15 +311,44 @@
     }).join("");
   }
 
+  let tags = null;
+  async function loadTags() {
+    if (!MobileList.media.matches || tags) return;
+    tags = {};
+    for (const file of ["tags_merged", "tags"]) {
+      try {
+        const response = await fetch("data/" + file + ".json");
+        if (response.ok) tags = await response.json() || {};
+        if (Object.keys(tags).length) break;
+      } catch (_) { /* Use industry if neither tag file is available. */ }
+    }
+    if (MobileList.media.matches) render();
+  }
+
   function render() {
     const cols = columns();
-    renderHead();
     const rows = state.view.slice(0, state.shown);
+    const active = FIELDS.filter(f => $(f).value && (!(f in FLOORS) || $(f + "On").checked)).length
+      + Object.keys(CHECKS).filter(id => $(id).checked).length;
+    $("advancedFilters").textContent = "進階篩選與計算規則" + (active ? `（已設 ${active} 項）` : "");
+    $("count").textContent = `符合 ${state.view.length} 檔／共 ${state.rows.length} 檔`;
+    $("more").hidden = state.view.length <= state.shown;
+    if (MobileList.media.matches) {
+      const markets = { listed: "上市", otc: "上櫃", esb: "興櫃" };
+      MobileList.render(cols, state.sort, next => {
+        state.sort = next;
+        sortView();
+        writeUrl();
+        render();
+      }, rows, r => MobileList.card(esc(r.c), cellHtml(cols[1], r, true), markets[r.m] || "",
+        (tags[r.c]?.length ? tags[r.c] : [r.ind].filter(Boolean)).map(esc),
+        cols.slice(2).map(c => [c.t, cellHtml(c, r, true)])), openRow, "沒有符合條件的公司");
+      return;
+    }
+    renderHead();
     $("scrBody").innerHTML = rows.length
       ? rows.map((r) => `<tr data-c="${esc(r.c)}" tabindex="0">${cols.map((c) => cellHtml(c, r)).join("")}</tr>`).join("")
       : `<tr class="empty"><td colspan="${cols.length}">沒有符合條件的公司</td></tr>`;
-    $("count").textContent = `符合 ${state.view.length} 檔／共 ${state.rows.length} 檔`;
-    $("more").hidden = state.view.length <= state.shown;
   }
 
   function sortBy(k) {
@@ -414,6 +448,8 @@
       + `市值為 ${esc(data.asOf.cap || "—")} 收盤，滑桿上限為最大市值 ${esc(top.name)} ${capText(top.cap)}。`;
     $("cmax").placeholder = `最大 ${roundCap(state.maxCap)}`;
 
+    MobileList.media.addEventListener("change", () => { loadTags(); render(); });
+    loadTags();
     readUrl();
     syncMetricSeg();
     sliderFromInputs();
