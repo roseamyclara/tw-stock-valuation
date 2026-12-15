@@ -1,8 +1,8 @@
 {
   "themes": {
     "無人機": {
-      "count": 72,
-      "addedCount": 72,
+      "count": 73,
+      "addedCount": 73,
       "members": [
         {
           "code": "1617",
@@ -539,6 +539,14 @@
           "source": "captain.新領域",
           "match": "無人機",
           "snippet": "…模組、先進光電瞄準設備（雷射模組）、步槍升級關鍵零組件、FPV 無人機，TAM 合計約 186 億元（p19-20）；新一代 1.8G…"
+        },
+        {
+          "code": "8048",
+          "name": "德勝",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "…r Switch接取衛星數據落地訊號並整合應用模組，應用於船舶、無人機及地面站，持續擴大與衛星營運夥伴合作（p12、p13）。5G基建…"
         },
         {
           "code": "8101",
@@ -3415,8 +3423,8 @@
       ]
     },
     "邊緣AI": {
-      "count": 52,
-      "addedCount": 50,
+      "count": 53,
+      "addedCount": 51,
       "members": [
         {
           "code": "2371",
@@ -3801,6 +3809,14 @@
           "source": "ryza.expansion",
           "match": "邊緣裝置",
           "snippet": "…概況：KGD 與三維堆疊整合設計，下游含 AI 加速器、伺服器、邊緣裝置（公司概況）"
+        },
+        {
+          "code": "8048",
+          "name": "德勝",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "邊緣AI",
+          "snippet": "…28、p29；法說彙整）。Edge AI：配合美國ODM客戶開發邊緣AI運算產品及服務（Edge AI Switch），持續開發驗證中，…"
         },
         {
           "code": "8084",
@@ -4335,6 +4351,14 @@
           "source": "captain.新領域",
           "match": "AI 資料中心",
           "snippet": "經 Bi-Link 切入 AI 資料中心配電系統（Legrand Track Busway、Overhe…"
+        },
+        {
+          "code": "3296",
+          "name": "勝德",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI伺服器",
+          "snippet": "…USB PD充電器、AC＋DC混合電源站，聚焦AI PC、個人AI伺服器與邊緣運算帶動的高功率USB PD需求（p15；法說彙整）。Pr…"
         },
         {
           "code": "3349",
@@ -5095,14 +5119,6 @@
           "source": "captain.新領域",
           "match": "AI 伺服器",
           "snippet": "ABF 載板：與客戶合作開發新世代 AI 伺服器 ASIC、CPU 及高速交換器晶片用大尺寸高層數載板，並將量產…"
-        },
-        {
-          "code": "8074",
-          "name": "鉅橡",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "AI 伺服器",
-          "snippet": "受惠 AI 伺服器與 ABF 載板需求，高階墊板 2026Q2 營收 6,668…"
         },
         {
           "code": "8091",
@@ -7063,8 +7079,8 @@
       ]
     },
     "碳化矽/氮化鎵": {
-      "count": 26,
-      "addedCount": 26,
+      "count": 27,
+      "addedCount": 27,
       "members": [
         {
           "code": "2317",
@@ -7105,6 +7121,14 @@
           "source": "captain.新領域",
           "match": "GaN",
           "snippet": "…3 啟動、Direct to Cell 佈局；2027 年六吋 GaN 製程匯入客戶；2026 資本支出 20-30 億元（法說彙整）…"
+        },
+        {
+          "code": "3296",
+          "name": "勝德",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "GaN",
+          "snippet": "…換式突波保護器、USB PD3.1 EPR（20W～240W）、GaN USB PD充電器、AC＋DC混合電源站，聚焦AI PC、個人…"
         },
         {
           "code": "3518",
@@ -7467,8 +7491,8 @@
       ]
     },
     "儲能": {
-      "count": 59,
-      "addedCount": 54,
+      "count": 62,
+      "addedCount": 55,
       "members": [
         {
           "code": "1504",
@@ -7485,6 +7509,14 @@
           "source": "captain.新領域",
           "match": "儲能",
           "snippet": "…00萬元、花東複線化亞力佔其中約7.6億元（p12）。太陽光電及儲能、微電網：已陸續推出110KW、136KW及225KW大型太陽光…"
+        },
+        {
+          "code": "1537",
+          "name": "廣隆",
+          "added": false,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "…信通訊基地台及雲端平台、數據中心（Data Center）、綠能儲能等大型電池應用標案市場，推廣通訊用大型密閉式長壽命電池與電動車電…"
         },
         {
           "code": "1538",
@@ -7911,6 +7943,14 @@
           "snippet": "…風險，覆蓋90%以上核心應用（CAN Bus：工程重機、電動車、儲能BMS、船舶；Modbus：工廠PLC、樓宇空調、智慧電表、醫療…"
         },
         {
+          "code": "8087",
+          "name": "麗升能源",
+          "added": false,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "五大市場閉環：案場開發與建置（太陽光電、儲能、充電樁站點）、太陽能自持發電、維運與資產管理、售電平台（香印永…"
+        },
+        {
           "code": "8097",
           "name": "常珵",
           "added": true,
@@ -7941,6 +7981,14 @@
           "source": "captain.新領域",
           "match": "儲能",
           "snippet": "…Breeze）風場維運船（SOV）已投入營運（p5、p20）。儲能市場：透過亞格一儲能、瑞利亞儲能等子公司經營儲能案場（p4、p1…"
+        },
+        {
+          "code": "9955",
+          "name": "佳龍",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "…貴金屬與非金屬原料回收後再應用，搭配環保專業顧問、低碳、太陽能、儲能及水資源解決方案（p4、p8、p15、p16）。認證拓展：已取得…"
         }
       ]
     },
@@ -8111,8 +8159,8 @@
       ]
     },
     "國防軍工": {
-      "count": 39,
-      "addedCount": 39,
+      "count": 41,
+      "addedCount": 41,
       "members": [
         {
           "code": "1460",
@@ -8217,6 +8265,14 @@
           "source": "captain.新領域",
           "match": "國防",
           "snippet": "…、Bio-MFA、智慧卡）（p29、p30）；NeoPUF 保障國防供應鏈，硬體信任根用於無人機、無線電、衛星（p31、p32）。A…"
+        },
+        {
+          "code": "4729",
+          "name": "熒茂",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "軍工",
+          "snippet": "雙軌成長引擎：工控基本盤穩定成長，利基型軍工醫療加速擴張，業務與技術雙主軸驅動（p17；法說彙整）。歐洲軍防…"
         },
         {
           "code": "5009",
@@ -8425,6 +8481,14 @@
           "source": "captain.新領域",
           "match": "國防",
           "snippet": "業務跨領域延伸：新建工程、機電工程等（p20）；共同承攬國防部「救火、堵漏暨核生化防護訓場設施財物採購及安裝」案，共同承攬合…"
+        },
+        {
+          "code": "8916",
+          "name": "光隆",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "國防",
+          "snippet": "…，北歐跑步運動上衣預計2026年底至2027年初試單（p18）。國防標案：持續參與國防部標案，2026年已得標手榴彈帶、彈夾帶等小額…"
         }
       ]
     },
