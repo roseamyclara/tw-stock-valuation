@@ -226,7 +226,7 @@ jobs:
             lead=180
             case "$slot" in
               19:25) lead=120 ;;
-              20:30|21:30|22:30) extra=true; lead=0 ;;
+              20:30|21:30|22:30) extra=true; lead=195 ;;  # 晚間備援提早 3 分鐘，另留 15 秒餘裕
             esac
             since=$((slot_epoch - lead))
             if [ "${DRY_RUN:-0}" = "1" ]; then
