@@ -1,8 +1,8 @@
 {
   "themes": {
     "無人機": {
-      "count": 73,
-      "addedCount": 73,
+      "count": 74,
+      "addedCount": 74,
       "members": [
         {
           "code": "1617",
@@ -531,6 +531,14 @@
           "source": "captain.新領域",
           "match": "無人載具",
           "snippet": "…18）；機器人關節模組、精密伺服模組（p20）；擴大工業自動化／無人載具商用應用、供應鏈在地化與國際佈局（p33）。"
+        },
+        {
+          "code": "7978",
+          "name": "明昌國際",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "電子機櫃與機構件：跨足AI伺服器機櫃、儲能機櫃與無人機充電櫃三大高門檻精密機櫃應用（p7）；偕同我國電子大廠擴增商用無…"
         },
         {
           "code": "8045",
@@ -3853,8 +3861,8 @@
       ]
     },
     "AI伺服器": {
-      "count": 169,
-      "addedCount": 162,
+      "count": 170,
+      "addedCount": 163,
       "members": [
         {
           "code": "1504",
@@ -5087,6 +5095,14 @@
           "source": "ryza.expansion",
           "match": "AI 伺服器",
           "snippet": "…關陶瓷中介層及 CoS Submount 逐步放量，陶瓷基板與 AI 伺服器用微歐姆電阻成為主要成長動能（p10）；AI 伺服器布局以光通訊…"
+        },
+        {
+          "code": "7978",
+          "name": "明昌國際",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI伺服器",
+          "snippet": "電子機櫃與機構件：跨足AI伺服器機櫃、儲能機櫃與無人機充電櫃三大高門檻精密機櫃應用（p7）；偕同…"
         },
         {
           "code": "8011",
@@ -7491,8 +7507,8 @@
       ]
     },
     "儲能": {
-      "count": 62,
-      "addedCount": 55,
+      "count": 63,
+      "addedCount": 56,
       "members": [
         {
           "code": "1504",
@@ -7925,6 +7941,14 @@
           "source": "ryza.expansion",
           "match": "儲能",
           "snippet": "…站、深化車廠 B2B 獨家結盟、推動特許加盟輕資產模式；中期導入儲能系統 ESS、漫遊夥伴達自有站點 50%；長期 500 站、建構…"
+        },
+        {
+          "code": "7978",
+          "name": "明昌國際",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "電子機櫃與機構件：跨足AI伺服器機櫃、儲能機櫃與無人機充電櫃三大高門檻精密機櫃應用（p7）；偕同我國電子大…"
         },
         {
           "code": "8038",
