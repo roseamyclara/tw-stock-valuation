@@ -1,9 +1,17 @@
 {
   "themes": {
     "無人機": {
-      "count": 74,
-      "addedCount": 74,
+      "count": 76,
+      "addedCount": 76,
       "members": [
+        {
+          "code": "1536",
+          "name": "和大",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "…con Taiwan展出，跨入半導體裝置領域（法說彙整）。航太與無人機：無人機、火箭及低軌衛星航太產品開始出貨，火箭引擎與衛星零組件為…"
+        },
         {
           "code": "1617",
           "name": "榮星",
@@ -397,6 +405,14 @@
           "snippet": "…練資料循環（p9）；下週將與合作夥伴召開記者會推動（法說彙整）。無人機自主巡檢與機器人智慧作業：安格AI視覺核心結合視覺模組、演算法與…"
         },
         {
+          "code": "6695",
+          "name": "芯鼎",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "…級規格（p14），預計2027年下半年開始貢獻營收（法說彙整）。無人機方案：長焦／廣角酬載相機做長距離感知（p9），立體深度映射做自主…"
+        },
+        {
           "code": "6698",
           "name": "旭暉應材",
           "added": true,
@@ -599,9 +615,17 @@
       ]
     },
     "人形機器人": {
-      "count": 31,
-      "addedCount": 31,
+      "count": 32,
+      "addedCount": 32,
       "members": [
+        {
+          "code": "1536",
+          "name": "和大",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "人形機器人",
+          "snippet": "人形機器人：承製諧波減速器與行星減速器，應用於脖子、肩膀、腰、髖關節（p1…"
+        },
         {
           "code": "1597",
           "name": "直得",
@@ -853,8 +877,8 @@
       ]
     },
     "機器人": {
-      "count": 109,
-      "addedCount": 109,
+      "count": 110,
+      "addedCount": 110,
       "members": [
         {
           "code": "1504",
@@ -863,6 +887,14 @@
           "source": "captain.新領域",
           "match": "機器人",
           "snippet": "…he 1案場陸續安裝併網，持續爭取Tranche 2（p14）。機器人關節模組：預計完成TJM-L系列模組、UTX-900高扭矩型關節…"
+        },
+        {
+          "code": "1536",
+          "name": "和大",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "人形機器人：承製諧波減速器與行星減速器，應用於脖子、肩膀、腰、髖關節（p1…"
         },
         {
           "code": "1597",
@@ -1652,9 +1684,9 @@
           "code": "7939",
           "name": "技宸",
           "added": true,
-          "source": "ryza.expansion",
-          "match": "AMR",
-          "snippet": "…I 零售（數位看板、自動販賣機）、Physical AI 製造（AMR、工業視覺）、醫療（大腸鏡 AI、超音波台車）應用（p16-23…"
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…運算，應用於AI AOI視覺檢測、預測維護、AGV／AMR與工業機器人（p19、p20）。Edge AI醫療：提供醫療專用高可靠度嵌入…"
         },
         {
           "code": "7942",
@@ -2439,9 +2471,17 @@
       ]
     },
     "低軌衛星": {
-      "count": 38,
-      "addedCount": 37,
+      "count": 39,
+      "addedCount": 38,
       "members": [
+        {
+          "code": "1536",
+          "name": "和大",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "低軌衛星",
+          "snippet": "…出，跨入半導體裝置領域（法說彙整）。航太與無人機：無人機、火箭及低軌衛星航太產品開始出貨，火箭引擎與衛星零組件為應用之一（p8；法說彙整…"
+        },
         {
           "code": "1582",
           "name": "信錦",
@@ -2749,8 +2789,8 @@
       ]
     },
     "液冷散熱": {
-      "count": 56,
-      "addedCount": 52,
+      "count": 57,
+      "addedCount": 53,
       "members": [
         {
           "code": "1569",
@@ -2927,6 +2967,14 @@
           "source": "captain.新領域",
           "match": "液冷",
           "snippet": "液冷解決方案：Cold Plate、Rack Manifold、In…"
+        },
+        {
+          "code": "3338",
+          "name": "泰碩",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "液冷",
+          "snippet": "NVIDIA新世代平台液冷：攜手NVIDIA共同研發2.6MW超高功率L2L（液對液）CD…"
         },
         {
           "code": "3533",
@@ -3806,9 +3854,9 @@
           "code": "7939",
           "name": "技宸",
           "added": true,
-          "source": "ryza.expansion",
+          "source": "captain.新領域",
           "match": "Edge AI",
-          "snippet": "Edge AI 零售（數位看板、自動販賣機）、Physical AI 製造（A…"
+          "snippet": "Edge AI零售：提供Kiosk、Digital Signage及POS專用…"
         },
         {
           "code": "7947",
@@ -3861,8 +3909,8 @@
       ]
     },
     "AI伺服器": {
-      "count": 170,
-      "addedCount": 163,
+      "count": 172,
+      "addedCount": 165,
       "members": [
         {
           "code": "1504",
@@ -4121,6 +4169,14 @@
           "snippet": "5G SA布建、AI生態系、AIDC、AI智慧影像辨識子公司中華曜智（p4）"
         },
         {
+          "code": "2415",
+          "name": "錩新",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI伺服器",
+          "snippet": "非揚聲器精密沖壓件：材料含SPCC／SECC／不鏽鋼／鋁，應用於AI伺服器相關零件、汽車中控背光支架及3C產品屏蔽、支架、外殼（p14）。…"
+        },
+        {
           "code": "2421",
           "name": "建準",
           "added": true,
@@ -4367,6 +4423,14 @@
           "source": "captain.新領域",
           "match": "AI伺服器",
           "snippet": "…USB PD充電器、AC＋DC混合電源站，聚焦AI PC、個人AI伺服器與邊緣運算帶動的高功率USB PD需求（p15；法說彙整）。Pr…"
+        },
+        {
+          "code": "3338",
+          "name": "泰碩",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI伺服器",
+          "snippet": "…7年下半年有望放量（法說彙整）。系統級液冷整合：由核心元件延伸至AI伺服器液冷模組（8卡、總功率4.53kW）、GPU加Switch液冷方…"
         },
         {
           "code": "3349",
@@ -5227,8 +5291,8 @@
       ]
     },
     "HVDC": {
-      "count": 28,
-      "addedCount": 28,
+      "count": 29,
+      "addedCount": 29,
       "members": [
         {
           "code": "1623",
@@ -5333,6 +5397,14 @@
           "source": "captain.新領域",
           "match": "HVDC",
           "snippet": "BBU 下半年 8kW 與 12kW 開始量產出貨，高壓直流（HVDC）BBU 配合客戶開發，預計 2027 年量產（法說彙整）；台灣…"
+        },
+        {
+          "code": "3338",
+          "name": "泰碩",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "800VDC",
+          "snippet": "…MGX世代高功率平台設計，含In-Row 2.6MW液冷CDU（800VDC）、In-Rack CDU 120~250kW等（p9、p10）…"
         },
         {
           "code": "3625",
@@ -7507,8 +7579,8 @@
       ]
     },
     "儲能": {
-      "count": 63,
-      "addedCount": 56,
+      "count": 64,
+      "addedCount": 57,
       "members": [
         {
           "code": "1504",
@@ -7829,6 +7901,14 @@
           "source": "captain.新領域摘要",
           "match": "儲能",
           "snippet": "表後資產、電力交易、台日澳儲能（p3-19）"
+        },
+        {
+          "code": "6990",
+          "name": "華鉬",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "…鎳精礦（p6）；下游應用涵蓋鋼鐵冶金、石油化工、電子材料、新能源儲能、環保水處理、精密化工（p7）。專利與認證：鉬蝕刻廢液再利用專利…"
         },
         {
           "code": "6994",
@@ -8517,9 +8597,17 @@
       ]
     },
     "太空": {
-      "count": 9,
-      "addedCount": 9,
+      "count": 10,
+      "addedCount": 10,
       "members": [
+        {
+          "code": "1536",
+          "name": "和大",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "火箭",
+          "snippet": "…an展出，跨入半導體裝置領域（法說彙整）。航太與無人機：無人機、火箭及低軌衛星航太產品開始出貨，火箭引擎與衛星零組件為應用之一（p8…"
+        },
         {
           "code": "1582",
           "name": "信錦",
