@@ -1,8 +1,8 @@
 {
   "themes": {
     "無人機": {
-      "count": 76,
-      "addedCount": 76,
+      "count": 80,
+      "addedCount": 79,
       "members": [
         {
           "code": "1536",
@@ -469,6 +469,22 @@
           "snippet": "非紅無人機電芯（p10、p15）"
         },
         {
+          "code": "6992",
+          "name": "萬勝發科技",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "…80V智慧電源方案瞄準AI PC、AI手機、資料中心、智慧車載、無人機、機器人與充電擴充設備等多電壓、高安全、高可靠度應用（p13、p…"
+        },
+        {
+          "code": "7402",
+          "name": "邑錡",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "…常即時警報（p20）。軍工影像：數位星光夜視鏡、FPV夜視相機、無人機三光相機，由ODM走向自有品牌，國內標案與海外軍工客戶雙軌（p2…"
+        },
+        {
           "code": "7562",
           "name": "博來科技",
           "added": true,
@@ -541,6 +557,14 @@
           "snippet": "…視鏡）（p30–31）；人形機器人電源控制 PCBA（p33）；無人機 5G 天線模組（p35）。"
         },
         {
+          "code": "7935",
+          "name": "安富",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "…跨域應用：UWB通感一體（數位鑰匙＋泊車雷達）、低空通信A2X（無人機與eVTOL）、具身智能R2X（機器人），簡報稱相關產品客戶驗證…"
+        },
+        {
           "code": "7958",
           "name": "六俊",
           "added": true,
@@ -555,6 +579,14 @@
           "source": "captain.新領域",
           "match": "無人機",
           "snippet": "電子機櫃與機構件：跨足AI伺服器機櫃、儲能機櫃與無人機充電櫃三大高門檻精密機櫃應用（p7）；偕同我國電子大廠擴增商用無…"
+        },
+        {
+          "code": "8033",
+          "name": "雷虎",
+          "added": false,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "無人系統產品線六大類：FPV第一人稱視角無人機（OVERKILL FPV，已獲美國戰爭部Blue UAS認證）…"
         },
         {
           "code": "8045",
@@ -877,8 +909,8 @@
       ]
     },
     "機器人": {
-      "count": 110,
-      "addedCount": 110,
+      "count": 114,
+      "addedCount": 114,
       "members": [
         {
           "code": "1504",
@@ -1601,6 +1633,22 @@
           "snippet": "以 AI 原生 LocusNet、NVIDIA 中央大腦、人形機器人與和碩數位孿生建置智慧細胞工廠（p23–28）；竹北 6,000…"
         },
         {
+          "code": "6992",
+          "name": "萬勝發科技",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…慧電源方案瞄準AI PC、AI手機、資料中心、智慧車載、無人機、機器人與充電擴充設備等多電壓、高安全、高可靠度應用（p13、p14）。"
+        },
+        {
+          "code": "7402",
+          "name": "邑錡",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…AI）（p7）；自有ASIC、低功耗NPU與影像模組、邊緣AI與機器人視覺（p8）。未來策略：提高自有品牌與訂閱收入比重、加速軍工產品…"
+        },
+        {
           "code": "7562",
           "name": "博來科技",
           "added": true,
@@ -1681,6 +1729,14 @@
           "snippet": "…28）；醫療（脂肪萃取裝置、拋棄式內視鏡）（p30–31）；人形機器人電源控制 PCBA（p33）；無人機 5G 天線模組（p35）。"
         },
         {
+          "code": "7935",
+          "name": "安富",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…車雷達）、低空通信A2X（無人機與eVTOL）、具身智能R2X（機器人），簡報稱相關產品客戶驗證中25%、內部研發中37.5%、內部評…"
+        },
+        {
           "code": "7939",
           "name": "技宸",
           "added": true,
@@ -1759,6 +1815,14 @@
           "source": "captain.新領域摘要",
           "match": "機器人",
           "snippet": "…anasonic合作）；創新開發技術（TCR複合材料、雷射切割、機器人組裝、ThinLine塗裝）；匈牙利廠、越南廠產能布局；ESG永…"
+        },
+        {
+          "code": "9942",
+          "name": "茂順",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…農建礦等應用之各類油封（p24）；AM利潤水準不錯（法說彙整）。機器人油封：與多家廠商合作開發大陸機器人油封，2026年佔比較低，待大…"
         }
       ]
     },
@@ -2789,8 +2853,8 @@
       ]
     },
     "液冷散熱": {
-      "count": 57,
-      "addedCount": 53,
+      "count": 58,
+      "addedCount": 54,
       "members": [
         {
           "code": "1569",
@@ -3209,6 +3273,14 @@
           "snippet": "公司概況：聚焦半導體先進製程、AI 資料中心液冷系統、潔淨環境；擴大海外市場（公司概況 p7）"
         },
         {
+          "code": "8032",
+          "name": "光菱",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "液冷",
+          "snippet": "…局：散熱相關產品品項實現應用多元化，從主控到被動元件、涵蓋風冷及液冷，已開發更多新客戶並陸續導入量產，另布局資料傳輸、機櫃及板端電源…"
+        },
+        {
           "code": "8091",
           "name": "翔名",
           "added": true,
@@ -3479,8 +3551,8 @@
       ]
     },
     "邊緣AI": {
-      "count": 53,
-      "addedCount": 51,
+      "count": 55,
+      "addedCount": 53,
       "members": [
         {
           "code": "2371",
@@ -3835,6 +3907,14 @@
           "snippet": "以「ACE Plus」邁向平台化：AI Agent/數位員工與 Edge AI、數據中台與雲端訂閱、SOC 升級為 AI 資安監控、AI 預測…"
         },
         {
+          "code": "7402",
+          "name": "邑錡",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "邊緣AI",
+          "snippet": "…tent Platform全球公測中）、視覺AI（EAC3000邊緣AI相機）、軍工影像（2026 Q3開始出貨）（p17）。雲端縮時相…"
+        },
+        {
           "code": "7562",
           "name": "博來科技",
           "added": true,
@@ -3873,6 +3953,14 @@
           "source": "captain.新領域",
           "match": "邊緣AI",
           "snippet": "…28、p29；法說彙整）。Edge AI：配合美國ODM客戶開發邊緣AI運算產品及服務（Edge AI Switch），持續開發驗證中，…"
+        },
+        {
+          "code": "8076",
+          "name": "伍豐",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "邊緣AI",
+          "snippet": "…合CHECK AI旅宿AI大腦，邊緣運算、資料不出境（p18）。邊緣AI平台：地端神經網路運算、開放SDK與SI生態、AKI DevKi…"
         },
         {
           "code": "8084",
@@ -6077,8 +6165,8 @@
       ]
     },
     "先進封裝": {
-      "count": 84,
-      "addedCount": 83,
+      "count": 85,
+      "addedCount": 84,
       "members": [
         {
           "code": "1560",
@@ -6223,6 +6311,14 @@
           "source": "captain.新領域",
           "match": "先進封裝",
           "snippet": "…通訊、5G mmWave（p13）；BRINA 感光介電材料用於先進封裝 RDL 與 VCSEL 光通訊（p23）；透明 PI 應用於折…"
+        },
+        {
+          "code": "3413",
+          "name": "京鼎",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "先進封裝",
+          "snippet": "…5）；市場機會聚焦GAA、晶背供電、DRAM-on-Logic、先進封裝、異質整合，簡報引述2025-2030年CAGR分別>20%、>…"
         },
         {
           "code": "3444",
@@ -6969,8 +7065,8 @@
       ]
     },
     "ASIC": {
-      "count": 24,
-      "addedCount": 23,
+      "count": 26,
+      "addedCount": 25,
       "members": [
         {
           "code": "2356",
@@ -7109,6 +7205,14 @@
           "snippet": "…~1412全尺寸產品開發（p8、p11）。電源模塊電感：與IC/ASIC方案商合作開發第一級（48~52V/12V）與第二級（12V/1…"
         },
         {
+          "code": "7402",
+          "name": "邑錡",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "ASIC",
+          "snippet": "…台大（營造工程SaaS）、北科大（Edge AI）（p7）；自有ASIC、低功耗NPU與影像模組、邊緣AI與機器人視覺（p8）。未來策略…"
+        },
+        {
           "code": "7828",
           "name": "創新服務",
           "added": true,
@@ -7131,6 +7235,14 @@
           "source": "captain.新領域",
           "match": "ASIC",
           "snippet": "…矽填充片（結構穩定、翹曲控制）、碳化矽載具（高功率 GPU 與 ASIC 散熱）、透明載具（晶圓暫時性支撐、雷射解鍵合、清洗翻新後可重複…"
+        },
+        {
+          "code": "8032",
+          "name": "光菱",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "ASIC",
+          "snippet": "…、Power（MOSFET、IGBT、SiC MOS、LiC）、ASIC Driver／Sensor／Controller、Wirele…"
         },
         {
           "code": "8046",
@@ -7167,8 +7279,8 @@
       ]
     },
     "碳化矽/氮化鎵": {
-      "count": 27,
-      "addedCount": 27,
+      "count": 28,
+      "addedCount": 28,
       "members": [
         {
           "code": "2317",
@@ -7363,6 +7475,14 @@
           "snippet": "…進封裝應用，成為第三個成長引擎：矽填充片（結構穩定、翹曲控制）、碳化矽載具（高功率 GPU 與 ASIC 散熱）、透明載具（晶圓暫時性…"
         },
         {
+          "code": "8032",
+          "name": "光菱",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "SiC",
+          "snippet": "…CU、NPU、Memory、Power（MOSFET、IGBT、SiC MOS、LiC）、ASIC Driver／Sensor／Con…"
+        },
+        {
           "code": "8043",
           "name": "蜜望實",
           "added": true,
@@ -7389,8 +7509,8 @@
       ]
     },
     "氫能": {
-      "count": 23,
-      "addedCount": 22,
+      "count": 24,
+      "addedCount": 23,
       "members": [
         {
           "code": "1229",
@@ -7423,6 +7543,14 @@
           "source": "captain.新領域",
           "match": "氫燃料",
           "snippet": "…UF ONE 減速機研發生產中心（p8）；車用朝新能源、熱管理與氫燃料電池產品發展（p9）。"
+        },
+        {
+          "code": "2237",
+          "name": "華德動能-創",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "燃料電池",
+          "snippet": "…設計製造、南華電動車負責車輛維修產業育成與技術服務、氫豐綠能負責燃料電池（p6）；專業電動車維修人才培養建設中（p26）。資本市場：20…"
         },
         {
           "code": "2308",
@@ -7540,9 +7668,9 @@
           "code": "7936",
           "name": "寰聖",
           "added": true,
-          "source": "ryza.expansion",
+          "source": "captain.新領域",
           "match": "氫能",
-          "snippet": "…行李曳引車、日本車款堆高機電池（p31-32）；小儲能＋不斷電、氫能儲能（p33）。"
+          "snippet": "…。小儲能＋不斷電系統：一般工商團體小儲能應用、燈塔儲能與不斷電、氫能源儲能（p32）；住宅與商用小型儲能與備援電力可外接電池管理系統…"
         },
         {
           "code": "8038",
@@ -7579,8 +7707,8 @@
       ]
     },
     "儲能": {
-      "count": 64,
-      "addedCount": 57,
+      "count": 65,
+      "addedCount": 58,
       "members": [
         {
           "code": "1504",
@@ -8002,9 +8130,9 @@
           "code": "7936",
           "name": "寰聖",
           "added": true,
-          "source": "ryza.expansion",
+          "source": "captain.新領域",
           "match": "儲能",
-          "snippet": "…p30）；機場行李曳引車、日本車款堆高機電池（p31-32）；小儲能＋不斷電、氫能儲能（p33）。"
+          "snippet": "…（10%），以鋰鐵老品牌地位透過商品買賣或買租切入（p31）。小儲能＋不斷電系統：一般工商團體小儲能應用、燈塔儲能與不斷電、氫能源儲…"
         },
         {
           "code": "7961",
@@ -8029,6 +8157,14 @@
           "source": "captain.新領域",
           "match": "儲能",
           "snippet": "電子機櫃與機構件：跨足AI伺服器機櫃、儲能機櫃與無人機充電櫃三大高門檻精密機櫃應用（p7）；偕同我國電子大…"
+        },
+        {
+          "code": "8032",
+          "name": "光菱",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "…、5G-IoT），應用於xEV、工控自動、工具機、新能源、散熱、儲能、節能控能、工業物聯網、智慧家居、智慧電網、醫療電子（p8）。"
         },
         {
           "code": "8038",
@@ -8263,8 +8399,8 @@
       ]
     },
     "國防軍工": {
-      "count": 41,
-      "addedCount": 41,
+      "count": 43,
+      "addedCount": 43,
       "members": [
         {
           "code": "1460",
@@ -8507,6 +8643,14 @@
           "snippet": "2027年發展重點：業務成長——重點專案增加、國防與邊緣運算成長；產品創新——持續深耕產品研發、新興市場投入；全球…"
         },
         {
+          "code": "7402",
+          "name": "邑錡",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "軍工",
+          "snippet": "…tform全球公測中）、視覺AI（EAC3000邊緣AI相機）、軍工影像（2026 Q3開始出貨）（p17）。雲端縮時相機：BCC5…"
+        },
+        {
           "code": "7562",
           "name": "博來科技",
           "added": true,
@@ -8537,6 +8681,14 @@
           "source": "ryza.expansion",
           "match": "國防",
           "snippet": "…→CLPT Solution 檢測方案（p21-23）；由工業、國防走向消費應用（p19）。"
+        },
+        {
+          "code": "8033",
+          "name": "雷虎",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "國防",
+          "snippet": "…展（p29、p30）。2027年重要展覽：總統盃無人機競賽、台灣國防產業特展（2027/01/01總統府）、台北國際航太暨國防工業展…"
         },
         {
           "code": "8045",
