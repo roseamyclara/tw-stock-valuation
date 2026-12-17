@@ -26,13 +26,13 @@
   "esb": {
    "label": "興櫃",
    "count": 399,
-   "cap": 1267723130592,
+   "cap": 1309137662882,
    "pe": null,
-   "ps": 2.21,
+   "ps": 2.25,
    "peWeighted": null,
-   "psWeighted": 2.47,
+   "psWeighted": 2.57,
    "withPE": 0,
-   "withPS": 360
+   "withPS": 359
   }
  }
 }
