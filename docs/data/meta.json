@@ -1,14 +1,14 @@
 {
- "asOf": "2026-12-16",
- "updatedAt": "2026-12-17T16:43:33",
+ "asOf": "2026-12-17",
+ "updatedAt": "2026-12-17T19:26:59",
  "counts": {
   "listed": 1088,
   "otc": 892,
-  "esb": 399
+  "esb": 400
  },
- "total": 2379,
+ "total": 2380,
  "sources": {
-  "listed_daily": 1086,
+  "listed_daily": 1087,
   "listed_profile": 1098,
   "listed_revenue": 1092,
   "listed_revenue_details": {
@@ -19,7 +19,7 @@
    },
    "currentMonthCount": 1090,
    "olderMonthCount": 2,
-   "checkedAt": "2026-12-17T16:40:50+08:00",
+   "checkedAt": "2026-12-17T19:25:54+08:00",
    "sources": [
     {
      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -41,7 +41,7 @@
   "listed_income": 1084,
   "otc_quotes": 13771,
   "otc_profile": 900,
-  "otc_pe": 897,
+  "otc_pe": 896,
   "otc_revenue": 902,
   "otc_revenue_details": {
    "targetMonth": "2026-11",
@@ -52,7 +52,7 @@
    },
    "currentMonthCount": 900,
    "olderMonthCount": 2,
-   "checkedAt": "2026-12-17T16:42:37+08:00",
+   "checkedAt": "2026-12-17T19:26:47+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
@@ -74,18 +74,18 @@
   "otc_income": 903,
   "esb_quotes": 379,
   "esb_profile": 379,
-  "esb_revenue": 399,
+  "esb_revenue": 400,
   "esb_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
     "2026-08": 5,
     "2026-09": 9,
     "2026-10": 4,
-    "2026-11": 381
+    "2026-11": 382
    },
-   "currentMonthCount": 381,
+   "currentMonthCount": 382,
    "olderMonthCount": 18,
-   "checkedAt": "2026-12-17T16:43:33+08:00",
+   "checkedAt": "2026-12-17T19:26:58+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/t187ap05_R",
@@ -99,14 +99,14 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_11.csv",
-     "rows": 379,
+     "rows": 380,
      "status": "ok"
     }
    ]
   }
  },
- "withPE": 1534,
- "withPS": 2324,
- "withRevenue": 2376,
+ "withPE": 1533,
+ "withPS": 2321,
+ "withRevenue": 2377,
  "withFinancials": 1971
 }
