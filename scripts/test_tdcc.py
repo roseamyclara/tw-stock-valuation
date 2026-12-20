@@ -132,6 +132,50 @@ d2, r2 = B.parse(synth("20260911", {"2330": 87.4, "6488": 77.7}))
 check("合成日期", d2, "2026-09-11")
 check("合成比例", r2["2330"], 87.4)
 
+print("\n個股逐週檔：一週摘要")
+day_l, lv = B.parse_levels(REAL)
+row = B.weekly_row(day_l, lv["2330"], 1180.0)
+cols = dict(zip(B.WEEKLY_COLS, row))
+check("欄位數", len(row), len(B.WEEKLY_COLS))
+check("日期", cols["date"], "2026-09-04")
+check("集保總張數", cols["lots"], 25932370)
+check("總股東人數取級距17", cols["holders"], 3058627)
+check("400張以上% 與 parse 一致", cols["p400"], r["2330"])
+check("400張以上人數", cols["n400"], 585 + 353 + 208 + 1485)
+check("400~600張人數", cols["n400_600"], 585)
+check("1000張以上人數", cols["n1000"], 1485)
+check("1000張以上%", cols["p1000"], 84.74)
+check("收盤價", cols["close"], 1180.0)
+check("合計為 0 的不出列", B.weekly_row(day_l, lv["9999"], None), None)
+
+print("\n收盤價對齊資料日期")
+prices = {"dates": ["2026-09-01", "2026-09-02", "2026-09-03", "2026-09-07"],
+          "p": {"2330": [1150.0, 1160.0, 1170.0, 1190.0], "1101": [24.0, None, None, 25.0]}}
+check("休市往前找最近交易日", B.close_on(prices, "2330", "2026-09-04"), 1170.0)
+check("當天有就用當天", B.close_on(prices, "2330", "2026-09-07"), 1190.0)
+check("缺值再往前", B.close_on(prices, "1101", "2026-09-04"), 24.0)
+check("早於保留範圍回傳 None", B.close_on(prices, "2330", "2026-08-01"), None)
+check("沒有這檔回傳 None", B.close_on(prices, "9999", "2026-09-04"), None)
+
+print("\n個股逐週檔：合併")
+legacy = {"2026-08-21": 87.1, "2026-08-28": 87.3, "2026-09-04": 87.4}
+doc = B.merge_weekly(None, "2330", [row], legacy=legacy, prices=prices)
+check("舊比例補成週列、完整列不被蓋掉", [w[0] for w in doc["w"]], ["2026-08-21", "2026-08-28", "2026-09-04"])
+check("舊週只有400張以上%", doc["w"][0][1:4], [None, None, 87.1])
+check("同週以完整列為準", doc["w"][-1][3], 87.51)
+check("舊週收盤價由 prices 補上", doc["w"][1][-1], None)  # 08-28 不在 prices 範圍
+again = B.merge_weekly(doc, "2330", [row], legacy=legacy, prices=prices)
+check("重跑同一天內容不變", again, doc)
+row2 = list(row); row2[0] = "2026-09-11"; row2[3] = 88.0
+doc2 = B.merge_weekly(doc, "2330", [row2])
+check("新週附加在最後", [w[0] for w in doc2["w"]][-2:], ["2026-09-04", "2026-09-11"])
+many = None
+for i in range(B.KEEP_WEEKLY + 3):
+    rr = list(row); rr[0] = f"2020-01-01+{i:04d}"
+    many = B.merge_weekly(many, "2330", [rr])
+check("只留 KEEP_WEEKLY 週", len(many["w"]), B.KEEP_WEEKLY)
+check("留的是最新的", many["w"][-1][0], f"2020-01-01+{B.KEEP_WEEKLY + 2:04d}")
+
 print()
 if fails:
     print(f"{len(fails)} 項失敗")

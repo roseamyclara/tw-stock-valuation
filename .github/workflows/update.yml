@@ -122,6 +122,7 @@ jobs:
 
       # 集保每週五結算、隔週公布。天天跑無妨：資料日期沒變就只是覆蓋同一筆，
       # 不會在歷史裡多長一週。集保掛掉也不該讓整個更新失敗。
+      # 同一步也更新個股面板的逐週股權分散檔（docs/data/tdcc_weekly/，內容沒變不改寫）。
       - name: 集保大戶持股
         if: steps.evening.outputs.skip != 'true'
         working-directory: scripts

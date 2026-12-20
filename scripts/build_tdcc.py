@@ -25,13 +25,21 @@
 輸出
     docs/data/tdcc_history.json  滾動保留最近 KEEP_WEEKS 週的原始比例，供計算增減
     docs/data/tdcc.json          前端用：最新一週的比例，以及與四週前的差（百分點）
+    docs/data/tdcc_weekly/<代號>.json
+                                 個股面板「股權分散」圖表用：每週一列，逐週累積、保留
+                                 最近 KEEP_WEEKLY 週。欄位見 WEEKLY_COLS。
+
+逐週累積的原因
+    集保開放資料只給「最新一週」，沒有整批的歷史端點；集保網站的查詢頁雖可查近一年，
+    但一次只能查一檔，不逐檔爬取。所以歷史從本程式開始收集後逐週長出來。
+    tdcc_history.json 先前已存的「400 張以上%」會補進對應週次（其他欄位留 null）。
 """
 from __future__ import annotations
 
 import csv
 import io
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from util import DATA_DIR, FetchError, log, session, write_json, read_json
 
@@ -45,6 +53,24 @@ TOTAL_LEVEL = "17"
 KEEP_WEEKS = 13
 # 「上個月」定義為四週前那一週
 LOOKBACK = 4
+
+# 個股逐週檔：保留約五年
+WEEKLY_DIR = DATA_DIR / "tdcc_weekly"
+KEEP_WEEKLY = 260
+# 每週一列；張數以 1,000 股為一張，比例分母是級距 17 合計（集保庫存數）
+WEEKLY_COLS = [
+    "date",      # 資料日期（集保結算日，通常是週五）
+    "lots",      # 集保總張數
+    "holders",   # 總股東人數（級距 17 合計的人數）
+    "p400",      # 持股 400 張以上（級距 12~15）占集保庫存%
+    "n400",      # 持股 400 張以上人數
+    "n400_600",  # 級距 12 人數
+    "n600_800",  # 級距 13 人數
+    "n800_1000", # 級距 14 人數
+    "n1000",     # 級距 15（1,000 張以上）人數
+    "p1000",     # 級距 15 占集保庫存%
+    "close",     # 資料日期當天（休市則往前最近一個交易日）收盤價，未還原權息
+]
 
 
 def fetch_csv(*, tries: int = 4, timeout: int = 120) -> str:
@@ -62,8 +88,8 @@ def fetch_csv(*, tries: int = 4, timeout: int = 120) -> str:
     raise FetchError(f"{URL} 重試 {tries} 次仍失敗：{last}")
 
 
-def parse(text: str) -> tuple[str, dict[str, float]]:
-    """CSV → (資料日期 YYYY-MM-DD, {證券代號: 400 張以上占集保庫存比例%})。
+def parse_levels(text: str) -> tuple[str, dict[str, dict[str, tuple[int, int]]]]:
+    """CSV → (資料日期 YYYY-MM-DD, {證券代號: {持股分級: (人數, 股數)}})。
 
     代號欄位是靠右補空白的六碼字串（"2330  "），一定要 strip。
     """
@@ -73,34 +99,46 @@ def parse(text: str) -> tuple[str, dict[str, float]]:
         raise FetchError("集保 CSV 缺表頭")
 
     day = ""
-    big: dict[str, float] = {}
-    total: dict[str, float] = {}
+    levels: dict[str, dict[str, tuple[int, int]]] = {}
     for row in reader:
         if len(row) < 5:
             continue
-        d, code, level, _people, shares = (c.strip() for c in row[:5])
+        d, code, level, people, shares = (c.strip() for c in row[:5])
         if not code:
             continue
         if not day:
             day = d
         try:
-            sh = float(shares)
+            sh = int(float(shares))
         except ValueError:
             continue
-        if level in BIG_LEVELS:
-            big[code] = big.get(code, 0.0) + sh
-        elif level == TOTAL_LEVEL:
-            total[code] = sh
+        try:
+            pp = int(float(people))
+        except ValueError:
+            pp = 0
+        levels.setdefault(code, {})[level] = (pp, sh)
+    return _fmt_day(day), levels
 
+
+def ratios_of(levels: dict[str, dict[str, tuple[int, int]]]) -> dict[str, float]:
+    """{代號: 400 張以上占集保庫存比例%}；合計為 0 的證券不輸出。"""
     out: dict[str, float] = {}
-    for code, tot in total.items():
+    for code, lv in levels.items():
+        tot = lv.get(TOTAL_LEVEL, (0, 0))[1]
         if tot <= 0:
             continue
-        out[code] = round(big.get(code, 0.0) / tot * 100, 2)
+        big = sum(lv.get(k, (0, 0))[1] for k in BIG_LEVELS)
+        out[code] = round(big / tot * 100, 2)
+    return out
 
+
+def parse(text: str) -> tuple[str, dict[str, float]]:
+    """CSV → (資料日期 YYYY-MM-DD, {證券代號: 400 張以上占集保庫存比例%})。"""
+    day, levels = parse_levels(text)
+    out = ratios_of(levels)
     if not out:
         raise FetchError("集保 CSV 解析後沒有任何有效資料")
-    return _fmt_day(day), out
+    return day, out
 
 
 def _fmt_day(s: str) -> str:
@@ -174,9 +212,114 @@ def build_front(hist: dict) -> dict:
     return {"date": dates[last], "base": base, "d": d}
 
 
+# ---------------------------------------------------------------- 個股逐週檔
+
+def weekly_row(day: str, lv: dict[str, tuple[int, int]], close: float | None) -> list | None:
+    """一檔證券一週的股權分散摘要，欄位順序同 WEEKLY_COLS；合計為 0 回傳 None。"""
+    holders, tot = lv.get(TOTAL_LEVEL, (0, 0))
+    if tot <= 0:
+        return None
+    people = lambda k: lv.get(k, (0, 0))[0]  # noqa: E731
+    shares = lambda k: lv.get(k, (0, 0))[1]  # noqa: E731
+    big = sum(shares(k) for k in BIG_LEVELS)
+    return [
+        day,
+        round(tot / 1000),
+        holders,
+        round(big / tot * 100, 2),
+        sum(people(k) for k in BIG_LEVELS),
+        people("12"), people("13"), people("14"), people("15"),
+        round(shares("15") / tot * 100, 2),
+        close,
+    ]
+
+
+def close_on(prices: dict, code: str, day: str) -> float | None:
+    """prices.json 中 day 當天或之前最近一個交易日的收盤價。
+
+    往前最多找 7 天（一週內的連假）；超出 prices.json 保留範圍就回傳 None。
+    """
+    dates: list[str] = prices.get("dates") or []
+    series = (prices.get("p") or {}).get(code)
+    if not dates or not series:
+        return None
+    try:
+        lo = (datetime.fromisoformat(day) - timedelta(days=7)).date().isoformat()
+    except ValueError:
+        return None
+    for i in range(min(len(dates), len(series)) - 1, -1, -1):
+        d = dates[i]
+        if d > day:
+            continue
+        if d < lo:
+            return None
+        if series[i] is not None:
+            return series[i]
+    return None
+
+
+def merge_weekly(doc: dict | None, code: str, rows: list[list], *,
+                 legacy: dict[str, float] | None = None,
+                 prices: dict | None = None) -> dict:
+    """把新的週列併進個股逐週檔。
+
+    - 同一資料日期以新列覆蓋（重跑同一天不會多一週）。
+    - legacy：{日期: 400 張以上%}，只在該週還沒有任何列時補一列，其他欄位 null；
+      不會蓋掉完整列。
+    - prices：收盤價缺值時，若 prices.json 涵蓋該日就補上。
+    - 只留最近 KEEP_WEEKLY 週。
+    """
+    width = len(WEEKLY_COLS)
+    by_day: dict[str, list] = {}
+    for r in (doc or {}).get("w") or []:
+        if r and isinstance(r[0], str):
+            by_day[r[0]] = (list(r) + [None] * width)[:width]
+    for day, pct in (legacy or {}).items():
+        if day not in by_day and pct is not None:
+            row = [None] * width
+            row[0], row[3] = day, pct
+            by_day[day] = row
+    for r in rows:
+        by_day[r[0]] = list(r)
+
+    out = [by_day[d] for d in sorted(by_day)][-KEEP_WEEKLY:]
+    if prices:
+        ci = WEEKLY_COLS.index("close")
+        for r in out:
+            if r[ci] is None:
+                r[ci] = close_on(prices, code, r[0])
+    return {"c": code, "cols": WEEKLY_COLS, "w": out}
+
+
+def update_weekly(day: str, levels: dict, codes: set[str], hist: dict, prices: dict) -> tuple[int, int]:
+    """更新 docs/data/tdcc_weekly/；內容沒變的檔案不改寫。回傳（輸出檔數, 改寫檔數）。"""
+    hist_dates: list[str] = hist.get("dates") or []
+    hist_r: dict[str, list] = hist.get("r") or {}
+    written = total = 0
+    for code in sorted(codes):
+        lv = levels.get(code)
+        row = weekly_row(day, lv, close_on(prices, code, day)) if lv else None
+        legacy = {d: v for d, v in zip(hist_dates, hist_r.get(code) or []) if v is not None}
+        if row is None and not legacy:
+            continue
+        path = WEEKLY_DIR / f"{code}.json"
+        old = read_json(path, None)
+        new = merge_weekly(old, code, [row] if row else [], legacy=legacy, prices=prices)
+        if not new["w"]:
+            continue
+        total += 1
+        if new != old:
+            write_json(path, new)
+            written += 1
+    return total, written
+
+
 def main() -> int:
     log("抓集保戶股權分散表…")
-    day, ratios = parse(fetch_csv())
+    day, levels = parse_levels(fetch_csv())
+    ratios = ratios_of(levels)
+    if not ratios:
+        raise FetchError("集保 CSV 解析後沒有任何有效資料")
     log(f"資料日期 {day}，解析到 {len(ratios)} 檔證券")
 
     # 只留我們追蹤的個股，把 ETF、權證、受益證券濾掉
@@ -196,6 +339,10 @@ def main() -> int:
     with_chg = sum(1 for v in front["d"].values() if v[1] is not None)
     log(f"歷史 {len(hist['dates'])} 週；輸出 {len(front['d'])} 檔，"
         f"其中 {with_chg} 檔有月增減（基期 {front['base'] or '尚未累積'}）")
+
+    prices = read_json(DATA_DIR / "prices.json", {}) or {}
+    total, written = update_weekly(day, levels, codes or set(ratios), hist, prices)
+    log(f"個股逐週檔 {total} 檔，改寫 {written} 檔（tdcc_weekly/）")
     return 0
 
 

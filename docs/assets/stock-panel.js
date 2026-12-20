@@ -377,6 +377,210 @@
   }
 
   // ---------------------------------------------------------------- 個股面板
+  // ---------------------------------------------------------------- 股權分散（集保戶股權分散表，逐週）
+  // data/tdcc_weekly/<代號>.json：{c, cols, w: [[date, lots, holders, p400, n400, n400_600,
+  //   n600_800, n800_1000, n1000, p1000, close], ...]}，由 build_tdcc.py 逐週累積。
+  // 圖表仿「大股東持股比例 vs 股價」週線圖：長條＝所選指標（左軸），折線＝收盤價（右軸）。
+  const HOLDER_METRICS = {
+    p400: { name: "400 張以上大股東持股", unit: "%", dec: 2 },
+    p1000: { name: "1,000 張以上大股東持股", unit: "%", dec: 2 },
+    holders: { name: "總股東人數", unit: "人", dec: 0 },
+  };
+  const holderRows = (doc) => {
+    const cols = (doc && doc.cols) || [];
+    return ((doc && doc.w) || []).map((r) => {
+      const o = {};
+      cols.forEach((k, i) => { o[k] = r[i] ?? null; });
+      o.avg = o.lots != null && o.holders ? o.lots / o.holders : null;
+      return o;
+    }).filter((o) => o.date);
+  };
+  const fmtInt = (v) => (v == null ? "—" : Math.round(v).toLocaleString("zh-TW"));
+  const fmtHolder = (key, v) => (v == null ? "—"
+    : HOLDER_METRICS[key].dec ? `${Number(v).toFixed(HOLDER_METRICS[key].dec)}%` : `${fmtInt(v)} 人`);
+
+  function holdersChart(svg, tipEl, rows, key) {
+    const W = 900, H = MOBILE.matches ? 240 : 280;
+    const M = { t: 18, r: 58, b: 26, l: 62 };
+    const metric = HOLDER_METRICS[key];
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.innerHTML = "";
+    const ns = "http://www.w3.org/2000/svg";
+    const mk = (n, a) => { const e = document.createElementNS(ns, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+    const vals = rows.map((r) => r[key]).filter((v) => v != null);
+    if (!vals.length) {
+      const t = mk("text", { x: W / 2, y: H / 2, "text-anchor": "middle", class: "tick" });
+      t.textContent = "這項指標還在逐週累積，尚無資料";
+      svg.appendChild(t);
+      return;
+    }
+    const n = rows.length, top = M.t, bottom = H - M.b;
+    const step = (W - M.l - M.r) / n;
+    const X = (i) => M.l + step * (i + 0.5);
+
+    // 左軸（所選指標）：取資料範圍上下留白，讓逐週變化看得出來；長條從軸底畫起
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    const pad = (hi - lo) * 0.25 || Math.abs(hi) * 0.02 || 1;
+    lo = Math.max(0, lo - pad); hi = key === "holders" ? hi + pad : Math.min(100, hi + pad);
+    if (hi <= lo) hi = lo + 1;
+    const Y = (v) => bottom - ((v - lo) / (hi - lo)) * (bottom - top);
+    for (let i = 0; i <= 4; i++) {
+      const v = lo + ((hi - lo) * i) / 4, y = Y(v);
+      svg.appendChild(mk("line", { class: "gridline", x1: M.l, x2: W - M.r, y1: y, y2: y }));
+      const t = mk("text", { class: "tick", x: M.l - 7, y: y + 4, "text-anchor": "end" });
+      t.textContent = key === "holders" ? fmtInt(v) : v.toFixed(hi - lo < 2 ? 2 : 1);
+      svg.appendChild(t);
+    }
+    const lu = mk("text", { class: "tick", x: M.l - 7, y: top - 6, "text-anchor": "end" });
+    lu.textContent = metric.unit;
+    svg.appendChild(lu);
+    svg.appendChild(mk("line", { class: "axis", x1: M.l, x2: W - M.r, y1: bottom, y2: bottom }));
+
+    const bw = Math.max(2, Math.min(22, step * 0.62));
+    rows.forEach((r, i) => {
+      if (r[key] == null) return;
+      const y = Y(r[key]);
+      svg.appendChild(mk("rect", { x: X(i) - bw / 2, y, width: bw, height: Math.max(1, bottom - y),
+        rx: Math.min(2, bw / 4), fill: "var(--series-1)", "fill-opacity": "0.78" }));
+    });
+
+    // 右軸：收盤價折線
+    const prices = rows.map((r, i) => [i, r.close]).filter(([, p]) => p != null);
+    let PY = null;
+    if (prices.length) {
+      let plo = Math.min(...prices.map((p) => p[1])), phi = Math.max(...prices.map((p) => p[1]));
+      if (plo === phi) { plo *= 0.95; phi *= 1.05; }
+      const pp = (phi - plo) * 0.12;
+      plo -= pp; phi += pp;
+      PY = (v) => top + ((phi - v) / (phi - plo)) * (bottom - top);
+      let d = "", prev = -2;
+      prices.forEach(([i, p]) => { d += `${i === prev + 1 && d ? "L" : "M"}${X(i).toFixed(1)},${PY(p).toFixed(1)}`; prev = i; });
+      svg.appendChild(mk("path", { class: "line", stroke: "var(--accent)", d }));
+      if (prices.length <= 60) prices.forEach(([i, p]) => svg.appendChild(mk("circle", { cx: X(i), cy: PY(p), r: 2.5, fill: "var(--accent)" })));
+      for (let i = 0; i <= 4; i++) {
+        const v = plo + ((phi - plo) * i) / 4;
+        const t = mk("text", { class: "tick", x: W - M.r + 7, y: PY(v) + 4 });
+        t.textContent = v >= 1000 ? fmtInt(v) : v.toFixed(v >= 100 ? 0 : 1);
+        svg.appendChild(t);
+      }
+      const ru = mk("text", { class: "tick", x: W - M.r + 7, y: top - 6 });
+      ru.textContent = "元";
+      svg.appendChild(ru);
+    }
+
+    // X 軸：只在月份改變處標「年-月」，標籤之間至少隔 64px
+    let lastM = "", lastX = -Infinity;
+    rows.forEach((r, i) => {
+      const m = r.date.slice(0, 7);
+      if (m === lastM) return;
+      lastM = m;
+      const x = X(i);
+      if (x - lastX < 64) return;
+      lastX = x;
+      const t = mk("text", { class: "tick", x, y: H - 8, "text-anchor": "middle" });
+      t.textContent = m;
+      svg.appendChild(t);
+    });
+
+    const cross = mk("line", { class: "crosshair", y1: top, y2: bottom, x1: -99, x2: -99 });
+    svg.appendChild(cross);
+    const hit = mk("rect", { class: "hit", x: M.l, y: top, width: W - M.l - M.r, height: bottom - top });
+    svg.appendChild(hit);
+    const hide = () => { tipEl.hidden = true; cross.setAttribute("x1", -99); cross.setAttribute("x2", -99); };
+    const move = (ev) => {
+      const box = svg.getBoundingClientRect();
+      const cx = ((ev.clientX - box.left) / box.width) * W;
+      const i = Math.max(0, Math.min(n - 1, Math.floor((cx - M.l) / step)));
+      const r = rows[i];
+      cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i));
+      const lines = [
+        ["400 張以上持股", fmtHolder("p400", r.p400)],
+        ["1,000 張以上持股", fmtHolder("p1000", r.p1000)],
+        ["總股東人數", fmtHolder("holders", r.holders)],
+        ["收盤價", r.close == null ? "—" : `${fmt(r.close)} 元`],
+      ];
+      tipEl.innerHTML = `<div class="tt-h">${esc(r.date)}</div>` +
+        lines.map(([k, v]) => `<div class="tt-r"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("");
+      tipEl.hidden = false;
+      const wrapBox = tipEl.parentElement.getBoundingClientRect();
+      let left = ev.clientX - wrapBox.left + 14;
+      if (left + tipEl.offsetWidth > wrapBox.width) left = ev.clientX - wrapBox.left - tipEl.offsetWidth - 14;
+      tipEl.style.left = Math.max(0, left) + "px";
+      tipEl.style.top = Math.max(0, ev.clientY - wrapBox.top - 10) + "px";
+    };
+    hit.addEventListener("pointermove", move);
+    hit.addEventListener("pointerdown", move);
+    hit.addEventListener("pointerleave", hide);
+  }
+
+  async function loadHolders(code, box) {
+    if (!box) return;
+    const doc = await getJSON(`data/tdcc_weekly/${code}.json`, null);
+    if (!box.isConnected) return;
+    const rows = holderRows(doc);
+    if (!rows.length) {
+      box.innerHTML = `<p class="note">集保股權分散表還沒有這檔的資料；每週更新後會逐週累積。</p>`;
+      return;
+    }
+    const last = rows[rows.length - 1];
+    // 與前一筆有該欄位的週次比較
+    const prevOf = (k) => { for (let i = rows.length - 2; i >= 0; i--) if (rows[i][k] != null) return rows[i][k]; return null; };
+    const diff = (k) => (last[k] == null || prevOf(k) == null ? null : last[k] - prevOf(k));
+    const sub = (k, d) => {
+      const v = diff(k);
+      if (v == null) return "與上週：—";
+      if (d) return `與上週：${cell(v, d, true)} 個百分點`;
+      const cls = v > 0 ? "pos" : v < 0 ? "neg" : "";
+      return `與上週：<span class="${cls}">${v > 0 ? "+" : v < 0 ? "−" : ""}${fmtInt(Math.abs(v))}</span> 人`;
+    };
+    const full = rows.filter((r) => r.holders != null);
+    const partialNote = full.length < rows.length
+      ? `${full.length ? `${full[0].date} 以前` : "目前"}只有 400 張以上持股比例，其餘欄位從開始逐週收集後才有。`
+      : "";
+    box.innerHTML = `
+      <p class="note">資料日期 ${esc(last.date)}（集保每週最後一個營業日結算），共 ${rows.length} 週，自 ${esc(rows[0].date)} 起逐週累積。比例的分母是集保庫存股數，不是發行股數。${partialNote}</p>
+      <div class="kv">
+        <div><div class="k">400 張以上持股</div><div class="v">${fmtHolder("p400", last.p400)}</div><div class="op-sub"><span>${sub("p400", 2)}</span></div></div>
+        <div><div class="k">1,000 張以上持股</div><div class="v">${fmtHolder("p1000", last.p1000)}</div><div class="op-sub"><span>${sub("p1000", 2)}</span></div></div>
+        <div><div class="k">總股東人數</div><div class="v">${last.holders == null ? "—" : fmtInt(last.holders)}</div><div class="op-sub"><span>${sub("holders", 0)}</span></div></div>
+        <div><div class="k">平均張數／人</div><div class="v">${last.avg == null ? "—" : last.avg.toFixed(2)}</div></div>
+      </div>
+      <div class="op-controls" role="group" aria-label="股權分散圖表指標">
+        ${Object.entries(HOLDER_METRICS).map(([k, m], i) =>
+          `<button type="button" data-holder-metric="${k}" aria-pressed="${i ? "false" : "true"}">${esc(m.name)}</button>`).join("")}
+      </div>
+      <div class="card"><div class="op-chart-head"><strong id="holdersTitle">${esc(HOLDER_METRICS.p400.name)} vs 股價</strong><span>每週</span></div>
+        <div class="op-chart-head" style="justify-content:flex-start;gap:14px;font-size:12px">
+          <span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--series-1);opacity:.78;vertical-align:-1px;margin-right:5px"></i><span id="holdersLegend">${esc(HOLDER_METRICS.p400.name)}（左軸）</span></span>
+          <span><i style="display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--accent);vertical-align:3px;margin-right:5px"></i>收盤價（右軸，未還原權息）</span>
+        </div>
+        <div class="chart-wrap"><div class="chart-scroll"><svg class="chart" id="holdersChart" role="img" aria-label="股權分散與股價週線圖"></svg></div><div class="tooltip" id="holdersTip" hidden></div></div>
+      </div>
+      <details class="disclosure holders-table">
+        <summary>每週明細</summary>
+        <div class="rs-table-wrap" style="max-height:360px;overflow:auto"><table class="rs-table"><thead><tr>
+          <th>資料日期</th><th>收盤價</th><th>400 張以上%</th><th>400 張以上人數</th><th>400~600</th><th>600~800</th><th>800~1,000</th><th>1,000 張以上人數</th><th>1,000 張以上%</th><th>總股東人數</th><th>平均張數／人</th><th>集保總張數</th>
+        </tr></thead><tbody>${[...rows].reverse().map((r) => `<tr>
+          <td>${esc(r.date)}</td><td>${r.close == null ? "—" : fmt(r.close)}</td>
+          <td>${r.p400 == null ? "—" : r.p400.toFixed(2)}</td><td>${fmtInt(r.n400)}</td>
+          <td>${fmtInt(r.n400_600)}</td><td>${fmtInt(r.n600_800)}</td><td>${fmtInt(r.n800_1000)}</td><td>${fmtInt(r.n1000)}</td>
+          <td>${r.p1000 == null ? "—" : r.p1000.toFixed(2)}</td><td>${fmtInt(r.holders)}</td>
+          <td>${r.avg == null ? "—" : r.avg.toFixed(2)}</td><td>${fmtInt(r.lots)}</td></tr>`).join("")}</tbody></table></div>
+        <p class="note">人數欄依持股張數分級：400~600 張、600~800 張、800~1,000 張、1,000 張以上；1 張＝1,000 股。級距下界不含整數張（例如 400 張以上是 400,001 股起）。收盤價取資料日期當天，休市則取之前最近一個交易日。</p>
+      </details>`;
+    const draw = (k) => {
+      box.querySelector("#holdersTitle").textContent = `${HOLDER_METRICS[k].name} vs 股價`;
+      box.querySelector("#holdersLegend").textContent = `${HOLDER_METRICS[k].name}（左軸）`;
+      holdersChart(box.querySelector("#holdersChart"), box.querySelector("#holdersTip"), rows, k);
+    };
+    box.querySelectorAll("[data-holder-metric]").forEach((b) => b.addEventListener("click", () => {
+      box.querySelectorAll("[data-holder-metric]").forEach((x) => x.setAttribute("aria-pressed", "false"));
+      b.setAttribute("aria-pressed", "true");
+      draw(b.dataset.holderMetric);
+    }));
+    draw("p400");
+  }
+
   const CLOSE_ICON ='<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
 
   /**
@@ -549,6 +753,8 @@
       <p class="note" id="opCombinedNote" hidden>非會計科目，只供營運觀察。採同季合約負債總額（未揭露總額時採流動部分）＋客戶暫收款合計；任一項缺值即不顯示合計。</p>
       <p class="note" id="opSourceNote"></p>
       <div class="card"><div class="op-chart-head"><strong id="opSelectedTitle">合約負債</strong><span id="opSelectedUnit">億元</span></div><div class="chart-wrap"><div class="chart-scroll"><svg class="chart" id="opSelectedChart" role="img" aria-label="所選營運指標"></svg></div><div class="tooltip" id="opSelectedTip" hidden></div></div></div>
+      <h4 id="holdersHead">股權分散（集保）</h4>
+      <div class="holders"></div>
       <h4 id="finHistHead">歷年月營收</h4>
       <p class="note">${revMonths.length ? `每月營收，${revMonths[0]} 至 ${revMonths[revMonths.length - 1]}，每月一筆；缺值留白。` : "歷年月營收每日自動補抓中，尚無這家公司的資料。"}</p>
       <div class="op-controls" role="group" aria-label="月營收圖表模式">
@@ -630,6 +836,8 @@
     }
     // 隊友調查只在面板開啟後按需載入，不擋住數字與圖表
     loadResearch(code, ov.querySelector(".research"));
+    // 股權分散：同樣按需載入
+    loadHolders(code, ov.querySelector(".holders"));
 
     const opSeries = (field, mode) => opLabels.map(period => {
       const raw = opPeriods[period] && opPeriods[period][field];
