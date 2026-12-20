@@ -1,0 +1,101 @@
+name: 集保股權分散補歷史
+
+# 手動觸發。從集保網站的個股查詢頁（約可查最近 52 週）逐檔、逐週補 docs/data/tdcc_weekly/。
+# 對集保友善：一次一個請求、固定間隔、有時間上限；碰到驗證碼或流量限制立刻停止，不繞過。
+# 已有完整資料的週次不重查，所以沒補完可以直接再跑一次接著補。
+# 第一次建議先小量試跑：codes 填 6945、industry 留空、weeks 填 2。
+on:
+  workflow_dispatch:
+    inputs:
+      codes:
+        description: "股票代號（空白或逗號分隔，排在最前面）"
+        required: false
+        default: "6945 6696"
+      industry:
+        description: "產業（站上的產業名稱，逗號分隔；留空表示只補上面的代號）"
+        required: false
+        default: "生技醫療業"
+      weeks:
+        description: "補最近幾週（集保約可查 52 週）"
+        required: false
+        default: "52"
+      delay:
+        description: "兩次請求間隔秒數（至少 1）"
+        required: false
+        default: "2.5"
+      max_minutes:
+        description: "最多查詢幾分鐘就收工並 commit"
+        required: false
+        default: "320"
+
+permissions:
+  contents: write
+
+# 不和每日更新共用 concurrency group，免得長時間補資料卡住每日更新；
+# 兩者只在 commit 時交會，見最後一步。
+concurrency:
+  group: tdcc-backfill
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt "scrapling[fetchers]==0.5.4"
+
+      - name: 測試
+        working-directory: scripts
+        run: python test_backfill_tdcc.py
+
+      - name: 查詢集保
+        id: fetch
+        working-directory: scripts
+        env:
+          CODES: ${{ inputs.codes }}
+          INDUSTRY: ${{ inputs.industry }}
+          WEEKS: ${{ inputs.weeks }}
+          DELAY: ${{ inputs.delay }}
+          MAX_MINUTES: ${{ inputs.max_minutes }}
+        run: >-
+          python backfill_tdcc.py fetch
+          --codes "$CODES" --industry "$INDUSTRY" --weeks "$WEEKS"
+          --delay "$DELAY" --max-minutes "$MAX_MINUTES"
+
+      # 被擋（上一步失敗）時，已查到的資料一樣保存並 commit
+      - name: 保存查詢結果
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tdcc-backfill-rows
+          path: backfill_out/
+          if-no-files-found: ignore
+
+      - name: 併入並 commit
+        if: success() || failure()
+        run: |
+          [ -f backfill_out/tdcc_rows.json ] || { echo "沒有查詢結果"; exit 0; }
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 每次都先對齊最新 main 再併入，不會蓋掉每日更新期間新增的週次
+          for i in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            (cd scripts && python backfill_tdcc.py apply)
+            git add docs/data/tdcc_weekly
+            if git diff --staged --quiet; then
+              echo "沒有新資料"
+              exit 0
+            fi
+            git commit -m "集保股權分散補歷史 $(TZ=Asia/Taipei date +%Y-%m-%d)"
+            git push && exit 0
+            sleep $((i * 15))
+          done
+          exit 1
