@@ -1,24 +1,24 @@
 {
- "asOf": "2026-12-18",
+ "asOf": "2026-12-21",
  "markets": {
   "listed": {
    "label": "上市",
    "count": 1088,
-   "cap": 125846806110662,
-   "pe": 14.92,
-   "ps": 1.45,
-   "peWeighted": 18.43,
-   "psWeighted": 1.97,
+   "cap": 129390871480244,
+   "pe": 15.18,
+   "ps": 1.47,
+   "peWeighted": 18.95,
+   "psWeighted": 2.02,
    "withPE": 873,
-   "withPS": 1080
+   "withPS": 1078
   },
   "otc": {
    "label": "上櫃",
    "count": 892,
-   "cap": 8588688485549,
-   "pe": 16.29,
+   "cap": 8588465150982,
+   "pe": 16.53,
    "ps": 1.83,
-   "peWeighted": 16.87,
+   "peWeighted": 17.22,
    "psWeighted": 2.21,
    "withPE": 661,
    "withPS": 885
