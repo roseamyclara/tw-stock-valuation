@@ -1,6 +1,6 @@
 {
  "asOf": "2026-12-18",
- "updatedAt": "2026-12-21T13:46:20",
+ "updatedAt": "2026-12-21T14:44:34",
  "counts": {
   "listed": 1088,
   "otc": 892,
@@ -10,16 +10,16 @@
  "sources": {
   "listed_daily": 1091,
   "listed_profile": 1102,
-  "listed_revenue": 1091,
+  "listed_revenue": 1095,
   "listed_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
-    "2026-10": 1,
-    "2026-11": 1090
+    "2026-10": 2,
+    "2026-11": 1093
    },
-   "currentMonthCount": 1090,
-   "olderMonthCount": 1,
-   "checkedAt": "2026-12-21T13:41:08+08:00",
+   "currentMonthCount": 1093,
+   "olderMonthCount": 2,
+   "checkedAt": "2026-12-21T14:41:04+08:00",
    "sources": [
     {
      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -28,15 +28,13 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_10.csv",
-     "rows": 0,
-     "status": "unavailable",
-     "error": "月營收 CSV 欄位不符（可能是 HTML 保護頁）"
+     "rows": 1093,
+     "status": "ok"
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_11.csv",
-     "rows": 0,
-     "status": "unavailable",
-     "error": "月營收 CSV 欄位不符（可能是 HTML 保護頁）"
+     "rows": 1092,
+     "status": "ok"
     }
    ]
   },
@@ -44,17 +42,17 @@
   "otc_quotes": 13675,
   "otc_profile": 903,
   "otc_pe": 899,
-  "otc_revenue": 902,
+  "otc_revenue": 905,
   "otc_revenue_details": {
    "targetMonth": "2026-11",
    "months": {
     "2026-08": 1,
     "2026-09": 1,
-    "2026-11": 900
+    "2026-11": 903
    },
-   "currentMonthCount": 900,
+   "currentMonthCount": 903,
    "olderMonthCount": 2,
-   "checkedAt": "2026-12-21T13:44:31+08:00",
+   "checkedAt": "2026-12-21T14:44:21+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
@@ -63,15 +61,13 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_10.csv",
-     "rows": 0,
-     "status": "unavailable",
-     "error": "月營收 CSV 欄位不符（可能是 HTML 保護頁）"
+     "rows": 903,
+     "status": "ok"
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_11.csv",
-     "rows": 0,
-     "status": "unavailable",
-     "error": "月營收 CSV 欄位不符（可能是 HTML 保護頁）"
+     "rows": 903,
+     "status": "ok"
     }
    ]
   },
@@ -89,7 +85,7 @@
    },
    "currentMonthCount": 382,
    "olderMonthCount": 18,
-   "checkedAt": "2026-12-21T13:46:19+08:00",
+   "checkedAt": "2026-12-21T14:44:34+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/t187ap05_R",
@@ -98,15 +94,13 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_10.csv",
-     "rows": 0,
-     "status": "unavailable",
-     "error": "月營收 CSV 欄位不符（可能是 HTML 保護頁）"
+     "rows": 364,
+     "status": "ok"
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_11.csv",
-     "rows": 0,
-     "status": "unavailable",
-     "error": "月營收 CSV 欄位不符（可能是 HTML 保護頁）"
+     "rows": 374,
+     "status": "ok"
     }
    ]
   }
