@@ -1,8 +1,8 @@
 {
   "themes": {
     "無人機": {
-      "count": 83,
-      "addedCount": 82,
+      "count": 85,
+      "addedCount": 84,
       "members": [
         {
           "code": "1536",
@@ -541,12 +541,20 @@
           "snippet": "…R監控應變（p10）。發展雲地整合資安與OT新場域資安：持續擴張無人機資安、船舶資安、低軌衛星資安業務，與國際雲端業者洽談MSSP合作…"
         },
         {
+          "code": "7812",
+          "name": "稜研科技*",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "…NTN）已取得經費持續進行，並已接上戰術通訊網路（MANET，含無人機通訊）與國防 AESA 雷達（反無人機、戰機與飛彈）實際需求（p…"
+        },
+        {
           "code": "7823",
           "name": "奧義賽博-KY創",
           "added": true,
           "source": "captain.新領域",
           "match": "無人機",
-          "snippet": "…檢測訂單（p40）；XecDefend 台灣首款自主研發 AI 無人機防禦系統（p43）；拓展日本、印度、泰國、紐澳、歐洲（p32）。"
+          "snippet": "…臺幣1億元、奧義智慧100%持股）承接XecDefend被動RF無人機偵測、辨識、定位，數位訊號注入反制預計2027年第一季推出，獲經…"
         },
         {
           "code": "7825",
@@ -667,12 +675,20 @@
           "source": "captain.新領域",
           "match": "無人機",
           "snippet": "無人機供應鏈布局：由高爾夫精密製造能力延伸至高階零組件市場，已取得美國…"
+        },
+        {
+          "code": "8935",
+          "name": "邦泰",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "…技產業所需應用材料，精進高機能材料客製化「配方服務」（p14）。無人機推展：通過經濟部產發署115年補助專案，進行短纖強化熱塑複材UA…"
         }
       ]
     },
     "人形機器人": {
-      "count": 34,
-      "addedCount": 34,
+      "count": 35,
+      "addedCount": 35,
       "members": [
         {
           "code": "1536",
@@ -793,6 +809,14 @@
           "source": "captain.新領域",
           "match": "人形機器人",
           "snippet": "…整）。NB市場保守看待，AI NB對連接器需求無大幅增加；未投入人形機器人領域（法說彙整）。營運據點為台灣總部、蘇州廠、越南廠（p6）。"
+        },
+        {
+          "code": "3717",
+          "name": "聯嘉投控",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "人形機器人",
+          "snippet": "…智慧辨識的電子後照鏡系統（CMS）推向世界各大汽車廠（p21）。人形機器人供應鏈：三大優先切入領域為視覺照明模組、MCU控制模組、智能感測…"
         },
         {
           "code": "4430",
@@ -949,8 +973,8 @@
       ]
     },
     "機器人": {
-      "count": 117,
-      "addedCount": 117,
+      "count": 120,
+      "addedCount": 120,
       "members": [
         {
           "code": "1504",
@@ -1287,6 +1311,14 @@
           "source": "captain.新領域",
           "match": "機器人",
           "snippet": "…連接器與線纜、車用 FAKRA/MiniFAKRA 高速 RF、機器人線束（p7、p10）；與集團子公司連訊通信聯合研發 CPO、近晶…"
+        },
+        {
+          "code": "3717",
+          "name": "聯嘉投控",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…辨識的電子後照鏡系統（CMS）推向世界各大汽車廠（p21）。人形機器人供應鏈：三大優先切入領域為視覺照明模組、MCU控制模組、智能感測…"
         },
         {
           "code": "3718",
@@ -1825,6 +1857,14 @@
           "snippet": "…EO/IR 可見光／紅外光模組與光纖陀螺儀（FOG）（p18）；機器人關節模組、精密伺服模組（p20）；擴大工業自動化／無人載具商用應…"
         },
         {
+          "code": "8038",
+          "name": "長園科",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AMR",
+          "snippet": "…合（p19），業務含電動高爾夫球車、堆高機、電動曳引車、AGV/AMR、UPS/ESS備援電源、啟動電池、微電網充電站、小型儲能系統（…"
+        },
+        {
           "code": "8039",
           "name": "台虹",
           "added": true,
@@ -1871,6 +1911,14 @@
           "source": "captain.新領域",
           "match": "機器人",
           "snippet": "工廠自動化（FA）協作機器人：人手短缺持續、省人化機器人需求看增，協作機器人最為適合；以協作…"
+        },
+        {
+          "code": "8935",
+          "name": "邦泰",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…，爭取「循環經濟」商機（p14）。高階／高值化新興科技應用：研發機器人、無人載具、半導體產業等新興科技產業所需應用材料，精進高機能材料…"
         },
         {
           "code": "9921",
@@ -2867,6 +2915,14 @@
           "snippet": "…，簡易風控系統已獲得訂單，並開發期貨交易風控（p30、p32）。低軌衛星：鏈結國外低軌衛星設計、製造、代工服務，持續優化通訊酬載性能並推…"
         },
         {
+          "code": "6906",
+          "name": "現觀科",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "低軌衛星",
+          "snippet": "…IBN、AI RAN，可從現有客戶產生新營收（p8）。NTN 低軌衛星：中東與日本客戶正在延伸 CovMo 到 NTN 低軌衛星網路（…"
+        },
+        {
           "code": "7717",
           "name": "萊德光電-KY",
           "added": true,
@@ -2881,14 +2937,6 @@
           "source": "captain.新領域",
           "match": "低軌衛星",
           "snippet": "…發展雲地整合資安與OT新場域資安：持續擴張無人機資安、船舶資安、低軌衛星資安業務，與國際雲端業者洽談MSSP合作夥伴，推動實驗室取得SE…"
-        },
-        {
-          "code": "7812",
-          "name": "稜研科技*",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "LEO",
-          "snippet": "四大應用：B5G/6G（O-RAN、FWA）、多軌道衛星（LEO-GEO、HAPS）、國防雷達（AESA、非紅供應鏈）、車用通訊…"
         },
         {
           "code": "7854",
@@ -3585,8 +3633,8 @@
       ]
     },
     "固態電池": {
-      "count": 4,
-      "addedCount": 4,
+      "count": 3,
+      "addedCount": 3,
       "members": [
         {
           "code": "1710",
@@ -3611,20 +3659,12 @@
           "source": "captain.新領域",
           "match": "固態電池",
           "snippet": "…規，美規 UL1973 預計 Q3 取得（法說彙整）；與輝能結盟固態電池（p.24）；佐茂低軌衛星、無人機、機器人電池模組（p.12；法…"
-        },
-        {
-          "code": "8038",
-          "name": "長園科",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "固態電池",
-          "snippet": "…無碳排能源系統：天然氣除碳產氫＋高能量密度電池（p33-34）；固態電池可能以技術合作或 IP 授權推進（法說彙整）。"
         }
       ]
     },
     "邊緣AI": {
-      "count": 56,
-      "addedCount": 54,
+      "count": 57,
+      "addedCount": 55,
       "members": [
         {
           "code": "2371",
@@ -4073,6 +4113,14 @@
           "source": "captain.新領域",
           "match": "Edge AI",
           "snippet": "…on 3.0 由 NAND 控制晶片轉向 AI 儲存基礎建設與 Edge AI 平台，目標成為中小企業 B2B 地端 AI 整體方案供應商；A…"
+        },
+        {
+          "code": "8935",
+          "name": "邦泰",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "Edge AI",
+          "snippet": "…量產評估及螺旋槳翼材料研發，2026/11/20參加亞洲無人機「Edge AI關鍵模組技術暨產品成果展示會」，展示協力廠商採用邦泰研發材料生產…"
         }
       ]
     },
@@ -5713,8 +5761,8 @@
       ]
     },
     "BBU": {
-      "count": 25,
-      "addedCount": 23,
+      "count": 24,
+      "addedCount": 22,
       "members": [
         {
           "code": "2351",
@@ -5907,14 +5955,6 @@
           "source": "captain.新領域",
           "match": "BBU",
           "snippet": "…極願景為 SST 與智慧電網整合（p13）；現階段建構防護等級 BBU（p13）。微電網整合：三重總部微電網示範基地，整合太陽能、Li…"
-        },
-        {
-          "code": "8038",
-          "name": "長園科",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "BBU",
-          "snippet": "AI 算力中心 BBU、快速充電站、大型儲能／氫能系統（p18、p30）；無碳排能源系…"
         }
       ]
     },
@@ -6817,12 +6857,12 @@
           "snippet": "…遷至青埔高鐵附近新承租辦公室，服務桃園、新竹台灣客戶（p15）。先進封裝專案：各項先進封裝專案進行中，研發費用較往年高，預估占營收 1.…"
         },
         {
-          "code": "7812",
-          "name": "稜研科技*",
+          "code": "7823",
+          "name": "奧義賽博-KY創",
           "added": true,
           "source": "captain.新領域",
-          "match": "先進封裝",
-          "snippet": "…、非紅供應鏈）、車用通訊雷達（p20）；陣列天線半導體化結合台灣先進封裝（p25）；為網通 ODM 提供 mmWave FWA Turn…"
+          "match": "Info",
+          "snippet": "…夥伴含日本NTT Security、印度Sectonics、泰國Info Security Consultant、馬來西亞SysArmy…"
         },
         {
           "code": "7828",
@@ -7621,8 +7661,8 @@
       ]
     },
     "氫能": {
-      "count": 24,
-      "addedCount": 23,
+      "count": 23,
+      "addedCount": 22,
       "members": [
         {
           "code": "1229",
@@ -7785,14 +7825,6 @@
           "snippet": "…。小儲能＋不斷電系統：一般工商團體小儲能應用、燈塔儲能與不斷電、氫能源儲能（p32）；住宅與商用小型儲能與備援電力可外接電池管理系統…"
         },
         {
-          "code": "8038",
-          "name": "長園科",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "氫能",
-          "snippet": "AI 算力中心 BBU、快速充電站、大型儲能／氫能系統（p18、p30）；無碳排能源系統：天然氣除碳產氫＋高能量密…"
-        },
-        {
           "code": "8097",
           "name": "常珵",
           "added": true,
@@ -7819,8 +7851,8 @@
       ]
     },
     "儲能": {
-      "count": 68,
-      "addedCount": 61,
+      "count": 70,
+      "addedCount": 63,
       "members": [
         {
           "code": "1504",
@@ -8039,6 +8071,14 @@
           "snippet": "…發 1GW 以上風/光電廠（p22）；富崴能源規劃 100MW 儲能（法說彙整）。"
         },
         {
+          "code": "3717",
+          "name": "聯嘉投控",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "…自適應照明與感測整合平台（p43）。多角化：節能環保（智慧燈桿、儲能專案）、AI產業（智慧城市、智慧交通、智慧住宅、共同開發Micr…"
+        },
+        {
           "code": "4754",
           "name": "國碳科",
           "added": true,
@@ -8141,6 +8181,14 @@
           "source": "captain.新領域",
           "match": "儲能",
           "snippet": "…MOSFET 鎖定 AI 資料中心伺服器電源、BBU、UPS、儲能、充電樁、工業變頻器，連雲港據點具開發與生產能力；2027 年加…"
+        },
+        {
+          "code": "6666",
+          "name": "羅麗芬-KY",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "…手推出醫研級保養品（p6）。ESG：2026年啟動廠區太陽能光電儲能系統、總裝置容量64萬瓦，自用後餘電轉供國家電網；通過ISO 9…"
         },
         {
           "code": "6692",
@@ -8308,7 +8356,7 @@
           "added": true,
           "source": "captain.新領域",
           "match": "儲能",
-          "snippet": "AI 算力中心 BBU、快速充電站、大型儲能／氫能系統（p18、p30）；無碳排能源系統：天然氣除碳產氫＋高…"
+          "snippet": "…p33）。擴大業務接單：深化既有產品國際銷售，持續拓展大型UPS儲能系統、車輛使用電池系統，積極布局AI算力中心等新興應用市場（p3…"
         },
         {
           "code": "8049",
@@ -8808,7 +8856,7 @@
           "added": true,
           "source": "captain.新領域",
           "match": "國防",
-          "snippet": "…（O-RAN、FWA）、多軌道衛星（LEO-GEO、HAPS）、國防雷達（AESA、非紅供應鏈）、車用通訊雷達（p20）；陣列天線半…"
+          "snippet": "…實驗室驗證，與海外系統廠合作準備進入終端客戶場域驗證（p12）。國防與航太：雷達與通訊用相控陣列模組已少量出貨海外國防客戶，多家國防…"
         },
         {
           "code": "7926",
