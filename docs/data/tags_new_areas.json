@@ -1,8 +1,8 @@
 {
   "themes": {
     "無人機": {
-      "count": 85,
-      "addedCount": 84,
+      "count": 86,
+      "addedCount": 85,
       "members": [
         {
           "code": "1536",
@@ -453,6 +453,14 @@
           "snippet": "…吋當量），用於先進封裝 TGV（p7；法說彙整）；矽光子鍍膜、無人機 NIR 光學鍍膜、AI+AR Glass 高折玻璃（p8-9）…"
         },
         {
+          "code": "6791",
+          "name": "虎門科技",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人載具",
+          "snippet": "…熱）、RecurDyn多體系統動力學（精密高速運動控制、機器人、無人載具）、SIGMASOFT注射成型虛擬成型優化（p31）；模擬搭配檢…"
+        },
+        {
           "code": "6792",
           "name": "詠業",
           "added": true,
@@ -626,7 +634,7 @@
           "added": true,
           "source": "captain.新領域",
           "match": "無人機",
-          "snippet": "…模組、先進光電瞄準設備（雷射模組）、步槍升級關鍵零組件、FPV 無人機，TAM 合計約 186 億元（p19-20）；新一代 1.8G…"
+          "snippet": "軍工 AIoT 成為主要成長引擎：Counter-UAS 無人機偵測與反制、無人系統（FPV／UAV／GCS）、EO／夜視設備、…"
         },
         {
           "code": "8048",
@@ -687,8 +695,8 @@
       ]
     },
     "人形機器人": {
-      "count": 35,
-      "addedCount": 35,
+      "count": 36,
+      "addedCount": 36,
       "members": [
         {
           "code": "1536",
@@ -969,12 +977,20 @@
           "source": "captain.新領域",
           "match": "人形機器人",
           "snippet": "FCCL應用延伸：由3C延伸至人形機器人（Humanoid Robot）與衛星（Satellite），產…"
+        },
+        {
+          "code": "8349",
+          "name": "恒耀國際",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "人形機器人",
+          "snippet": "…出貨、月出貨約2,000至3,000台，並切入美系電動車飛天車與人形機器人關節微型零件開發，機器人零件仍在prototyping階段、量產…"
         }
       ]
     },
     "機器人": {
-      "count": 120,
-      "addedCount": 120,
+      "count": 124,
+      "addedCount": 124,
       "members": [
         {
           "code": "1504",
@@ -1111,6 +1127,14 @@
           "source": "captain.新領域",
           "match": "機器人",
           "snippet": "人形機器人遠距主動式視覺、AMR/機器狗/無人機應用（p.11-14）；A…"
+        },
+        {
+          "code": "2367",
+          "name": "燿華",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…延伸至Inference與Physical AI，帶動智慧終端、機器人及自動化設備之高密度互連與高可靠度PCB需求（p14）。產能布局…"
         },
         {
           "code": "2374",
@@ -1689,6 +1713,14 @@
           "snippet": "推出產線線邊倉智能化方案：智能櫃系統、AGV 配送、機器人自動補料及 AI 智能補給（p7-9）；系統整合投入 AI 與專…"
         },
         {
+          "code": "6791",
+          "name": "虎門科技",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…儲能櫃散熱）、RecurDyn多體系統動力學（精密高速運動控制、機器人、無人載具）、SIGMASOFT注射成型虛擬成型優化（p31）；…"
+        },
+        {
           "code": "6792",
           "name": "詠業",
           "added": true,
@@ -1873,6 +1905,14 @@
           "snippet": "FCCL應用延伸：由3C延伸至人形機器人（Humanoid Robot）與衛星（Satellite），產…"
         },
         {
+          "code": "8045",
+          "name": "達運光電",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器狗",
+          "snippet": "…AI 軟體授權：ASTER 港區管理平台、ISR 熱顯像無人機與機器狗影像辨識授權、無人機硬體設計授權（p22、p23）。智慧寬頻：2…"
+        },
+        {
           "code": "8071",
           "name": "能率網通",
           "added": true,
@@ -1894,7 +1934,15 @@
           "added": true,
           "source": "captain.新領域",
           "match": "機器人",
-          "snippet": "…/上移式/電控、電子標籤）（p.13-16、p.33）、WMS 機器人用搬運台車（p.12）；不鏽鋼新應用（2025 營收約 3.6…"
+          "snippet": "…伸至醫療照護、冷鏈智能倉儲、新農業與先進製造領域（半導體、AI、機器人）（p43）。自有品牌OGEE移動式倉儲擴展：以OGEE為核心品…"
+        },
+        {
+          "code": "8349",
+          "name": "恒耀國際",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…、月出貨約2,000至3,000台，並切入美系電動車飛天車與人形機器人關節微型零件開發，機器人零件仍在prototyping階段、量產…"
         },
         {
           "code": "8416",
@@ -2647,8 +2695,8 @@
       ]
     },
     "低軌衛星": {
-      "count": 40,
-      "addedCount": 39,
+      "count": 41,
+      "addedCount": 40,
       "members": [
         {
           "code": "1536",
@@ -2697,6 +2745,14 @@
           "source": "captain.新領域",
           "match": "低軌衛星",
           "snippet": "…物製程、南京腫瘤中心（質子／硼中子）（p28-29）；先進視覺：低軌衛星次系統、CubeSat、無人機雲台、AI 聲納魚探機（p23、p…"
+        },
+        {
+          "code": "2367",
+          "name": "燿華",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "低軌衛星",
+          "snippet": "LEO低軌衛星：已進入穩定量產、約占整體營收15%~20%，主要應用於地面接收…"
         },
         {
           "code": "2409",
@@ -2973,8 +3029,8 @@
       ]
     },
     "液冷散熱": {
-      "count": 58,
-      "addedCount": 54,
+      "count": 60,
+      "addedCount": 56,
       "members": [
         {
           "code": "1569",
@@ -3289,6 +3345,14 @@
           "snippet": "無人機動力、新型封測基板、AI 水冷（p10、法說彙整）"
         },
         {
+          "code": "6791",
+          "name": "虎門科技",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "水冷",
+          "snippet": "…料散熱與電學性能）、Flownex熱流系統模擬（氫能、AI伺服器水冷、儲能櫃散熱）、RecurDyn多體系統動力學（精密高速運動控制…"
+        },
+        {
           "code": "6805",
           "name": "富世達",
           "added": true,
@@ -3423,6 +3487,14 @@
           "source": "captain.新領域",
           "match": "液冷",
           "snippet": "…安防護 24/7 維運，結合大同電力事業群高壓電力、備援不斷電與液冷散熱工程，及集團算力租賃服務（p11）。海外市場複製：美、日、越…"
+        },
+        {
+          "code": "8240",
+          "name": "華宏",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "水冷",
+          "snippet": "…29 年（法說彙整）。熱管理：發展石墨散熱材料、散熱模組、均熱及水冷散熱，新建樣品與小量產線推進客戶驗證（p15）；桃園八德新產線…"
         },
         {
           "code": "8431",
@@ -3663,9 +3735,17 @@
       ]
     },
     "邊緣AI": {
-      "count": 57,
-      "addedCount": 55,
+      "count": 58,
+      "addedCount": 56,
       "members": [
+        {
+          "code": "2331",
+          "name": "精英",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "邊緣AI",
+          "snippet": "邊緣AI／地端主權AI：跳脫傳統代工紅海，鎖定企業專屬地端主權AI剛性需…"
+        },
         {
           "code": "2371",
           "name": "大同",
@@ -4125,8 +4205,8 @@
       ]
     },
     "AI伺服器": {
-      "count": 174,
-      "addedCount": 167,
+      "count": 176,
+      "addedCount": 169,
       "members": [
         {
           "code": "1504",
@@ -4351,6 +4431,14 @@
           "source": "captain.新領域",
           "match": "AI 伺服器",
           "snippet": "AI 伺服器電源（PSU、Power Shelf、BBU、HVDC）測試方案…"
+        },
+        {
+          "code": "2367",
+          "name": "燿華",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI伺服器",
+          "snippet": "…27年第一季月產能達20萬平方呎（法說彙整）。AI基礎建設：布局AI伺服器相關應用，聚焦光模組（Optical Module）、高速傳輸及…"
         },
         {
           "code": "2368",
@@ -5161,6 +5249,14 @@
           "snippet": "車用電流感測、機器人、AI 伺服器風扇（p3）"
         },
         {
+          "code": "6791",
+          "name": "虎門科技",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI伺服器",
+          "snippet": "…（半導體材料散熱與電學性能）、Flownex熱流系統模擬（氫能、AI伺服器水冷、儲能櫃散熱）、RecurDyn多體系統動力學（精密高速運動…"
+        },
+        {
           "code": "6805",
           "name": "富世達",
           "added": true,
@@ -5417,6 +5513,14 @@
           "snippet": "…n Materials）（p9）。CCL切入AI高速傳輸：應用於AI伺服器（AI Server）與光模組PCB（Optical Modul…"
         },
         {
+          "code": "8043",
+          "name": "蜜望實",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI 伺服器",
+          "snippet": "AI 伺服器與高速網通：高階 MLCC 應用於 AI 相關（含伺服器、通訊、…"
+        },
+        {
           "code": "8046",
           "name": "南電",
           "added": true,
@@ -5455,14 +5559,6 @@
           "source": "captain.新領域",
           "match": "AI 伺服器",
           "snippet": "…級測試 2026Q3 小量生產（法說彙整）；GaN/SiC 於 AI 伺服器 800VDC HVDC 架構（p32-34）。"
-        },
-        {
-          "code": "8240",
-          "name": "華宏",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "AI 資料中心",
-          "snippet": "…、OBC 快充、5G 濾波（p13）；石墨烯 TIM2 應用於 AI 資料中心（p14）；半導體封裝解黏膜（法說彙整）。"
         },
         {
           "code": "8272",
@@ -7431,8 +7527,8 @@
       ]
     },
     "碳化矽/氮化鎵": {
-      "count": 28,
-      "addedCount": 28,
+      "count": 27,
+      "addedCount": 27,
       "members": [
         {
           "code": "2317",
@@ -7635,14 +7731,6 @@
           "snippet": "…CU、NPU、Memory、Power（MOSFET、IGBT、SiC MOS、LiC）、ASIC Driver／Sensor／Con…"
         },
         {
-          "code": "8043",
-          "name": "蜜望實",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "GaN",
-          "snippet": "代理產品線延伸至 E-BIKE（飛宏 GaN 充電器、津川輪鼓馬達、典暉電池、AUTORQ 感測器、控制器模…"
-        },
-        {
           "code": "8121",
           "name": "越峰",
           "added": true,
@@ -7661,8 +7749,8 @@
       ]
     },
     "氫能": {
-      "count": 23,
-      "addedCount": 22,
+      "count": 24,
+      "addedCount": 23,
       "members": [
         {
           "code": "1229",
@@ -7809,6 +7897,14 @@
           "snippet": "…品產業、工業製造、化學與石化產業、農園藝企業、供冷網路數據中心、氫能、辦公室／購物中心／飯店、公共設施／教育機構、長者中心／醫院（p…"
         },
         {
+          "code": "6791",
+          "name": "虎門科技",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "氫能",
+          "snippet": "…料設計（半導體材料散熱與電學性能）、Flownex熱流系統模擬（氫能、AI伺服器水冷、儲能櫃散熱）、RecurDyn多體系統動力學（…"
+        },
+        {
           "code": "7911",
           "name": "阿波羅電力",
           "added": true,
@@ -7851,8 +7947,8 @@
       ]
     },
     "儲能": {
-      "count": 70,
-      "addedCount": 63,
+      "count": 71,
+      "addedCount": 64,
       "members": [
         {
           "code": "1504",
@@ -8207,6 +8303,14 @@
           "snippet": "…Stage 送樣 GPU 平台廠驗證；GaN 驅動 IC 拓展至儲能、BBU 及車用電池；MOSFET 由低壓延伸至中壓（法說彙整）…"
         },
         {
+          "code": "6791",
+          "name": "虎門科技",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "…與電學性能）、Flownex熱流系統模擬（氫能、AI伺服器水冷、儲能櫃散熱）、RecurDyn多體系統動力學（精密高速運動控制、機器…"
+        },
+        {
           "code": "6873",
           "name": "泓德能源",
           "added": false,
@@ -8417,8 +8521,8 @@
       ]
     },
     "長照": {
-      "count": 20,
-      "addedCount": 19,
+      "count": 21,
+      "addedCount": 20,
       "members": [
         {
           "code": "2317",
@@ -8579,6 +8683,14 @@
           "source": "captain.新領域",
           "match": "長照",
           "snippet": "長照3.0政策接軌：銜接長照3.0智慧科技輔具租賃、擴大失智服務對象…"
+        },
+        {
+          "code": "9912",
+          "name": "偉聯",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "長照",
+          "snippet": "…式涵蓋企業福委會、保險公司、勞動部、衛福部、醫藥公司、健檢中心、長照中心、醫療院所、遠距醫療、社區藥局、保健食品、健身中心等通路，收…"
         }
       ]
     },
@@ -8878,9 +8990,9 @@
           "code": "8045",
           "name": "達運光電",
           "added": true,
-          "source": "captain.新領域摘要",
-          "match": "國防",
-          "snippet": "軍工 AIoT／C-UAS、五大國防專案、1.8G 放大器（p7、p19、p27）"
+          "source": "captain.新領域",
+          "match": "軍工",
+          "snippet": "軍工 AIoT 成為主要成長引擎：Counter-UAS 無人機偵測…"
         },
         {
           "code": "8049",
