@@ -35,7 +35,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
+      # 排程觸發時 GITHUB_SHA 是「排入佇列當下」的 commit；若在 data-update 佇列等「每日更新」跑完才開始，
+      # 預設會檢出舊 commit，最後 rebase 時和剛推上的 insider_flows.json 衝突（12/11、12/22 失敗原因）。
+      # 指定分支，開始時取最新的 main。
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
 
       - uses: actions/setup-python@v5
         with:
@@ -67,6 +72,21 @@ jobs:
             echo "內部人資料無變化"
           else
             git commit -m "內部人持股申報明細 $(TZ=Asia/Taipei date +%Y-%m-%d)"
-            git pull --rebase
-            git push
+            # 執行期間 main 若有新 commit 先 rebase 再推。內部人資料檔若衝突，整檔以本次產出為準
+            # （本次用的明細較新）；其他檔案衝突則放棄，不硬推。
+            for i in 1 2 3; do
+              if git pull --rebase origin "${GITHUB_REF_NAME}"; then
+                git push && exit 0
+              else
+                conflicts=$(git diff --name-only --diff-filter=U)
+                if [ -n "$conflicts" ] && ! printf '%s\n' "$conflicts" | grep -qvE '^docs/data/(insider_flows\.json|insider_detail/|insider_irb110/)'; then
+                  echo "內部人資料檔衝突，以本次產出為準：$conflicts"
+                  git checkout --theirs -- $conflicts && git add -- $conflicts \
+                    && GIT_EDITOR=true git rebase --continue && git push && exit 0
+                fi
+              fi
+              git rebase --abort 2>/dev/null || true
+              sleep $((i * 15))
+            done
+            exit 1
           fi
