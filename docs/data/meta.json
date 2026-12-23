@@ -1,6 +1,6 @@
 {
  "asOf": "2026-12-23",
- "updatedAt": "2026-12-23T20:40:11",
+ "updatedAt": "2026-12-23T22:48:18",
  "counts": {
   "listed": 1089,
   "otc": 892,
@@ -19,7 +19,7 @@
    },
    "currentMonthCount": 1094,
    "olderMonthCount": 2,
-   "checkedAt": "2026-12-23T20:36:31+08:00",
+   "checkedAt": "2026-12-23T22:47:33+08:00",
    "sources": [
     {
      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -52,7 +52,7 @@
    },
    "currentMonthCount": 903,
    "olderMonthCount": 2,
-   "checkedAt": "2026-12-23T20:38:02+08:00",
+   "checkedAt": "2026-12-23T22:48:07+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
@@ -61,9 +61,8 @@
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_10.csv",
-     "rows": 0,
-     "status": "unavailable",
-     "error": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_10.csv: HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /nas/t21/otc/t21sc03_115_10.csv (Caused by ConnectTimeoutError(<HTTPSConnection(host='mopsov.twse.com.tw', port=443) at 0x7fb15fa20cb0>, 'Connection to mopsov.twse.com.tw timed out. (connect timeout=25)'))"
+     "rows": 903,
+     "status": "ok"
     },
     {
      "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_11.csv",
@@ -86,7 +85,7 @@
    },
    "currentMonthCount": 382,
    "olderMonthCount": 18,
-   "checkedAt": "2026-12-23T20:40:11+08:00",
+   "checkedAt": "2026-12-23T22:48:18+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/t187ap05_R",

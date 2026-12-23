@@ -695,8 +695,8 @@
       ]
     },
     "人形機器人": {
-      "count": 36,
-      "addedCount": 36,
+      "count": 37,
+      "addedCount": 37,
       "members": [
         {
           "code": "1536",
@@ -859,6 +859,14 @@
           "snippet": "…、AI 電子檢測、AI 敏捷部署（p9）；AI Cobot × Humanoid 雙引擎拓展 Physical AI（p10）；TM45S 回應…"
         },
         {
+          "code": "4590",
+          "name": "富田-創",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "人形機器人",
+          "snippet": "…開發、模組化產品完善，布局航太與低空經濟動力系統，應用市場拓展至人形機器人、機器狗、AGV／UGV（p6、p16）；關節模組平台V2.0量…"
+        },
+        {
           "code": "5289",
           "name": "宜鼎",
           "added": true,
@@ -989,8 +997,8 @@
       ]
     },
     "機器人": {
-      "count": 124,
-      "addedCount": 124,
+      "count": 127,
+      "addedCount": 127,
       "members": [
         {
           "code": "1504",
@@ -1385,6 +1393,14 @@
           "snippet": "人形機器人關節動態引線（韌帶），以引線取代機器人內部驅動零件（p6、p11…"
         },
         {
+          "code": "4523",
+          "name": "永彰",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…能與碳解決方案（p10）。智慧無人化：佈局智慧櫃、智慧零售、智慧機器人服務及智慧場域自動化，以AI＋IoT＋Robotics整合軟體平…"
+        },
+        {
           "code": "4540",
           "name": "全球傳動",
           "added": true,
@@ -1431,6 +1447,14 @@
           "source": "captain.新領域",
           "match": "Cobot",
           "snippet": "…AI 半導體智造、AI 電子檢測、AI 敏捷部署（p9）；AI Cobot × Humanoid 雙引擎拓展 Physical AI（p1…"
+        },
+        {
+          "code": "4590",
+          "name": "富田-創",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…、模組化產品完善，布局航太與低空經濟動力系統，應用市場拓展至人形機器人、機器狗、AGV／UGV（p6、p16）；關節模組平台V2.0量…"
         },
         {
           "code": "4760",
@@ -1567,6 +1591,14 @@
           "source": "captain.新領域",
           "match": "機器人",
           "snippet": "…MLO）；mSAP 延伸至 AR/VR、雲端、自駕、無人機；人形機器人 NPI；量子運算 OCS PCB（法說彙整）。"
+        },
+        {
+          "code": "6220",
+          "name": "岳豐",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "智慧自動化與機器人：高耐撓性線束（機器手臂關節、動力拖鏈）、信號系統控制器線束、電…"
         },
         {
           "code": "6230",
@@ -2891,6 +2923,14 @@
           "snippet": "…慧眼鏡供應鏈放量、2026 年可能開始收取 NRE（法說彙整）；低軌衛星反射鏡、RGB 鏡頭（p9-10、p32）。"
         },
         {
+          "code": "6220",
+          "name": "岳豐",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "低軌衛星",
+          "snippet": "…建築主幹、水平、設備間與工作區五大佈線子系統解決方案（p25）。低軌衛星：與連接器廠合作，未來1～2年僅樣品階段、年約1,000～2,0…"
+        },
+        {
           "code": "6263",
           "name": "普萊德",
           "added": true,
@@ -2913,14 +2953,6 @@
           "source": "captain.新領域",
           "match": "低軌衛星",
           "snippet": "…ing、DCI 長距 WDM 濾片（p.4-5）；生醫螢光檢測、低軌衛星雷射通訊濾光片；中長期半導體晶圓鍍膜、機器人與無人機光學鍍膜、L…"
-        },
-        {
-          "code": "6443",
-          "name": "元晶",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "低軌衛星",
-          "snippet": "…電池市場（p11）；品牌逐步打入日本屋頂型市場（p11）；與國際低軌衛星大廠合作開發衛星用電池與模組（法說彙整）；地熱探勘與機構合作中（…"
         },
         {
           "code": "6548",
@@ -3029,8 +3061,8 @@
       ]
     },
     "液冷散熱": {
-      "count": 60,
-      "addedCount": 56,
+      "count": 61,
+      "addedCount": 57,
       "members": [
         {
           "code": "1569",
@@ -3337,6 +3369,14 @@
           "snippet": "雙層超導 HyperSocket（p12）；全球首推液冷測試座（p13）；晶圓測試 MEMS Probe Card（p1…"
         },
         {
+          "code": "6593",
+          "name": "台灣銘板",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "液冷",
+          "snippet": "…刻延伸銅箔蝕刻疊層、智慧卡熱壓合延伸金屬擴散接合，發展3.5kW液冷水冷板整組一條龍生產，目標成為伺服器與散熱模組廠的水冷板供應商，…"
+        },
+        {
           "code": "6698",
           "name": "旭暉應材",
           "added": true,
@@ -3515,8 +3555,8 @@
       ]
     },
     "玻璃基板": {
-      "count": 23,
-      "addedCount": 23,
+      "count": 24,
+      "addedCount": 24,
       "members": [
         {
           "code": "1595",
@@ -3693,6 +3733,14 @@
           "source": "captain.新領域",
           "match": "玻璃基板",
           "snippet": "…組、穿戴式耳機通訊模組等；2028年底目標量產TGV-ICP核心玻璃基板產品，應用於AI晶片ABF封裝載板（p8）；專注Power模組及…"
+        },
+        {
+          "code": "8027",
+          "name": "鈦昇",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "玻璃基板",
+          "snippet": "…2026年開始發酵、2027年展望持續看好（p13；法說彙整）。玻璃基板TGV：首家美系客戶已使用三年，2026年底再獲第二家美系客戶正…"
         },
         {
           "code": "8064",
@@ -6405,8 +6453,8 @@
       ]
     },
     "先進封裝": {
-      "count": 85,
-      "addedCount": 84,
+      "count": 86,
+      "addedCount": 85,
       "members": [
         {
           "code": "1560",
@@ -7031,6 +7079,14 @@
           "source": "ryza.expansion",
           "match": "先進封裝",
           "snippet": "…Semtek Japan、觀音廠、無錫新廠（簡報 p4）；市場：先進封裝市場規模 2024 年 470 億美元、2022–28 年 CA…"
+        },
+        {
+          "code": "8027",
+          "name": "鈦昇",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "先進封裝",
+          "snippet": "AI先進封裝應用：雷射與電漿設備涵蓋CoWoS、SoIC、EMIB-T等先進…"
         },
         {
           "code": "8028",
@@ -7947,8 +8003,8 @@
       ]
     },
     "儲能": {
-      "count": 71,
-      "addedCount": 64,
+      "count": 72,
+      "addedCount": 65,
       "members": [
         {
           "code": "1504",
@@ -8269,6 +8325,14 @@
           "source": "captain.新領域",
           "match": "儲能",
           "snippet": "…測試與終端客戶驗證，目標明年量產，一個模組一顆IC（法說彙整）。儲能安防：鋰電池煙霧偵測產品已於中國量產，單一客戶今年出貨約600~…"
+        },
+        {
+          "code": "6220",
+          "name": "岳豐",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "…頭、動力系統、電源供應與系統連接線束（p24）；新能源線（太陽能儲能線）在中國市場擴張、鎖定歐洲市場（法說彙整）。網路基建：園區主幹…"
         },
         {
           "code": "6226",
@@ -9045,8 +9109,8 @@
       ]
     },
     "太空": {
-      "count": 10,
-      "addedCount": 10,
+      "count": 11,
+      "addedCount": 11,
       "members": [
         {
           "code": "1536",
@@ -9087,6 +9151,14 @@
           "source": "captain.新領域",
           "match": "SpaceX",
           "snippet": "衛星通訊沖壓件：SpaceX 沖壓件 4 月起於中國昆山、泰國、墨西哥開出產能（p11）；健…"
+        },
+        {
+          "code": "6443",
+          "name": "元晶",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "太空",
+          "snippet": "…5%，屬內部樂觀情境評估、非正式財務指引（法說彙整）。美國衛星／太空太陽能：美國衛星客戶產品持續測試開發中（p14）；太空太陽能合作…"
         },
         {
           "code": "6640",
