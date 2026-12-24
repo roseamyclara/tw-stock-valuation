@@ -695,8 +695,8 @@
       ]
     },
     "人形機器人": {
-      "count": 37,
-      "addedCount": 37,
+      "count": 38,
+      "addedCount": 38,
       "members": [
         {
           "code": "1536",
@@ -979,6 +979,14 @@
           "snippet": "新產品策略：半導體全系統設備、人型機器人組件，成立東佑達奈米系統（p23）；次微米級半導體精密氣浮定位平…"
         },
         {
+          "code": "7986",
+          "name": "長聯科技",
+          "added": true,
+          "source": "ryza.expansion",
+          "match": "人形機器人",
+          "snippet": "由醫院機器人延伸至長照與居家陪伴機器人，長期布局通用型照護人形機器人（p13）；海外經日本、德國、美國、新加坡代理商銷售與服務（p2…"
+        },
+        {
           "code": "8039",
           "name": "台虹",
           "added": true,
@@ -997,8 +1005,8 @@
       ]
     },
     "機器人": {
-      "count": 127,
-      "addedCount": 127,
+      "count": 128,
+      "addedCount": 128,
       "members": [
         {
           "code": "1504",
@@ -1919,6 +1927,14 @@
           "source": "captain.新領域",
           "match": "機器人",
           "snippet": "…EO/IR 可見光／紅外光模組與光纖陀螺儀（FOG）（p18）；機器人關節模組、精密伺服模組（p20）；擴大工業自動化／無人載具商用應…"
+        },
+        {
+          "code": "7986",
+          "name": "長聯科技",
+          "added": true,
+          "source": "ryza.expansion",
+          "match": "機器人",
+          "snippet": "由醫院機器人延伸至長照與居家陪伴機器人，長期布局通用型照護人形機器人（p13…"
         },
         {
           "code": "8038",
@@ -8585,8 +8601,8 @@
       ]
     },
     "長照": {
-      "count": 21,
-      "addedCount": 20,
+      "count": 22,
+      "addedCount": 21,
       "members": [
         {
           "code": "2317",
@@ -8747,6 +8763,14 @@
           "source": "captain.新領域",
           "match": "長照",
           "snippet": "長照3.0政策接軌：銜接長照3.0智慧科技輔具租賃、擴大失智服務對象…"
+        },
+        {
+          "code": "7986",
+          "name": "長聯科技",
+          "added": true,
+          "source": "ryza.expansion",
+          "match": "長照",
+          "snippet": "由醫院機器人延伸至長照與居家陪伴機器人，長期布局通用型照護人形機器人（p13）；海外經…"
         },
         {
           "code": "9912",
