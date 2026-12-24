@@ -15,10 +15,10 @@
   "otc": {
    "label": "上櫃",
    "count": 892,
-   "cap": 8164949714345,
+   "cap": 8171287542776,
    "pe": 16.33,
-   "ps": 1.79,
-   "peWeighted": 16.37,
+   "ps": 1.82,
+   "peWeighted": 16.26,
    "psWeighted": 2.1,
    "withPE": 661,
    "withPS": 885
@@ -26,7 +26,7 @@
   "esb": {
    "label": "興櫃",
    "count": 403,
-   "cap": 1274424985788,
+   "cap": 1275276359279,
    "pe": null,
    "ps": 2.33,
    "peWeighted": null,
