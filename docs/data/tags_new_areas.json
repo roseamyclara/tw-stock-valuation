@@ -1,8 +1,8 @@
 {
   "themes": {
     "無人機": {
-      "count": 86,
-      "addedCount": 85,
+      "count": 87,
+      "addedCount": 86,
       "members": [
         {
           "code": "1536",
@@ -653,6 +653,14 @@
           "snippet": "轉型無人機產業：大型單旋翼（農業、消防、植保）與 VTOL（軍用偵打一體、…"
         },
         {
+          "code": "8171",
+          "name": "天宇",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "…紅供應鏈：儲能櫃美國市場500MWh MOU落地、2027年台灣無人機標案（大型電動無人機22吋等級電池模組）、AGV／AMR動力電池…"
+        },
+        {
           "code": "8201",
           "name": "無敵",
           "added": true,
@@ -1005,8 +1013,8 @@
       ]
     },
     "機器人": {
-      "count": 128,
-      "addedCount": 128,
+      "count": 129,
+      "addedCount": 129,
       "members": [
         {
           "code": "1504",
@@ -1967,6 +1975,14 @@
           "source": "captain.新領域",
           "match": "機器人",
           "snippet": "…人供應鏈：打入全球最大掃地機器人供應鏈，深圳禮興廠主力客戶為石頭機器人（p5、p12）。客戶前期協同開發：客戶產品開發前期（ESI）協…"
+        },
+        {
+          "code": "8171",
+          "name": "天宇",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AMR",
+          "snippet": "…7年台灣無人機標案（大型電動無人機22吋等級電池模組）、AGV／AMR動力電池模組（p11）。"
         },
         {
           "code": "8271",
@@ -4269,8 +4285,8 @@
       ]
     },
     "AI伺服器": {
-      "count": 176,
-      "addedCount": 169,
+      "count": 177,
+      "addedCount": 170,
       "members": [
         {
           "code": "1504",
@@ -5623,6 +5639,14 @@
           "source": "captain.新領域",
           "match": "AI 伺服器",
           "snippet": "…級測試 2026Q3 小量生產（法說彙整）；GaN/SiC 於 AI 伺服器 800VDC HVDC 架構（p32-34）。"
+        },
+        {
+          "code": "8171",
+          "name": "天宇",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AIDC",
+          "snippet": "…日本表前儲能2MW/8MWh、台灣表前儲能5.5MWh（p8）。AIDC：2026年進入大同AIDC CUBE供應鏈（p3），供應UPS…"
         },
         {
           "code": "8272",
@@ -8019,7 +8043,7 @@
       ]
     },
     "儲能": {
-      "count": 72,
+      "count": 73,
       "addedCount": 65,
       "members": [
         {
@@ -8575,6 +8599,14 @@
           "snippet": "…道路警示系統（p26）。強化電網韌性：布局太陽能、小型水力發電、儲能系統及微電網整合技術，結合智慧能源管理（EMS）與備援供電系統，…"
         },
         {
+          "code": "8171",
+          "name": "天宇",
+          "added": false,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "由模組代工轉型至儲能×電源×系統整合，定調「光儲整合」與「AI電力基建」雙軸成長（p…"
+        },
+        {
           "code": "8927",
           "name": "北基",
           "added": true,
@@ -8601,8 +8633,8 @@
       ]
     },
     "長照": {
-      "count": 22,
-      "addedCount": 21,
+      "count": 23,
+      "addedCount": 22,
       "members": [
         {
           "code": "2317",
@@ -8731,6 +8763,14 @@
           "source": "captain.新領域",
           "match": "長照",
           "snippet": "…事業：積極拓展其他經營合作（簡報 p9）；其他投資事業：投資合作長照經營事業布局，評估其他產業投資機會（簡報 p9；法說彙整）"
+        },
+        {
+          "code": "5519",
+          "name": "隆大",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "日照中心",
+          "snippet": "…/地上28F，可售坪數約1.7萬坪，投資金額55.67億元，規劃日照中心、環保局辦公室、店鋪、集合住宅，預計122年完工，規劃取得銀級綠…"
         },
         {
           "code": "6569",
