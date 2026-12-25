@@ -799,6 +799,8 @@ svg.chart circle.pt { stroke: var(--color-paper); stroke-width: 2; }
   color: var(--color-muted);
 }
 
+/* 序號｜名稱與標籤｜內部人｜大股東｜漲跌幅；標題列與每一列共用欄寬才會對齊 */
+.rank, .rank-head { --rank-cols: 1.6rem minmax(0, 1fr) 5.4rem 6.2rem 4.2rem; }
 .rank {
   list-style: none;
   margin: var(--space-xs) 0 0;
@@ -808,7 +810,7 @@ svg.chart circle.pt { stroke: var(--color-paper); stroke-width: 2; }
 .rank li {
   counter-increment: r;
   display: grid;
-  grid-template-columns: 2em minmax(0, 1fr) auto;
+  grid-template-columns: var(--rank-cols);
   align-items: center;
   gap: var(--space-sm);
   min-height: var(--hit);
@@ -841,7 +843,8 @@ svg.chart circle.pt { stroke: var(--color-paper); stroke-width: 2; }
   align-items: baseline;
   gap: var(--space-xs);
   min-width: 0;
-  flex: 0 1 auto;
+  flex: none;
+  max-width: 100%;
 }
 .rank .rc {
   font-family: var(--font-outlier);
@@ -874,6 +877,79 @@ svg.chart circle.pt { stroke: var(--color-paper); stroke-width: 2; }
   font-size: var(--text-sm);
   white-space: nowrap;
   min-width: 6ch;
+}
+.rank-head {
+  display: grid;
+  grid-template-columns: var(--rank-cols);
+  align-items: start;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+  padding: var(--space-xs);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--color-muted);
+  text-align: right;
+}
+.rank-head[hidden] { display: none; }
+.rank-head .rh-name { grid-column: 2; text-align: left; }
+.rank-head small {
+  display: block;
+  font-size: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+.rank-head + .rank { margin-top: 0; }
+.rank-note { margin-top: var(--space-sm); }
+
+/* 內部人與大股東增減：桌機排行是兩個數字欄；手機排行與族群成分股帶著小標題並排 */
+.holds, .hold { display: contents; }
+.hold > i { display: none; font-style: normal; color: var(--color-muted); }
+.hchg {
+  font-family: var(--font-outlier);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1.35;
+  text-align: right;
+}
+.hchg small {
+  display: block;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+.gpanel-span { margin-left: var(--space-xs); font-weight: 400; color: var(--color-muted); }
+.gpanel-list .tag.gm-chip {
+  display: inline-grid;
+  grid-template-columns: auto auto 1fr;
+}
+.gm-chip .holds {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-sm);
+  font-size: var(--text-xs);
+}
+.gm-chip .hold { display: inline-flex; align-items: baseline; gap: var(--space-2xs); white-space: nowrap; }
+.gm-chip .hold > i { display: inline; }
+.gm-chip .hchg { font-size: inherit; }
+.gm-chip .hchg small { display: inline; margin-left: var(--space-2xs); }
+@media (max-width: 860px) {
+  .rank { --rank-cols: 2em minmax(0, 1fr) auto; }
+  .rank-head { display: flex; flex-wrap: wrap; gap: 0 var(--space-md); padding-inline: 0; }
+  .rank-head .rh-name, .rank-head .rh-ret { display: none; }
+  .rank-head small { display: inline; margin-left: var(--space-2xs); }
+  .rank .holds {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-sm);
+  }
+  .rank .hold { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-xs); font-size: var(--text-sm); }
+  .rank .hold > i { display: inline; }
+  .rank .hchg { font-size: inherit; text-align: left; }
+  .rank .hchg small { display: inline; margin-left: var(--space-2xs); }
 }
 .rank li.empty {
   display: block;
