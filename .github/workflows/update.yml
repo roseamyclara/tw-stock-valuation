@@ -140,6 +140,13 @@ jobs:
         working-directory: scripts
         run: python build_performance.py
 
+      # 漲跌幅排行的「自訂」區間用；放在行情快取更新之後
+      - name: 自訂區間收盤價
+        if: steps.evening.outputs.skip != 'true'
+        working-directory: scripts
+        run: python -m unittest test_build_closes && python build_closes.py
+        continue-on-error: true
+
       - name: 內部人持股與轉讓申報資料
         if: steps.evening.outputs.skip != 'true'
         working-directory: scripts

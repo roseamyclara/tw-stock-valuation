@@ -863,26 +863,101 @@
     paint();
   }
 
+  // ---------------------------------------------------------------- 漲跌幅排行：自訂日期區間
+  // 第一次點「自訂」才載入 data/closes/；計算在 mover-range.js
+  const range = { index: null, months: {}, result: null, message: "", job: 0 };
+
+  async function openRange() {
+    if (!range.index) {
+      range.message = "收盤價載入中…";
+      renderMovers();
+      const index = await getJSON("data/closes/index.json", null);
+      if (!index?.dates?.length) {
+        range.message = "收盤價載入失敗，請稍後再點一次「自訂」。";
+        renderMovers();
+        return;
+      }
+      if (!range.index) {
+        range.index = index;
+        const { dates } = index, last = dates[dates.length - 1];
+        $("rangeHint").textContent = `可選 ${dates[0]} 到 ${last}`
+          + (index.esbFrom > dates[0] ? `，興櫃從 ${index.esbFrom} 開始有資料。` : "。");
+        for (const id of ["rangeStart", "rangeEnd"]) {
+          $(id).min = dates[0];
+          $(id).max = last;
+        }
+        // 預設近 60 個交易日：比固定的 30 天長，三個市場都有資料
+        $("rangeStart").value = dates[Math.max(0, dates.length - 61)];
+        $("rangeEnd").value = last;
+      }
+    }
+    applyRange();
+  }
+
+  async function applyRange() {
+    const job = ++range.job;
+    const show = (message, result = null) => {
+      if (job !== range.job) return;
+      range.message = message;
+      range.result = result;
+      renderMovers();
+    };
+    const { index } = range, { dates } = index;
+    const from = $("rangeStart").value, to = $("rangeEnd").value;
+    if (!from || !to) return show("請選擇開始和結束日期。");
+    if (from >= to) return show("開始日期要早於結束日期。");
+    if (from < dates[0]) return show(`開始日期最早可以選 ${dates[0]}。`);
+    if (to > dates[dates.length - 1]) return show(`結束日期最晚可以選 ${dates[dates.length - 1]}。`);
+    const start = MoverRange.indexOnOrBefore(dates, from), end = MoverRange.indexOnOrBefore(dates, to);
+    if (start === end) return show("這段期間沒有交易日，請把區間拉長。");
+
+    const need = MoverRange.monthsFor(dates, start, end);
+    if (need.some((m) => !range.months[m])) show("收盤價載入中…");
+    await Promise.all(need.filter((m) => !range.months[m]).map(async (m) => {
+      const month = await getJSON(`data/closes/${m}.json?v=${index.months[m]}`, null);
+      if (month?.dates) range.months[m] = month;
+    }));
+    if (need.some((m) => !range.months[m])) return show("收盤價載入失敗，請再選一次日期。");
+    show("", MoverRange.compute({ index, months: range.months, rows: state.rows, tagsOf, start, end }));
+  }
+
+  /** 自訂區間的說明文字：實際採用的交易日、未列入的檔數。 */
+  function rangeNote(p) {
+    const moved = p.from !== $("rangeStart").value || p.to !== $("rangeEnd").value;
+    const skipped = p.skipped[state.moverMarket];
+    return `以 <strong>${p.from}</strong> 收盤為基準，比到 <strong>${p.to}</strong>，共 ${p.days} 個交易日。`
+      + (moved ? "選到休市日時，改用前一個交易日。" : "")
+      + "股價未還原權息。"
+      + (skipped ? `另有 ${skipped} 檔${LABEL[state.moverMarket]}股票在期間內有分割、減資或除權等價格斷層，未列入。` : "");
+  }
+
   // ---------------------------------------------------------------- 漲跌幅排行
   function renderMovers() {
     const mv = state.movers;
     const note = $("moversNote");
-    if (!mv || !mv.periods || !Object.keys(mv.periods).length) {
+    const custom = state.period === "custom";
+    $("rangeBox").hidden = !custom || !range.index;
+    if (custom && !range.result) {
+      note.textContent = range.message;
+      $("groupBars").innerHTML = "";
+      $("rankList").innerHTML = "";
+      return;
+    }
+    if (!custom && (!mv || !mv.periods || !Object.keys(mv.periods).length)) {
       note.textContent = "漲跌幅資料尚未產生 —— 到 GitHub 的 Actions 頁執行一次「每日更新」即可。";
       $("groupBars").innerHTML = "";
       $("rankList").innerHTML = "";
       return;
     }
-    const keys = Object.keys(mv.periods);
-    if (!mv.periods[state.period]) state.period = keys[0];
-    const p = mv.periods[state.period];
+    if (!custom && !mv.periods[state.period]) state.period = Object.keys(mv.periods)[0];
+    const p = custom ? range.result : mv.periods[state.period];
     const down = state.moverDir === "down";
     const isNew = state.moverGroupVer === "new";
     const word = down ? "跌幅" : "漲幅";
     const marketGroups = p.groupsByMarket && p.groupsByMarket[state.moverMarket];
     const groupSrc = marketGroups || p;
     const marketLabel = LABEL[state.moverMarket] || "";
-    const baseGroupTitle = down ? "最近在跌什麼" : "最近在漲什麼";
+    const baseGroupTitle = `${custom ? "這段期間" : "最近"}在${down ? "跌" : "漲"}什麼`;
     $("groupTitle").textContent = marketGroups && marketLabel
       ? `${baseGroupTitle} · ${marketLabel}`
       : baseGroupTitle;
@@ -894,9 +969,13 @@
           ? "依業務標籤分組，取組內漲跌幅中位數由低到高排序。中位數要多數成員一起跌才會低，一檔重挫拉不動。"
           : "依業務標籤分組，取組內漲跌幅中位數由高到低排序。中位數要多數成員一起漲才會高，一檔飆股拉不動。");
 
-    note.innerHTML = `以 <strong>${p.from}</strong> 收盤為基準，比到 <strong>${mv.asOf}</strong>，`
+    note.innerHTML = custom ? rangeNote(p) : `以 <strong>${p.from}</strong> 收盤為基準，比到 <strong>${mv.asOf}</strong>，`
       + `共 ${p.days} 個交易日。`
       + (p.counts.esb ? "" : "<strong>興櫃的中長天期漲跌幅要等資料累積</strong>——官方沒有整批的興櫃歷史每日行情端點，只能從本站開始逐日收集。");
+
+    // 自訂區間選到興櫃資料起始日之前：說清楚是沒有資料，不是沒有漲跌
+    const noEsb = custom && state.moverMarket === "esb" && !p.counts.esb
+      ? `興櫃收盤價從 ${range.index.esbFrom} 開始才有，請把開始日期改到這天或之後。` : "";
 
     // ---- 族群長條（手風琴展開成員股票） ----
     if (!state.rowByCode || state.rowByCode.size !== state.rows.length) {
@@ -925,7 +1004,7 @@
     };
 
     const scopePrefix = marketGroups && marketLabel ? `${marketLabel}在` : "";
-    const emptyGroupMsg = isNew
+    const emptyGroupMsg = noEsb || (isNew
       ? (!Array.isArray(rawGroups)
           ? "新領域族群資料要等下一次每日更新產生。"
           : (down
@@ -933,7 +1012,7 @@
               : `${scopePrefix}這個期間沒有前 25% 分位上漲的新領域族群。`))
       : (down && !Array.isArray(groupSrc.groupsDown)
           ? "跌幅族群要等下一次每日更新產生。"
-          : `${scopePrefix}這個期間沒有中位數${down ? "下跌" : "上漲"}的族群。`);
+          : `${scopePrefix}這個期間沒有中位數${down ? "下跌" : "上漲"}的族群。`));
 
     const qTag = down ? "後25%" : "前25%";
     const qTip = down
@@ -1027,7 +1106,7 @@
             <span class="rr ${s.r >= 0 ? "pos" : "neg"}">${s.r > 0 ? "+" : ""}${fmt(s.r, 1)}%</span>
           </li>`;
         }).join("")
-      : `<li class="empty">${down && !src ? "跌幅排行要等下一次每日更新產生。" : `${LABEL[state.moverMarket]}在這個期間沒有${down ? "下跌" : "上漲"}的個股。`}</li>`;
+      : `<li class="empty">${noEsb || (down && !src ? "跌幅排行要等下一次每日更新產生。" : `${LABEL[state.moverMarket]}在這個期間沒有${down ? "下跌" : "上漲"}的個股。`)}</li>`;
     $("rankList").querySelectorAll("li[data-c]").forEach((li) =>
       li.addEventListener("click", () => openStock(li.dataset.c))
     );
@@ -1396,7 +1475,8 @@
       applyFilters();
     });
     bindSeg("marketSeg", "market", "filterMarket", () => { state.shown = 200; applyFilters(); });
-    bindSeg("periodSeg", "period", "period", renderMovers);
+    bindSeg("periodSeg", "period", "period", () => (state.period === "custom" ? openRange() : renderMovers()));
+    for (const id of ["rangeStart", "rangeEnd"]) $(id).addEventListener("change", applyRange);
     bindSeg("moverMarketSeg", "mm", "moverMarket", renderMovers);
     bindSeg("moverDirSeg", "dir", "moverDir", renderMovers);
     bindSeg("groupVerSeg", "gver", "moverGroupVer", () => {

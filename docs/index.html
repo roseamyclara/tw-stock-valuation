@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261212-marketgroups">
+<link rel="stylesheet" href="assets/style.css?v=20261225-range">
 <script>
 /* 先套用使用者存過的深淺色，避免載入時閃一下；完整邏輯在 app.js */
 (function () {
@@ -64,17 +64,24 @@
         <button type="button" data-dir="up" aria-pressed="true">漲幅</button>
         <button type="button" data-dir="down" aria-pressed="false">跌幅</button>
       </div>
-      <div class="seg" id="periodSeg" role="group" aria-label="選擇期間" style="--n:4">
+      <div class="seg" id="periodSeg" role="group" aria-label="選擇期間" style="--n:5">
         <button type="button" data-period="d1" aria-pressed="true">1 天</button>
         <button type="button" data-period="d5" aria-pressed="false">5 天</button>
         <button type="button" data-period="d10" aria-pressed="false">10 天</button>
         <button type="button" data-period="d30" aria-pressed="false">30 天</button>
+        <button type="button" data-period="custom" aria-pressed="false" aria-controls="rangeBox">自訂</button>
       </div>
       <div class="seg" id="moverMarketSeg" role="group" aria-label="選擇市場" style="--n:3">
         <button type="button" data-mm="listed" aria-pressed="true">上市</button>
         <button type="button" data-mm="otc" aria-pressed="false">上櫃</button>
         <button type="button" data-mm="esb" aria-pressed="false">興櫃</button>
       </div>
+    </div>
+
+    <div class="range-box" id="rangeBox" role="group" aria-label="自訂日期區間" hidden>
+      <label>開始日期<input type="date" id="rangeStart" aria-describedby="rangeHint"></label>
+      <label>結束日期<input type="date" id="rangeEnd" aria-describedby="rangeHint"></label>
+      <p class="range-hint" id="rangeHint"></p>
     </div>
 
     <div class="movers-grid">
@@ -224,7 +231,8 @@
 
 <script src="assets/mobile.js"></script>
 <script src="assets/stock-panel.js?v=20261220-holders"></script>
-<script src="assets/app.js?v=20261215-date"></script>
+<script src="assets/mover-range.js?v=20261225-range"></script>
+<script src="assets/app.js?v=20261225-range"></script>
 <script src="assets/op-ui.js?v=20261215-mobile"></script>
 <script src="assets/insider.js?v=20261215-mobile"></script>
 <script src="assets/op-layout-fix.js?v=20261211-detailperf"></script>
