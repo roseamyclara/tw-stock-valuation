@@ -931,12 +931,117 @@
       + (skipped ? `另有 ${skipped} 檔${LABEL[state.moverMarket]}股票在期間內有分割、減資或除權等價格斷層，未列入。` : "");
   }
 
+  // ---------------------------------------------------------------- 漲跌幅排行：內部人與大股東增減
+  // 計算在 holder-change.js。內部人資料開站時已載入；集保近 13 週一個檔，
+  // 期間更早時才另外載入畫面上那幾檔的逐週檔。
+  const HC = HolderChange;
+  const signed = (v, d) => (v > 0 ? "+" : "") + v.toLocaleString("zh-TW", { maximumFractionDigits: d, minimumFractionDigits: d === 2 && Math.abs(v) < 100 && !Number.isInteger(v) ? 2 : 0 });
+  const signOf = (v) => (v > 0 ? "pos" : v < 0 ? "neg" : "");
+  const NO_DATA = '<span class="na" title="沒有資料，不是沒有增減">—</span>';
+
+  function insiderChanges(codes, from, to) {
+    const latest = state.insider.irb110Latest;
+    return new Map(codes.map((c) => [c, HC.insider(insiderOf(c).holding?.series, from, to, latest)]));
+  }
+
+  async function bigChanges(codes, from, to) {
+    const hist = await getJSON("data/tdcc_history.json", null);
+    const recent = hist?.dates?.length && from >= hist.dates[0];
+    const points = await Promise.all(codes.map(async (c) => {
+      if (recent) return (hist.r[c] || []).map((v, i) => [hist.dates[i], v]);
+      const doc = await getJSON(`data/tdcc_weekly/${c}.json`, null);
+      const at = doc?.cols?.indexOf("p400");
+      return at > 0 ? doc.w.map((w) => [w[0], w[at]]) : [];
+    }));
+    return {
+      big: new Map(codes.map((c, i) => [c, HC.big(points[i], from, to)])),
+      // 多數個股的資料起點；近 13 週的檔案不是完整歷史，不能當起點
+      start: recent ? null : HC.mode(points.map((ps) => ps.find((x) => x[1] != null)?.[0])),
+    };
+  }
+
+  /** 和標題區間不同的個股，把自己的區間寫在數字旁邊。 */
+  const ownSpan = (r, common) =>
+    r.from === common.from && r.to === common.to ? "" : `<small>${HC.spanText(r)}</small>`;
+
+  function insiderChangeHtml(r, common) {
+    if (!r) return NO_DATA;
+    const tip = `${HC.spanText(r)}內部人增減 ${signed(r.v, 3)} 張（集中市場買賣＋員工股/RSU）`
+      + (r.rsu ? `\n其中員工股/RSU ${signed(r.rsu, 3)} 張` : "")
+      + (r.unverified ? "\n注意：申報明細加總與月報總額不符" : "");
+    return `<span class="${signOf(r.v)}" title="${esc(tip)}">${signed(r.v, Math.abs(r.v) >= 100 ? 0 : 2)}${r.unverified ? "＊" : ""}</span>`
+      + ownSpan(r, common) + (r.rsu ? "<small>含員工股</small>" : "");
+  }
+
+  function bigChangeHtml(r, common) {
+    if (!r) return NO_DATA;
+    const tip = `400 張以上持股：${r.from} ${fmt(r.a)}% → ${r.to} ${fmt(r.b)}%`;
+    return `<span class="${signOf(r.v)}" title="${esc(tip)}">${r.v > 0 ? "+" : ""}${fmt(r.v)}</span>` + ownSpan(r, common);
+  }
+
+  const holderCells = (code) =>
+    `<span class="holds"><span class="hold"><i>內部人</i><span class="hchg" data-ins="${esc(code)}"></span></span>`
+    + `<span class="hold"><i>大股東</i><span class="hchg" data-big="${esc(code)}"></span></span></span>`;
+
+  /** 填入清單裡的兩種增減，回傳標題要用的比較區間；清單在載入途中被重畫時回傳 null。 */
+  async function fillHolders(box, codes, from, to) {
+    const cells = (kind) => [...box.querySelectorAll(`[data-${kind}]`)];
+    const insCells = cells("ins"), bigCells = cells("big");
+    const ins = insiderChanges(codes, from, to);
+    const insSpan = HC.commonSpan(ins.values());
+    insCells.forEach((el) => { el.innerHTML = insiderChangeHtml(ins.get(el.dataset.ins), insSpan); });
+    const { big, start } = await bigChanges(codes, from, to);
+    if (bigCells[0] && !bigCells[0].isConnected) return null;
+    const bigSpan = HC.commonSpan(big.values());
+    bigCells.forEach((el) => { el.innerHTML = bigChangeHtml(big.get(el.dataset.big), bigSpan); });
+    return { ins, big, start, insSpan, bigSpan };
+  }
+
+  let insiderFirst;   // 內部人單月增減最早的月份（全站）
+  function insiderStart() {
+    if (insiderFirst === undefined) {
+      insiderFirst = null;
+      for (const s of Object.values(state.insider.stocks)) {
+        const m = (s.holding?.series || []).find((x) => x[2] != null)?.[0];
+        if (m && (!insiderFirst || m < insiderFirst)) insiderFirst = m;
+      }
+    }
+    return insiderFirst;
+  }
+
+  /** 排行下方的說明：兩個數字的意思，以及這段期間實際用到哪些資料。 */
+  function holderNote({ ins, big, start: weekStart, bigSpan }, from, to) {
+    const latest = state.insider.irb110Latest, start = insiderStart();
+    const [first, last] = HC.monthSpan(from, to);
+    const out = ["內部人是董監事與經理人的市場買賣加員工股，只有整月合計，會含所選期間以外的日子；大股東是 400 張以上持股占集保庫存的比例，每週一筆。"];
+    if (!latest || !start) out.push("內部人資料目前載入不到。");
+    else if (first > latest) out.push(`這段期間的內部人月報還沒公布，先列最近公布的 ${HC.short(latest, to)}。`);
+    else if (last < start) out.push(`內部人增減從 ${start} 開始才有，這段期間沒有數字。`);
+    else {
+      if (first < start) out.push(`內部人增減從 ${start} 開始才有，更早的月份沒有算進去。`);
+      if (last > latest) out.push(`${HC.short(last)}的內部人月報還沒公布，只算到 ${HC.short(latest)}。`);
+    }
+    const bigs = [...big.values()].filter(Boolean);
+    if (weekStart && weekStart > from) {
+      out.push(`大股東資料多數個股從 ${weekStart} 開始，${weekStart < to ? "更早的沒有算進去" : "這段期間沒有數字"}。`);
+    }
+    if (bigs.some((r) => r.outside)) out.push("這段期間沒有新一週的集保資料，先列最近一週。");
+    if (bigs.some((r) => r.from !== bigSpan.from || r.to !== bigSpan.to)) out.push("大股東數字旁標了日期的個股，資料起訖和其他個股不同。");
+    if ([...ins.values()].some((r) => r?.unverified)) out.push("＊申報明細與月報總額不符，請以官方為準。");
+    if ([...ins.values(), ...big.values()].some((r) => !r)) out.push("「—」是沒有資料，不是沒有增減。");
+    return out.join("");
+  }
+
+  const insHead = (span) => (span ? HC.spanText(span) : "無資料");
+
   // ---------------------------------------------------------------- 漲跌幅排行
   function renderMovers() {
     const mv = state.movers;
     const note = $("moversNote");
     const custom = state.period === "custom";
     $("rangeBox").hidden = !custom || !range.index;
+    $("rankHead").hidden = true;
+    $("rankNote").textContent = "";
     if (custom && !range.result) {
       note.textContent = range.message;
       $("groupBars").innerHTML = "";
@@ -951,6 +1056,7 @@
     }
     if (!custom && !mv.periods[state.period]) state.period = Object.keys(mv.periods)[0];
     const p = custom ? range.result : mv.periods[state.period];
+    const from = p.from, to = custom ? p.to : mv.asOf;
     const down = state.moverDir === "down";
     const isNew = state.moverGroupVer === "new";
     const word = down ? "跌幅" : "漲幅";
@@ -1061,13 +1167,13 @@
         const panel = b.closest(".gitem")?.querySelector(".gpanel");
         if (!g || !panel) return;
         const members = groupMembersOf(g);
-        panel.innerHTML = `<div class="gpanel-head">${esc(g.tag)} 成分股 ${members.length} 檔</div>`
+        panel.innerHTML = `<div class="gpanel-head">${esc(g.tag)} 成分股 ${members.length} 檔<span class="gpanel-span"></span></div>`
           + (members.length
             ? `<div class="gpanel-list">${members.map((m) => {
                 const rHtml = m.r == null
                   ? ""
                   : `<span class="gm-r ${m.r > 0 ? "pos" : m.r < 0 ? "neg" : ""}">${m.r > 0 ? "+" : ""}${fmt(m.r, 1)}%</span>`;
-                return `<button type="button" class="tag gm-chip" data-c="${esc(m.code)}"><span class="gm-code">${esc(m.code)}</span><span class="gm-name">${esc(m.name)}</span>${rHtml}</button>`;
+                return `<button type="button" class="tag gm-chip" data-c="${esc(m.code)}"><span class="gm-code">${esc(m.code)}</span><span class="gm-name">${esc(m.name)}</span>${rHtml}${holderCells(m.code)}</button>`;
               }).join("")}</div>`
             : `<div class="tm-empty">目前沒有對應的成分股。</div>`)
           + `<div class="gpanel-foot"><button type="button" class="gpanel-link">在個股指標查看 →</button></div>`;
@@ -1087,15 +1193,20 @@
 
         b.setAttribute("aria-expanded", "true");
         panel.hidden = false;
+        fillHolders(panel, members.map((m) => m.code), from, to).then((r) => {
+          if (!r) return;
+          panel.querySelector(".gpanel-span").textContent =
+            `內部人 ${insHead(r.insSpan)}（張），大股東 ${insHead(r.bigSpan)}（百分點）`;
+        });
       })
     );
 
     // ---- 個股排行 ----
     const src = down ? p.losers : p.markets;
-    const list = (src && src[state.moverMarket]) || [];
+    const list = ((src && src[state.moverMarket]) || []).slice(0, 25);
     $("rankTitle").textContent = `${LABEL[state.moverMarket]}${word}排行`;
     $("rankList").innerHTML = list.length
-      ? list.slice(0, 25).map((s) => {
+      ? list.map((s) => {
           const tags = MOBILE.matches ? [...new Set([...(s.t || []), ...tagsOf(s.c)])] : s.t;
           const ts = tags?.length ? tags : (s.i ? [s.i] : []);
           return `<li data-c="${s.c}">
@@ -1103,6 +1214,7 @@
               <div class="rhead"><span class="rc">${s.c}</span><span class="rn">${esc(s.n)}</span></div>
               ${ts.length ? `<div class="rt">${ts.map((t) => `<span class="tag static">${esc(t)}</span>`).join("")}</div>` : ""}
             </div>
+            ${holderCells(s.c)}
             <span class="rr ${s.r >= 0 ? "pos" : "neg"}">${s.r > 0 ? "+" : ""}${fmt(s.r, 1)}%</span>
           </li>`;
         }).join("")
@@ -1110,6 +1222,17 @@
     $("rankList").querySelectorAll("li[data-c]").forEach((li) =>
       li.addEventListener("click", () => openStock(li.dataset.c))
     );
+    // 開站時各分頁都會先畫一次；沒在看這一頁就不載入集保資料
+    if (!list.length || $("moversSection").hidden) return;
+    $("rankHeadWord").textContent = word;
+    $("rankHeadIns").textContent = $("rankHeadBig").textContent = "…";
+    $("rankHead").hidden = false;
+    fillHolders($("rankList"), list.map((s) => s.c), from, to).then((r) => {
+      if (!r) return;
+      $("rankHeadIns").textContent = insHead(r.insSpan);
+      $("rankHeadBig").textContent = insHead(r.bigSpan);
+      $("rankNote").textContent = holderNote(r, from, to);
+    });
   }
 
   // ---------------------------------------------------------------- 創新高／新低榜
