@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261225-holders">
+<link rel="stylesheet" href="assets/style.css?v=20261225-holdtoggle">
 <script>
 /* 先套用使用者存過的深淺色，避免載入時閃一下；完整邏輯在 app.js */
 (function () {
@@ -96,13 +96,15 @@
         <p class="note" id="groupNote">依業務標籤分組，取組內漲跌幅中位數由高到低排序。中位數要多數成員一起漲才會高，一檔飆股拉不動。</p>
         <div id="groupBars"></div>
       </div>
-      <div class="card">
+      <div class="card" id="rankCard">
         <h3 class="card-h" id="rankTitle">漲幅排行</h3>
         <div class="rank-head" id="rankHead" hidden>
           <span class="rh-name">個股</span>
-          <span>內部人（張）<small id="rankHeadIns"></small></span>
-          <span>大股東（百分點）<small id="rankHeadBig"></small></span>
           <span class="rh-ret" id="rankHeadWord">漲幅</span>
+          <button type="button" class="rh-holds" id="rankHoldsBtn" aria-expanded="false" aria-controls="rankList" title="顯示內部人與大股東增減">
+            <span>內部人<span class="rh-more">（張）</span><small class="rh-more" id="rankHeadIns"></small></span>
+            <span>大股東<span class="rh-more">（百分點）</span><span class="rh-line"><small class="rh-more" id="rankHeadBig"></small><span class="rh-arrows" aria-hidden="true"></span></span></span>
+          </button>
         </div>
         <ol class="rank" id="rankList"></ol>
         <p class="note rank-note" id="rankNote"></p>
@@ -240,7 +242,7 @@
 <script src="assets/stock-panel.js?v=20261220-holders"></script>
 <script src="assets/mover-range.js?v=20261225-range"></script>
 <script src="assets/holder-change.js?v=20261225-holders"></script>
-<script src="assets/app.js?v=20261225-holders"></script>
+<script src="assets/app.js?v=20261225-holdtoggle"></script>
 <script src="assets/op-ui.js?v=20261215-mobile"></script>
 <script src="assets/insider.js?v=20261215-mobile"></script>
 <script src="assets/op-layout-fix.js?v=20261211-detailperf"></script>

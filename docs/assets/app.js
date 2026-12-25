@@ -1009,7 +1009,7 @@
     return insiderFirst;
   }
 
-  /** 排行下方的說明：兩個數字的意思，以及這段期間實際用到哪些資料。 */
+  /** 排行與族群成分股下方的說明：兩個數字的意思，以及這段期間實際用到哪些資料。 */
   function holderNote({ ins, big, start: weekStart, bigSpan }, from, to) {
     const latest = state.insider.irb110Latest, start = insiderStart();
     const [first, last] = HC.monthSpan(from, to);
@@ -1034,6 +1034,21 @@
 
   const insHead = (span) => (span ? HC.spanText(span) : "無資料");
 
+  // 排行的內部人、大股東兩欄預設收合，按標題的箭頭一起展開；展開時才載入集保資料
+  let rankHoldsShown = false;
+  let loadRankHolds = null;   // 目前這份排行還沒填的兩欄；填過或沒有排行時是 null
+
+  function showRankHolds() {
+    const btn = $("rankHoldsBtn");
+    $("rankCard").classList.toggle("holds-shown", rankHoldsShown);
+    btn.setAttribute("aria-expanded", String(rankHoldsShown));
+    btn.title = `${rankHoldsShown ? "隱藏" : "顯示"}內部人與大股東增減`;
+    if (!rankHoldsShown || !loadRankHolds) return;
+    const load = loadRankHolds;
+    loadRankHolds = null;
+    load();
+  }
+
   // ---------------------------------------------------------------- 漲跌幅排行
   function renderMovers() {
     const mv = state.movers;
@@ -1041,7 +1056,8 @@
     const custom = state.period === "custom";
     $("rangeBox").hidden = !custom || !range.index;
     $("rankHead").hidden = true;
-    $("rankNote").textContent = "";
+    $("rankNote").textContent = $("rankHeadIns").textContent = $("rankHeadBig").textContent = "";
+    loadRankHolds = null;
     if (custom && !range.result) {
       note.textContent = range.message;
       $("groupBars").innerHTML = "";
@@ -1176,6 +1192,7 @@
                 return `<button type="button" class="tag gm-chip" data-c="${esc(m.code)}"><span class="gm-code">${esc(m.code)}</span><span class="gm-name">${esc(m.name)}</span>${rHtml}${holderCells(m.code)}</button>`;
               }).join("")}</div>`
             : `<div class="tm-empty">目前沒有對應的成分股。</div>`)
+          + `<p class="note gpanel-note"></p>`
           + `<div class="gpanel-foot"><button type="button" class="gpanel-link">在個股指標查看 →</button></div>`;
 
         panel.querySelectorAll(".gm-chip").forEach((chip) =>
@@ -1197,6 +1214,7 @@
           if (!r) return;
           panel.querySelector(".gpanel-span").textContent =
             `內部人 ${insHead(r.insSpan)}（張），大股東 ${insHead(r.bigSpan)}（百分點）`;
+          panel.querySelector(".gpanel-note").textContent = holderNote(r, from, to);
         });
       })
     );
@@ -1214,8 +1232,8 @@
               <div class="rhead"><span class="rc">${s.c}</span><span class="rn">${esc(s.n)}</span></div>
               ${ts.length ? `<div class="rt">${ts.map((t) => `<span class="tag static">${esc(t)}</span>`).join("")}</div>` : ""}
             </div>
-            ${holderCells(s.c)}
             <span class="rr ${s.r >= 0 ? "pos" : "neg"}">${s.r > 0 ? "+" : ""}${fmt(s.r, 1)}%</span>
+            ${holderCells(s.c)}
           </li>`;
         }).join("")
       : `<li class="empty">${noEsb || (down && !src ? "跌幅排行要等下一次每日更新產生。" : `${LABEL[state.moverMarket]}在這個期間沒有${down ? "下跌" : "上漲"}的個股。`)}</li>`;
@@ -1225,14 +1243,16 @@
     // 開站時各分頁都會先畫一次；沒在看這一頁就不載入集保資料
     if (!list.length || $("moversSection").hidden) return;
     $("rankHeadWord").textContent = word;
-    $("rankHeadIns").textContent = $("rankHeadBig").textContent = "…";
     $("rankHead").hidden = false;
-    fillHolders($("rankList"), list.map((s) => s.c), from, to).then((r) => {
+    loadRankHolds = async () => {
+      $("rankHeadIns").textContent = $("rankHeadBig").textContent = "…";
+      const r = await fillHolders($("rankList"), list.map((s) => s.c), from, to);
       if (!r) return;
       $("rankHeadIns").textContent = insHead(r.insSpan);
       $("rankHeadBig").textContent = insHead(r.bigSpan);
       $("rankNote").textContent = holderNote(r, from, to);
-    });
+    };
+    showRankHolds();
   }
 
   // ---------------------------------------------------------------- 創新高／新低榜
@@ -1602,6 +1622,7 @@
     for (const id of ["rangeStart", "rangeEnd"]) $(id).addEventListener("change", applyRange);
     bindSeg("moverMarketSeg", "mm", "moverMarket", renderMovers);
     bindSeg("moverDirSeg", "dir", "moverDir", renderMovers);
+    $("rankHoldsBtn").addEventListener("click", () => { rankHoldsShown = !rankHoldsShown; showRankHolds(); });
     bindSeg("groupVerSeg", "gver", "moverGroupVer", () => {
       try { localStorage.setItem("moverGroupVersion", state.moverGroupVer); } catch (_) {}
       renderMovers();

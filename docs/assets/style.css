@@ -799,8 +799,12 @@ svg.chart circle.pt { stroke: var(--color-paper); stroke-width: 2; }
   color: var(--color-muted);
 }
 
-/* 序號｜名稱與標籤｜內部人｜大股東｜漲跌幅；標題列與每一列共用欄寬才會對齊 */
-.rank, .rank-head { --rank-cols: 1.6rem minmax(0, 1fr) 5.4rem 6.2rem 4.2rem; }
+/* 序號｜名稱與標籤｜漲跌幅｜內部人｜大股東；標題列與每一列共用欄寬才會對齊。
+   後兩欄預設收合，只留標題箭頭的寬度，空間讓給標籤 */
+.rank, .rank-head { --rank-cols: 1.6rem minmax(0, 1fr) 4.2rem 2.75rem; }
+@media (min-width: 861px) {
+  .holds-shown .rank, .holds-shown .rank-head { --rank-cols: 1.6rem minmax(0, 1fr) 4.2rem 5rem 7rem; }
+}
 .rank {
   list-style: none;
   margin: var(--space-xs) 0 0;
@@ -835,8 +839,9 @@ svg.chart circle.pt { stroke: var(--color-paper); stroke-width: 2; }
 .rank .rinfo {
   min-width: 0;
   display: flex;
+  flex-wrap: wrap;   /* 標籤放不下時整組換到名稱下一行，不切掉 */
   align-items: center;
-  gap: var(--space-sm);
+  gap: 0 var(--space-sm);
 }
 .rank .rhead {
   display: flex;
@@ -865,9 +870,10 @@ svg.chart circle.pt { stroke: var(--color-paper); stroke-width: 2; }
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
-  gap: var(--space-2xs);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2xs);
   overflow: hidden;
-  white-space: nowrap;
 }
 .rank .rr {
   font-family: var(--font-outlier);
@@ -891,7 +897,8 @@ svg.chart circle.pt { stroke: var(--color-paper); stroke-width: 2; }
   text-align: right;
 }
 .rank-head[hidden] { display: none; }
-.rank-head .rh-name { grid-column: 2; text-align: left; }
+.rank-head .rh-name { grid-area: 1 / 2; text-align: left; }
+.rank-head .rh-ret { grid-area: 1 / 3; }
 .rank-head small {
   display: block;
   font-size: inherit;
@@ -901,6 +908,34 @@ svg.chart circle.pt { stroke: var(--color-paper); stroke-width: 2; }
 }
 .rank-head + .rank { margin-top: 0; }
 .rank-note { margin-top: var(--space-sm); }
+#rankCard:not(.holds-shown) .rank-note,
+#rankCard:not(.holds-shown) .rank .holds,
+#rankCard:not(.holds-shown) .rh-more { display: none; }
+
+/* 後兩欄的標題就是收合鈕：箭頭向外＝可展開，向內＝可收合 */
+.rh-holds {
+  display: block;
+  grid-area: 1 / 4;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: right;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rh-holds:hover { color: var(--color-ink); }
+.rh-holds > span { display: block; }
+.holds-shown .rh-holds { grid-area: 1 / 4 / 2 / 6; display: grid; grid-template-columns: 5rem 7rem; gap: var(--space-sm); align-items: start; }
+.rh-line { display: block; }
+.rh-line small { display: inline; margin-right: var(--space-2xs); }
+.rh-arrows::before, .rh-arrows::after { content: ""; display: inline-block; border: 5px solid transparent; }
+.rh-arrows::after { margin-left: 6px; }
+.rh-arrows::before, .holds-shown .rh-arrows::after { border-left-width: 0; border-right: 8px solid var(--color-ink); }
+.rh-arrows::after, .holds-shown .rh-arrows::before { border-right-width: 0; border-left: 8px solid var(--color-ink); }
+.holds-shown .rh-arrows::before { border-right: 0; }
+.holds-shown .rh-arrows::after { border-left: 0; }
 
 /* 內部人與大股東增減：桌機排行是兩個數字欄；手機排行與族群成分股帶著小標題並排 */
 .holds, .hold { display: contents; }
@@ -919,6 +954,7 @@ svg.chart circle.pt { stroke: var(--color-paper); stroke-width: 2; }
   color: var(--color-muted);
   white-space: nowrap;
 }
+.gpanel-note { margin: var(--space-xs) 0 0; font-size: var(--text-xs); }
 .gpanel-span { margin-left: var(--space-xs); font-weight: 400; color: var(--color-muted); }
 .gpanel-list .tag.gm-chip {
   display: inline-grid;
@@ -937,9 +973,12 @@ svg.chart circle.pt { stroke: var(--color-paper); stroke-width: 2; }
 .gm-chip .hchg small { display: inline; margin-left: var(--space-2xs); }
 @media (max-width: 860px) {
   .rank { --rank-cols: 2em minmax(0, 1fr) auto; }
-  .rank-head { display: flex; flex-wrap: wrap; gap: 0 var(--space-md); padding-inline: 0; }
+  .rank-head { display: flex; padding: 0; }
+  .rh-holds, .holds-shown .rh-holds { display: block; min-height: var(--hit); text-align: left; white-space: normal; }
+  .rh-holds > span { display: inline-block; margin-right: var(--space-sm); white-space: nowrap; }
+  .rh-line { display: inline; margin-left: var(--space-2xs); }
   .rank-head .rh-name, .rank-head .rh-ret { display: none; }
-  .rank-head small { display: inline; margin-left: var(--space-2xs); }
+  .holds-shown .rank-head small { display: inline; }
   .rank .holds {
     grid-column: 1 / -1;
     display: grid;
