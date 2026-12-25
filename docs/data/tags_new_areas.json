@@ -1,8 +1,8 @@
 {
   "themes": {
     "無人機": {
-      "count": 87,
-      "addedCount": 86,
+      "count": 88,
+      "addedCount": 87,
       "members": [
         {
           "code": "1536",
@@ -333,12 +333,20 @@
           "snippet": "新產業：機器人複合材料（PPS/LCP/PA66）、無人機強化材（PPS/PPA）、汽車零配件與電動車電池（p.16-17…"
         },
         {
+          "code": "5471",
+          "name": "松翰",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "…：臉部辨識安防/門禁、人體存在偵測、AI/AIoT、無線圖傳系統無人機、高拍儀、金融支付，以及外掛網路攝影機（視訊會議/居家工作/遠距…"
+        },
+        {
           "code": "5543",
           "name": "桓鼎-KY",
           "added": true,
           "source": "captain.新領域",
           "match": "無人機",
-          "snippet": "…取得（法說彙整）；與輝能結盟固態電池（p.24）；佐茂低軌衛星、無人機、機器人電池模組（p.12；法說彙整）。"
+          "snippet": "…市場（p18）。高階電池應用：佐茂電池模組切入BBU、低軌衛星、無人機、人形機器人（p16、p20），低軌衛星產品已開始交貨（法說彙整…"
         },
         {
           "code": "6123",
@@ -703,8 +711,8 @@
       ]
     },
     "人形機器人": {
-      "count": 38,
-      "addedCount": 38,
+      "count": 39,
+      "addedCount": 39,
       "members": [
         {
           "code": "1536",
@@ -891,6 +899,14 @@
           "snippet": "人形機器人參與客戶 NPI 開發 PCB；量子運算光路交換（OCS）PCB…"
         },
         {
+          "code": "5543",
+          "name": "桓鼎-KY",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "人形機器人",
+          "snippet": "…18）。高階電池應用：佐茂電池模組切入BBU、低軌衛星、無人機、人形機器人（p16、p20），低軌衛星產品已開始交貨（法說彙整）。電動載具…"
+        },
+        {
           "code": "6173",
           "name": "信昌電",
           "added": true,
@@ -1013,8 +1029,8 @@
       ]
     },
     "機器人": {
-      "count": 129,
-      "addedCount": 129,
+      "count": 131,
+      "addedCount": 131,
       "members": [
         {
           "code": "1504",
@@ -1553,12 +1569,20 @@
           "snippet": "人形機器人參與客戶 NPI 開發 PCB；量子運算光路交換（OCS）PCB…"
         },
         {
+          "code": "5471",
+          "name": "松翰",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…32位元微控制器、消費性IC（OID晶片組、高階玩具、STEAM機器人教育學習產品、電子互動玩具）、多媒體IC（無線嬰兒監視器、無線倒…"
+        },
+        {
           "code": "5543",
           "name": "桓鼎-KY",
           "added": true,
           "source": "captain.新領域",
           "match": "機器人",
-          "snippet": "…說彙整）；與輝能結盟固態電池（p.24）；佐茂低軌衛星、無人機、機器人電池模組（p.12；法說彙整）。"
+          "snippet": "…）。高階電池應用：佐茂電池模組切入BBU、低軌衛星、無人機、人形機器人（p16、p20），低軌衛星產品已開始交貨（法說彙整）。電動載具…"
         },
         {
           "code": "6153",
@@ -1647,6 +1671,14 @@
           "source": "captain.新領域",
           "match": "機器人",
           "snippet": "…傳搶攻 AI 高功耗熱管理（p18-19）、ICPS 智慧工控（機器人、Edge AI、鐵道、p20-22）；顯示卡散熱模組 1 月起…"
+        },
+        {
+          "code": "6283",
+          "name": "淳安",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…。淳智創新：2026年11月成立，整合集團資訊系統經驗跨足AI與機器人整合Physical AI應用（法說彙整）。薄膜事業優化產品組合…"
         },
         {
           "code": "6414",
@@ -2759,8 +2791,8 @@
       ]
     },
     "低軌衛星": {
-      "count": 41,
-      "addedCount": 40,
+      "count": 42,
+      "addedCount": 41,
       "members": [
         {
           "code": "1536",
@@ -2883,6 +2915,14 @@
           "snippet": "…鎖定 AI 資料中心與 800G/1.6T 光通訊（法說彙整）；LEO 衛星與國防應用（p10、法說彙整）。"
         },
         {
+          "code": "3588",
+          "name": "通嘉",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "低軌衛星",
+          "snippet": "低軌衛星電源：2025年度研發成果列入低軌衛星新領域（p6），已成功打入…"
+        },
+        {
           "code": "3710",
           "name": "連展投控",
           "added": true,
@@ -2928,7 +2968,7 @@
           "added": true,
           "source": "captain.新領域",
           "match": "低軌衛星",
-          "snippet": "…計 Q3 取得（法說彙整）；與輝能結盟固態電池（p.24）；佐茂低軌衛星、無人機、機器人電池模組（p.12；法說彙整）。"
+          "snippet": "…品搶攻美國市場（p18）。高階電池應用：佐茂電池模組切入BBU、低軌衛星、無人機、人形機器人（p16、p20），低軌衛星產品已開始交貨（…"
         },
         {
           "code": "6190",
@@ -3093,8 +3133,8 @@
       ]
     },
     "液冷散熱": {
-      "count": 61,
-      "addedCount": 57,
+      "count": 62,
+      "addedCount": 58,
       "members": [
         {
           "code": "1569",
@@ -3391,6 +3431,14 @@
           "source": "captain.新領域",
           "match": "液冷",
           "snippet": "…模組、3KW 以上 Cold Plate、All-in-One 液冷散熱器／冰水機（300W-1.6KW）（p16）。液冷系統能力：…"
+        },
+        {
+          "code": "6283",
+          "name": "淳安",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "液冷",
+          "snippet": "…14）；延伸半導體散熱片、與台灣某綠能公司合作伺服器維修與風冷改液冷（p13）。車用電子：開拓日系新客戶與電子後視鏡攝像頭（p17、…"
         },
         {
           "code": "6515",
@@ -3810,13 +3858,13 @@
           "added": true,
           "source": "captain.新領域",
           "match": "固態電池",
-          "snippet": "…規，美規 UL1973 預計 Q3 取得（法說彙整）；與輝能結盟固態電池（p.24）；佐茂低軌衛星、無人機、機器人電池模組（p.12；法…"
+          "snippet": "…、契約容量最佳化與電力交易市場，方案落地歐洲（p15、p20）。固態電池：與輝能科技結盟，輝能提供固態陶瓷電池、桓鼎能源負責儲能系統整合…"
         }
       ]
     },
     "邊緣AI": {
-      "count": 58,
-      "addedCount": 56,
+      "count": 59,
+      "addedCount": 57,
       "members": [
         {
           "code": "2331",
@@ -4071,8 +4119,16 @@
           "name": "青雲",
           "added": true,
           "source": "captain.新領域",
-          "match": "AI 邊緣運算",
-          "snippet": "…資料中心、企業級應用）；每年增加 2-3 種代理品項（p30）；AI 邊緣運算解決方案代理 Aetina 安提（p21-22）。"
+          "match": "AI邊緣運算",
+          "snippet": "…；商用加值代理技鋼科技、微星科技、技宸科技、技嘉科技、安提國際（AI邊緣運算）、資安產品、台灣康普、神雲科技、傲索科技等（p13、p18、p…"
+        },
+        {
+          "code": "5489",
+          "name": "彩富",
+          "added": true,
+          "source": "captain.新領域摘要",
+          "match": "邊緣運算AI",
+          "snippet": "…I影像分析、高速對焦AI追蹤、多鏡頭熱影像（p8）；工業高光譜與邊緣運算AI相機（p8、p9）；手持式與內視鏡醫療成像（p8）"
         },
         {
           "code": "6202",
@@ -4285,8 +4341,8 @@
       ]
     },
     "AI伺服器": {
-      "count": 177,
-      "addedCount": 170,
+      "count": 176,
+      "addedCount": 169,
       "members": [
         {
           "code": "1504",
@@ -5068,9 +5124,9 @@
           "code": "5386",
           "name": "青雲",
           "added": true,
-          "source": "captain.新領域摘要",
-          "match": "AI 伺服器",
-          "snippet": "工控與 AI 伺服器代理、每年增 2-3 條代理線（p30）"
+          "source": "captain.新領域",
+          "match": "AI Server",
+          "snippet": "2027年深化地端AI Server布局、從代理走向加值整合：算力基礎（多品牌GPU伺服器、AI工作…"
         },
         {
           "code": "5443",
@@ -5343,14 +5399,6 @@
           "source": "captain.新領域",
           "match": "AI 伺服器",
           "snippet": "由折疊手機軸承轉型 AI 伺服器零元件：NQD 03/04、UQD 08 已量產、LPS 驗證中…"
-        },
-        {
-          "code": "6834",
-          "name": "天二科技",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "AI 伺服器",
-          "snippet": "…產能，目標厚膜電阻產能躋身全球前五（p.22-23；法說彙整）；AI 伺服器占比由 3% 升至 6%，目標 8–10%（p.19-20；法說…"
         },
         {
           "code": "6840",
@@ -5844,7 +5892,7 @@
           "added": true,
           "source": "captain.新領域",
           "match": "HVDC",
-          "snippet": "HVDC 儲能快充系統（模組化熱插拔，類 BBU）已取得歐規、日規安規，…"
+          "snippet": "…儲能牆壁掛式電池儲能系統，單相220V輸入、400V-800V HVDC串聯輸出、總儲能16-32kWh、搭配30-50kW直流充電樁、…"
         },
         {
           "code": "6190",
@@ -6058,7 +6106,7 @@
           "added": false,
           "source": "captain.新領域",
           "match": "BBU",
-          "snippet": "HVDC 儲能快充系統（模組化熱插拔，類 BBU）已取得歐規、日規安規，美規 UL1973 預計 Q3 取得（法…"
+          "snippet": "…用儲能產品搶攻美國市場（p18）。高階電池應用：佐茂電池模組切入BBU、低軌衛星、無人機、人形機器人（p16、p20），低軌衛星產品已…"
         },
         {
           "code": "6173",
@@ -8348,7 +8396,7 @@
           "added": true,
           "source": "captain.新領域",
           "match": "儲能",
-          "snippet": "HVDC 儲能快充系統（模組化熱插拔，類 BBU）已取得歐規、日規安規，美規…"
+          "snippet": "儲能系統：B.E.S.T.儲能牆壁掛式電池儲能系統，單相220V輸入…"
         },
         {
           "code": "6179",
