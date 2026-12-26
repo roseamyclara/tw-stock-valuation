@@ -5,10 +5,14 @@ const log=[];const say=(c,ok,m)=>{log.push(`${ok?'OK  ':'FAIL'} ${c} ${m}`);out.
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function run(code){
   const f=document.createElement('iframe');f.style.cssText=`width:${W}px;height:${H}px;border:1px solid #999;flex:none`;
-  f.src=`${q.get('p')||'index.html'}?stock=${code}`;document.getElementById('f').append(f);
+  const page=q.get('p')||'index.html',html=await (await fetch(page)).text(),base=new URL('./',location.href).href;
+  f.srcdoc=html.replace('<head>',`<head><base href="${base}">`);document.getElementById('f').append(f);
   await new Promise(r=>f.onload=r);const w=f.contentWindow,d=()=>f.contentDocument;
   if(q.get('dark'))d().documentElement.setAttribute('data-theme','dark');
   w.addEventListener('error',e=>say(code,false,'錯誤 '+e.message));
+  for(let i=0;i<240&&!d().querySelector('[data-c]');i++)await sleep(500);
+  const se=d().querySelector('input[type=search]');if(se){se.value=code;se.dispatchEvent(new w.Event('input',{bubbles:true}));await sleep(800)}
+  const row=d().querySelector(`tr[data-c="${code}"],.scard[data-c="${code}"]`);if(!row){say(code,false,'找不到列');return}row.click();
   for(let i=0;i<240&&!d().querySelector('.kl-chart .hit');i++)await sleep(500);
   const box=d().querySelector('.kline');if(!d().querySelector('.kl-chart')){say(code,false,'沒畫出來：'+(box&&box.textContent));return}
   const svg=box.querySelector('.kl-chart'),read=()=>box.querySelector('.kl-read').textContent,lab=()=>svg.getAttribute('aria-label');
