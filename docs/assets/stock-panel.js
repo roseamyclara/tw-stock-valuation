@@ -696,6 +696,8 @@
         <div><div class="k">淨值比</div><div class="v">${fmt(base.pb) ?? "—"}</div></div>
         <div><div class="k">市值</div><div class="v">${human(base.cap) ?? "—"}</div></div>
       </div>
+      <h4 id="klineHead">K 線圖</h4>
+      <div class="kline"></div>
       ${hasConferences
         ? (confLink ? `<div class="links">${confLink}</div>` : "")
         : `<div class="links" hidden style="display:none"></div>`}
@@ -834,6 +836,8 @@
         }
       });
     }
+    // K 線圖：面板開啟後才載入這一檔的日線
+    if (window.KLine) window.KLine.mount(ov.querySelector(".kline"), code);
     // 隊友調查只在面板開啟後按需載入，不擋住數字與圖表
     loadResearch(code, ov.querySelector(".research"));
     // 股權分散：同樣按需載入
