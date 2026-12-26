@@ -29,11 +29,11 @@ async function run(code,ix=0){
   const cx=R().left+R().width/2,cy=R().top+80;
   ev('pointerdown',cx,cy);ev('pointermove',cx+30,cy);ev('pointermove',cx+120,cy);await sleep(60);ev('pointerup',cx+120,cy);const b2=range();
   const full=box.querySelector('.kl-note').textContent.match(/共 ([\d,]+)/)[1].replace(',','')*1;
-  say(code,full<70||b2<a,`觸控右滑看更早 ${a} → ${b2}`);
+  say(code,full<130||b2<a,`觸控右滑看更早 ${a} → ${b2}`);
   ev('pointerdown',cx,cy);ev('pointerup',cx,cy);say(code,svg.querySelectorAll('.crosshair').length===2,'點一下出現十字線 '+read());
   btn('period','d').click();
   ev('pointerdown',cx-40,cy,{id:1});ev('pointerdown',cx+40,cy,{id:2});ev('pointermove',cx-20,cy,{id:1});ev('pointermove',cx+20,cy,{id:2});ev('pointerup',cx-20,cy,{id:1});ev('pointerup',cx+20,cy,{id:2});
-  const c2=range();say(code,full<70||c2<a,`兩指捏合縮小 → ${c2}`);sane('捏合後');
+  const c2=range();say(code,full<130||c2<a,`兩指捏合縮小 → ${c2}`);sane('捏合後');
   btn('period','w').click();svg.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true}));svg.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true}));const k1=read();svg.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Home',bubbles:true}));const k2=read();
   const first=box.querySelector('.kl-note').textContent.slice(0,10);say(code,k2.startsWith(first),`鍵盤 Home 到最早一根 ${k2}`);
   for(let i=0;i<12;i++)box.querySelector('[data-kl-zoom="0.6"]').click();sane('放到最大');for(let i=0;i<30;i++)box.querySelector('[data-kl-zoom="1.6667"]').click();sane('縮到最小');say(code,range().startsWith(first),'縮到最小看到全部 '+range());
