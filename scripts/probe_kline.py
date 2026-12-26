@@ -24,22 +24,16 @@ def show(label, url, s):
         rows=x.get('data') or []
         if rows: print('   T',x.get('title'),x.get('date'),len(rows),x.get('fields'),rows[0],rows[-1])
 with FetcherSession(impersonate=None,stealthy_headers=False,headers={'User-Agent':UA,'Accept-Language':'zh-TW,zh;q=0.9'},timeout=40,retries=1) as s:
-    tw='https://www.twse.com.tw/rwd/zh/afterTrading/'
-    for d in ['19990105','20000104','20030102','20040210','20040211','20040212','20050103','20100104','20261224']:
-        show('MI '+d, f'{tw}MI_INDEX?date={d}&type=ALLBUT0999&response=json', s)
-    for d in ['19930101','19990101','20030101','20091201','20100101']:
-        show('STOCK_DAY 2330 '+d, f'{tw}STOCK_DAY?date={d}&stockNo=2330&response=json', s)
-    show('FMSRFK', f'{tw}FMSRFK?date=19930101&stockNo=2330&response=json', s)
     tp='https://www.tpex.org.tw/'
-    for d in ['1999/01/05','2003/08/01','2005/01/03','2006/01/02','2007/01/02','2007/04/23','2007/07/02','2008/01/02','2010/01/04']:
-        roc=f'{int(d[:4])-1911}/{d[5:]}'
-        show('wn1430 '+d, f'{tp}web/stock/aftertrading/otc_quotes_no1430/stk_wn1430_result.php?l=zh-tw&d={roc}&se=EW', s)
-    for d in ['2003/08/01','2007/01/02','2007/07/02']:
-        show('dailyQuotes '+d, f'{tp}www/zh-tw/afterTrading/dailyQuotes?date={d}&response=json', s)
+    for d in ['2007/03/01','2007/04/02','2007/04/20','2007/04/23','2007/05/02','2007/06/01','2007/06/15','2007/06/29','2007/01/03']:
         show('otc '+d, f'{tp}www/zh-tw/afterTrading/otc?date={d}&type=EW&response=json', s)
-    for d in ['1994/01/01','1999/01/01','2003/08/01','2006/12/01','2026/12/01']:
-        show('tradingStock 5347 '+d, f'{tp}www/zh-tw/afterTrading/tradingStock?code=5347&date={d}&response=json', s)
-    for d in ['20020102','20030102','20050103','20070102','20080102','20090105','20100104','20110103','20120102','20130102','20261224']:
-        show('EMdes010 '+d, f'{tp}www/zh-tw/emerging/dailyDl?name=EMdes010.{d}-C.csv', s)
-    for d in ['2005/01/03','2010/01/04','2026/12/01']:
-        show('emhist '+d, f'{tp}www/zh-tw/emerging/historical?date={d}&code=6945&response=json', s)
+    for d in ['20030801','20040102','20040802','20050103','20050301','20050601','20051003','20060102','20060703','20061201']:
+        for k in range(2):
+            show('EMdes010 '+d, f'{tp}www/zh-tw/emerging/dailyDl?name=EMdes010.{d}-C.csv', s)
+            break
+    for code in ['5009','4205','6176','4303','6121']:
+        for d in ['1994/06/01','1996/06/01','1999/06/01','2002/06/01','2004/06/01']:
+            show(f'tradingStock {code} '+d, f'{tp}www/zh-tw/afterTrading/tradingStock?code={code}&date={d}&response=json', s)
+    for d in ['2002/06/01','2004/06/01','2006/06/01']:
+        for code in ['3008','6452','1565','3105']:
+            show(f'emhist {code} '+d, f'{tp}www/zh-tw/emerging/historical?date={d}&code={code}&response=json', s)
