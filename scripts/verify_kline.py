@@ -32,7 +32,8 @@ for d,mk in perf.items():
         for c,(k,h,l) in mk.get(name,{}).items():
             if c not in S:continue
             r=S[c].get(d)
-            if not r:miss+=1;exs.append((c,d,'缺'));continue
+            if not r:
+                miss+=1;exs.append((c,d,'缺'));continue
             n+=1
             if [round(k*100),round(h*100),round(l*100)]!=[r[1][3],r[1][1],r[1][2]]:dif+=1;exs.append((c,d,(k,h,l),r))
 print('每日行情快取：相符',n-dif,'不同',dif,'缺',miss,exs[:8])
@@ -48,8 +49,8 @@ for p in sorted((DATA_DIR/'ps_reconstructed').glob('20??.json')):
             if round(row[1]*100)!=r[1][3]:dif+=1;by[('不同',o['d'],row[4])]+=1;exs.append((c,o['d'],row[1],r))
 print('2013 起月底收盤：相符',n-dif,'不同',dif,'缺',miss,by.most_common(12),exs[:8])
 # 4 最新價與站上股價
-dif=[(c,s['p'],S[c][max(S[c])]) for c,s in site.items() if s.get('p') and S[c] and round(s['p']*100)!=S[c][max(S[c])][1][3]]
-print('最新股價不同',len(dif),dif[:12])
+dif=[(c,s['p'],S[c][max(S[c])]) for c,s in site.items() if s.get('p') and S[c] and max(S[c])==idx['asOf'] and round(s['p']*100)!=S[c][max(S[c])][1][3]]
+print('最新一天有成交的個股，股價與站上不同',len(dif),dif[:12])
 # 5 起點與交易日覆蓋
 first=collections.Counter();cal=collections.defaultdict(set)
 for c,rows in S.items():
@@ -71,7 +72,7 @@ for m in 'loe':
         if b<a*.8:low.append((ds[i],a,b))
     print(K.MARKETS[m],'檔數突然變少',low[:15])
 print('各市場起始年',sorted(first.items()))
-sz=[p.stat().st_size for p in (K.OUT/'d').glob('*.json')];print('舊檔',len(sz),sum(sz)/1e6,'MB 最大',max(sz)/1e3,'KB');sy=[p.stat().st_size for p in (K.OUT/'y').glob('*/*.json')];print('分年檔',len(sy),sum(sy)/1e6,'MB 最大',max(sy)/1e3)
+sz=[p.stat().st_size for p in (K.OUT/'d').glob('*.json')];print('舊檔',len(sz),sum(sz)/1e6,'MB 最大',max(sz,default=0)/1e3,'KB');sy=[p.stat().st_size for p in (K.OUT/'y').glob('*/*.json')];print('分年檔',len(sy),sum(sy)/1e6,'MB 最大',max(sy)/1e3)
 for c in ('2330','6488','6945','1101','8069','5347'):
     r=S.get(c)
     if r:print(c,len(r),min(r),r[min(r)],max(r),r[max(r)])
