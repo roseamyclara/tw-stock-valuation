@@ -22,6 +22,7 @@ async function run(code,ix=0){
   const R=()=>svg.getBoundingClientRect(),btn=(a,k)=>box.querySelector(`[data-kl-${a}="${k}"]`);
   const sane=(m)=>{const h=svg.innerHTML;say(code,!/NaN|Infinity|undefined/.test(h+read()+lab()),m+' 無壞值');
     const r=R();for(const t of svg.querySelectorAll('text')){const b=t.getBoundingClientRect();if(b.width&&(b.left<r.left-2||b.right>r.right+2))say(code,false,`${m} 文字超出：${t.textContent}`)}
+    const ls=[...svg.querySelectorAll('.kl-mark,.kl-move-label')].map(t=>[t.textContent,t.getBoundingClientRect()]).filter(x=>x[1].width);for(let i=0;i<ls.length;i++)for(let j=0;j<i;j++){const a=ls[i][1],b=ls[j][1];if(a.left<b.right-1&&a.right>b.left+1&&a.top+2<b.bottom-2&&a.bottom-2>b.top+2)say(code,false,`${m} 標籤重疊：${ls[i][0]}／${ls[j][0]}`)}
     const xs=[...svg.querySelectorAll('text.tick[text-anchor=middle]')].map(t=>t.getBoundingClientRect());xs.sort((a,b)=>a.left-b.left);for(let i=1;i<xs.length;i++)if(xs[i].left<xs[i-1].right+2)say(code,false,`${m} 日期標籤重疊`);
     const p=d().querySelector('.panel');say(code,p.scrollWidth<=p.clientWidth+1,m+` 面板沒有橫向捲動 ${p.scrollWidth}/${p.clientWidth}`)};
   for(const p of 'dwm')for(const r of ['3m','1y','3y','10y','all']){btn('period',p).click();btn('range',r).click();const t=performance.now();svg.innerHTML&&0;sane(p+'/'+r);say(code,btn('range',r).getAttribute('aria-pressed')==='true'&&btn('period',p).getAttribute('aria-pressed')==='true',p+'/'+r+' 按鈕狀態')}
