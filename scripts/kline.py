@@ -296,10 +296,10 @@ def weekdays(start: date, end: date) -> list[date]:
     return [d for d in days if d.weekday() < 5 or (d.weekday() == 5 and d.year <= 2019)]
 
 
-def fetch_days(c: Client, market: str, end: date, deadline: float) -> bool:
+def fetch_days(c: Client, market: str, since: date, end: date, deadline: float) -> bool:
     """回傳是否全部查完。興櫃跳過上櫃已查出休市的日子，少打沒有檔案的網址。"""
     raw = RawYears(market)
-    days = [d for d in weekdays(START[market], end) if not raw.has(d)]
+    days = [d for d in weekdays(max(since, START[market]), end) if not raw.has(d)]
     if market == "e":
         otc = RawYears("o")
         closed = lambda d: d >= OTC_FROM and otc.year(d.year).get(d.isoformat()) == {}  # noqa: E731
@@ -405,6 +405,7 @@ def fetch_old(c: Client, deadline: float) -> bool:
 
 
 def cmd_fetch(args) -> int:
+    since = date.fromisoformat(args.since) if args.since else date.min
     end = date.fromisoformat(args.end) if args.end else now_taipei().date() - timedelta(days=1)
     deadline = time.monotonic() + args.max_minutes * 60
     c = Client()
@@ -412,7 +413,7 @@ def cmd_fetch(args) -> int:
         if args.group == "old":
             ok = fetch_old(c, deadline)
         else:
-            ok = all([fetch_days(c, m, end, deadline) for m in {"twse": "l", "tpex": "oe"}[args.group]])
+            ok = all([fetch_days(c, m, since, end, deadline) for m in {"twse": "l", "tpex": "oe"}[args.group]])
     finally:
         c.close()
     log(f"{'全部查完' if ok else '尚未查完'}，共 {c.requests} 次請求")
@@ -632,7 +633,8 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("fetch")
     f.add_argument("--group", choices=("twse", "tpex", "old"), required=True)
-    f.add_argument("--end", default="")
+    f.add_argument("--since", default="", help="只查這天以後（預設各市場查得到的最早一天）")
+    f.add_argument("--end", default="", help="只查這天以前（預設昨天）")
     f.add_argument("--max-minutes", type=float, default=330)
     f.set_defaults(run=cmd_fetch)
     sub.add_parser("build").set_defaults(run=cmd_build)

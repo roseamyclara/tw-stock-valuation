@@ -14,13 +14,14 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install -q -r requirements.txt
-      - run: echo "MODE=$(cat .github/kline-build)" >> "$GITHUB_ENV"
+      - run: echo "MODE=$(tr -d "\n" < .github/kline-build)" >> "$GITHUB_ENV"
       - if: env.MODE == 'test'
-        uses: actions/cache/restore@v4
-        with: {path: kline_raw, key: kline-twse-x, restore-keys: kline-twse-}
-      - if: env.MODE == 'test'
-        uses: actions/cache/restore@v4
-        with: {path: kline_raw, key: kline-tpex-x, restore-keys: kline-tpex-}
+        working-directory: scripts
+        run: |
+          pip install -q "scrapling[fetchers]==0.5.4"
+          python kline.py fetch --group twse --since 2026-11-20 --max-minutes 4 &
+          python kline.py fetch --group tpex --since 2026-11-20 --max-minutes 6
+          wait
       - if: env.MODE != 'test'
         uses: actions/cache/restore@v4
         with: {path: kline_raw/l, key: kline3-twse-x, restore-keys: kline3-twse-}
