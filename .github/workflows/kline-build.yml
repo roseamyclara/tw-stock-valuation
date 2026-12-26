@@ -40,7 +40,7 @@ jobs:
       - working-directory: scripts
         run: rm -rf ../docs/data/kline && python kline.py build
       - working-directory: scripts
-        run: python verify_kline.py
+        run: pip install -q "scrapling[fetchers]==0.5.4" && python verify_kline.py --net
       - if: env.MODE == 'commit' || env.MODE == 'test'
         run: |
           git config user.name  "github-actions[bot]"

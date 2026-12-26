@@ -75,3 +75,26 @@ sz=[p.stat().st_size for p in (K.OUT/'d').glob('*.json')];print('舊檔',len(sz)
 for c in ('2330','6488','6945','1101','8069','5347'):
     r=S.get(c)
     if r:print(c,len(r),min(r),r[min(r)],max(r),r[max(r)])
+# 6 抽查官方的「個股」報表（與全市場單日報表是不同的查詢）
+if '--net' in sys.argv:
+    random.seed(20261226);c=K.Client(tries=3)
+    K.URLS['sd']='https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date={d:%Y%m01}&stockNo={code}&response=json'
+    def sday(t):
+        j=K._json(t);out={}
+        for r in j.get('data') or []:
+            y,mo,da=r[0].strip().split('/');row=K.row_of(r[3],r[4],r[5],r[6],r[1])
+            if row:out[f'{int(y)+1911}-{mo}-{da}']=row
+        return out
+    for m,lo in(('l','2010-01'),('o','2007-07')):
+        pool=[(code,d) for code in random.sample(sorted(S),400) for d,(mm,_) in random.sample(sorted(S[code].items()),min(3,len(S[code]))) if mm==m and d>=lo]
+        n=dif=0;exs=[]
+        for code,d in random.sample(pool,min(40,len(pool))):
+            dd=date.fromisoformat(d[:8]+'01')
+            try:got=c.get(K.URLS['sd'].format(d=dd,code=code),sday) if m=='l' else c.month(code,dd)
+            except Exception as e:print('  查詢失敗',code,d[:7],e);continue
+            mine={k:v[1] for k,v in S[code].items() if k[:7]==d[:7] and v[0]==m}
+            for k in sorted(set(mine)|set(got)):
+                n+=1;a,b=mine.get(k),got.get(k)
+                if not a or not b or a[:4]!=b[:4] or abs(a[4]-b[4])>max(2,.02*b[4]):dif+=1;exs.append((code,k,a,b))
+        print(K.MARKETS[m],'個股報表抽查',n,'天，不同',dif,exs[:12])
+    c.close()
