@@ -559,13 +559,15 @@ svg.chart .crosshair { stroke: var(--color-axis); stroke-width: 1; stroke-dashar
 svg.chart circle.pt { stroke: var(--color-paper); stroke-width: 2; }
 
 /* 個股 K 線圖（kline.js）：紅漲綠跌，夠寬時漲為空心、跌為實心，不只靠顏色分辨 */
+.kline.kl-loading { min-height: 480px; }
+.kline + .links, .kline + .research > h4:first-child { margin-top: var(--space-lg); }
+.kline + .links { padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
 .kl-bar { display: flex; flex-wrap: wrap; gap: 0 var(--space-xs); }
 .kl-read {
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-sm);
-  min-height: 3em;
-  align-content: flex-end;
+  min-height: 1.5em;
   margin-bottom: var(--space-2xs);
   font-size: var(--text-xs);
   line-height: 1.5;
@@ -590,6 +592,7 @@ svg.kl-chart:focus-visible { outline: 2px solid var(--color-focus); outline-offs
 .kl-flat { --kl: var(--color-muted); }
 .kl-wick { fill: none; stroke: var(--kl); stroke-width: 1; }
 .kl-body { fill: var(--kl); stroke: var(--kl); stroke-width: 1; }
+.kl-body.kl-thin { stroke: none; }
 .kl-body.kl-hollow { fill: var(--color-paper); }
 .kl-vol { fill: var(--kl); fill-opacity: 0.45; }
 .kl-move { stroke: var(--color-axis); stroke-width: 1; stroke-dasharray: 2 3; }
@@ -598,6 +601,7 @@ svg.kl-chart:focus-visible { outline: 2px solid var(--color-focus); outline-offs
 .kl-tag-text { fill: var(--color-paper); font-size: 12px; font-variant-numeric: tabular-nums; }
 .kl-retry { margin-left: var(--space-xs); }
 @media (max-width: 700px) {
+  .kl-read { min-height: 3em; }
   .kl-bar .op-controls { width: auto; flex: 1 1 0; }
   .kl-bar .kl-zoom { flex: 0 0 auto; order: 1; }
   .kl-bar .kl-zoom button { min-width: 44px; }

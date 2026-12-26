@@ -183,7 +183,8 @@
   function mount(box, code) {
     if (!box) return;
     box.innerHTML = `<p class="note">K 線資料載入中…</p>`;
-    load(code).then((rows) => {
+    box.classList.add("kl-loading");   // 先占好高度，圖出來時下面的內容不會跳動
+    load(code).finally(() => box.classList.remove("kl-loading")).then((rows) => {
       if (!box.isConnected) return;
       if (!rows.length) {
         box.innerHTML = `<p class="note">還沒有這檔的成交價格資料。</p>`;
@@ -218,6 +219,7 @@
     let geo = null;
 
     note.textContent = `${toISO(rows[0].t)} 至 ${toISO(rows[rows.length - 1].t)}，共 ${rows.length.toLocaleString("en-US")} 個有成交的交易日。`
+      + "紅色空心是收高於開，綠色實心是收低於開；日線太密時只畫高低範圍。"
       + "價格未還原權息，除權息、減資或股票分割當天會有跳空。"
       + (markets.has("e") ? "興櫃沒有開盤價和收盤價，興櫃期間以前一日均價當開、當日均價當收。" : "")
       + "左右拖曳可看其他期間。";
@@ -322,7 +324,7 @@
       frag.append(el("text", { class: "tick", x: W - M.r + 6, y: volTop + 9 }, "成交量"));
 
       // 同色的影線、實體、量各併成一條 path；K 棒比 1 像素還密時，同一像素欄先合併
-      const body = step >= 3 ? Math.max(1.6, Math.min(step - Math.max(1, step * 0.25), 13)) : 0;
+      const body = step >= 4 ? Math.min(step - Math.max(1, step * 0.25), 13) : step >= 2 ? step - 0.8 : 0;
       const P = { up: ["", "", ""], down: ["", "", ""], flat: ["", "", ""] };
       const put = (x, r, w) => {
         const p = P[r.c > r.o ? "up" : r.c < r.o ? "down" : "flat"];
@@ -366,7 +368,7 @@
         const [wick, bodyD, vol] = P[k];
         if (vol) g.append(el("path", { class: `kl-vol kl-${k}`, d: vol }));
         if (wick) g.append(el("path", { class: `kl-wick kl-${k}`, d: wick }));
-        if (bodyD) g.append(el("path", { class: `kl-body kl-${k}${k === "up" && hollow ? " kl-hollow" : ""}`, d: bodyD }));
+        if (bodyD) g.append(el("path", { class: `kl-body kl-${k}${!(step >= 4) ? " kl-thin" : k === "up" && hollow ? " kl-hollow" : ""}`, d: bodyD }));
       }
 
       // 轉板：虛線加標籤，兩邊價格口徑不同
