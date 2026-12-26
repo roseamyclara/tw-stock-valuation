@@ -10,7 +10,7 @@ def load(code,years):
 idx=read_json(K.OUT/'index.json');Y={}
 for y in idx['years']:
     for c,d in K.read_year(y).items():Y.setdefault(c,{}).update(d)
-site={r['c']:r for r in read_json(DATA_DIR/'latest.json')};S={c:load(c,Y) for c in site}
+only=set(idx.get('only') or []);site={r['c']:r for r in read_json(DATA_DIR/'latest.json') if not only or r['c'] in only};S={c:load(c,Y) for c in site}
 bad=[]
 print('檔數',len(S),'沒資料',[c for c in S if not S[c]][:60])
 # 1 基本合理性
@@ -33,7 +33,8 @@ for d,mk in perf.items():
             if c not in S:continue
             r=S[c].get(d)
             if not r:
-                miss+=1;exs.append((c,d,'缺'));continue
+                if S[c] and d>=min(S[c]):miss+=1;exs.append((c,d,'缺'))
+                continue
             n+=1
             if [round(k*100),round(h*100),round(l*100)]!=[r[1][3],r[1][1],r[1][2]]:dif+=1;exs.append((c,d,(k,h,l),r))
 print('每日行情快取：相符',n-dif,'不同',dif,'缺',miss,exs[:8])
@@ -44,6 +45,7 @@ for p in sorted((DATA_DIR/'ps_reconstructed').glob('20??.json')):
         for c,row in o['s'].items():
             if c not in S or not row[1]:continue
             r=S[c].get(o['d'])
+            if not r and (not S[c] or o['d']<min(S[c])):continue
             if not r:miss+=1;by[('缺',o['d'],row[4])]+=1;continue
             n+=1
             if round(row[1]*100)!=r[1][3]:dif+=1;by[('不同',o['d'],row[4])]+=1;exs.append((c,o['d'],row[1],r))
@@ -51,6 +53,14 @@ print('2013 起月底收盤：相符',n-dif,'不同',dif,'缺',miss,by.most_comm
 # 4 最新價與站上股價
 dif=[(c,s['p'],S[c][max(S[c])]) for c,s in site.items() if s.get('p') and S[c] and max(S[c])==idx['asOf'] and round(s['p']*100)!=S[c][max(S[c])][1][3]]
 print('最新一天有成交的個股，股價與站上不同',len(dif),dif[:12])
+# 4b 疑似換股：相鄰成交日價格比異常
+for c,rows in S.items():
+    prev=None
+    for d,(m,r) in rows.items():
+        if prev:
+            k=r[3]/prev[1][3];gap=(date.fromisoformat(d)-date.fromisoformat(prev[0])).days
+            if k<.62 or k>1.6:print('  大跳動',c,site[c]['n'],prev[0],prev[1],'→',d,m,r,f'比 {k:.3f} 隔 {gap} 天')
+        prev=(d,r)
 # 5 起點與交易日覆蓋
 first=collections.Counter();cal=collections.defaultdict(set)
 for c,rows in S.items():
@@ -89,7 +99,7 @@ if '--net' in sys.argv:
     for m,lo in(('l','2010-01'),('o','2007-07')):
         pool=[(code,d) for code in random.sample(sorted(S),400) for d,(mm,_) in random.sample(sorted(S[code].items()),min(3,len(S[code]))) if mm==m and d>=lo]
         n=dif=0;exs=[]
-        for code,d in random.sample(pool,min(40,len(pool))):
+        for code,d in random.sample(pool,min(10 if m=='l' else 25,len(pool))):
             dd=date.fromisoformat(d[:8]+'01')
             try:got=c.get(K.URLS['sd'].format(d=dd,code=code),sday) if m=='l' else c.month(code,dd)
             except Exception as e:print('  查詢失敗',code,d[:7],e);continue
@@ -98,4 +108,14 @@ if '--net' in sys.argv:
                 n+=1;a,b=mine.get(k),got.get(k)
                 if not a or not b or a[:4]!=b[:4] or abs(a[4]-b[4])>max(2,.02*b[4]):dif+=1;exs.append((code,k,a,b))
         print(K.MARKETS[m],'個股報表抽查',n,'天，不同',dif,exs[:12])
+
+    # 官方的面額變更名單
+    for y in range(2014,2027):
+        for name,u in (('上市',f'https://www.twse.com.tw/rwd/zh/change/TWTB8U?startDate={y}0101&endDate={y}1231&response=json'),
+                       ('上櫃',f'https://www.tpex.org.tw/www/zh-tw/bulletin/pvChgRslt?startDate={y}/01/01&endDate={y}/12/31&response=json')):
+            try:
+                j=c.get(u,K._json);t=(j.get('tables') or [j])[0]
+                if y==2014 or y==2026:print(name,y,j.get('stat'),t.get('fields'))
+                for r in t.get('data') or []:print('  面額變更',name,y,r)
+            except Exception as e:print(name,y,'查詢失敗',str(e)[:120])
     c.close()

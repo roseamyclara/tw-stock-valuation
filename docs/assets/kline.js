@@ -3,7 +3,7 @@
  *
  * 資料由 scripts/kline.py 產生（docs/data/kline/）：
  *   index.json          {asOf, years:[分年檔年份], ver:{檔案鍵: 版本}, noBase:[沒有舊檔的代號],
- *                       splits:{代號: [[新股開始買賣日, 1 股換幾股]]}, only:[只先開放的代號]（全部開放後就沒有）}
+ *                       splits:{代號: [[新股開始買賣日, 1 股換幾股]]}, only:[只先開放的代號]（全部開放後就沒有）, pending:[更早的價格還沒補完的代號]}
  *   d/<代號>.json        分年檔以前的全部日線，欄位以差值壓縮（見 decodeBase）
  *   y/<年>/<前兩碼>.json  該年日線，同前兩碼的個股放一起；每日更新只改寫這一層
  * 價格一律是整數（元 × 100），未還原權息；面額變更前的價格在這裡換算成新股。週線、月線在這裡由日線合成。 */
@@ -217,12 +217,12 @@
           box.innerHTML = `<p class="note">還沒有這檔的成交價格資料。</p>`;
           return;
         }
-        draw(box, code, rows, (idx.splits && idx.splits[code]) || []);
+        draw(box, code, rows, (idx.splits && idx.splits[code]) || [], (idx.pending || []).includes(code));
       });
     }).catch(failed);
   }
 
-  function draw(box, code, rows, splits) {
+  function draw(box, code, rows, splits, pending) {
     const markets = new Set(rows.map((r) => r.m));
     const button = (attr, k, name) => `<button type="button" data-kl-${attr}="${k}" aria-pressed="false">${name}</button>`;
     box.innerHTML = `
@@ -247,6 +247,7 @@
     svg.append(clip, plot, cross, hit);
 
     note.textContent = `${toISO(rows[0].t)} 至 ${toISO(rows[rows.length - 1].t)}，共 ${rows.length.toLocaleString("en-US")} 個有成交的交易日。`
+      + (pending ? "更早的價格還在補，補好會自動加上。" : "")
       + "紅色是收高於開，綠色是收低於開。"
       + splits.map(([d, n]) => `${d} 起 1 股換成 ${n} 股，之前的價格已除以 ${n}、成交量乘以 ${n}，前後可以直接比。`).join("")
       + "價格未還原權息，除權息或減資當天會有跳空。"
