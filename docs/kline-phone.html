@@ -3,7 +3,7 @@
 const q=new URLSearchParams(location.search),W=q.get('w')||390,H=q.get('h')||760,codes=(q.get('c')||'6696,6945').split(','),out=document.getElementById('out');
 const log=[];const say=(c,ok,m)=>{log.push(`${ok?'OK  ':'FAIL'} ${c} ${m}`);out.textContent=(log.some(x=>x.startsWith('FAIL'))?'有失敗':'目前全過')+` ${log.length} 項\n`+log.filter(x=>q.get('v')||x.startsWith('FAIL')).join('\n')};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function run(code){
+async function run(code,ix=0){
   const f=document.createElement('iframe');f.style.cssText=`width:${W}px;height:${H}px;border:1px solid #999;flex:none`;
   const page=q.get('p')||'index.html',html=await (await fetch(page)).text(),base=new URL('./',location.href).href;
   f.srcdoc=html.replace('<head>',`<head><base href="${base}">`);document.getElementById('f').append(f);
@@ -13,8 +13,8 @@ async function run(code){
   for(let i=0;i<240&&!d().querySelector('[data-c]');i++)await sleep(500);
   const se=d().querySelector('input[type=search]');if(se){se.value=code;se.dispatchEvent(new w.Event('input',{bubbles:true}));await sleep(800)}
   const row=d().querySelector(`tr[data-c="${code}"],.scard[data-c="${code}"]`);if(!row){say(code,false,'找不到列');return}row.click();
-  for(let i=0;i<240&&!d().querySelector('.kl-chart .hit');i++)await sleep(500);
-  const box=d().querySelector('.kline');if(!d().querySelector('.kl-chart')){say(code,false,'沒畫出來：'+(box&&box.textContent));return}
+  for(let i=0;i<(q.get('none')?20:240)&&!d().querySelector('.kl-chart .hit');i++)await sleep(500);
+  const box=d().querySelector('.kline');if(q.get('none')){say(code,box.hidden&&d().querySelector('#klineHead').hidden&&!d().querySelector('.kl-chart'),'這檔不顯示 K 線段落');return}if(!d().querySelector('.kl-chart')){say(code,false,'沒畫出來：'+(box&&box.textContent));return}
   const svg=box.querySelector('.kl-chart'),read=()=>box.querySelector('.kl-read').textContent,lab=()=>svg.getAttribute('aria-label');
   const range=()=>lab().match(/(\d{4}-\d\d-\d\d) 至 (\d{4}-\d\d-\d\d)/).slice(1).join('~');
   const ev=(t,x,y,o={})=>svg.dispatchEvent(new w.PointerEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:o.id||1,pointerType:o.type||'touch',button:0,...o}));
@@ -38,7 +38,7 @@ async function run(code){
   const first=box.querySelector('.kl-note').textContent.slice(0,10);say(code,k2.startsWith(first),`鍵盤 Home 到最早一根 ${k2}`);
   for(let i=0;i<12;i++)box.querySelector('[data-kl-zoom="0.6"]').click();sane('放到最大');for(let i=0;i<30;i++)box.querySelector('[data-kl-zoom="1.6667"]').click();sane('縮到最小');say(code,range().startsWith(first),'縮到最小看到全部 '+range());
   const t0=performance.now();btn('period','d').click();btn('range','all').click();svg.getBoundingClientRect();say(code,true,`日線全部重畫 ${(performance.now()-t0).toFixed(0)} ms，${svg.innerHTML.length} 字元`);
-  const show=(q.get('s')||'d/3m').split('/');btn('period',show[0]).click();btn('range',show[1]).click();
-  d().querySelector('#klineHead').scrollIntoView();say(code,true,'完成')}
-Promise.all(codes.map(c=>run(c).catch(e=>say(c,false,'例外 '+e.stack)))).then(()=>{log.push('全部跑完');out.textContent=out.textContent.replace(/^/,'跑完；')});
+  const show=((q.get('s')||'d/3m').split(',')[ix]||'d/3m').split('/');btn('period',show[0]).click();btn('range',show[1]).click();
+  d().querySelector('#klineHead').scrollIntoView();d().querySelector('.panel').scrollTop-=q.get('up')||95;say(code,true,'完成')}
+Promise.all(codes.map((c,i)=>run(c,i).catch(e=>say(c,false,'例外 '+e.stack)))).then(()=>{log.push('全部跑完');out.textContent=out.textContent.replace(/^/,'跑完；')});
 </script>
