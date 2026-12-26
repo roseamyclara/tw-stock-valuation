@@ -219,7 +219,7 @@
     let geo = null;
 
     note.textContent = `${toISO(rows[0].t)} 至 ${toISO(rows[rows.length - 1].t)}，共 ${rows.length.toLocaleString("en-US")} 個有成交的交易日。`
-      + "紅色空心是收高於開，綠色實心是收低於開；日線太密時只畫高低範圍。"
+      + "紅色是收高於開，綠色是收低於開。"
       + "價格未還原權息，除權息、減資或股票分割當天會有跳空。"
       + (markets.has("e") ? "興櫃沒有開盤價和收盤價，興櫃期間以前一日均價當開、當日均價當收。" : "")
       + "左右拖曳可看其他期間。";
