@@ -636,6 +636,11 @@ def gap_start(rows: dict[str, tuple[str, list[int]]], partial: dict[str, str]) -
     return max(cuts, default=None)
 
 
+def earlier_missing(rows: dict[str, tuple[str, list[int]]], partial: dict[str, str]) -> bool:
+    """興櫃還沒補完時，一開始就在上市或上櫃的個股，前面多半還有興櫃的行情沒放進來。"""
+    return "e" in partial and bool(rows) and rows[min(rows)][0] != "e"
+
+
 def cmd_build(args) -> int:
     only = sorted(pick(args.codes))
     codes = set(only) or site_codes()
@@ -676,8 +681,9 @@ def cmd_build(args) -> int:
     total = 0
     for code in sorted(codes):
         cut = None if code in complete else gap_start(series[code], partial)
-        if cut:
+        if cut or (code not in complete and earlier_missing(series[code], partial)):
             pending.append(code)
+        if cut:
             series[code] = {d: x for d, x in series[code].items() if d >= cut}
         split_opens(code, series[code])
         rows = [(d, *series[code][d]) for d in sorted(series[code])]

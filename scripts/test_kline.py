@@ -134,6 +134,9 @@ class Partial(unittest.TestCase):
         later = {"2024-05-03": ("e", r), "2025-03-03": ("l", r)}
         self.assertIsNone(K.gap_start(later, {"l": "2021-12-11"}))                    # 補到的範圍內才上市，前後相連
         self.assertEqual(K.gap_start(later, {"l": "2021-12-11", "e": "2024-04-30"}), "2024-05-03")
+        self.assertTrue(K.earlier_missing(moved, {"e": "2026-07-02"}))
+        self.assertFalse(K.earlier_missing(later, {"e": "2020-01-02"}))
+        self.assertFalse(K.earlier_missing(moved, {"l": "2021-12-11"}))
 
 
 class Daily(unittest.TestCase):
