@@ -2,9 +2,9 @@
 
 來源（都是官方的「全市場單日」報表，一次請求一天，不逐檔查）
     上市  www.twse.com.tw  MI_INDEX（每日收盤行情）            2004-02-11 起
-    上櫃  www.tpex.org.tw  afterTrading/otc（上櫃股票行情）    2007 年起
+    上櫃  www.tpex.org.tw  afterTrading/otc（上櫃股票行情）    2007-07-02 起
           www.tpex.org.tw  afterTrading/tradingStock（個股日成交資訊，逐檔逐月）補更早的月份
-    興櫃  www.tpex.org.tw  EMdes010（興櫃股票日行情表 CSV）
+    興櫃  www.tpex.org.tw  EMdes010（興櫃股票日行情表 CSV）    2007-01-02 起
     興櫃是議價交易，沒有開盤價和收盤價：以前一日均價當開、當日均價當收（與站上其他地方的
     興櫃股價同口徑），高低為當日最高、最低成交價。
     價格一律未還原權息；沒有成交的日子不列。
@@ -42,8 +42,9 @@ from util import DATA_DIR, ROOT, UA, log, now_taipei, num, read_json, write_json
 OUT = DATA_DIR / "kline"
 RAW = ROOT / "kline_raw"
 MARKETS = {"l": "上市", "o": "上櫃", "e": "興櫃"}
-START = {"l": date(2004, 2, 11), "o": date(2007, 1, 2), "e": date(2004, 1, 2)}
-OTC_FROM = date(2007, 7, 2)  # 這天起上櫃整批行情確定有資料，可用來判斷休市
+START = {"l": date(2004, 2, 11), "o": date(2007, 6, 16), "e": date(2007, 1, 1)}
+OTC_FROM = date(2007, 7, 2)  # 上櫃整批行情從這天起有資料（實測），可用來判斷休市
+OLDEST = "1994-01"           # 逐檔查上櫃舊行情的下限
 DELAY = {"www.twse.com.tw": 2.5, "www.tpex.org.tw": 2.0}
 LOOKBACK = 10            # 每日更新往回檢查幾個日曆日
 FINAL_HOUR = 18          # 當天這個時間以後查到的行情才算定案，之前的下一輪會再查一次
@@ -328,12 +329,90 @@ def fetch_days(c: Client, market: str, end: date, deadline: float) -> bool:
     return True
 
 
+def first_days(codes: set[str]) -> dict[str, tuple[str, str]]:
+    """整批行情裡每檔最早有成交的（日期, 市場）。"""
+    first: dict[str, tuple[str, str]] = {}
+    for m in MARKETS:
+        for p in sorted((RAW / m).glob("*.json.gz")):
+            if int(p.name[:4]) > 2008:
+                break
+            for d, rows in json.loads(gzip.decompress(p.read_bytes())).items():
+                for code, (_, row) in rows.items():
+                    if row and code in codes and (code not in first or d < first[code][0]):
+                        first[code] = (d, m)
+    return first
+
+
+def old_targets(first: dict[str, tuple[str, str]]) -> dict[str, str]:
+    """整批行情起點之前可能已在上櫃的個股 → 要往前查的第一個月份。
+
+    上櫃：整批行情一開始就有的。上市：在上市整批行情起點之後才出現的（可能是上櫃轉來）；
+    起點當天就在上市的不查，前面隔著一段查不到的上市期間，接不起來。
+    """
+    out = {}
+    for code, (d, m) in first.items():
+        if (m == "o" and d < "2007-08-15") or (m == "l" and "2004-02-20" < d < "2007-08-15"):
+            out[code] = d[:7]
+    return out
+
+
+def prev_month(ym: str) -> str:
+    y, m = int(ym[:4]), int(ym[5:])
+    return f"{y - (m == 1)}-{(m - 2) % 12 + 1:02d}"
+
+
+def walk_back(c, code: str, path: Path, start: str, deadline: float) -> bool:
+    """逐月往前查到連續四個月沒資料為止；每查 24 個月存一次。回傳這檔是否查完。"""
+    doc = read_json(path, None) or {"next": start, "empty": 0, "rows": {}}
+    n = 0
+    while doc["next"]:
+        if time.monotonic() > deadline:
+            write_json(path, doc)
+            return False
+        got = c.month(code, date.fromisoformat(doc["next"] + "-01"))
+        doc["rows"].update(got)
+        doc["empty"] = 0 if got else doc["empty"] + 1
+        ym = prev_month(doc["next"])
+        doc["next"] = None if doc["empty"] >= 4 or ym < OLDEST else ym
+        n += 1
+        if n % 24 == 0:
+            write_json(path, doc)
+    write_json(path, doc)
+    return True
+
+
+def fetch_old(c: Client, deadline: float) -> bool:
+    out = RAW / "old"
+    targets = old_targets(first_days(site_codes()))
+    todo = [x for x in sorted(targets) if (read_json(out / f"{x}.json", None) or {"next": 1})["next"]]
+    log(f"上櫃舊行情：{len(targets)} 檔要往前查，還有 {len(todo)} 檔")
+    fails = 0
+    for i, code in enumerate(todo, 1):
+        try:
+            if not walk_back(c, code, out / f"{code}.json", targets[code], deadline):
+                log("時間到，先收工")
+                return False
+            fails = 0
+        except (Blocked, Unexpected) as exc:
+            fails += 1
+            log(f"  {code} 放棄：{exc}")
+            if fails >= 3:
+                log("連續三檔失敗，先收工")
+                return False
+        if i % 20 == 0:
+            log(f"  {i}/{len(todo)} 檔，{c.requests} 次請求")
+    return fails == 0
+
+
 def cmd_fetch(args) -> int:
     end = date.fromisoformat(args.end) if args.end else now_taipei().date() - timedelta(days=1)
     deadline = time.monotonic() + args.max_minutes * 60
     c = Client()
     try:
-        ok = all([fetch_days(c, m, end, deadline) for m in {"twse": "l", "tpex": "oe"}[args.group]])
+        if args.group == "old":
+            ok = fetch_old(c, deadline)
+        else:
+            ok = all([fetch_days(c, m, end, deadline) for m in {"twse": "l", "tpex": "oe"}[args.group]])
     finally:
         c.close()
     log(f"{'全部查完' if ok else '尚未查完'}，共 {c.requests} 次請求")
@@ -552,7 +631,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("fetch")
-    f.add_argument("--group", choices=("twse", "tpex"), required=True)
+    f.add_argument("--group", choices=("twse", "tpex", "old"), required=True)
     f.add_argument("--end", default="")
     f.add_argument("--max-minutes", type=float, default=330)
     f.set_defaults(run=cmd_fetch)

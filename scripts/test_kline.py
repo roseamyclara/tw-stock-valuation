@@ -134,5 +134,27 @@ class Daily(unittest.TestCase):
         self.assertNotIn("2027-01-04", idx["done"])          # 今天沒資料不能當休市
 
 
+class Old(unittest.TestCase):
+    def test_targets(self):
+        first = {"5347": ("2007-07-02", "o"), "2330": ("2004-02-11", "l"), "6176": ("2004-11-08", "l"),
+                 "6500": ("2007-01-02", "e"), "8000": ("2012-01-02", "o")}
+        self.assertEqual(K.old_targets(first), {"5347": "2007-07", "6176": "2004-11"})
+
+    def test_walk_back_stops_after_four_empty_months_and_resumes(self):
+        class Fake:
+            asked = []
+
+            def month(self, code, d):
+                self.asked.append(d.isoformat()[:7])
+                return {d.isoformat(): [1, 1, 1, 1, 1]} if d.isoformat() in ("2004-03-01", "2003-12-01") else {}
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / "6176.json"
+            self.assertFalse(K.walk_back(Fake(), "6176", p, "2004-04", -1))
+            self.assertTrue(K.walk_back(Fake(), "6176", p, "2004-04", float("inf")))
+            doc = json.loads(p.read_text())
+        self.assertEqual(Fake.asked, ["2004-04", "2004-03", "2004-02", "2004-01", "2003-12", "2003-11", "2003-10", "2003-09", "2003-08"])
+        self.assertEqual((doc["next"], sorted(doc["rows"])), (None, ["2003-12-01", "2004-03-01"]))
+
+
 if __name__ == "__main__":
     unittest.main()
