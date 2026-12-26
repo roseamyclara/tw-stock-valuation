@@ -1,0 +1,67 @@
+name: K線補歷史
+
+# 補「個股詳細頁 K 線圖」的歷史日線（docs/data/kline/），來源與格式見 scripts/kline.py 開頭。
+# 一次一個請求、固定間隔；每段跑滿時間就把進度存進 cache，下一段或下次執行從缺的日子接著補。
+on:
+  push:
+    branches: [feat/kline]
+    paths: [.github/kline-fetch]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kline-backfill
+  cancel-in-progress: false
+
+jobs:
+  twse:
+    name: 上市
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps: &steps
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - name: 測試
+        working-directory: scripts
+        run: python -m unittest test_kline
+      - name: 取回先前進度
+        uses: actions/cache/restore@v4
+        with:
+          path: kline_raw
+          key: kline-${{ env.GROUP }}-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline-${{ env.GROUP }}-
+      - name: 查詢
+        working-directory: scripts
+        run: python kline.py fetch --group "$GROUP" --max-minutes 330
+      - name: 保存進度
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: kline_raw
+          key: kline-${{ env.GROUP }}-${{ github.run_id }}-${{ github.job }}
+    env:
+      GROUP: twse
+
+  tpex:
+    name: 上櫃、興櫃
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      GROUP: tpex
+    steps: *steps
+
+  tpex2:
+    name: 上櫃、興櫃（接續）
+    needs: tpex
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      GROUP: tpex
+    steps: *steps
