@@ -1,0 +1,503 @@
+name: K線補歷史
+
+# 補「個股詳細頁 K 線圖」的歷史日線（docs/data/kline/），來源與格式見 scripts/kline.py 開頭。
+# 一次一個請求、固定間隔；每段跑滿時間就把進度存進 cache，下一段或下次執行從缺的地方接著補。
+on:
+  push:
+    branches: [feat/kline]
+    paths: [.github/kline-fetch]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kline-backfill
+  cancel-in-progress: false
+
+jobs:
+  twse:
+    name: 上市
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - name: 測試
+        working-directory: scripts
+        run: python -m unittest test_kline
+      - name: 取回進度（twse）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/l
+          key: kline3-twse-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-twse-
+      - name: 查詢
+        working-directory: scripts
+        run: python kline.py fetch --group twse --max-minutes 330
+      - name: 保存進度
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            kline_raw/l
+          key: kline3-twse-${{ github.run_id }}-${{ github.job }}
+
+  tpex:
+    name: 上櫃、興櫃
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - name: 測試
+        working-directory: scripts
+        run: python -m unittest test_kline
+      - name: 取回進度（tpex）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/o
+            kline_raw/e
+          key: kline3-tpex-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-tpex-
+      - name: 查詢
+        working-directory: scripts
+        run: python kline.py fetch --group tpex --max-minutes 330
+      - name: 保存進度
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            kline_raw/o
+            kline_raw/e
+          key: kline3-tpex-${{ github.run_id }}-${{ github.job }}
+
+  tpex2:
+    name: 上櫃、興櫃（接續）
+    needs: tpex
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - name: 測試
+        working-directory: scripts
+        run: python -m unittest test_kline
+      - name: 取回進度（tpex）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/o
+            kline_raw/e
+          key: kline3-tpex-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-tpex-
+      - name: 查詢
+        working-directory: scripts
+        run: python kline.py fetch --group tpex --max-minutes 330
+      - name: 保存進度
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            kline_raw/o
+            kline_raw/e
+          key: kline3-tpex-${{ github.run_id }}-${{ github.job }}
+
+  tpex3:
+    name: 上櫃、興櫃（接續二）
+    needs: tpex2
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - name: 測試
+        working-directory: scripts
+        run: python -m unittest test_kline
+      - name: 取回進度（tpex）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/o
+            kline_raw/e
+          key: kline3-tpex-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-tpex-
+      - name: 查詢
+        working-directory: scripts
+        run: python kline.py fetch --group tpex --max-minutes 330
+      - name: 保存進度
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            kline_raw/o
+            kline_raw/e
+          key: kline3-tpex-${{ github.run_id }}-${{ github.job }}
+
+  build1:
+    name: 整理與核對（一）
+    needs: [twse, tpex3]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/kline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - name: 取回進度（twse）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/l
+          key: kline3-twse-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-twse-
+      - name: 取回進度（tpex）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/o
+            kline_raw/e
+          key: kline3-tpex-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-tpex-
+      - name: 取回進度（old）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/old
+          key: kline3-old-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-old-
+      - name: 整理
+        working-directory: scripts
+        run: rm -rf ../docs/data/kline && python kline.py build
+      - name: 核對
+        working-directory: scripts
+        run: python verify_kline.py --net
+      - name: commit 到分支
+        if: success() || failure()
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/kline
+          git commit -qm "K 線歷史資料"
+          git pull -q --rebase -X theirs origin feat/kline && git push
+
+  old1:
+    name: 上櫃舊行情（1）
+    needs: [twse, tpex3]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - name: 測試
+        working-directory: scripts
+        run: python -m unittest test_kline
+      - name: 取回進度（twse）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/l
+          key: kline3-twse-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-twse-
+      - name: 取回進度（tpex）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/o
+            kline_raw/e
+          key: kline3-tpex-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-tpex-
+      - name: 取回進度（old）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/old
+          key: kline3-old-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-old-
+      - name: 查詢
+        working-directory: scripts
+        run: python kline.py fetch --group old --max-minutes 330
+      - name: 保存進度
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            kline_raw/old
+          key: kline3-old-${{ github.run_id }}-${{ github.job }}
+
+  old2:
+    name: 上櫃舊行情（2）
+    needs: old1
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - name: 測試
+        working-directory: scripts
+        run: python -m unittest test_kline
+      - name: 取回進度（twse）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/l
+          key: kline3-twse-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-twse-
+      - name: 取回進度（tpex）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/o
+            kline_raw/e
+          key: kline3-tpex-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-tpex-
+      - name: 取回進度（old）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/old
+          key: kline3-old-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-old-
+      - name: 查詢
+        working-directory: scripts
+        run: python kline.py fetch --group old --max-minutes 330
+      - name: 保存進度
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            kline_raw/old
+          key: kline3-old-${{ github.run_id }}-${{ github.job }}
+
+  old3:
+    name: 上櫃舊行情（3）
+    needs: old2
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - name: 測試
+        working-directory: scripts
+        run: python -m unittest test_kline
+      - name: 取回進度（twse）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/l
+          key: kline3-twse-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-twse-
+      - name: 取回進度（tpex）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/o
+            kline_raw/e
+          key: kline3-tpex-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-tpex-
+      - name: 取回進度（old）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/old
+          key: kline3-old-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-old-
+      - name: 查詢
+        working-directory: scripts
+        run: python kline.py fetch --group old --max-minutes 330
+      - name: 保存進度
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            kline_raw/old
+          key: kline3-old-${{ github.run_id }}-${{ github.job }}
+
+  old4:
+    name: 上櫃舊行情（4）
+    needs: old3
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - name: 測試
+        working-directory: scripts
+        run: python -m unittest test_kline
+      - name: 取回進度（twse）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/l
+          key: kline3-twse-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-twse-
+      - name: 取回進度（tpex）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/o
+            kline_raw/e
+          key: kline3-tpex-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-tpex-
+      - name: 取回進度（old）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/old
+          key: kline3-old-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-old-
+      - name: 查詢
+        working-directory: scripts
+        run: python kline.py fetch --group old --max-minutes 330
+      - name: 保存進度
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            kline_raw/old
+          key: kline3-old-${{ github.run_id }}-${{ github.job }}
+
+  old5:
+    name: 上櫃舊行情（5）
+    needs: old4
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - name: 測試
+        working-directory: scripts
+        run: python -m unittest test_kline
+      - name: 取回進度（twse）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/l
+          key: kline3-twse-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-twse-
+      - name: 取回進度（tpex）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/o
+            kline_raw/e
+          key: kline3-tpex-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-tpex-
+      - name: 取回進度（old）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/old
+          key: kline3-old-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-old-
+      - name: 查詢
+        working-directory: scripts
+        run: python kline.py fetch --group old --max-minutes 330
+      - name: 保存進度
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            kline_raw/old
+          key: kline3-old-${{ github.run_id }}-${{ github.job }}
+
+  build2:
+    name: 整理與核對（二）
+    needs: [build1, old5]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/kline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - name: 取回進度（twse）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/l
+          key: kline3-twse-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-twse-
+      - name: 取回進度（tpex）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/o
+            kline_raw/e
+          key: kline3-tpex-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-tpex-
+      - name: 取回進度（old）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/old
+          key: kline3-old-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-old-
+      - name: 整理
+        working-directory: scripts
+        run: rm -rf ../docs/data/kline && python kline.py build
+      - name: 核對
+        working-directory: scripts
+        run: python verify_kline.py --net
+      - name: commit 到分支
+        if: success() || failure()
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/kline
+          git commit -qm "K 線歷史資料"
+          git pull -q --rebase -X theirs origin feat/kline && git push

@@ -1,0 +1,56 @@
+name: K線生技醫療
+
+# 暫時：feat/kline 上手動觸發（改 .github/kline-bio）
+on:
+  push:
+    branches: [feat/kline]
+    paths: [.github/kline-bio]
+
+permissions:
+  contents: write
+
+jobs:
+  bio:
+    name: 整理與核對（生技醫療）
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - name: 取回進度（twse）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/l
+          key: kline3-twse-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-twse-
+      - name: 取回進度（tpex）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/o
+            kline_raw/e
+          key: kline3-tpex-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-tpex-
+      - name: 仁新、圓祥逐檔
+        working-directory: scripts
+        run: python kline.py fetch --group stock --codes 6696,6945
+      - name: 整理
+        working-directory: scripts
+        run: |
+          rm -rf ../docs/data/kline
+          python kline.py build --codes "$(python -c "import json;print(','.join(r['c'] for r in json.load(open('../docs/data/latest.json')) if r['i']=='生技醫療業'))")"
+      - name: commit 到資料分支
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/kline
+          git commit -qm "K 線資料：生技醫療"
+          git push -f origin HEAD:refs/heads/data/kline-bio
+      - name: 核對
+        working-directory: scripts
+        run: python verify_kline.py --net

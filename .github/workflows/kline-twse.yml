@@ -1,0 +1,72 @@
+name: K線上市接續
+
+# 暫時：feat/kline 上手動觸發（改 .github/kline-twse）
+on:
+  push:
+    branches: [feat/kline]
+    paths: [.github/kline-twse]
+
+permissions:
+  contents: write
+
+jobs:
+  more1:
+    name: 上市（接續一）
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - name: 取回進度（twse）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/l
+          key: kline3-twse-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-twse-
+      - name: 查詢
+        working-directory: scripts
+        run: python kline.py fetch --group twse --max-minutes 330
+      - name: 保存進度
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            kline_raw/l
+          key: kline3-twse-${{ github.run_id }}-${{ github.job }}
+
+  more2:
+    name: 上市（接續二）
+    needs: more1
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - name: 取回進度（twse）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            kline_raw/l
+          key: kline3-twse-${{ github.run_id }}-${{ github.job }}
+          restore-keys: kline3-twse-
+      - name: 查詢
+        working-directory: scripts
+        run: python kline.py fetch --group twse --max-minutes 330
+      - name: 保存進度
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            kline_raw/l
+          key: kline3-twse-${{ github.run_id }}-${{ github.job }}
+
