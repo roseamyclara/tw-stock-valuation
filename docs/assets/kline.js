@@ -106,9 +106,11 @@
     ["year", (t) => Math.floor(monthOf(t) / 12), (t) => toISO(t).slice(0, 4)],
     ["2y", (t) => Math.floor(monthOf(t) / 24), (t) => toISO(t).slice(0, 4)],
     ["5y", (t) => Math.floor(monthOf(t) / 60), (t) => toISO(t).slice(0, 4)],
+    ["10y", (t) => Math.floor(monthOf(t) / 120), (t) => toISO(t).slice(0, 4)],
   ];
   /** X 軸標籤：挑最細、但相鄰標籤仍隔得開的單位 */
-  function timeTicks(bars, from, to, step, minGap) {
+  const TICK_GAP = { week: 44, month: 58, quarter: 58 };   // 其餘只標四位數年份
+  function timeTicks(bars, from, to, step) {
     let fallback = [];
     for (const [name, keyOf, label] of LEVELS) {
       const ticks = [];
@@ -116,7 +118,7 @@
         if (keyOf(bars[i].t0) !== keyOf(bars[i - 1].t0)) ticks.push([i, label(bars[i].t0)]);
       }
       const gaps = ticks.slice(1).map((x, j) => (x[0] - ticks[j][0]) * step);
-      const need = name === "week" ? 44 : minGap;
+      const need = TICK_GAP[name] || 40;
       // 長假或久停牌會讓個別間距偏小，只有少數擠在一起時略過那幾個
       const tight = gaps.filter((g) => g < need).length;
       if (tight > gaps.length * 0.2) continue;
@@ -319,11 +321,12 @@
         frag.append(el("line", { class: "gridline", x1: M.l, x2: W - M.r, y1: y, y2: y }),
           el("text", { class: "tick", x: W - M.r + 6, y: y + 4 }, axisPrice(v, tickStep)));
       });
-      const dates = timeTicks(b, from, to, step, 58);
+      const dates = timeTicks(b, from, to, step);
       if (!dates.length) frag.append(el("text", { class: "tick", x: X(from) - step / 2, y: H - 7 }, toISO(b[from].t0)));
       dates.forEach(([i, label]) => {
         const x = X(i) - step / 2;
-        if (x < M.l + 14 || x > W - M.r - 14) return;
+        const half = label.length * 3.5;
+        if (x < M.l + half || x > W - M.r - half) return;
         frag.append(el("line", { class: "gridline", x1: x, x2: x, y1: M.t, y2: H - M.b }),
           el("text", { class: "tick", x, y: H - 7, "text-anchor": "middle" }, label));
       });
@@ -382,7 +385,7 @@
         if (i < from || i >= to) return;
         const x = X(i) - step / 2, right = x < W - M.r - 56;
         g.append(el("line", { class: "kl-move", x1: x, x2: x, y1: M.t - 6, y2: H - M.b }));
-        g.append(el("text", { class: "tick", x: right ? x + 4 : x - 4, y: bottom - 4, "text-anchor": right ? "start" : "end" }, `轉${MARKET[m]}`));
+        g.append(el("text", { class: "tick", x: right ? x + 4 : x - 4, y: bottom + 11, "text-anchor": right ? "start" : "end" }, `轉${MARKET[m]}`));
       });
       // 畫面內最高、最低價
       const mark = (i, v, above) => {

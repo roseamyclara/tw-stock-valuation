@@ -55,11 +55,13 @@ for (const [lo, hi] of [[1000, 2300], [52, 60], [99990, 151000], [4277, 4278]]) 
 }
 const many = [];
 for (let t = K.toDay("2004-02-11"); t < K.toDay("2026-12-25"); t++) if ((t + 3) % 7 < 5) many.push({ t, t0: t });
-for (const [n, w] of [[60, 320], [250, 320], [1200, 780], [many.length, 320], [many.length, 780]]) {
-  const step = w / n, ticks = K.timeTicks(many, many.length - n, many.length, step, 58);
+for (const [n, w] of [[60, 320], [250, 320], [1200, 780], [many.length, 320], [many.length, 780], [many.length, 225]]) {
+  const step = w / n, ticks = K.timeTicks(many, many.length - n, many.length, step);
   assert.ok(ticks.length >= 2, `${n} 根應有時間刻度`);
-  ticks.slice(1).forEach((x, i) => assert.ok((x[0] - ticks[i][0]) * step >= 44));
+  ticks.slice(1).forEach((x, i) => assert.ok((x[0] - ticks[i][0]) * step >= 40));
 }
+const weekly = K.groupRows(many.map((r) => ({ ...r, o: 1, h: 1, l: 1, c: 1, v: 1, m: "l" })), "w");
+assert.ok(K.timeTicks(weekly, 0, weekly.length, 225 / weekly.length).length >= 2, "窄螢幕看全部週線也要有年份");
 assert.strictEqual(K.lots(0), "不到 1 張");
 assert.strictEqual(K.lots(39511), "39,511 張");
 assert.strictEqual(K.lots(123456), "12.3 萬張");
