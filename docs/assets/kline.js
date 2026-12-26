@@ -403,11 +403,16 @@
         if (bodyD) g.append(el("path", { class: `kl-body kl-${k}${!(step >= 4) ? " kl-thin" : k === "up" && hollow ? " kl-hollow" : ""}`, d: bodyD }));
       }
 
-      // 轉板與換股：虛線加標籤
+      // 轉板、換股與長期中斷：虛線加標籤
       const moves = marketChanges(b).map(([i, m]) => [i, `轉${MARKET[m]}`]);
       for (const [d, n] of splits) {
         const t = toDay(d), i = b.findIndex((r) => r.t >= t);
         if (i > 0) moves.push([i, `1 股換 ${n} 股`]);
+      }
+      // 下市後隔幾年才又掛牌的，前後兩根會緊鄰，標出中斷多久
+      for (let i = Math.max(1, from); i < to; i++) {
+        const gap = b[i].t0 - b[i - 1].t;
+        if (gap > 365) moves.push([i, `中斷 ${Math.floor(gap / 365.25) || 1} 年`]);
       }
       // 文字互不重疊：先記下最高、最低價佔的位置，轉板與換股的標籤再找空位，放不下就只留虛線
       const taken = [];
