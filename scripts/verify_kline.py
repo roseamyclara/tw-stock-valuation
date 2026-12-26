@@ -97,7 +97,7 @@ if '--net' in sys.argv:
             if row:out[f'{int(y)+1911}-{mo}-{da}']=row
         return out
     for m,lo in(('l','2010-01'),('o','2007-07')):
-        pool=[(code,d) for code in random.sample(sorted(S),400) for d,(mm,_) in random.sample(sorted(S[code].items()),min(3,len(S[code]))) if mm==m and d>=lo]
+        pool=[(code,d) for code in random.sample(sorted(S),min(400,len(S))) for d,(mm,_) in random.sample(sorted(S[code].items()),min(3,len(S[code]))) if mm==m and d>=lo]
         n=dif=0;exs=[]
         for code,d in random.sample(pool,min(10 if m=='l' else 25,len(pool))):
             dd=date.fromisoformat(d[:8]+'01')
@@ -109,13 +109,15 @@ if '--net' in sys.argv:
                 if not a or not b or a[:4]!=b[:4] or abs(a[4]-b[4])>max(2,.02*b[4]):dif+=1;exs.append((code,k,a,b))
         print(K.MARKETS[m],'個股報表抽查',n,'天，不同',dif,exs[:12])
 
-    # 官方的面額變更名單
-    for y in range(2014,2027):
-        for name,u in (('上市',f'https://www.twse.com.tw/rwd/zh/change/TWTB8U?startDate={y}0101&endDate={y}1231&response=json'),
-                       ('上櫃',f'https://www.tpex.org.tw/www/zh-tw/bulletin/pvChgRslt?startDate={y}/01/01&endDate={y}/12/31&response=json')):
-            try:
-                j=c.get(u,K._json);t=(j.get('tables') or [j])[0]
-                if y==2014 or y==2026:print(name,y,j.get('stat'),t.get('fields'))
-                for r in t.get('data') or []:print('  面額變更',name,y,r)
-            except Exception as e:print(name,y,'查詢失敗',str(e)[:120])
+    # 官方的面額變更、減資名單
+    for name,u in (('上市面額',f'https://www.twse.com.tw/rwd/zh/change/TWTB8U?startDate=20140101&endDate=20261226&response=json'),
+                   ('上市減資',f'https://www.twse.com.tw/rwd/zh/reducation/TWTAUU?startDate=20110101&endDate=20261226&response=json'),
+                   ('上櫃面額',f'https://www.tpex.org.tw/www/zh-tw/bulletin/pvChgRslt?startDate=2014/01/01&endDate=2026/12/26&response=json'),
+                   ('上櫃減資',f'https://www.tpex.org.tw/www/zh-tw/bulletin/revivt?startDate=2013/01/01&endDate=2026/12/26&response=json')):
+        try:
+            j=c.get(u,K._json);t=(j.get('tables') or [j])[0]
+            print(name,j.get('stat'),t.get('fields'),len(t.get('data') or []))
+            for r in t.get('data') or []:
+                if '面額' in name or str(r[1]).strip() in S:print('  ',name,[str(x)[:40] for x in r[:12]])
+        except Exception as e:print(name,'查詢失敗',str(e)[:160])
     c.close()
