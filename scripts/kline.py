@@ -652,9 +652,12 @@ def write_index(idx: dict, codes: set[str], splits: dict[str, list], out: Path =
 
 # ---------------------------------------------------------------- 整理成網站資料
 
+RENAMED = {("絡達", "達發")}   # 前兩個字不同但查證過是同一家改名的
+
+
 def same_company(a: str, b: str) -> bool:
     """簡稱前兩個字相同就當同一家（巨有→巨有科技、倚天→倚天酷碁-創）。"""
-    return a[:2] == b[:2]
+    return a[:2] == b[:2] or (a[:2], b[:2]) in RENAMED
 
 
 def drop_reused(rows: list, names: dict[str, str], code: str = "") -> list:
