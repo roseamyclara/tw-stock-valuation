@@ -412,7 +412,7 @@
         if (i < from || i >= to) return;
         const x = X(i) - step / 2, right = x < W - M.r - label.length * 12 - 8;
         g.append(el("line", { class: "kl-move", x1: x, x2: x, y1: M.t - 6, y2: H - M.b }));
-        g.append(el("text", { class: "tick", x: right ? x + 4 : x - 4, y: bottom + 11, "text-anchor": right ? "start" : "end" }, label));
+        g.append(el("text", { class: "tick", x: right ? x + 4 : x - 4, y: bottom + 13, "text-anchor": right ? "start" : "end" }, label));
       });
       // 畫面內最高、最低價
       const mark = (i, v, above) => {
