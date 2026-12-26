@@ -217,6 +217,11 @@
     const bars = () => series[st.period] || (series[st.period] = groupRows(rows, st.period));
     const today = taipeiToday();
     let geo = null;
+    // 觸控拖曳途中若把手指按著的元素換掉，部分瀏覽器會收不到後續事件，所以感應區固定不重建
+    const clipRect = el("rect", { x: 0, y: 0 }), clip = el("clipPath", { id: "klClip" });
+    const plot = el("g", {}), cross = el("g", {}), hit = el("rect", { class: "hit", x: 0, y: 0 });
+    clip.append(clipRect);
+    svg.append(clip, plot, cross, hit);
 
     note.textContent = `${toISO(rows[0].t)} 至 ${toISO(rows[rows.length - 1].t)}，共 ${rows.length.toLocaleString("en-US")} 個有成交的交易日。`
       + "紅色是收高於開，綠色是收低於開。"
@@ -314,7 +319,9 @@
         frag.append(el("line", { class: "gridline", x1: M.l, x2: W - M.r, y1: y, y2: y }),
           el("text", { class: "tick", x: W - M.r + 6, y: y + 4 }, axisPrice(v, tickStep)));
       });
-      timeTicks(b, from, to, step, 58).forEach(([i, label]) => {
+      const dates = timeTicks(b, from, to, step, 58);
+      if (!dates.length) frag.append(el("text", { class: "tick", x: X(from) - step / 2, y: H - 7 }, toISO(b[from].t0)));
+      dates.forEach(([i, label]) => {
         const x = X(i) - step / 2;
         if (x < M.l + 14 || x > W - M.r - 14) return;
         frag.append(el("line", { class: "gridline", x1: x, x2: x, y1: M.t, y2: H - M.b }),
@@ -360,8 +367,7 @@
         }
         if (cur) put(col + 0.5, cur, 0);
       }
-      const clip = el("clipPath", { id: "klClip" });
-      clip.append(el("rect", { x: M.l, y: 0, width: plotW, height: H }));
+      for (const e of [clipRect, hit]) for (const [k, v] of [["x", M.l], ["width", plotW], ["height", H]]) e.setAttribute(k, v);
       const g = el("g", { "clip-path": "url(#klClip)" });
       const hollow = body >= 5;
       for (const k of ["up", "down", "flat"]) {
@@ -386,10 +392,9 @@
       };
       if (to - from > 1) { mark(hiI, b[hiI].h, true); mark(loI, b[loI].l, false); }
 
-      const cross = el("g", { class: "kl-cross" });
-      frag.append(clip, g, cross, el("rect", { class: "hit", x: M.l, y: 0, width: plotW, height: H }));
-      svg.replaceChildren(frag);
-      geo = { X, Y, M, W, H, step, plotW, from, to, cross, bottom };
+      frag.append(g);
+      plot.replaceChildren(frag);
+      geo = { X, Y, M, W, H, step, plotW, from, to };
       svg.setAttribute("aria-label", `${code} ${PERIOD_NAME[st.period]} K 線圖，${toISO(b[from].t0)} 至 ${toISO(b[to - 1].t)}，最高 ${price(b[hiI].h)}，最低 ${price(b[loI].l)}，最新 ${price(b[b.length - 1].c)}。左右方向鍵可逐根查看。`);
       box.querySelectorAll("[data-kl-period]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.klPeriod === st.period)));
       box.querySelectorAll("[data-kl-range]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.klRange === st.range)));
@@ -399,12 +404,12 @@
     function setCursor(i) {
       const n = bars().length;
       st.cursor = i >= 0 && i < n ? i : -1;
-      geo.cross.replaceChildren();
+      cross.replaceChildren();
       if (st.cursor < 0) { showRead(n - 1); return; }
       const r = bars()[st.cursor], x = geo.X(st.cursor), y = geo.Y(r.c);
       showRead(st.cursor);
       if (x < geo.M.l || x > geo.W - geo.M.r) return;
-      geo.cross.append(
+      cross.append(
         el("line", { class: "crosshair", x1: x, x2: x, y1: geo.M.t - 6, y2: geo.H - geo.M.b }),
         el("line", { class: "crosshair", x1: geo.M.l, x2: geo.W - geo.M.r, y1: y, y2: y }),
         el("rect", { class: "kl-tag", x: geo.W - geo.M.r + 1, y: y - 9, width: geo.M.r - 1, height: 18, rx: 3 }),
@@ -423,10 +428,10 @@
     svg.addEventListener("pointerdown", (e) => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
       touches.set(e.pointerId, e.clientX);
+      svg.setPointerCapture(e.pointerId);
       if (touches.size === 2) { drag = null; pinch = spread(); return; }
       if (touches.size > 2) return;
       drag = { x: e.clientX, from: st.from, moved: false };
-      svg.setPointerCapture(e.pointerId);
     });
     svg.addEventListener("pointermove", (e) => {
       if (touches.has(e.pointerId)) touches.set(e.pointerId, e.clientX);
