@@ -147,6 +147,16 @@ jobs:
         run: python -m unittest test_build_closes && python build_closes.py
         continue-on-error: true
 
+      # 個股詳細頁的 K 線：只補最近幾天還沒定案的行情，改寫當年分檔（docs/data/kline/y/）
+      - name: 個股 K 線
+        if: steps.evening.outputs.skip != 'true'
+        working-directory: scripts
+        run: |
+          pip install -q "scrapling[fetchers]==0.5.4"
+          python -m unittest test_kline && python kline.py daily
+        timeout-minutes: 15
+        continue-on-error: true
+
       - name: 內部人持股與轉讓申報資料
         if: steps.evening.outputs.skip != 'true'
         working-directory: scripts

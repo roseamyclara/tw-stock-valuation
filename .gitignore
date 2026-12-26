@@ -8,3 +8,4 @@ scripts/probe-report.md
 .hallmark/
 docs/.hallmark/
 backfill_out/
+kline_raw/
