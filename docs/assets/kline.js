@@ -409,19 +409,33 @@
         const t = toDay(d), i = b.findIndex((r) => r.t >= t);
         if (i > 0) moves.push([i, `1 股換 ${n} 股`]);
       }
-      moves.forEach(([i, label]) => {
-        if (i < from || i >= to) return;
-        const x = X(i) - step / 2, right = x < W - M.r - label.length * 12 - 8;
-        g.append(el("line", { class: "kl-move", x1: x, x2: x, y1: M.t - 6, y2: H - M.b }));
-        g.append(el("text", { class: "tick", x: right ? x + 4 : x - 4, y: bottom + 13, "text-anchor": right ? "start" : "end" }, label));
-      });
-      // 畫面內最高、最低價
+      // 文字互不重疊：先記下最高、最低價佔的位置，轉板與換股的標籤再找空位，放不下就只留虛線
+      const taken = [];
+      const textW = (t) => [...t].reduce((w, c) => w + (c > "\u2fff" ? 12 : c === " " ? 4 : 7.5), 0);
+      const free = (x0, x1, y) => !taken.some((q) => x0 < q[1] + 4 && x1 > q[0] - 4 && Math.abs(y - q[2]) < 13);
       const mark = (i, v, above) => {
         const x = Math.max(M.l, Math.min(W - M.r, X(i))), left = x > M.l + plotW / 2;
-        g.append(el("text", { class: "kl-mark", x: left ? x - 4 : x + 4, y: Y(v) + (above ? -5 : 13), "text-anchor": left ? "end" : "start" },
-          left ? `${price(v)} →` : `← ${price(v)}`));
+        const text = left ? `${price(v)} →` : `← ${price(v)}`, y = Y(v) + (above ? -5 : 13), w = textW(text);
+        taken.push(left ? [x - 4 - w, x - 4, y] : [x + 4, x + 4 + w, y]);
+        return el("text", { class: "kl-mark", x: left ? x - 4 : x + 4, y, "text-anchor": left ? "end" : "start" }, text);
       };
-      if (to - from > 1) { mark(hiI, b[hiI].h, true); mark(loI, b[loI].l, false); }
+      const marks = to - from > 1 ? [mark(hiI, b[hiI].h, true), mark(loI, b[loI].l, false)] : [];
+      moves.sort((p, q) => p[0] - q[0]).forEach(([i, label]) => {
+        if (i < from || i >= to) return;
+        const x = X(i) - step / 2, w = textW(label);
+        g.append(el("line", { class: "kl-move", x1: x, x2: x, y1: M.t - 6, y2: H - M.b }));
+        for (let row = 0; row < 4; row++) {
+          const y = bottom + 13 - row * 14;
+          for (const right of [true, false]) {
+            const x0 = right ? x + 4 : x - 4 - w;
+            if (x0 < M.l || x0 + w > W - M.r || !free(x0, x0 + w, y)) continue;
+            taken.push([x0, x0 + w, y]);
+            g.append(el("text", { class: "tick kl-move-label", x: right ? x + 4 : x - 4, y, "text-anchor": right ? "start" : "end" }, label));
+            return;
+          }
+        }
+      });
+      g.append(...marks);
 
       frag.append(g);
       plot.replaceChildren(frag);

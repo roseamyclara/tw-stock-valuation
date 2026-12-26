@@ -597,6 +597,8 @@ svg.kl-chart:focus-visible { outline: 2px solid var(--color-focus); outline-offs
 .kl-vol { fill: var(--kl); fill-opacity: 0.45; }
 .kl-move { stroke: var(--color-axis); stroke-width: 1; stroke-dasharray: 2 3; }
 .kl-mark { fill: var(--color-ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+/* 標籤壓在 K 棒上時留一圈底色，字才看得清楚 */
+.kl-mark, .kl-move-label { paint-order: stroke; stroke: var(--color-paper); stroke-width: 3px; stroke-linejoin: round; }
 .kl-tag { fill: var(--color-ink); }
 .kl-tag-text { fill: var(--color-paper); font-size: 12px; font-variant-numeric: tabular-nums; }
 .kl-retry { margin-left: var(--space-xs); }
