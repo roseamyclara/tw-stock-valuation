@@ -2,10 +2,11 @@
  * window.KLine.mount(box, code)
  *
  * 資料由 scripts/kline.py 產生（docs/data/kline/）：
- *   index.json          {asOf, years:[分年檔年份], ver:{檔案鍵: 版本}, noBase:[沒有舊檔的代號]}
+ *   index.json          {asOf, years:[分年檔年份], ver:{檔案鍵: 版本}, noBase:[沒有舊檔的代號],
+ *                       splits:{代號: [[新股開始買賣日, 1 股換幾股]]}, only:[只先開放的代號]（全部開放後就沒有）}
  *   d/<代號>.json        分年檔以前的全部日線，欄位以差值壓縮（見 decodeBase）
  *   y/<年>/<前兩碼>.json  該年日線，同前兩碼的個股放一起；每日更新只改寫這一層
- * 價格一律是整數（元 × 100），未還原權息。週線、月線在這裡由日線合成。 */
+ * 價格一律是整數（元 × 100），未還原權息；面額變更前的價格在這裡換算成新股。週線、月線在這裡由日線合成。 */
 (() => {
   "use strict";
 
@@ -45,6 +46,15 @@
     const recent = years.flat().sort((a, b) => a.t - b.t);
     const first = recent.length ? recent[0].t : Infinity;
     return base.filter((r) => r.t < first).concat(recent);
+  }
+
+  /** 面額變更：新股開始買賣日之前的價格除以換股倍數、成交量乘以倍數，前後才接得起來 */
+  function applySplits(rows, splits) {
+    for (const [iso, n] of splits || []) {
+      const t = toDay(iso);
+      rows = rows.map((r) => (r.t < t ? { ...r, o: r.o / n, h: r.h / n, l: r.l / n, c: r.c / n, v: r.v * n } : r));
+    }
+    return rows;
   }
 
   // 1970-01-01 是星期四；週從星期一起算
@@ -138,7 +148,7 @@
   const lots = (v) => (v >= 1e8 ? `${(v / 1e8).toFixed(2)} 億張` : v >= 1e6 ? `${(v / 1e4).toFixed(0)} 萬張`
     : v >= 1e5 ? `${(v / 1e4).toFixed(1)} 萬張` : v >= 1 ? `${Math.round(v).toLocaleString("en-US")} 張` : "不到 1 張");
 
-  const core = { decodeBase, decodeYear, joinRows, groupRows, unfinished, marketChanges, niceTicks, timeTicks, weekOf, monthOf, toDay, toISO, lots, axisPrice };
+  const core = { decodeBase, decodeYear, joinRows, applySplits, groupRows, unfinished, marketChanges, niceTicks, timeTicks, weekOf, monthOf, toDay, toISO, lots, axisPrice };
   if (typeof module !== "undefined" && module.exports) { module.exports = core; return; }
 
   // ---------------------------------------------------------------- 載入
@@ -156,8 +166,8 @@
     return p;
   }
 
-  async function load(code) {
-    const idx = await getJSON("data/kline/index.json");
+  const INDEX = "data/kline/index.json";
+  async function load(code, idx) {
     const ver = (k) => (idx.ver && idx.ver[k] ? `?v=${idx.ver[k]}` : "");
     const shard = code.slice(0, 2);
     const hasBase = !(idx.noBase || []).includes(code);
@@ -165,8 +175,9 @@
       hasBase ? getJSON(`data/kline/d/${code}.json${ver("d")}`) : null,
       ...idx.years.filter((y) => idx.ver[`${y}/${shard}`]).map((y) => getJSON(`data/kline/y/${y}/${shard}.json${ver(`${y}/${shard}`)}`)),
     ]);
-    return joinRows(decodeBase(base), years.map((d) => decodeYear(d, code)));
+    return applySplits(joinRows(decodeBase(base), years.map((d) => decodeYear(d, code))), idx.splits && idx.splits[code]);
   }
+  getJSON(INDEX).catch(() => {});   // 先取好，點開個股時就知道有沒有這檔
 
   // ---------------------------------------------------------------- 圖
   const PERIODS = [["d", "日"], ["w", "週"], ["m", "月"]];
@@ -182,26 +193,36 @@
     return e;
   };
 
+  /** 還沒開放的個股整段不顯示（連同前面的標題） */
+  const show = (box, on) => { for (const e of [box, box.previousElementSibling]) if (e) e.hidden = !on; };
+
   function mount(box, code) {
     if (!box) return;
-    box.innerHTML = `<p class="note">K 線資料載入中…</p>`;
-    box.classList.add("kl-loading");   // 先占好高度，圖出來時下面的內容不會跳動
-    load(code).finally(() => box.classList.remove("kl-loading")).then((rows) => {
-      if (!box.isConnected) return;
-      if (!rows.length) {
-        box.innerHTML = `<p class="note">還沒有這檔的成交價格資料。</p>`;
-        return;
-      }
-      draw(box, code, rows);
-    }).catch((err) => {
+    show(box, false);
+    const failed = (err) => {
       console.error("K 線載入失敗", err);
       if (!box.isConnected) return;
+      show(box, true);
       box.innerHTML = `<p class="note">K 線資料讀取失敗。<button type="button" class="kl-retry">重新載入</button></p>`;
       box.querySelector(".kl-retry").addEventListener("click", () => mount(box, code));
-    });
+    };
+    getJSON(INDEX).then((idx) => {
+      if (idx.only && !idx.only.includes(code)) return null;
+      show(box, true);
+      box.innerHTML = `<p class="note">K 線資料載入中…</p>`;
+      box.classList.add("kl-loading");   // 先占好高度，圖出來時下面的內容不會跳動
+      return load(code, idx).finally(() => box.classList.remove("kl-loading")).then((rows) => {
+        if (!box.isConnected) return;
+        if (!rows.length) {
+          box.innerHTML = `<p class="note">還沒有這檔的成交價格資料。</p>`;
+          return;
+        }
+        draw(box, code, rows, (idx.splits && idx.splits[code]) || []);
+      });
+    }).catch(failed);
   }
 
-  function draw(box, code, rows) {
+  function draw(box, code, rows, splits) {
     const markets = new Set(rows.map((r) => r.m));
     const button = (attr, k, name) => `<button type="button" data-kl-${attr}="${k}" aria-pressed="false">${name}</button>`;
     box.innerHTML = `
@@ -227,7 +248,8 @@
 
     note.textContent = `${toISO(rows[0].t)} 至 ${toISO(rows[rows.length - 1].t)}，共 ${rows.length.toLocaleString("en-US")} 個有成交的交易日。`
       + "紅色是收高於開，綠色是收低於開。"
-      + "價格未還原權息，除權息、減資或股票分割當天會有跳空。"
+      + splits.map(([d, n]) => `${d} 起 1 股換成 ${n} 股，之前的價格已除以 ${n}、成交量乘以 ${n}，前後可以直接比。`).join("")
+      + "價格未還原權息，除權息或減資當天會有跳空。"
       + (markets.has("e") ? "興櫃沒有開盤價和收盤價，興櫃期間以前一日均價當開、當日均價當收。" : "")
       + "左右拖曳可看其他期間。";
 
@@ -380,12 +402,17 @@
         if (bodyD) g.append(el("path", { class: `kl-body kl-${k}${!(step >= 4) ? " kl-thin" : k === "up" && hollow ? " kl-hollow" : ""}`, d: bodyD }));
       }
 
-      // 轉板：虛線加標籤，兩邊價格口徑不同
-      marketChanges(b).forEach(([i, m]) => {
+      // 轉板與換股：虛線加標籤
+      const moves = marketChanges(b).map(([i, m]) => [i, `轉${MARKET[m]}`]);
+      for (const [d, n] of splits) {
+        const t = toDay(d), i = b.findIndex((r) => r.t >= t);
+        if (i > 0) moves.push([i, `1 股換 ${n} 股`]);
+      }
+      moves.forEach(([i, label]) => {
         if (i < from || i >= to) return;
-        const x = X(i) - step / 2, right = x < W - M.r - 56;
+        const x = X(i) - step / 2, right = x < W - M.r - label.length * 12 - 8;
         g.append(el("line", { class: "kl-move", x1: x, x2: x, y1: M.t - 6, y2: H - M.b }));
-        g.append(el("text", { class: "tick", x: right ? x + 4 : x - 4, y: bottom + 11, "text-anchor": right ? "start" : "end" }, `轉${MARKET[m]}`));
+        g.append(el("text", { class: "tick", x: right ? x + 4 : x - 4, y: bottom + 11, "text-anchor": right ? "start" : "end" }, label));
       });
       // 畫面內最高、最低價
       const mark = (i, v, above) => {

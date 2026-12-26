@@ -100,6 +100,31 @@ class Format(unittest.TestCase):
         self.assertEqual(K.drop_reused(rows, {"2005-01-04": "同一家", "2020-05-04": "同一家"}), rows)
 
 
+class Stocks(unittest.TestCase):
+    """少數個股先行：興櫃個股歷史行情、面額變更、只開放幾檔。"""
+
+    def test_esb_month(self):
+        f = ["日期", "成交股數", "成交金額(元)", "成交最高", "成交最低", "成交均價", "筆數",
+             "成交股數", "成交金額(元)", "成交最高", "成交最低", "成交均價", "筆數"]
+        doc = {"stat": "ok", "date": "20200801", "tables": [{"title": "興櫃個股歷史行情", "fields": f, "data": [
+            ["109/08/17", "67,997", "1", "109.00", "106.00", "107.81", "64", "470,000", "1", "100.00", "100.00", "100.00", "1"],
+            ["109/08/18", "0", "0", "0.00", "0.00", "0.00", "0", "0", "0", "0.00", "0.00", "0.00", "0"],
+            ["109/08/19", "1,000", "1", "110.00", "110.00", "110.00", "1", "0", "0", "0.00", "0.00", "0.00", "0"]]}]}
+        got = K.parse_esb_month(json.dumps(doc), "6696")
+        self.assertEqual(got, {"2020-08-17": [10781, 10900, 10600, 10781, 68], "2020-08-19": [11000, 11000, 11000, 11000, 1]})
+        self.assertEqual(K.esb_opens(got)["2020-08-19"], [10781, 11000, 11000, 11000, 1])
+        self.assertEqual(K.parse_esb_month('{"stat":"查無股票代碼6696於107年09月之歷史資料","tables":[]}', "6696"), {})
+        with self.assertRaises(K.Unexpected):
+            K.parse_esb_month('{"stat":"系統忙碌"}', "6696")
+
+    def test_first_day_after_split_opens_in_new_shares(self):
+        rows = {"2026-08-19": ("e", [90000, 96000, 87700, 93093, 1860]), "2026-08-31": ("e", [93093, 10900, 8970, 9604, 23297])}
+        for _ in range(2):   # 每日更新會重跑，結果要一樣
+            K.split_opens("6696", rows)
+            self.assertEqual(rows["2026-08-31"], ("e", [9309, 10900, 8970, 9604, 23297]))
+        self.assertEqual(rows["2026-08-19"][1][0], 90000)
+
+
 class Daily(unittest.TestCase):
     def run_days(self, idx, now, answers):
         asked, data = [], {}
@@ -149,8 +174,8 @@ class Old(unittest.TestCase):
                 return {d.isoformat(): [1, 1, 1, 1, 1]} if d.isoformat() in ("2004-03-01", "2003-12-01") else {}
         with tempfile.TemporaryDirectory() as t:
             p = Path(t) / "6176.json"
-            self.assertFalse(K.walk_back(Fake(), "6176", p, "2004-04", -1))
-            self.assertTrue(K.walk_back(Fake(), "6176", p, "2004-04", float("inf")))
+            self.assertFalse(K.walk_back(Fake().month, "6176", p, "2004-04", -1))
+            self.assertTrue(K.walk_back(Fake().month, "6176", p, "2004-04", float("inf")))
             doc = json.loads(p.read_text())
         self.assertEqual(Fake.asked, ["2004-04", "2004-03", "2004-02", "2004-01", "2003-12", "2003-11", "2003-10", "2003-09", "2003-08"])
         self.assertEqual((doc["next"], sorted(doc["rows"])), (None, ["2003-12-01", "2004-03-01"]))

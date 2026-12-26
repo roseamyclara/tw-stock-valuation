@@ -5,12 +5,15 @@
     上櫃  www.tpex.org.tw  afterTrading/otc（上櫃股票行情）    2007-07-02 起
           www.tpex.org.tw  afterTrading/tradingStock（個股日成交資訊，逐檔逐月）補更早的月份
     興櫃  www.tpex.org.tw  EMdes010（興櫃股票日行情表 CSV）    2007-01-02 起
+          www.tpex.org.tw  emerging/historical（興櫃個股歷史行情，逐檔逐月）用在先補少數個股
     興櫃是議價交易，沒有開盤價和收盤價：以前一日均價當開、當日均價當收（與站上其他地方的
     興櫃股價同口徑），高低為當日最高、最低成交價。
-    價格一律未還原權息；沒有成交的日子不列。
+    價格一律未還原權息；沒有成交的日子不列。面額變更（例如 1 股換 10 股）另記在 index.json 的
+    splits，前端把變更前的價格與成交量換算成新股再畫。
 
 輸出 docs/data/kline/（前端 docs/assets/kline.js 讀取；價格是整數，元 × 100；量是張）
-    index.json          {asOf, years, ver, noBase, done}
+    index.json          {asOf, years, ver, noBase, done, splits, only}
+                         only：只先開放這幾檔時才有，前端不顯示其他個股的 K 線，每日更新也只更新這幾檔
     d/<代號>.json        今年以前的全部日線，差值壓縮；只有補歷史時才寫，每日更新不動它
     y/<年>/<前兩碼>.json  {dates, s: {代號: [[日期索引, 市場, 開, 高, 低, 收, 量], ...]}}
                          每日更新只改寫當年這一層（約 90 個小檔），repo 不會每天長大一份全史
@@ -18,7 +21,8 @@
 用法
     python kline.py daily                          每日更新：補最近幾天還沒定案的行情
     python kline.py fetch --group twse|tpex|old    補歷史：把查到的行情存進 kline_raw/，可中斷續跑
-    python kline.py build                          把 kline_raw/ 整理成 docs/data/kline/
+    python kline.py fetch --group stock --codes 6696,6945    只補這幾檔：興櫃與上櫃期間逐檔逐月查
+    python kline.py build [--codes 6696,6945]      把 kline_raw/ 整理成 docs/data/kline/
 
 抓取用 Scrapling 的一般 HTTP 請求（不模擬瀏覽器指紋、不用任何繞過防護的功能），
 一次一個請求、固定間隔；被限流就停下來等，連續失敗就收工。
@@ -49,11 +53,15 @@ DELAY = {"www.twse.com.tw": 2.5, "www.tpex.org.tw": 2.0}
 LOOKBACK = 10            # 每日更新往回檢查幾個日曆日
 FINAL_HOUR = 18          # 當天這個時間以後查到的行情才算定案，之前的下一輪會再查一次
 
+# 面額變更後換發新股：{代號: [(新股開始買賣日, 1 股舊股換幾股)]}。來源：公司重大訊息與櫃買中心公告
+SPLITS = {"6696": [("2026-08-31", 10)]}   # 仁新 面額 10 元改 1 元，8/20～8/28 停止買賣
+
 URLS = {
     "l": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date={d:%Y%m%d}&type=ALLBUT0999&response=json",
     "o": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={d:%Y/%m/%d}&type=EW&response=json",
     "e": "https://www.tpex.org.tw/www/zh-tw/emerging/dailyDl?name=EMdes010.{d:%Y%m%d}-C.csv",
     "stock": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code={code}&date={d:%Y/%m/%d}&response=json",
+    "esb": "https://www.tpex.org.tw/www/zh-tw/emerging/historical?code={code}&date={d:%Y/%m/%d}&response=json",
 }
 BLOCK_MARKERS = ("因為安全性考量", "captcha", "驗證碼", "access denied", "too many requests", "請求過於頻繁")
 
@@ -181,6 +189,51 @@ def parse_stock_month(text: str, code: str) -> dict[str, list[int]]:
     return out
 
 
+def parse_esb_month(text: str, code: str) -> dict[str, list[int]]:
+    """興櫃個股歷史行情（逐檔逐月）→ {日期: [均價, 高, 低, 均價, 張]}；該月不在興櫃時回空的。
+
+    欄位有兩組，前一組是電腦議價點選成交（與全市場日行情表同口徑），後一組是大額議價，不用。
+    這張表沒有前一日均價，開盤價由 esb_opens 補。
+    """
+    d = _json(text)
+    if d.get("stat") != "ok" and "查無" not in str(d.get("stat")):
+        raise Unexpected(f"興櫃個股歷史行情 {code}：{d.get('stat')}")
+    out: dict[str, list[int]] = {}
+    for t in d.get("tables", []):
+        rows = t.get("data") or []
+        if not rows:
+            continue
+        names = [re.sub(r"\s", "", str(f)) for f in t["fields"]]
+        ix = {k: names.index(v) for k, v in {"d": "日期", "v": "成交股數", "h": "成交最高",
+                                             "l": "成交最低", "a": "成交均價"}.items()}
+        for r in rows:
+            m = re.match(r"\s*(\d+)/(\d+)/(\d+)", str(r[ix["d"]]))
+            row = row_of(r[ix["a"]], r[ix["h"]], r[ix["l"]], r[ix["a"]], r[ix["v"]])
+            if m and row:
+                out[date(int(m[1]) + 1911, int(m[2]), int(m[3])).isoformat()] = row
+    return out
+
+
+def esb_opens(rows: dict[str, list[int]]) -> dict[str, list[int]]:
+    """興櫃逐檔行情補上開盤價＝前一個成交日的均價；登錄首日沒有前一日，維持當日均價。"""
+    out, prev = {}, None
+    for d in sorted(rows):
+        o, h, l, c, v = rows[d]
+        out[d] = [prev or o, h, l, c, v]
+        prev = c
+    return out
+
+
+def split_opens(code: str, series: dict[str, tuple[str, list[int]]]) -> None:
+    """興櫃的「前一日均價」在面額變更後第一天還是舊股的價，換算成新股。"""
+    for start, n in SPLITS.get(code, []):
+        days = sorted(series)
+        i = next((i for i, d in enumerate(days) if d >= start), None)
+        if i and series[days[i]][0] == "e":
+            m, (_, h, l, c, v) = series[days[i]]
+            series[days[i]] = (m, [round(series[days[i - 1]][1][3] / n), h, l, c, v])
+
+
 def _json(text: str) -> dict:
     try:
         d = json.loads(text)
@@ -254,6 +307,9 @@ class Client:
 
     def month(self, code: str, d: date) -> dict[str, list[int]]:
         return self.get(URLS["stock"].format(code=code, d=d), lambda t: parse_stock_month(t, code))
+
+    def esb_month(self, code: str, d: date) -> dict[str, list[int]]:
+        return self.get(URLS["esb"].format(code=code, d=d), lambda t: parse_esb_month(t, code))
 
 
 # ---------------------------------------------------------------- 補歷史：原始檔
@@ -361,15 +417,15 @@ def prev_month(ym: str) -> str:
     return f"{y - (m == 1)}-{(m - 2) % 12 + 1:02d}"
 
 
-def walk_back(c, code: str, path: Path, start: str, deadline: float) -> bool:
-    """逐月往前查到連續四個月沒資料為止；每查 24 個月存一次。回傳這檔是否查完。"""
+def walk_back(month, code: str, path: Path, start: str, deadline: float) -> bool:
+    """用 month(代號, 日) 逐月往前查到連續四個月沒資料為止；每查 24 個月存一次。回傳這檔是否查完。"""
     doc = read_json(path, None) or {"next": start, "empty": 0, "rows": {}}
     n = 0
     while doc["next"]:
         if time.monotonic() > deadline:
             write_json(path, doc)
             return False
-        got = c.month(code, date.fromisoformat(doc["next"] + "-01"))
+        got = month(code, date.fromisoformat(doc["next"] + "-01"))
         doc["rows"].update(got)
         doc["empty"] = 0 if got else doc["empty"] + 1
         ym = prev_month(doc["next"])
@@ -389,7 +445,7 @@ def fetch_old(c: Client, deadline: float) -> bool:
     fails = 0
     for i, code in enumerate(todo, 1):
         try:
-            if not walk_back(c, code, out / f"{code}.json", targets[code], deadline):
+            if not walk_back(c.month, code, out / f"{code}.json", targets[code], deadline):
                 log("時間到，先收工")
                 return False
             fails = 0
@@ -404,6 +460,27 @@ def fetch_old(c: Client, deadline: float) -> bool:
     return fails == 0
 
 
+def fetch_stocks(c: Client, codes: list[str], end: date, deadline: float) -> bool:
+    """少數個股從最近一個月逐月往前查：先上櫃、再興櫃（轉板當月兩邊都有）。不含上市期間。"""
+    for code in codes:
+        old, esb = RAW / "old" / f"{code}.json", RAW / "em" / f"{code}.json"
+        if not walk_back(c.month, code, old, f"{end:%Y-%m}", deadline):
+            return False
+        first = min((read_json(old, {}) or {}).get("rows") or [end.isoformat()])
+        if not walk_back(c.esb_month, code, esb, first[:7], deadline):
+            return False
+        log(f"  {code}：上櫃 {len(read_json(old, {})['rows'])} 天、興櫃 {len(read_json(esb, {})['rows'])} 天")
+    return True
+
+
+def pick(codes: str) -> list[str]:
+    out = [x for x in re.split(r"[,\s]+", codes) if x]
+    bad = [x for x in out if not is_stock(x)]
+    if bad:
+        raise SystemExit(f"代號不對：{bad}")
+    return out
+
+
 def cmd_fetch(args) -> int:
     since = date.fromisoformat(args.since) if args.since else date.min
     end = date.fromisoformat(args.end) if args.end else now_taipei().date() - timedelta(days=1)
@@ -412,6 +489,8 @@ def cmd_fetch(args) -> int:
     try:
         if args.group == "old":
             ok = fetch_old(c, deadline)
+        elif args.group == "stock":
+            ok = fetch_stocks(c, pick(args.codes), end, deadline)
         else:
             ok = all([fetch_days(c, m, since, end, deadline) for m in {"twse": "l", "tpex": "oe"}[args.group]])
     finally:
@@ -499,6 +578,7 @@ def write_index(idx: dict, codes: set[str], out: Path = OUT) -> None:
     idx["years"] = sorted({k.split("/")[0] for k in idx["ver"] if "/" in k})
     have = {p.stem for p in (out / "d").glob("*.json")}
     idx["noBase"] = sorted(codes - have)
+    idx["splits"] = {c: SPLITS[c] for c in sorted(SPLITS) if c in codes}
     write_json(out / "index.json", idx)
 
 
@@ -514,7 +594,8 @@ def drop_reused(rows: list, names: dict[str, str]) -> list:
 
 
 def cmd_build(args) -> int:
-    codes = site_codes()
+    only = sorted(pick(args.codes))
+    codes = set(only) or site_codes()
     series: dict[str, dict[str, tuple[str, list[int]]]] = {c: {} for c in codes}
     names: dict[str, dict[str, str]] = {c: {} for c in codes}
     calendar: dict[str, set[str]] = {m: set() for m in MARKETS}
@@ -524,6 +605,10 @@ def cmd_build(args) -> int:
         if p.stem in series:
             for d, row in json.loads(p.read_text())["rows"].items():
                 series[p.stem][d] = ("o", row)
+    for p in sorted((RAW / "em").glob("*.json")):
+        if p.stem in series:
+            for d, row in esb_opens(json.loads(p.read_text())["rows"]).items():
+                series[p.stem].setdefault(d, ("e", row))
     for m in "eol":   # 同一天兩個市場都有時（轉板日），以較高的板為準
         for p in sorted((RAW / m).glob("*.json.gz")):
             for d, rows in json.loads(gzip.decompress(p.read_bytes())).items():
@@ -541,6 +626,7 @@ def cmd_build(args) -> int:
     digest = hashlib.sha1()
     total = 0
     for code in sorted(codes):
+        split_opens(code, series[code])
         rows = [(d, *series[code][d]) for d in sorted(series[code])]
         kept = drop_reused(rows, names[code])
         if len(kept) < len(rows):
@@ -561,7 +647,10 @@ def cmd_build(args) -> int:
     done = {}
     for d in sorted(calendar["l"])[-LOOKBACK:]:
         done[d] = "".join(m for m in MARKETS if d in calendar[m])
-    write_index({"asOf": last["l"], "years": [], "ver": ver, "noBase": [], "done": done}, codes)
+    idx = {"asOf": last["l"] or max(max(s) for s in series.values() if s), "years": [], "ver": ver, "noBase": [], "done": done}
+    if only:
+        idx["only"] = only
+    write_index(idx, codes)
     log(f"完成：{sum(bool(s) for s in series.values())}/{len(codes)} 檔、{total} 筆；轉板日重疊 {clash} 筆；"
         + "、".join(f"{MARKETS[m]} {min(calendar[m], default='—')}～{last[m] or '—'} {len(calendar[m])} 天" for m in MARKETS))
     return 0
@@ -614,16 +703,19 @@ def cmd_daily(args) -> int:
     now = now_taipei()
     touched = {str((now.date() - timedelta(days=i)).year) for i in (0, LOOKBACK)}
     data = {y: read_year(y) for y in touched}
-    codes = site_codes() | {c for y in data.values() for c in y}
+    scope = set(idx.get("only") or site_codes())
+    codes = scope | {c for y in data.values() for c in y}
     c = Client(tries=2, backoff=8)
     try:
         changed = update_days(idx, data, codes, now, c.day)
     finally:
         c.close()
     for y, d in data.items():
+        for code in SPLITS:
+            split_opens(code, d.get(code, {}))
         idx["ver"].update(write_year(y, d))
     idx["asOf"] = max([idx["asOf"], *(d for y in data.values() for s in y.values() for d in s)])
-    write_index(idx, site_codes())
+    write_index(idx, scope)
     log(f"K 線資料到 {idx['asOf']}，本次更新 {changed} 組，{c.requests} 次請求")
     return 0
 
@@ -632,12 +724,15 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("fetch")
-    f.add_argument("--group", choices=("twse", "tpex", "old"), required=True)
+    f.add_argument("--group", choices=("twse", "tpex", "old", "stock"), required=True)
     f.add_argument("--since", default="", help="只查這天以後（預設各市場查得到的最早一天）")
     f.add_argument("--end", default="", help="只查這天以前（預設昨天）")
+    f.add_argument("--codes", default="", help="--group stock 要查的代號，逗號分隔")
     f.add_argument("--max-minutes", type=float, default=330)
     f.set_defaults(run=cmd_fetch)
-    sub.add_parser("build").set_defaults(run=cmd_build)
+    b = sub.add_parser("build")
+    b.add_argument("--codes", default="", help="只整理並只開放這幾檔（預設全部）")
+    b.set_defaults(run=cmd_build)
     sub.add_parser("daily").set_defaults(run=cmd_daily)
     args = ap.parse_args()
     return args.run(args)

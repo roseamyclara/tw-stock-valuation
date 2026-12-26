@@ -144,12 +144,16 @@ python -m http.server -d ../docs 8000   # 開 http://localhost:8000
 | 上櫃 | 櫃買中心「上櫃股票行情」 | 2007-07-02（更早的由「個股日成交資訊」逐檔逐月補） |
 | 興櫃 | 櫃買中心「興櫃股票日行情表」（EMdes010） | 2007-01-02 |
 
-- **未還原權息。** 除權息、減資、股票分割當天會有跳空。
+- **先開放 6696 仁新、6945 圓祥生技**（`index.json` 的 `only`），其他個股不顯示這一段，歷史補完再全部開放。
+- **未還原權息。** 除權息、減資當天會有跳空。
+- **面額變更會換算。** 例如仁新 2026-08-31 起 1 股換 10 股，之前的價格除以 10、成交量乘以 10 再畫；
+  原始檔仍存當時的價格，換股日和倍數記在 `kline.py` 的 `SPLITS`。
 - **興櫃沒有開盤價和收盤價**（議價交易），以前一日均價當開、當日均價當收，與站上其他地方的興櫃股價同口徑。
 - 沒有成交的日子不列；轉板的個股前後接成一條，圖上標出轉板的位置。
 - `d/<代號>.json` 是今年以前的歷史，只在補歷史時寫；`y/<年>/<代號前兩碼>.json` 是當年行情，
   每日更新的「個股 K 線」步驟只改寫這一層。當天 18:00 以後查到的才算定案，之前的下一輪會再查。
 - 補歷史：`python kline.py fetch --group twse`（或 `tpex`、`old`），完成後 `python kline.py build`；可中斷續跑。
+  只補幾檔：`python kline.py fetch --group stock --codes 6696,6945`，再 `python kline.py build --codes 6696,6945`。
 - 測試：`cd scripts && python -m unittest test_kline && node test_kline_chart.cjs`。
 
 ## 業務標籤（docs/data/tags.json）

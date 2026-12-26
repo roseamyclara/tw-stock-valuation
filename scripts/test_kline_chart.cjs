@@ -26,6 +26,11 @@ assert.strictEqual(joined[3].c, 2);
 assert.deepStrictEqual(K.decodeYear({ dates: [], s: {} }, "1260"), []);
 assert.deepStrictEqual(K.joinRows([], [[]]), []);
 
+// 面額變更：新股開始買賣日之前換算，當天起不動
+assert.deepStrictEqual(K.applySplits(base.slice(2), [["2014-06-04", 10]]).map((r) => [r.o, r.h, r.l, r.c, r.v]),
+  [[500, 535, 499, 535, 120000], [5350, 5350, 5000, 5010, 900]]);
+assert.strictEqual(K.applySplits(base, undefined), base);
+
 // 週線：跨年的一週合成一根；月線：以月份分
 const d = (iso, o, h, l, c, v) => ({ t: K.toDay(iso), o, h, l, c, v, m: "l" });
 const daily = [d("2025-12-29", 10, 12, 9, 11, 1), d("2025-12-31", 11, 15, 11, 14, 2), d("2026-01-02", 14, 14, 8, 9, 3), d("2026-01-05", 9, 10, 9, 10, 4)];

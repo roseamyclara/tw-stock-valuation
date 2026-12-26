@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>K 線自動操作測試</title>
 <body style="margin:0;font:13px sans-serif"><pre id="out" style="margin:4px;white-space:pre-wrap">執行中</pre><div id="f" style="display:flex;gap:8px"></div><script>
-const q=new URLSearchParams(location.search),W=q.get('w')||390,H=q.get('h')||760,codes=(q.get('c')||'2330').split(','),out=document.getElementById('out');
+const q=new URLSearchParams(location.search),W=q.get('w')||390,H=q.get('h')||760,codes=(q.get('c')||'6696,6945').split(','),out=document.getElementById('out');
 const log=[];const say=(c,ok,m)=>{log.push(`${ok?'OK  ':'FAIL'} ${c} ${m}`);out.textContent=(log.some(x=>x.startsWith('FAIL'))?'有失敗':'目前全過')+` ${log.length} 項\n`+log.filter(x=>q.get('v')||x.startsWith('FAIL')).join('\n')};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function run(code){
