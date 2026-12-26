@@ -125,6 +125,17 @@ class Stocks(unittest.TestCase):
         self.assertEqual(rows["2026-08-19"][1][0], 90000)
 
 
+class Partial(unittest.TestCase):
+    def test_cut_where_an_unfinished_market_begins(self):
+        r = [1, 1, 1, 1, 1]
+        moved = {"2010-05-03": ("o", r), "2015-01-05": ("o", r), "2021-12-13": ("l", r), "2026-01-02": ("l", r)}
+        self.assertEqual(K.gap_start(moved, {"l": "2021-12-11"}), "2021-12-13")       # 2015～2021 還沒補
+        self.assertIsNone(K.gap_start(moved, {}))
+        later = {"2024-05-03": ("e", r), "2025-03-03": ("l", r)}
+        self.assertIsNone(K.gap_start(later, {"l": "2021-12-11"}))                    # 補到的範圍內才上市，前後相連
+        self.assertEqual(K.gap_start(later, {"l": "2021-12-11", "e": "2024-04-30"}), "2024-05-03")
+
+
 class Daily(unittest.TestCase):
     def run_days(self, idx, now, answers):
         asked, data = [], {}
