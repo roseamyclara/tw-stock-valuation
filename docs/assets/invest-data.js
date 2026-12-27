@@ -1,6 +1,6 @@
 /* 模擬投資與策略回測要用的價格與股利（window.InvestData），都是站內的靜態檔，用到才下載
  *   data/invest/last.json            每檔最近一次成交的收盤價與日期（scripts/dividends.py last）
- *   data/invest/index.json           {asOf, base: 舊檔涵蓋到哪一年, years, ver, from, missing, doubt}
+ *   data/invest/index.json           {asOf, base: 舊檔涵蓋到哪一年, years, ver, redFrom: {市場: 減資從哪天起查得到}, missing, doubt}
  *   data/invest/div-base.json        base 年底以前的股利、減資
  *   data/invest/div-<年>.json        之後每年一份，每日更新只改寫今年這份
  * 股利檔 {代號: [[日期, 每股現金, 每股配股, 減資換發比例, 減資每股退款], ...]}，尾端的 0 省略。 */

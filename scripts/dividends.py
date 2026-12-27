@@ -16,7 +16,7 @@
     - 現金增資當作沒有認購，不列入。
 
 輸出
-    index.json      {asOf, checked, base, years, ver, missing: [[市場, 起, 迄]], doubt: {代號: [[日期, 說明]]}}
+    index.json      {asOf, checked, base, years, ver, redFrom, missing: [[市場, 起, 迄]], doubt: {代號: [[日期, 說明]]}}
     div-base.json   base 年底以前；div-<年>.json 之後每年一份。每日更新只改寫今年這份
         {代號: [[日期, 每股現金, 每股配股, 減資換發比例, 減資每股退款], ...]}，尾端的 0 省略
     last.json       {asOf, p: {代號: [日期, 收盤價 × 100]}}
@@ -56,6 +56,8 @@ NAMES = {"l": "上市", "o": "上櫃", "e": "興櫃"}
 # 上市的計算結果表一次查整年會逾時，除權息旺季切細一點
 CHUNKS = (("0101", "0531"), ("0601", "0630"), ("0701", "0715"), ("0716", "0731"), ("0801", "0815"), ("0816", "0831"), ("0901", "1231"))
 PAR = 10.0
+# 減資表從哪天起有資料（更早的年份查出來是空的）；興櫃沒有減資的整批報表
+RED_FROM = {"l": "2011-01-01", "o": "2013-01-01"}
 
 
 # ---------------------------------------------------------------- 解析
@@ -553,7 +555,7 @@ def cmd_build(_args) -> int:
     # 公告的年度是權利分派基準日的年度，除權息日可能落在隔年，所以全部年度放在一起合併
     def covered(m: str, d: str) -> bool:
         x = lack.get(int(d[:4]), {})
-        return d <= asof and not any(k.startswith("twseex" if m == "l" else "tpexex") for k in x) and (m == "l" or d >= "2007-01-01")
+        return d <= asof and not any(k.startswith("twseex" if m == "l" else "tpexex") for k in x) and (m == "l" or d >= "2008-01-01")   # 櫃買的結果表從 2007-12 才有資料
 
     pick = lambda xs: [x for x in xs if x["c"] in codes]  # noqa: E731
     ev, doubt, st = settle(merge_mops(pick(mops)), pick(ex), pick(red), at, covered)
@@ -562,7 +564,7 @@ def cmd_build(_args) -> int:
     for c, days in ev.items():
         for d, v in days.items():
             docs["base" if int(d[:4]) <= base else str(now.year)][c][d] = v
-    idx = {"asOf": asof, "checked": now.isoformat(timespec="minutes"), "base": base, "years": [str(now.year)], "ver": {},
+    idx = {"asOf": asof, "checked": now.isoformat(timespec="minutes"), "base": base, "years": [str(now.year)], "ver": {}, "redFrom": RED_FROM,
            "missing": spans(lack), "doubt": doubt}
     write(docs, idx, codes)
     return cmd_last(None)

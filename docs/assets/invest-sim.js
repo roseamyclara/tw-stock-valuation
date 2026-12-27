@@ -10,6 +10,22 @@
 
   let shown = false, run = 0;
   const events = new Map(); // 代號 → 除權息與換股事件
+  const odd = new Map();    // 持股編號 → 查不到原因的價格斷點（或 null）；興櫃的減資沒有整批資料，用股價檢查
+
+  /** 興櫃持股在買進後有沒有查不到的股本變動；畫面先出來，查到再補標 */
+  async function checkOdd(lots) {
+    let found = false;
+    for (const l of lots) {
+      if (odd.has(l.id) || (App.row(l.code) || {}).m !== "esb") continue;
+      odd.set(l.id, null);
+      try {
+        const [{ rows }, didx] = await Promise.all([Data.closes(l.code, l.buyDate), Data.divIndex()]);
+        const j = Core.breaks(rows, events.get(l.code) || [], l.buyDate, "9999-12-31", didx.redFrom)[0];
+        if (j) { odd.set(l.id, j); found = true; }
+      } catch (_) { odd.delete(l.id); }
+    }
+    if (found) render();
+  }
 
   async function render() {
     if (!shown) return;
@@ -53,8 +69,12 @@
     // 持有中
     const name = (l) => `<button type="button" class="iv-name" data-open="${esc(l.code)}"><b>${esc(l.name)}</b><span>${esc(l.code)}</span></button>`;
     const stale = (r) => (r.q && last && r.q.day < last.asOf ? ` <small>${md(r.q.day)}</small>` : "");
+    const flag = (l) => {
+      const j = odd.get(l.id);
+      return j ? ` <span class="iv-flag">待確認</span><small>${md(j.d)} 股價從 ${px(j.before)} 變成 ${px(j.after)}，可能有查不到的減資或換股，損益先不要當真</small>` : "";
+    };
     const COLS = [
-      ["個股", (r) => name(r.l)],
+      ["個股", (r) => name(r.l) + flag(r.l)],
       ["買入價", (r) => `${px(r.l.buyPrice)}<small>${esc(r.l.buyDate)}</small>`],
       ["股數", (r) => `${int(r.now ? r.now.shares : r.l.shares)}${UI.canResize(r.l) ? `<button type="button" class="iv-mini" data-size="${esc(r.l.id)}" aria-label="調整 ${esc(r.l.name)} 的倉位">調整</button>` : ""}`],
       ["最新收盤", (r) => (r.q ? px(r.q.price) + stale(r) : "—")],
@@ -66,6 +86,8 @@
     ];
     $("#simHoldHead").textContent = `持有中${rows.length ? `　${rows.length} 筆` : ""}`;
     $("#simHold").innerHTML = rows.length ? table(COLS, rows) : `<p class="note">目前沒有持股。</p>`;
+
+    if (rows.length) checkOdd(d.lots);
 
     // 收藏但沒有持股
     const idle = Object.keys(d.stars).filter((c) => !d.lots.some((l) => l.code === c));

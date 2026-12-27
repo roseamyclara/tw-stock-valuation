@@ -7,7 +7,7 @@
   const root = document.getElementById("backtestSection");
   if (!root || !App) return;
   const $ = (s) => root.querySelector(s);
-  const FIRST_DAY = "2004-02-11"; // 站上最早的收盤價
+  const FIRST_DAY = "2005-01-01"; // 股利公告從 2005 年起才有（收盤價是 2004-02 起）
   const MAX_FULL = 500;           // 買進日在今年以前時，每檔要另外下載一份歷史，一次最多這麼多檔
   const cfg = () => Store.get().backtest;
   const set = (f) => Store.update((d) => f(d.backtest));
@@ -131,7 +131,7 @@
     const b = { ...cfg(), start: startEl.value, end: endEl.value };
     const cost = { ...Store.get().settings };
     if (!b.start || !b.end) { status("請先選買進日和賣出日。"); return; }
-    if (b.start < FIRST_DAY) { status(`站上最早的收盤價是 ${FIRST_DAY}，請選之後的日期。`); return; }
+    if (b.start < FIRST_DAY) { status(`股利資料從 ${FIRST_DAY.slice(0, 4)} 年開始才有，買進日請選 ${FIRST_DAY} 以後。`); return; }
     if (b.start >= b.end) { status("買進日要比賣出日早。"); return; }
     running = true;
     paintForm();
@@ -151,9 +151,11 @@
           const ev = evOf(code, splits);
           const r = Core.backtest(rows, ev, { start: b.start, end: b.end, budget: b.budget, unit: b.unit, cost, late: b.late });
           r.code = code; r.name = nameOf(code);
-          if (r.ok) {
-            r.rows = rows; r.ev = ev;
-            r.jumps = Core.unexplained(rows, ev, r.buyDate, r.sellDate);
+          const jumps = r.ok ? Core.breaks(rows, ev, r.buyDate, r.sellDate, didx.redFrom) : [];
+          const bad = jumps.find((j) => j.bad);
+          if (bad) out.push({ ok: false, why: bad.kind, j: bad, code, name: r.name }); // 股數變動查不到，報酬不能信，不參加排名
+          else if (r.ok) {
+            r.rows = rows; r.ev = ev; r.jumps = jumps;
             r.gaps = missing(didx, rows, r);
             r.doubt = ((didx.doubt || {})[code] || []).filter(([d]) => d > r.buyDate && d <= r.sellDate);
             ok.push(r);
@@ -196,6 +198,9 @@
     halt: (r) => `買進日前後停止買賣，${r.first} 才恢復成交`,
     short: (r) => `期間內只有 ${r.first} 一天有成交，算不出報酬`,
     budget: (r) => `每檔的金額買不到 1 ${result.b.unit === 1000 ? "張" : "股"}（${r.buyDate} 收盤 ${px(r.price)} 元）`,
+    gone: (r) => `${r.j.last} 到 ${r.j.d} 有 ${(r.j.gap / 365).toFixed(1)} 年沒有交易，中間的股本變動查不到，報酬算不準`,
+    red: (r) => `${r.j.d} 恢復買賣時股價從 ${px(r.j.before)} 變成 ${px(r.j.after)}，像是減資換發新股，但查不到換發比例，報酬算不準`,
+    jump: (r) => `${r.j.d} 股價從 ${px(r.j.before)} 變成 ${px(r.j.after)}，遠超過漲跌幅限制，查不到原因，報酬算不準`,
   };
   const SORTS = { name: (r) => r.code, total: (r) => r.total, ret: (r) => r.ret, price: (r) => r.price, cash: (r) => r.cash, buyDate: (r) => r.buyDate, sellDate: (r) => r.sellDate };
 
@@ -274,7 +279,7 @@
     const warn = [
       ...r.gaps.map(([a, z]) => `${a} 到 ${z} 查不到股利資料，這段期間的股息沒有算進去。`),
       ...r.doubt.map(([d, note]) => `${d}：${note}`),
-      ...r.jumps.map((j) => `${j.d} 股價從 ${px(j.before)} 變成 ${px(j.after)}，超過漲跌幅限制，可能有查不到的除權息或減資。`),
+      ...r.jumps.map((j) => `${j.d} 股價從 ${px(j.before)} 變成 ${px(j.after)}，變動很大，沒有對應的除權息或減資紀錄。可能是正常漲跌，也可能是有查不到的股本變動。`),
     ];
     return `${warn.length ? `<ul class="iv-warns">${warn.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}<ol class="iv-steps">${li.join("")}</ol>
       <p class="iv-line">價差 ${signed(r.price)} ＋ 股息 ${signed(r.cash)} － 費用 ${money(r.fees)} ＝ ${signed(r.total)} 元 <button type="button" class="iv-link" data-open="${esc(r.code)}">看個股詳細頁</button></p>`;

@@ -107,22 +107,43 @@
   }
 
   /**
-   * 沒有事件可解釋的大跳動：上市、上櫃單日漲跌停 10%（2015-06-01 前 7%），超過就代表有除權息、減資或換股沒算到。
-   * 掛牌初期前 5 日沒有漲跌幅限制、興櫃也沒有，所以用寬一點的界線。expected 是事件換算後的參考價。
+   * 持有期間裡，股利、減資紀錄解釋不了的價格斷點。減資或換股沒算到時，恢復買賣那天股價會憑空變成好幾倍，
+   * 報酬就完全不對，所以分成兩級：
+   *   bad = true   報酬不能信，不列入排名（停止交易超過一年、停牌後跳升像是查不到的減資、上市櫃單日變動一半以上）
+   *   bad = false  可能只是冷門股或興櫃的正常波動，照算但標「待確認」
+   * redFrom: {l, o} 上市、上櫃從哪天起查得到減資；興櫃沒有減資的整批資料。
+   * kind: "gone" 長期沒有交易、"red" 像是減資、"jump" 變動太大
    */
-  function unexplained(rows, events, from, to) {
+  function breaks(rows, events, from, to, redFrom = {}) {
     const out = [];
-    for (let i = Math.max(1, lowerBound(rows, from)); i < rows.length && rows[i].d <= to; i++) {
+    let run = 0, e = 0; // run：在同一個市場連續第幾筆（掛牌頭幾天沒有漲跌幅限制）
+    const es = events || [];
+    for (let i = 1; i < rows.length && rows[i].d <= to; i++) {
       const a = rows[i - 1], b = rows[i];
+      run = a.m === b.m ? run + 1 : 0;
+      while (e < es.length && es[e].d <= a.d) e++;
       if (a.d < from) continue;
       let ref = a.c;
-      for (const e of events || []) {
-        if (e.d > a.d && e.d <= b.d) ref = (ref - (e.cash || 0) - (e.refund || 0)) / ((1 + (e.stk || 0)) * (e.ratio || 1) * (e.split || 1));
+      for (let k = e; k < es.length && es[k].d <= b.d; k++) {
+        const v = es[k];
+        ref = (ref - (v.cash || 0) - (v.refund || 0)) / ((1 + (v.stk || 0)) * (v.ratio || 1) * (v.split || 1));
       }
-      const limited = b.m !== "e" && a.m === b.m && i > 6;
-      const lim = limited ? 0.115 : 0.6;
-      const x = ref > 0 ? b.c / ref - 1 : 1;
-      if (x > lim || x < -lim) out.push({ d: b.d, before: a.c, after: b.c, change: (b.c / a.c - 1) * 100 });
+      const x = ref > 0 ? b.c / ref - 1 : 9, gap = daysBetween(a.d, b.d);
+      const add = (kind, bad) => out.push({ d: b.d, last: a.d, before: a.c, after: b.c, gap, kind, bad });
+      if (gap > 365) { add("gone", true); continue; }
+      const stop = gap >= 8; // 減資換發新股至少停止買賣一週以上
+      if (b.m === "e" && a.m === "e") {
+        if (stop && x > 0.6) add("red", true);
+        else if (stop && x > 0.25 && gap <= 60) add("red", false);
+        else if (x > 0.6 || x < -0.5) add("jump", false);
+      } else if (a.m !== b.m || run < 6) {
+        if (x > 1.5 || x < -0.6) add("jump", false);
+      } else {
+        const known = redFrom[b.m] && b.d >= redFrom[b.m];
+        if (stop && x > (known ? 0.5 : 0.15)) add("red", true);
+        else if (x > 0.5 || x < -0.5) add("jump", true);
+        else if (x > 0.3 || x < -0.3) add("jump", false);
+      }
     }
     return out;
   }
@@ -174,7 +195,7 @@
     return { sold, rest };
   }
 
-  const api = { SHARES_PER_LOT, DEFAULT_COST, feeOf, taxOf, sharesFor, hold, lowerBound, backtest, valueLine, unexplained, mergeEvents, lotNow, sell, daysBetween };
+  const api = { SHARES_PER_LOT, DEFAULT_COST, feeOf, taxOf, sharesFor, hold, lowerBound, backtest, valueLine, breaks, mergeEvents, lotNow, sell, daysBetween };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else window.InvestCore = api;
 })();
