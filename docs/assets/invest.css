@@ -186,14 +186,14 @@
   .iv-mini { margin: 0; min-height: 32px; }
   .iv-table.is-bt tbody td[data-t="移除"] { grid-column: 1; grid-row: 1; }
   .iv-table.is-bt tbody td[data-t="移除"]::before { display: none; }
-  .iv-x { min-width: 40px; min-height: 40px; margin: -4px 0 -4px -8px; }
+  .iv-x { min-width: 40px; min-height: 40px; margin: -9px 0 -4px -8px; }
   .iv-table.is-bt tbody td[data-t="名次"] { grid-column: 2; grid-row: 1; justify-self: start; }
   .iv-table.is-bt tbody tr:not(.iv-detail) { grid-template-columns: 2.4em repeat(3, minmax(0, 1fr)); }
   .iv-table.is-bt tbody td[data-t="個股"] { grid-column: 2 / -1; grid-row: 1; padding-left: 2em; }
   .iv-table.is-bt tbody td[data-t="名次"]::before { display: none; }
   .iv-table.is-bt tbody td[data-t="名次"] { font-family: var(--font-outlier); color: var(--color-muted); padding-top: 4px; }
   .iv-table.is-bt tbody td[data-t="合計損益"], .iv-table.is-bt tbody td[data-t="費用"], .iv-table.is-bt tbody td[data-t="價差"] { grid-column: auto; }
-  .iv-table.is-bt tbody td[data-t="合計損益"], .iv-table.is-bt tbody td[data-t="股息"], .iv-table.is-bt tbody td[data-t="買進"] { grid-column-start: 2; }
+  .iv-table.is-bt tbody td[data-t="合計損益"], .iv-table.is-bt tbody td[data-t="股息"], .iv-table.is-bt tbody td[data-t="買進"], .iv-table.is-bt tbody td.is-first { grid-column-start: 2; }
   .iv-table tbody tr.iv-detail { display: block; padding: 0 0 var(--space-sm); }
   .iv-table tbody tr.iv-detail td { padding: var(--space-sm); }
   .iv-table tbody tr.iv-detail td::before { display: none; }

@@ -341,7 +341,7 @@
         <td data-t="名次">${rank.get(r.code)}</td>
         <td data-t="個股"><button type="button" class="iv-name" data-more="${esc(r.code)}" aria-expanded="${open}"><b>${esc(r.name)}</b><span>${esc(r.code)}</span></button>${flag}</td>
         <td data-t="合計損益">${signed(r.total)}</td><td data-t="報酬率">${pct(r.ret)}</td>
-        <td data-t="價差">${signed(r.price)}</td><td data-t="股息">${signed(r.cash)}</td><td data-t="費用">${money(r.fees)}</td><td data-t="買進時市值">${r.cap == null ? "—" : yi(r.cap)}<small>${Core.MARKETS[r.market]}</small></td>${result.conds.map((c) => `<td data-t="${c.name}">${condCell(r, c.k)}</td>`).join("")}
+        <td data-t="價差">${signed(r.price)}</td><td data-t="股息">${signed(r.cash)}</td><td data-t="費用">${money(r.fees)}</td><td data-t="買進時市值">${r.cap == null ? "—" : yi(r.cap)}<small>${Core.MARKETS[r.market]}</small></td>${result.conds.map((c, i) => `<td data-t="${c.name}"${i % 3 ? "" : ' class="is-first"'}>${condCell(r, c.k)}</td>`).join("")}
         <td data-t="買進">${px(r.buyPrice)}<small${r.buyDate !== result.usual ? ' class="is-diff"' : ""}>${r.buyDate}</small></td>
         <td data-t="賣出">${px(r.sellPrice)}<small${r.sellDate !== result.end ? ' class="is-diff"' : ""}>${r.sellDate}</small></td>
         <td data-t="股數">${int(r.shares0)}${r.shares !== r.shares0 ? `<small>賣出時 ${int(r.shares)}</small>` : ""}</td></tr>`;
