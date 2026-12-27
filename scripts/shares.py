@@ -21,6 +21,7 @@
 from __future__ import annotations
 
 import argparse
+import bisect
 import csv
 import gzip
 import io
@@ -155,7 +156,7 @@ def cmd_fetch(args) -> int:
 
 SAME = 0.001        # 變動小於這個比例不另外記
 LATE = 100          # 新股最晚在事件之後幾天進報表
-GONE = 45           # 連續這麼多天查不到就當作不在市場上
+GONE = 75           # 連續這麼多天查不到就當作不在市場上
 
 
 def factor(e: list) -> float:
@@ -200,14 +201,47 @@ def tenfold(a: int, b: int) -> bool:
     return any(abs(a / b / k - 1) < 0.01 for k in (10, 0.1))
 
 
-def fix_typos(rows: list[tuple[str, int]], events: list[tuple[str, float]]) -> list[tuple[str, int]]:
-    """從最近一天往回看，股數剛好差十倍、那段期間又沒有面額變更或減資，就是多一個或少一個 0，照後一天的位數改"""
+def fix_typos(rows: list[tuple[str, int]], prices: list[tuple[str, float]]) -> list[tuple[str, int]]:
+    """股數忽然差十倍、股價卻沒有跟著變，就是多一個或少一個 0；真的減資九成或 1 股換 10 股，股價會反向變十倍。
+    錯的是進去又出來的那一段（出去或進來時可能剛好也有配股、減資，所以有一邊允許差到兩倍）；
+    兩邊都找不到另一個跳動時，資料較少的那一邊是錯的。"""
+    ds = [d for d, _ in prices]
+
+    def step(i: int) -> int:
+        """第 i 到 i+1 筆：+1、-1 是差十倍而且股價沒反應，0 是沒有"""
+        r = math.log10(rows[i + 1][1] / rows[i][1])
+        if not 0.69 < abs(r) < 1.31:
+            return 0
+        for early in (0, 45):       # 報表可能比股價晚反映，前後各多看 45 天
+            for later in (0, 45):
+                a = bisect.bisect_right(ds, shift(rows[i][0], -early)) - 1
+                b = bisect.bisect_left(ds, shift(rows[i + 1][0], later))
+                if a >= 0 and b < len(ds) and abs(math.log10(prices[b][1] / prices[a][1]) + r) < abs(r) / 2:
+                    return 0
+        return 1 if r > 0 else -1
+
+    steps = {i: k for i in range(len(rows) - 1) if (k := step(i))}
     out = list(rows)
-    for i in range(len(out) - 2, -1, -1):
-        (d, n), (d2, n2) = out[i], out[i + 1]
-        if tenfold(n, n2) and not any(days(e, d) <= LATE and e <= d2 and tenfold(round(1e6 * f), 1000000) for e, f in events):
-            out[i] = (d, n * 10 if n < n2 else n // 10)
+    for i, k in steps.items():
+        if not tenfold(rows[i + 1][1], rows[i][1]):
+            continue
+        before = max((j for j in steps if j < i and steps[j] == -k), default=None)
+        after = min((j for j in steps if j > i and steps[j] == -k), default=None)
+        left, right = i - before if before is not None else None, after - i if after is not None else None
+        if left is None and right is None:
+            left, right = i + 1, len(rows) - 1 - i
+        if right is None or (left is not None and left <= right):
+            span, up = range(i - left + 1, i + 1), k > 0
+        else:
+            span, up = range(i + 1, i + right + 1), k < 0
+        for j in span:
+            d, n = rows[j]
+            out[j] = (d, n * 10 if up else n // 10)
     return out
+
+
+def shift(d: str, n: int) -> str:
+    return (date.fromisoformat(d) + timedelta(days=n)).isoformat()
 
 
 def encode(seq: list[tuple[str, int]]) -> list[int]:
@@ -239,9 +273,14 @@ def load_events() -> dict[str, list[tuple[str, float]]]:
 
 
 def closes(code: str) -> list[tuple[str, float]]:
-    """今年以前的收盤價（補歷史用，今年的減資都查得到）"""
+    """全部收盤價（元 × 100）"""
     doc = read_json(K.OUT / "d" / f"{code}.json", None)
-    return [(d, v[3]) for d, _, v in K.decode_base(doc)] if doc else []
+    old = [(d, v[3]) for d, _, v in K.decode_base(doc)] if doc else []
+    new = {}
+    for p in sorted((K.OUT / "y").glob(f"*/{code[:2]}.json")):
+        doc = read_json(p, {})
+        new.update({doc["dates"][x[0]]: x[5] for x in doc["s"].get(code, [])})
+    return [x for x in old if not new or x[0] < min(new)] + sorted(new.items())
 
 
 def write(doc: dict) -> None:
@@ -269,8 +308,9 @@ def cmd_build(_args) -> int:
     seqs: dict[str, list] = {}
     typos = []
     for c, rows in found.items():
-        ev, halts, q, seen = events.get(c, []), resumes(closes(c)), [], ""
-        fixed = fix_typos(rows, ev)
+        prices = closes(c)
+        ev, halts, q, seen = events.get(c, []), resumes(prices), [], ""
+        fixed = fix_typos(rows, prices)
         typos += [f"{c} {d}" for (d, n), (_, m) in zip(rows, fixed) if n != m]
         for d, n in fixed:
             if seen and days(seen, d) > GONE:
