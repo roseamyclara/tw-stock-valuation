@@ -337,11 +337,11 @@
     let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
     if (hi - lo < 1) { hi += 1; lo -= 1; }
     const raw = (hi - lo) / 5, mag = 10 ** Math.floor(Math.log10(raw)), tick = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((s) => s >= raw);
-    lo = Math.floor(lo / tick) * tick; hi = Math.ceil(hi / tick) * tick;
+    lo = Math.max(-100, Math.floor(lo / tick) * tick); hi = Math.ceil(hi / tick) * tick;
     const X = (i) => M.l + (days.length < 2 ? 0 : i * (W - M.l - M.r) / (days.length - 1));
     const Y = (v) => H - M.b - (v - lo) / (hi - lo) * (H - M.t - M.b);
     let g = "";
-    for (let v = lo; v <= hi + tick / 2; v += tick) {
+    for (let v = Math.ceil(lo / tick - 1e-9) * tick + 0; v <= hi + tick / 2; v += tick) { // 最多賠光，刻度不低於 −100%
       const y = Y(v);
       g += `<line class="${Math.abs(v) < tick / 2 ? "axis" : "gridline"}" x1="${M.l}" x2="${W - M.r}" y1="${y}" y2="${y}"/><text class="tick" x="${M.l - 8}" y="${y + 4}" text-anchor="end">${int(v)}%</text>`;
     }
