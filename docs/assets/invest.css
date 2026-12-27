@@ -1,0 +1,174 @@
+/* 模擬投資、策略回測、個股面板的收藏星號 */
+
+/* ---- 按鈕、輸入 ---- */
+.iv-btn {
+  min-height: 36px;
+  padding: 0 var(--space-sm);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-radius: var(--radius-input);
+  background: transparent;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.iv-btn:hover { background: var(--color-paper-2); border-color: var(--color-ink-2); }
+.iv-btn:disabled { opacity: .5; cursor: not-allowed; }
+.iv-btn.is-main { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+.iv-btn.is-main:hover:not(:disabled) { background: var(--color-accent-deep); border-color: var(--color-accent-deep); }
+.iv-btn.is-big { min-height: 44px; padding: 0 var(--space-lg); font-size: var(--text-md); }
+.iv-link { padding: 0; border: 0; background: none; color: var(--color-accent); font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: var(--color-accent-line); text-underline-offset: .16em; }
+.iv-row-btns { display: inline-flex; flex-wrap: wrap; gap: var(--space-xs); }
+.iv-inline { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-sm); }
+.iv-inline > .note { margin: 0; align-self: center; }
+.iv-field { display: grid; gap: var(--space-2xs); min-width: 0; font-size: var(--text-xs); color: var(--color-muted); }
+.iv-input { position: relative; display: inline-flex; align-items: center; width: 168px; max-width: 100%; }
+.iv-input.is-wide { flex: 1 1 220px; width: auto; max-width: 420px; }
+.iv-input input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--space-sm);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  background: var(--color-key-face);
+  color: var(--color-ink);
+  border: var(--rule-hair) solid var(--color-field-edge);
+  border-radius: var(--radius-input);
+}
+.iv-input:has(.iv-unit) input { padding-right: 2.2em; -moz-appearance: textfield; appearance: textfield; }
+.iv-input input::-webkit-inner-spin-button { display: none; }
+.iv-unit { position: absolute; right: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); pointer-events: none; }
+.iv-check { display: flex; align-items: flex-start; gap: var(--space-xs); font-size: var(--text-sm); color: var(--color-ink-2); max-width: 68ch; }
+.iv-check input { flex: none; width: 18px; height: 18px; margin: .15em 0 0; }
+.iv-quick { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+
+/* ---- 版面 ---- */
+.iv-page { padding-top: var(--space-md); }
+.iv-page .card { border-bottom: 0; }
+.iv-page .card + .card { margin-top: var(--space-xs); }
+.iv-page .card-h .count { display: inline; margin-left: var(--space-2xs); }
+#btAdd { margin-top: var(--space-sm); }
+.iv-form { display: grid; gap: var(--space-md); }
+.iv-form > *, .iv-page .card > * { min-width: 0; }
+.iv-form .range-box, .iv-form .disclosure { margin-bottom: 0; }
+.iv-page > .iv-form { margin-bottom: var(--space-md); }
+.iv-group { display: grid; gap: var(--space-xs); }
+.iv-group .note { margin: 0; }
+.iv-lbl { font-size: var(--text-sm); font-weight: 600; }
+.iv-cost { display: flex; flex-wrap: wrap; gap: var(--space-sm); padding: var(--space-sm) var(--space-xs) 0; }
+.iv-h { margin: var(--space-lg) 0 var(--space-xs); font-size: var(--text-md); }
+.iv-empty { padding: var(--space-xl) var(--space-md); background: var(--color-paper-2); border-radius: var(--radius-card); color: var(--color-ink-2); }
+.iv-empty a { color: var(--color-accent); }
+.iv-warn { margin: var(--space-sm) 0; padding: var(--space-sm); border-radius: var(--radius-input); background: var(--color-paper-2); color: var(--color-ink-2); font-size: var(--text-sm); border: var(--rule-hair) solid var(--color-rule-2); }
+.iv-kpi .s { font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.iv-kpi { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.iv-top { margin-top: var(--space-xs); font-size: var(--text-lg); line-height: 1.5; }
+.iv-rules { margin: var(--space-xs) 0 0; padding-left: 1.4em; font-size: var(--text-sm); line-height: 1.7; color: var(--color-ink-2); max-width: 72ch; }
+#toBacktest { flex: none; }
+
+.iv-chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); list-style: none; margin: var(--space-sm) 0; padding: 0; }
+.iv-chips:empty { display: none; }
+.iv-chips li { display: inline-flex; align-items: center; min-height: 32px; border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-input); font-size: var(--text-sm); padding-left: var(--space-xs); }
+.iv-chips li button { min-width: 32px; min-height: 32px; border: 0; background: none; color: var(--color-muted); cursor: pointer; }
+.iv-chips li button:hover { color: var(--color-ink); }
+.iv-chips .is-more { border-color: transparent; padding: 0; }
+.iv-chips .is-more button { color: var(--color-accent); padding: 0 var(--space-xs); }
+
+/* ---- 表格 ---- */
+.iv-scroll { overflow-x: auto; border-top: var(--rule-hair) solid var(--color-rule-2); }
+.iv-table thead th { cursor: default; }
+.iv-table thead th button { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.iv-table:not(.is-bt) thead th:nth-child(n+2), .iv-table:not(.is-bt) tbody td:nth-child(n+2) { text-align: right; }
+.iv-table.is-bt thead th:nth-child(3) { text-align: right; }
+.iv-table:not(.is-bt) tbody tr { cursor: default; }
+.iv-table td small { display: block; font-size: var(--text-xs); color: var(--color-muted); }
+.iv-table td small.is-diff { color: var(--color-ink); font-weight: 600; }
+.iv-table .iv-row-btns { flex-wrap: nowrap; }
+.iv-name { display: inline-grid; text-align: left; padding: 0; border: 0; background: none; cursor: pointer; color: var(--color-ink); }
+.iv-name span { font-family: var(--font-outlier); font-size: var(--text-xs); color: var(--color-muted); }
+.iv-name:hover b { text-decoration: underline; text-underline-offset: .16em; }
+.iv-mini { display: block; margin-left: auto; padding: 0; border: 0; background: none; color: var(--color-accent); font-size: var(--text-xs); cursor: pointer; }
+.iv-flag { display: inline-block; padding: 0 var(--space-2xs); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-xs); font-size: var(--text-xs); color: var(--color-ink-2); vertical-align: top; }
+.iv-detail > td { white-space: normal; text-align: left; background: var(--color-paper-2); cursor: default; }
+.iv-detail:hover { background: none; }
+.iv-steps, .iv-warns { margin: 0 0 var(--space-xs); padding: 0; list-style: none; font-size: var(--text-sm); line-height: 1.7; }
+.iv-steps time { display: inline-block; min-width: 6.6em; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.iv-warns li::before { content: "待確認　"; font-weight: 600; }
+.iv-line { font-size: var(--text-sm); line-height: 1.7; color: var(--color-ink-2); }
+.iv-out ul { margin: var(--space-xs) 0 0; padding: 0; list-style: none; font-size: var(--text-sm); }
+.iv-out { margin-top: var(--space-md); }
+.iv-out li { display: flex; flex-wrap: wrap; gap: 0 var(--space-sm); padding: var(--space-xs); border-bottom: var(--rule-hair) solid var(--color-rule-soft); }
+.iv-out li span { color: var(--color-muted); }
+.iv-idle { margin: 0; padding: 0; list-style: none; }
+.iv-idle li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); padding: var(--space-xs) 0; border-bottom: var(--rule-hair) solid var(--color-rule-soft); }
+.iv-idle .iv-name { min-width: 8em; }
+.iv-idle-p { min-width: 5em; text-align: right; font-variant-numeric: tabular-nums; margin-right: auto; }
+
+/* ---- 走勢圖 ---- */
+.iv-chart-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-md); margin: var(--space-lg) 0 var(--space-xs); font-size: var(--text-sm); }
+.iv-legend { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); color: var(--color-ink-2); }
+.iv-legend i, #btTip i { display: inline-block; width: 12px; height: 3px; margin-right: var(--space-2xs); vertical-align: middle; border-radius: 2px; }
+.iv-page .chart-wrap { position: relative; }
+.iv-chart svg.chart { min-width: 0; width: 100%; touch-action: pan-y; }
+.iv-sort { color: var(--color-muted); }
+.iv-sort select { min-height: 36px; margin-left: var(--space-2xs); padding: 0 var(--space-xs); background: var(--color-key-face); border: var(--rule-hair) solid var(--color-field-edge); border-radius: var(--radius-input); font-size: var(--text-sm); }
+
+/* ---- 視窗 ---- */
+.iv-dialog { width: min(400px, calc(100vw - 32px)); padding: 0; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-card); background: var(--color-paper); color: var(--color-ink); }
+.iv-dialog::backdrop { background: var(--scrim); }
+.iv-dialog form { display: grid; gap: var(--space-sm); padding: var(--space-lg); }
+.iv-dialog h3 { font-size: var(--text-lg); }
+.iv-dialog .iv-input { width: 100%; }
+.iv-dialog .iv-input input { min-height: 44px; font-size: var(--text-md); }
+.iv-seg { display: flex; }
+.iv-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-xs); }
+.iv-actions .iv-btn { min-height: 44px; padding: 0 var(--space-md); }
+
+/* ---- 個股面板 ---- */
+.iv-star { display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 40px; margin-left: auto; padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-input); background: transparent; color: var(--color-ink-2); font-size: var(--text-sm); font-weight: 500; cursor: pointer; }
+.iv-star:hover { background: var(--color-paper-2); border-color: var(--color-ink-2); }
+.iv-star svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.iv-star[aria-pressed="true"] { color: var(--color-accent); border-color: var(--color-accent-line); background: var(--color-accent-wash); }
+.iv-star[aria-pressed="true"] svg { fill: currentColor; }
+.panel .iv-star + .close { margin-left: 0; }
+.iv-held { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-sm); margin: 0 0 var(--space-sm); font-size: var(--text-sm); color: var(--color-ink-2); }
+.iv-held button { padding: 0; border: 0; background: none; cursor: pointer; }
+.iv-held button, .iv-held a { color: var(--color-accent); text-decoration: underline; text-decoration-color: var(--color-accent-line); text-underline-offset: .16em; }
+
+@media (max-width: 860px) {
+  /* 16px 避免 iOS 放大 */
+  .iv-input input, .iv-sort select { min-height: var(--hit); font-size: var(--text-md); }
+  .iv-btn { min-height: var(--hit); }
+  .iv-chips li, .iv-chips li button { min-height: 40px; }
+  .iv-page .chart-wrap { margin-inline: calc(var(--space-2xs) * -1); }
+
+  /* 每列變成一張卡 */
+  .iv-scroll { overflow: visible; }
+  .iv-table, .iv-table tbody, .iv-table tr, .iv-table td { display: block; }
+  .iv-table thead { display: none; }
+  .iv-table tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs) var(--space-sm); padding: var(--space-sm) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
+  .iv-table tbody td, .iv-table:not(.is-bt) tbody td:nth-child(n+2) { padding: 0; border: 0; text-align: left; white-space: normal; }
+  .iv-table tbody td::before { content: attr(data-t); display: block; font-size: var(--text-xs); color: var(--color-muted); }
+  .iv-table tbody td[data-t="個股"] { grid-column: 1 / -1; }
+  .iv-table tbody td[data-t="個股"]::before, .iv-table tbody td[data-t=""]::before { display: none; }
+  .iv-table tbody td[data-t=""] { grid-column: 1 / -1; }
+  .iv-table tbody td[data-t=""] .iv-row-btns { display: flex; }
+  .iv-table tbody td[data-t=""] .iv-btn { flex: 1; }
+  .iv-name { display: inline-flex; align-items: baseline; gap: var(--space-xs); min-height: 32px; font-size: var(--text-md); }
+  .iv-mini { margin: 0; min-height: 32px; }
+  .iv-table.is-bt tbody td[data-t="名次"] { grid-column: 1; grid-row: 1; }
+  .iv-table.is-bt tbody tr:not(.iv-detail) { grid-template-columns: 2.4em repeat(3, minmax(0, 1fr)); }
+  .iv-table.is-bt tbody td[data-t="個股"] { grid-column: 2 / -1; }
+  .iv-table.is-bt tbody td[data-t="名次"]::before { display: none; }
+  .iv-table.is-bt tbody td[data-t="名次"] { font-family: var(--font-outlier); color: var(--color-muted); padding-top: 4px; }
+  .iv-table.is-bt tbody td[data-t="合計損益"], .iv-table.is-bt tbody td[data-t="費用"], .iv-table.is-bt tbody td[data-t="價差"] { grid-column: auto; }
+  .iv-table.is-bt tbody td[data-t="合計損益"], .iv-table.is-bt tbody td[data-t="股息"], .iv-table.is-bt tbody td[data-t="賣出"] { grid-column-start: 2; }
+  .iv-table tbody tr.iv-detail { display: block; padding: 0 0 var(--space-sm); }
+  .iv-table tbody tr.iv-detail td { padding: var(--space-sm); }
+  .iv-table tbody tr.iv-detail td::before { display: none; }
+  .iv-steps li { padding: var(--space-2xs) 0; }
+  .iv-steps time { display: block; }
+  .panel-head .iv-star { min-height: var(--hit); }
+}
+@media (max-width: 420px) { #toBacktest { padding: 0 var(--space-xs); } }

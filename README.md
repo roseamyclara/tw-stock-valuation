@@ -159,6 +159,17 @@ python -m http.server -d ../docs 8000   # 開 http://localhost:8000
   只補幾檔：`python kline.py fetch --group stock --codes 6696,6945`，再 `python kline.py build --codes 6696,6945`。
 - 測試：`cd scripts && python -m unittest test_kline && node test_kline_chart.cjs`。
 
+## 模擬投資與策略回測（docs/data/invest/）
+
+首頁的 `#sim` 與 `#backtest`。計算都在瀏覽器：`invest-core.js` 是純函式，用實際成交價（未還原）加上除權息、減資、
+面額變更一件一件套到持股上，所以價差和股息分得開。收盤價來自 `docs/data/kline/`，興櫃用當日均價。
+
+- 個人資料（收藏、持股、賣出紀錄、回測名單）只經過 `invest-store.js`，目前存在瀏覽器的 localStorage `tw_invest_v1`。
+  要換成雲端時呼叫 `InvestStore.useBackend({ load, save })`，格式寫在該檔開頭。
+- 股利與減資：`scripts/dividends.py`，來源、合併規則、檔案格式寫在檔案開頭。每日更新的「最近收盤價與股利」步驟一天查一次，只改寫今年那份。
+  重抓歷史：`python dividends.py fetch`（可中斷續跑），再 `python dividends.py build`。
+- 測試：`node scripts/test_invest.cjs`、`cd scripts && python -m unittest test_dividends`。
+
 ## 業務標籤（docs/data/tags.json）
 
 表格的「業務標籤」欄顯示這家公司實際在做什麼（例如 6170 統振 →

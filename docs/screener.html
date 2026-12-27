@@ -13,11 +13,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261227-kline">
 <script>
-/* 先套用使用者存過的深淺色，避免載入時閃一下；完整邏輯在 screener.js */
+/* 先套用使用者存過的深淺色與側邊欄開合，避免載入時閃一下；完整邏輯在 screener.js */
 (function () {
   var d = document.documentElement;
   d.classList.add("js");
   try {
+    if (localStorage.getItem("sidebar") === "closed") d.setAttribute("data-side", "closed");
     var t = localStorage.getItem("theme");
     if (t !== "light" && t !== "dark") return;
     d.setAttribute("data-theme", t);
@@ -29,25 +30,40 @@
 </script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='2' y='2' width='12' height='12' rx='1' fill='%236b7280'/><path d='M3 6h10M3 10h10M7 3v10' stroke='white'/></svg>">
 <link rel="stylesheet" href="assets/mobile.css">
+<link rel="stylesheet" href="assets/sidebar.css?v=20261227-side">
+<link rel="stylesheet" href="assets/invest.css?v=20261227-side">
 </head>
-<body class="off-hours scr-page">
+<body class="has-side off-hours scr-page">
 
 <header class="topbar" id="topbar">
   <div class="topbar-in">
+    <button class="icon-btn side-toggle" id="sideToggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟頁面選單"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
     <a class="brand" href="./" aria-label="台股觀測站（回到首頁）">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="bm-bg" x="1" y="1" width="22" height="22" rx="5"/><path class="bm-line" d="M5 16.5 9.5 11l3.5 3 6-7" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <span class="brand-txt">台股觀測站</span>
     </a>
-    <!-- 手機顯示短標籤；完整名稱以 .t-full 提供給輔助科技（短標籤 aria-hidden，避免重複朗讀） -->
-    <nav class="page-tabs" aria-label="頁面" style="--tabs:4">
-      <a href="./#stocks"><span class="t-full">個股指標</span><span class="t-short" aria-hidden="true">個股</span></a>
-      <a href="./#movers"><span class="t-full">漲跌幅排行與族群</span><span class="t-short" aria-hidden="true">漲跌排行</span></a>
-      <a href="./#records"><span class="t-full">創新高與新低榜</span><span class="t-short" aria-hidden="true">新高新低</span></a>
-      <a href="screener.html" aria-current="page"><span class="t-full">三率篩選</span><span class="t-short" aria-hidden="true">三率篩選</span></a>
-    </nav>
     <button class="icon-btn" id="themeToggle" type="button" aria-label="切換深淺色"></button>
   </div>
 </header>
+
+<!-- ============ 側邊欄：寬螢幕固定在左側、可收起；1024px 以下是從左邊滑出的抽屜（sidebar.js） ============ -->
+<nav class="sidebar" id="sidebar" aria-label="頁面">
+  <div class="side-in">
+    <p class="side-h" id="sideH1">看盤</p>
+    <ul class="side-nav" aria-labelledby="sideH1">
+      <li><a href="./#stocks"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5h13M3.5 10h13M3.5 15h13M8 5v10"/></svg><span>個股指標</span></a></li>
+      <li><a href="./#movers"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16V9M10 16V4M16 16v-5"/></svg><span>漲跌幅排行與族群</span></a></li>
+      <li><a href="./#records"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 14 4.5-5 3.5 3 5-7M12.5 5h4v4"/></svg><span>創新高與新低榜</span></a></li>
+      <li><a href="screener.html" aria-current="page"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5h13l-5 6v4.5l-3-1.5v-3z"/></svg><span>三率篩選</span></a></li>
+    </ul>
+    <p class="side-h" id="sideH2">我的投資</p>
+    <ul class="side-nav" aria-labelledby="sideH2">
+      <li><a href="./#sim"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 3 2.1 4.4 4.9.7-3.5 3.4.8 4.8L10 14l-4.3 2.3.8-4.8L3 8.1l4.9-.7z"/></svg><span>模擬投資</span><span class="side-n" id="simCount" hidden></span></a></li>
+      <li><a href="./#backtest"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.8-4.3M4 3.5v3h3M10 6.8V10l2.3 1.6"/></svg><span>策略回測</span></a></li>
+    </ul>
+  </div>
+</nav>
+<div class="side-scrim" id="sideScrim" hidden></div>
 
 <div class="wrap" id="top">
 
@@ -186,9 +202,14 @@
   </footer>
 </div>
 
+<script src="assets/sidebar.js?v=20261227-side"></script>
 <script src="assets/mobile.js"></script>
-<script src="assets/kline.js?v=20261227b"></script>
-<script src="assets/stock-panel.js?v=20261226-kline"></script>
+<script src="assets/kline.js?v=20261227-side"></script>
+<script src="assets/stock-panel.js?v=20261227-side"></script>
+<script src="assets/invest-core.js?v=20261227-side"></script>
+<script src="assets/invest-store.js?v=20261227-side"></script>
+<script src="assets/invest-data.js?v=20261227-side"></script>
+<script src="assets/invest-ui.js?v=20261227-side"></script>
 <script src="assets/screener.js?v=20261215-mobile"></script>
 </body>
 </html>
