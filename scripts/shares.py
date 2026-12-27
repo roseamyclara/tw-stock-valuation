@@ -179,6 +179,12 @@ def add(seq: list[tuple[str, int]], d: str, n: int, events: list[tuple[str, floa
         r = n / last
         if abs(r - 1) < SAME:
             return
+        for e, f in events:
+            # 減資、換股同時又增資：先照事件換算，剩下的差額才算在查到的那天
+            if max(last_d, prev) < e < d and (f < 0.8 and r < 0.95 or f > 1.5 and r > 1.05) and abs(r / f - 1) > 0.12:
+                seq.append((e, round(last * f)))
+                last_d, last = seq[-1]
+                r = n / last
         for e, f in reversed(events):
             if last_d < e < d and days(e, d) <= LATE and abs(f - 1) > 0.01 and abs(r - f) <= max(0.015, 0.12 * abs(f - 1)):
                 d = e
@@ -204,13 +210,15 @@ def tenfold(a: int, b: int) -> bool:
 def fix_typos(rows: list[tuple[str, int]], prices: list[tuple[str, float]]) -> list[tuple[str, int]]:
     """股數忽然差十倍、股價卻沒有跟著變，就是多一個或少一個 0；真的減資九成或 1 股換 10 股，股價會反向變十倍。
     錯的是進去又出來的那一段（出去或進來時可能剛好也有配股、減資，所以有一邊允許差到兩倍）；
-    兩邊都找不到另一個跳動時，資料較少的那一邊是錯的。"""
+    兩邊都找不到另一個跳動時，資料較少的那一邊是錯的。
+    不是剛好十倍、但一年內跳開四倍以上又回到原來的股數，也是寫錯（例：東台 4526 在 2008-08 寫成 190 億股），用跳開前的。"""
     ds = [d for d, _ in prices]
+    rows = list(rows)
 
     def step(i: int) -> int:
-        """第 i 到 i+1 筆：+1、-1 是差十倍而且股價沒反應，0 是沒有"""
+        """第 i 到 i+1 筆：股數差四倍以上而且股價沒反應，回傳 +1 或 -1；沒有就是 0"""
         r = math.log10(rows[i + 1][1] / rows[i][1])
-        if not 0.69 < abs(r) < 1.31:
+        if abs(r) < 0.6:
             return 0
         for early in (0, 45):       # 報表可能比股價晚反映，前後各多看 45 天
             for later in (0, 45):
@@ -221,6 +229,12 @@ def fix_typos(rows: list[tuple[str, int]], prices: list[tuple[str, float]]) -> l
         return 1 if r > 0 else -1
 
     steps = {i: k for i in range(len(rows) - 1) if (k := step(i))}
+    for i, j in zip(sorted(steps), sorted(steps)[1:]):
+        if steps[i] == -steps[j] and days(rows[i][0], rows[j + 1][0]) <= 400 and 0.9 < rows[j + 1][1] / rows[i][1] < 1.15 \
+                and not tenfold(rows[i + 1][1], rows[i][1]) and not tenfold(rows[j + 1][1], rows[j][1]):
+            for k in range(i + 1, j + 1):
+                rows[k] = (rows[k][0], rows[i][1])
+    steps = {i: k for i in steps if 0.69 < abs(math.log10(rows[i + 1][1] / rows[i][1])) < 1.31 and (k := step(i))}
     out = list(rows)
     for i, k in steps.items():
         if not tenfold(rows[i + 1][1], rows[i][1]):
