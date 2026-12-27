@@ -3,7 +3,7 @@
  *
  * 資料由 scripts/kline.py 產生（docs/data/kline/）：
  *   index.json          {asOf, years:[分年檔年份], ver:{檔案鍵: 版本}, noBase:[沒有舊檔的代號],
- *                       splits:{代號: [[新股開始買賣日, 1 股換幾股]]}, only:[只先開放的代號]（全部開放後就沒有）}
+ *                       splits:{代號: [[新股開始買賣日, 1 股換幾股]]}, only:[只先開放的代號]（全部開放後就沒有）, pending:[更早的價格還沒補完的代號]}
  *   d/<代號>.json        分年檔以前的全部日線，欄位以差值壓縮（見 decodeBase）
  *   y/<年>/<前兩碼>.json  該年日線，同前兩碼的個股放一起；每日更新只改寫這一層
  * 價格一律是整數（元 × 100），未還原權息；面額變更前的價格在這裡換算成新股。週線、月線在這裡由日線合成。 */
@@ -217,12 +217,12 @@
           box.innerHTML = `<p class="note">還沒有這檔的成交價格資料。</p>`;
           return;
         }
-        draw(box, code, rows, (idx.splits && idx.splits[code]) || []);
+        draw(box, code, rows, (idx.splits && idx.splits[code]) || [], (idx.pending || []).includes(code));
       });
     }).catch(failed);
   }
 
-  function draw(box, code, rows, splits) {
+  function draw(box, code, rows, splits, pending) {
     const markets = new Set(rows.map((r) => r.m));
     const button = (attr, k, name) => `<button type="button" data-kl-${attr}="${k}" aria-pressed="false">${name}</button>`;
     box.innerHTML = `
@@ -247,6 +247,7 @@
     svg.append(clip, plot, cross, hit);
 
     note.textContent = `${toISO(rows[0].t)} 至 ${toISO(rows[rows.length - 1].t)}，共 ${rows.length.toLocaleString("en-US")} 個有成交的交易日。`
+      + (pending ? "更早的價格還在補，補好會自動加上。" : "")
       + "紅色是收高於開，綠色是收低於開。"
       + splits.map(([d, n]) => `${d} 起 1 股換成 ${n} 股，之前的價格已除以 ${n}、成交量乘以 ${n}，前後可以直接比。`).join("")
       + "價格未還原權息，除權息或減資當天會有跳空。"
@@ -402,25 +403,44 @@
         if (bodyD) g.append(el("path", { class: `kl-body kl-${k}${!(step >= 4) ? " kl-thin" : k === "up" && hollow ? " kl-hollow" : ""}`, d: bodyD }));
       }
 
-      // 轉板與換股：虛線加標籤
+      // 轉板、換股與長期中斷：虛線加標籤
       const moves = marketChanges(b).map(([i, m]) => [i, `轉${MARKET[m]}`]);
       for (const [d, n] of splits) {
         const t = toDay(d), i = b.findIndex((r) => r.t >= t);
         if (i > 0) moves.push([i, `1 股換 ${n} 股`]);
       }
-      moves.forEach(([i, label]) => {
-        if (i < from || i >= to) return;
-        const x = X(i) - step / 2, right = x < W - M.r - label.length * 12 - 8;
-        g.append(el("line", { class: "kl-move", x1: x, x2: x, y1: M.t - 6, y2: H - M.b }));
-        g.append(el("text", { class: "tick", x: right ? x + 4 : x - 4, y: bottom + 13, "text-anchor": right ? "start" : "end" }, label));
-      });
-      // 畫面內最高、最低價
+      // 下市後隔幾年才又掛牌的，前後兩根會緊鄰，標出中斷多久
+      for (let i = Math.max(1, from); i < to; i++) {
+        const gap = b[i].t0 - b[i - 1].t;
+        if (gap > 365) moves.push([i, `中斷 ${Math.floor(gap / 365.25) || 1} 年`]);
+      }
+      // 文字互不重疊：先記下最高、最低價佔的位置，轉板與換股的標籤再找空位，放不下就只留虛線
+      const taken = [];
+      const textW = (t) => [...t].reduce((w, c) => w + (c > "\u2fff" ? 12 : c === " " ? 4 : 7.5), 0);
+      const free = (x0, x1, y) => !taken.some((q) => x0 < q[1] + 4 && x1 > q[0] - 4 && Math.abs(y - q[2]) < 13);
       const mark = (i, v, above) => {
         const x = Math.max(M.l, Math.min(W - M.r, X(i))), left = x > M.l + plotW / 2;
-        g.append(el("text", { class: "kl-mark", x: left ? x - 4 : x + 4, y: Y(v) + (above ? -5 : 13), "text-anchor": left ? "end" : "start" },
-          left ? `${price(v)} →` : `← ${price(v)}`));
+        const text = left ? `${price(v)} →` : `← ${price(v)}`, y = Y(v) + (above ? -5 : 13), w = textW(text);
+        taken.push(left ? [x - 4 - w, x - 4, y] : [x + 4, x + 4 + w, y]);
+        return el("text", { class: "kl-mark", x: left ? x - 4 : x + 4, y, "text-anchor": left ? "end" : "start" }, text);
       };
-      if (to - from > 1) { mark(hiI, b[hiI].h, true); mark(loI, b[loI].l, false); }
+      const marks = to - from > 1 ? [mark(hiI, b[hiI].h, true), mark(loI, b[loI].l, false)] : [];
+      moves.sort((p, q) => p[0] - q[0]).forEach(([i, label]) => {
+        if (i < from || i >= to) return;
+        const x = X(i) - step / 2, w = textW(label);
+        g.append(el("line", { class: "kl-move", x1: x, x2: x, y1: M.t - 6, y2: H - M.b }));
+        for (let row = 0; row < 4; row++) {
+          const y = bottom + 13 - row * 14;
+          for (const right of [true, false]) {
+            const x0 = right ? x + 4 : x - 4 - w;
+            if (x0 < M.l || x0 + w > W - M.r || !free(x0, x0 + w, y)) continue;
+            taken.push([x0, x0 + w, y]);
+            g.append(el("text", { class: "tick kl-move-label", x: right ? x + 4 : x - 4, y, "text-anchor": right ? "start" : "end" }, label));
+            return;
+          }
+        }
+      });
+      g.append(...marks);
 
       frag.append(g);
       plot.replaceChildren(frag);

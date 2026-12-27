@@ -98,6 +98,7 @@ class Format(unittest.TestCase):
         rows = [("2005-01-03", "l", [1, 1, 1, 1, 1]), ("2005-01-04", "l", [1, 1, 1, 1, 1]), ("2020-05-04", "e", [2, 2, 2, 2, 2])]
         self.assertEqual(K.drop_reused(rows, {"2005-01-04": "舊公司", "2020-05-04": "新公司"}), rows[2:])
         self.assertEqual(K.drop_reused(rows, {"2005-01-04": "同一家", "2020-05-04": "同一家"}), rows)
+        self.assertEqual(K.drop_reused(rows, {"2005-01-04": "巨有", "2020-05-04": "巨有科技"}), rows)
 
 
 class Stocks(unittest.TestCase):
@@ -117,12 +118,46 @@ class Stocks(unittest.TestCase):
         with self.assertRaises(K.Unexpected):
             K.parse_esb_month('{"stat":"系統忙碌"}', "6696")
 
+    def test_official_split_lists(self):
+        twse = json.dumps({"stat": "OK", "data": [["114/07/21", "6919", "康霈*", "1,215.00", "121.50", "", "", "", ""]]})
+        tpex = json.dumps({"tables": [{"data": [
+            ["1110905", "6548", "長科*   ", "90.60", "36.24", "", ""], ["1111212", "3093", "港建*", "109.50", "27.38", "", ""],
+            ["1111213", "1111", "看不懂", "100", "31", "", ""]]}]})
+        self.assertEqual(K.parse_splits(twse), {"6919": [["2025-07-21", 10]]})
+        self.assertEqual(K.parse_splits(tpex), {"6548": [["2022-09-05", 2.5]], "3093": [["2022-12-12", 4]]})
+        self.assertEqual(K.merge_splits({"6919": [("2024-03-29", 2)]}, K.parse_splits(twse), {"6919": [["2025-07-21", 9]]}),
+                         {"6919": [["2024-03-29", 2], ["2025-07-21", 10]]})
+
+    def test_split_is_listed_only_after_new_shares_trade(self):
+        with tempfile.TemporaryDirectory() as t:
+            idx = {"asOf": "2026-12-24", "ver": {}}
+            splits = {"6870": [["2026-12-28", 4]], "6919": [["2025-07-21", 10]], "9999": [["2020-01-01", 2]]}
+            K.write_index(idx, {"6870", "6919"}, splits, Path(t))
+            self.assertEqual(idx["splits"], {"6919": [["2025-07-21", 10]]})
+            idx["asOf"] = "2026-12-28"
+            K.write_index(idx, {"6870", "6919"}, splits, Path(t))
+            self.assertIn("6870", idx["splits"])
+
     def test_first_day_after_split_opens_in_new_shares(self):
         rows = {"2026-08-19": ("e", [90000, 96000, 87700, 93093, 1860]), "2026-08-31": ("e", [93093, 10900, 8970, 9604, 23297])}
         for _ in range(2):   # 每日更新會重跑，結果要一樣
-            K.split_opens("6696", rows)
+            K.split_opens(K.SPLITS["6696"], rows)
             self.assertEqual(rows["2026-08-31"], ("e", [9309, 10900, 8970, 9604, 23297]))
         self.assertEqual(rows["2026-08-19"][1][0], 90000)
+
+
+class Partial(unittest.TestCase):
+    def test_cut_where_an_unfinished_market_begins(self):
+        r = [1, 1, 1, 1, 1]
+        moved = {"2010-05-03": ("o", r), "2015-01-05": ("o", r), "2021-12-13": ("l", r), "2026-01-02": ("l", r)}
+        self.assertEqual(K.gap_start(moved, {"l": "2021-12-11"}), "2021-12-13")       # 2015～2021 還沒補
+        self.assertIsNone(K.gap_start(moved, {}))
+        later = {"2024-05-03": ("e", r), "2025-03-03": ("l", r)}
+        self.assertIsNone(K.gap_start(later, {"l": "2021-12-11"}))                    # 補到的範圍內才上市，前後相連
+        self.assertEqual(K.gap_start(later, {"l": "2021-12-11", "e": "2024-04-30"}), "2024-05-03")
+        self.assertTrue(K.earlier_missing(moved, {"e": "2026-07-02"}))
+        self.assertFalse(K.earlier_missing(later, {"e": "2020-01-02"}))
+        self.assertFalse(K.earlier_missing(moved, {"l": "2021-12-11"}))
 
 
 class Daily(unittest.TestCase):

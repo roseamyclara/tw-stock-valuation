@@ -12,8 +12,9 @@
     splits，前端把變更前的價格與成交量換算成新股再畫。
 
 輸出 docs/data/kline/（前端 docs/assets/kline.js 讀取；價格是整數，元 × 100；量是張）
-    index.json          {asOf, years, ver, noBase, done, splits, only}
+    index.json          {asOf, years, ver, noBase, done, splits, only, pending}
                          only：只先開放這幾檔時才有，前端不顯示其他個股的 K 線，每日更新也只更新這幾檔
+                         pending：更早的價格還沒補完的代號，前端加一句說明
     d/<代號>.json        今年以前的全部日線，差值壓縮；只有補歷史時才寫，每日更新不動它
     y/<年>/<前兩碼>.json  {dates, s: {代號: [[日期索引, 市場, 開, 高, 低, 收, 量], ...]}}
                          每日更新只改寫當年這一層（約 90 個小檔），repo 不會每天長大一份全史
@@ -49,18 +50,52 @@ MARKETS = {"l": "上市", "o": "上櫃", "e": "興櫃"}
 START = {"l": date(2004, 2, 11), "o": date(2007, 6, 16), "e": date(2007, 1, 1)}
 OTC_FROM = date(2007, 7, 2)  # 上櫃整批行情從這天起有資料（實測），可用來判斷休市
 OLDEST = "1994-01"           # 逐檔查上櫃舊行情的下限
-DELAY = {"www.twse.com.tw": 2.5, "www.tpex.org.tw": 2.0}
+DELAY = {"www.twse.com.tw": 6.0, "www.tpex.org.tw": 2.0}
+MAX_DELAY = 15           # 被限流一次就把間隔加長，最多到這麼多秒
 LOOKBACK = 10            # 每日更新往回檢查幾個日曆日
 FINAL_HOUR = 18          # 當天這個時間以後查到的行情才算定案，之前的下一輪會再查一次
 
-# 面額變更後換發新股：{代號: [(新股開始買賣日, 1 股舊股換幾股)]}。來源：公司重大訊息與櫃買中心公告
-SPLITS = {"6696": [("2026-08-31", 10)]}   # 仁新 面額 10 元改 1 元，8/20～8/28 停止買賣
+# 面額變更後換發新股：{代號: [(新股開始買賣日, 1 股舊股換幾股)]}
+# 上市、上櫃取自證交所 TWTB8U、櫃買中心 pvChgRslt（2014 年開放面額變更起到 2026-12-26 的全部），
+# 倍數＝停止買賣前收盤 ÷ 恢復買賣參考價；之後的由每日更新自己查這兩份名單補上（official_splits）。
+# 興櫃沒有名單，由停牌前後的價格找出、再對櫃買中心「彈性面額股票專區」的變更日期與公司公告，
+# 興櫃第一家辦理的是 6919（2024-03-29），之後新增的要人工加。
+SPLITS = {
+    "2245": [("2025-09-08", 2)],    # 興櫃
+    "2327": [("2025-08-25", 4)],
+    "3086": [("2026-04-20", 10)],
+    "3093": [("2022-12-12", 4)],
+    "4747": [("2026-08-31", 2)],
+    "4763": [("2025-06-30", 10)],
+    "5278": [("2024-12-09", 10)],
+    "5314": [("2025-03-31", 20)],
+    "5536": [("2022-09-19", 2)],
+    "5904": [("2026-08-10", 10)],
+    "6415": [("2022-07-13", 4)],
+    "6531": [("2021-10-18", 2)],
+    "6548": [("2019-09-09", 10), ("2022-09-05", 2.5)],
+    "6613": [("2022-08-29", 2)],
+    "6696": [("2026-08-31", 10)],   # 興櫃：8/20～8/28 停止買賣
+    "6763": [("2024-09-09", 10)],
+    "6870": [("2026-12-28", 4)],
+    "6919": [("2024-03-29", 2), ("2025-07-21", 10)],   # 前一次在興櫃
+    "6949": [("2026-09-07", 20)],
+    "7731": [("2024-07-22", 2)],    # 興櫃
+    "7780": [("2026-01-19", 10)],
+    "8070": [("2020-08-17", 10)],
+    "8422": [("2025-11-17", 10)],
+    "8476": [("2024-11-11", 2)],
+    "8932": [("2024-09-09", 2), ("2026-03-09", 2)],
+    "8937": [("2026-04-13", 4)],
+}
 
 URLS = {
     "l": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date={d:%Y%m%d}&type=ALLBUT0999&response=json",
     "o": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={d:%Y/%m/%d}&type=EW&response=json",
     "e": "https://www.tpex.org.tw/www/zh-tw/emerging/dailyDl?name=EMdes010.{d:%Y%m%d}-C.csv",
     "stock": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code={code}&date={d:%Y/%m/%d}&response=json",
+    "splits_l": "https://www.twse.com.tw/rwd/zh/change/TWTB8U?startDate={a:%Y%m%d}&endDate={b:%Y%m%d}&response=json",
+    "splits_o": "https://www.tpex.org.tw/www/zh-tw/bulletin/pvChgRslt?startDate={a:%Y/%m/%d}&endDate={b:%Y/%m/%d}&response=json",
     "esb": "https://www.tpex.org.tw/www/zh-tw/emerging/historical?code={code}&date={d:%Y/%m/%d}&response=json",
 }
 BLOCK_MARKERS = ("因為安全性考量", "captcha", "驗證碼", "access denied", "too many requests", "請求過於頻繁")
@@ -214,6 +249,35 @@ def parse_esb_month(text: str, code: str) -> dict[str, list[int]]:
     return out
 
 
+def parse_splits(text: str) -> dict[str, list]:
+    """證交所、櫃買的面額變更恢復買賣名單 → {代號: [[新股開始買賣日, 1 股換幾股]]}。"""
+    d = _json(text)
+    out: dict[str, list] = {}
+    for t in d.get("tables") or [d]:
+        for r in t.get("data") or []:
+            m = re.fullmatch(r"(\d{2,3})/?(\d\d)/?(\d\d)", str(r[0]).strip())
+            code, before, ref = str(r[1]).strip(), num(r[3]), num(r[4])
+            if not (m and is_stock(code) and before and ref):
+                continue
+            n = round(before / ref * 2) / 2      # 參考價四捨五入到分，倍數取最近的 0.5
+            if n <= 1 or abs(before / ref / n - 1) > 0.02:
+                log(f"  {code} 面額變更的倍數看不懂：{before} → {ref}")
+                continue
+            iso = date(int(m[1]) + 1911, int(m[2]), int(m[3])).isoformat()
+            out.setdefault(code, []).append([iso, int(n) if n == int(n) else n])
+    return out
+
+
+def merge_splits(*sources: dict) -> dict[str, list]:
+    """合併多份 {代號: [(日期, 倍數)]}；同一檔同一天以先出現的為準，依日期排序。"""
+    out: dict[str, dict] = {}
+    for src in sources:
+        for code, items in src.items():
+            for iso, n in items:
+                out.setdefault(code, {}).setdefault(iso, n)
+    return {c: [[d, x[d]] for d in sorted(x)] for c, x in sorted(out.items())}
+
+
 def esb_opens(rows: dict[str, list[int]]) -> dict[str, list[int]]:
     """興櫃逐檔行情補上開盤價＝前一個成交日的均價；登錄首日沒有前一日，維持當日均價。"""
     out, prev = {}, None
@@ -224,9 +288,9 @@ def esb_opens(rows: dict[str, list[int]]) -> dict[str, list[int]]:
     return out
 
 
-def split_opens(code: str, series: dict[str, tuple[str, list[int]]]) -> None:
+def split_opens(splits: list, series: dict[str, tuple[str, list[int]]]) -> None:
     """興櫃的「前一日均價」在面額變更後第一天還是舊股的價，換算成新股。"""
-    for start, n in SPLITS.get(code, []):
+    for start, n in splits:
         days = sorted(series)
         i = next((i for i, d in enumerate(days) if d >= start), None)
         if i and series[days[i]][0] == "e":
@@ -283,7 +347,9 @@ class Client:
         except UnicodeDecodeError:
             text = body.decode("cp950", "replace")
         low = text[:3000].lower()
-        if r.status in (403, 429) or any(m in low for m in BLOCK_MARKERS):
+        if r.status in (307, 403, 429) or any(m in low for m in BLOCK_MARKERS):
+            # 證交所限流時回 307；之後放慢，不換方法硬試
+            DELAY[host] = min(MAX_DELAY, DELAY[host] * 1.25)
             raise Blocked(f"HTTP {r.status} {url}")
         if r.status != 200:
             raise Unexpected(f"HTTP {r.status} {url}")
@@ -574,23 +640,54 @@ def site_codes() -> set[str]:
     return {r["c"] for r in read_json(DATA_DIR / "latest.json", []) or []}
 
 
-def write_index(idx: dict, codes: set[str], out: Path = OUT) -> None:
+def write_index(idx: dict, codes: set[str], splits: dict[str, list], out: Path = OUT) -> None:
     idx["years"] = sorted({k.split("/")[0] for k in idx["ver"] if "/" in k})
     have = {p.stem for p in (out / "d").glob("*.json")}
     idx["noBase"] = sorted(codes - have)
-    idx["splits"] = {c: SPLITS[c] for c in sorted(SPLITS) if c in codes}
+    # 還沒開始買賣的先不列：新股第一天的行情進來以後才換算
+    began = {c: [x for x in splits[c] if x[0] <= idx["asOf"]] for c in sorted(splits) if c in codes}
+    idx["splits"] = {c: x for c, x in began.items() if x}
     write_json(out / "index.json", idx)
 
 
 # ---------------------------------------------------------------- 整理成網站資料
 
-def drop_reused(rows: list, names: dict[str, str]) -> list:
+RENAMED = {("絡達", "達發")}   # 前兩個字不同但查證過是同一家改名的
+
+
+def same_company(a: str, b: str) -> bool:
+    """簡稱前兩個字相同就當同一家（巨有→巨有科技、倚天→倚天酷碁-創）。"""
+    return a[:2] == b[:2] or (a[:2], b[:2]) in RENAMED
+
+
+def drop_reused(rows: list, names: dict[str, str], code: str = "") -> list:
     """代號被別家公司重複使用時，只留現在這家：中斷超過一年且名稱不同，前段丟掉。"""
     for i in range(len(rows) - 1, 0, -1):
         a, b = rows[i - 1][0], rows[i][0]
-        if (date.fromisoformat(b) - date.fromisoformat(a)).days > 365 and names.get(a) and names[a] != names.get(b):
-            return rows[i:]
+        if (date.fromisoformat(b) - date.fromisoformat(a)).days > 365 and names.get(a) and names.get(b):
+            same = same_company(names[a], names[b])
+            log(f"  {code} 中斷 {a} {names[a]} → {b} {names[b]}：{'同一家，保留' if same else '別家公司用過，捨棄前段'}")
+            if not same:
+                return rows[i:]
     return rows
+
+
+def gap_start(rows: dict[str, tuple[str, list[int]]], partial: dict[str, str]) -> str | None:
+    """某市場只補到一半、而這檔一開始就在裡面時，回傳可以接續的第一天。
+
+    更早在別的市場的行情先不放，免得中間缺一大段看起來像停牌。
+    """
+    cuts = []
+    for m, since in partial.items():
+        first = min((d for d, x in rows.items() if x[0] == m), default=None)
+        if first and (date.fromisoformat(first) - date.fromisoformat(since)).days <= 31:
+            cuts.append(first)
+    return max(cuts, default=None)
+
+
+def earlier_missing(rows: dict[str, tuple[str, list[int]]], partial: dict[str, str]) -> bool:
+    """興櫃還沒補完時，一開始就在上市或上櫃的個股，前面多半還有興櫃的行情沒放進來。"""
+    return "e" in partial and bool(rows) and rows[min(rows)][0] != "e"
 
 
 def cmd_build(args) -> int:
@@ -599,6 +696,8 @@ def cmd_build(args) -> int:
     series: dict[str, dict[str, tuple[str, list[int]]]] = {c: {} for c in codes}
     names: dict[str, dict[str, str]] = {c: {} for c in codes}
     calendar: dict[str, set[str]] = {m: set() for m in MARKETS}
+    asked: dict[str, str] = {}   # 各市場查到哪一天
+    complete: set[str] = set()   # 已逐檔補完的個股
     clash = 0
     old = RAW / "old"
     for p in sorted(old.glob("*.json")) if old.exists() else []:
@@ -607,11 +706,13 @@ def cmd_build(args) -> int:
                 series[p.stem][d] = ("o", row)
     for p in sorted((RAW / "em").glob("*.json")):
         if p.stem in series:
+            complete.add(p.stem)
             for d, row in esb_opens(json.loads(p.read_text())["rows"]).items():
                 series[p.stem].setdefault(d, ("e", row))
     for m in "eol":   # 同一天兩個市場都有時（轉板日），以較高的板為準
         for p in sorted((RAW / m).glob("*.json.gz")):
             for d, rows in json.loads(gzip.decompress(p.read_bytes())).items():
+                asked[m] = min(asked.get(m, d), d)
                 if rows:
                     calendar[m].add(d)
                 for code, (name, row) in rows.items():
@@ -619,6 +720,8 @@ def cmd_build(args) -> int:
                         clash += d in series[code] and series[code][d][0] != m
                         series[code][d] = (m, row)
                         names[code][d] = name
+    partial = {m: d for m, d in asked.items() if d > (START[m] + timedelta(days=7)).isoformat()}
+    pending = []
     this_year = str(now_taipei().year)
     years: dict[str, Year] = {}
     base_dir = OUT / "d"
@@ -626,11 +729,14 @@ def cmd_build(args) -> int:
     digest = hashlib.sha1()
     total = 0
     for code in sorted(codes):
-        split_opens(code, series[code])
+        cut = None if code in complete else gap_start(series[code], partial)
+        if cut or (code not in complete and earlier_missing(series[code], partial)):
+            pending.append(code)
+        if cut:
+            series[code] = {d: x for d, x in series[code].items() if d >= cut}
+        split_opens(SPLITS.get(code, []), series[code])
         rows = [(d, *series[code][d]) for d in sorted(series[code])]
-        kept = drop_reused(rows, names[code])
-        if len(kept) < len(rows):
-            log(f"  {code}：代號曾由別家公司使用，捨棄 {rows[0][0]}～{rows[len(rows) - len(kept) - 1][0]}")
+        kept = drop_reused(rows, names[code], code)
         base = [r for r in kept if r[0][:4] < this_year]
         recent = [r for r in kept if r[0][:4] >= this_year]
         total += len(kept)
@@ -650,7 +756,10 @@ def cmd_build(args) -> int:
     idx = {"asOf": last["l"] or max(max(s) for s in series.values() if s), "years": [], "ver": ver, "noBase": [], "done": done}
     if only:
         idx["only"] = only
-    write_index(idx, codes)
+    if pending:
+        idx["pending"] = pending
+        log("還沒補完：" + "、".join(f"{MARKETS[m]}只到 {d}" for m, d in partial.items()) + f"，影響 {len(pending)} 檔")
+    write_index(idx, codes, merge_splits(SPLITS))
     log(f"完成：{sum(bool(s) for s in series.values())}/{len(codes)} 檔、{total} 筆；轉板日重疊 {clash} 筆；"
         + "、".join(f"{MARKETS[m]} {min(calendar[m], default='—')}～{last[m] or '—'} {len(calendar[m])} 天" for m in MARKETS))
     return 0
@@ -695,6 +804,19 @@ def update_days(idx: dict, data: dict[str, Year], codes: set[str], now: datetime
     return changed
 
 
+def official_splits(c: Client, today: date) -> dict[str, list]:
+    """最近一年上市、上櫃的面額變更；查不到就用已有的，隔天再查。"""
+    found: dict[str, list] = {}
+    for m in "lo":
+        try:
+            got = c.get(URLS[f"splits_{m}"].format(a=today - timedelta(days=365), b=today), parse_splits)
+        except (Blocked, Unexpected) as exc:
+            log(f"  {MARKETS[m]}面額變更名單：{exc}")
+            continue
+        found = merge_splits(found, got)
+    return found
+
+
 def cmd_daily(args) -> int:
     idx = read_json(OUT / "index.json", None)
     if not idx:
@@ -708,14 +830,15 @@ def cmd_daily(args) -> int:
     c = Client(tries=2, backoff=8)
     try:
         changed = update_days(idx, data, codes, now, c.day)
+        splits = merge_splits(SPLITS, idx.get("splits") or {}, official_splits(c, now.date()))
     finally:
         c.close()
     for y, d in data.items():
-        for code in SPLITS:
-            split_opens(code, d.get(code, {}))
+        for code, x in splits.items():
+            split_opens(x, d.get(code, {}))
         idx["ver"].update(write_year(y, d))
     idx["asOf"] = max([idx["asOf"], *(d for y in data.values() for s in y.values() for d in s)])
-    write_index(idx, scope)
+    write_index(idx, scope, splits)
     log(f"K 線資料到 {idx['asOf']}，本次更新 {changed} 組，{c.requests} 次請求")
     return 0
 
