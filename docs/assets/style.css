@@ -1625,6 +1625,56 @@ td.ind {
 }
 #tbl tr:hover td:first-child,
 #tbl tr:hover td:nth-child(2) { background: var(--color-paper-2); }
+/* 搜尋時代號前面多一欄「出現次數」：次數、代號、名稱三欄一起固定在左側 */
+#stocks .table-scroll:has(#tbl.has-hits) {
+  scroll-padding-left: calc(var(--tbl-hits-w) + var(--tbl-col1-w) + var(--tbl-col2-w) + 4px);
+}
+#stocks .table-scroll,
+#tbl { --tbl-hits-w: 62px; }
+#tbl.has-hits th:first-child,
+#tbl.has-hits td:first-child {
+  width: var(--tbl-hits-w);
+  min-width: var(--tbl-hits-w);
+  max-width: var(--tbl-hits-w);
+  text-align: right;
+}
+#tbl.has-hits th:nth-child(2),
+#tbl.has-hits td:nth-child(2) {
+  width: var(--tbl-col1-w);
+  min-width: var(--tbl-col1-w);
+  max-width: var(--tbl-col1-w);
+  left: var(--tbl-hits-w);
+  border-right: 0;
+}
+#tbl.has-hits th:nth-child(3),
+#tbl.has-hits td:nth-child(3) {
+  width: var(--tbl-col2-w);
+  min-width: var(--tbl-col2-w);
+  max-width: var(--tbl-col2-w);
+  position: sticky;
+  left: calc(var(--tbl-hits-w) + var(--tbl-col1-w));
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: break-word;
+  border-right: var(--rule-hair) solid var(--color-rule-2);
+}
+#tbl.has-hits th:nth-child(3) { z-index: 3; background: var(--color-paper-2); }
+#tbl.has-hits td:nth-child(3) { z-index: 2; background: var(--color-paper); }
+#tbl.has-hits tr:hover td:nth-child(3) { background: var(--color-paper-2); }
+#tbl.has-hits th:nth-child(4) { text-align: left; }
+#tbl td.hits { font-weight: 600; }
+.hit-parts {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 400;
+  color: var(--color-muted);
+  white-space: normal;
+}
+.scard-hits {
+  margin-right: var(--space-xs);
+  font-weight: 600;
+  color: var(--color-accent);
+}
 #tbl td.name-cell .mkt,
 #tbl td.name-cell .cap-hit {
   margin-left: 3px;
@@ -3126,6 +3176,7 @@ footer a:hover {
   .scard:hover { background: none; }
   #tbl tr:hover td:first-child,
   #tbl tr:hover td:nth-child(2),
+  #tbl.has-hits tr:hover td:nth-child(3),
   .rec-table tr:hover td:first-child,
   .rec-table tr:hover td:nth-child(2) { background: var(--color-paper); }
 }
