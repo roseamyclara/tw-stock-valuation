@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>台股觀測站</title>
+<script>
+/* GitHub Pages 找不到檔案時會送出這一頁。網址是「首頁＋股票代碼」（…/6919 或 …/6919/）就轉到首頁打開該股，
+   首頁的 app.js 會再把網址改回 …/6919；其他網址留在本頁，顯示回首頁的連結。 */
+(function () {
+  var root = document.documentElement;
+  try {
+    var t = localStorage.getItem("theme");
+    if (t === "light" || t === "dark") root.style.colorScheme = t;
+  } catch (_) {}
+  // 專案網站的首頁是第一層目錄（/tw-stock-valuation/）；改用自訂網域或本機時是根目錄
+  var home = /\.github\.io$/.test(location.hostname) ? "/" + location.pathname.split("/")[1] + "/" : "/";
+  window.HOME = home;
+  var m = /^([0-9]{4,6}[A-Za-z]?)\/*$/.exec(location.pathname.slice(home.length));
+  if (!m) return;
+  root.style.visibility = "hidden"; // 轉址中不閃出「找不到頁面」
+  location.replace(home + "?stock=" + m[1].toUpperCase());
+})();
+</script>
+<style>
+  :root { color-scheme: light dark; }
+  html { background: light-dark(#f7f8fb, #0e1118); color: light-dark(#1b2130, #e6e9f0); }
+  body { margin: 0; min-height: 90vh; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; font: 16px/1.7 system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif; text-align: center; }
+  h1 { margin: 0; font-size: 22px; }
+  p { margin: 0; }
+  a { color: light-dark(#2456c8, #8fb0ff); }
+</style>
+</head>
+<body>
+<h1>找不到這個頁面</h1>
+<p>要看個股，請在網站網址最後接四位數股票代碼，例如 6919。</p>
+<p><a id="home" href="/tw-stock-valuation/">回台股觀測站首頁</a></p>
+<script>document.getElementById("home").href = window.HOME;</script>
+</body>
+</html>

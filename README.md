@@ -4,6 +4,7 @@
 以 GitHub Pages 呈現。另有一個 **美股** 分頁，資料取自 SEC EDGAR 官方開放資料。
 
 網站：<https://roseamyclara.github.io/tw-stock-valuation/>（頂欄可切換台股／美股）
+網址最後直接接股票代碼會打開該股詳細頁，例如 <https://roseamyclara.github.io/tw-stock-valuation/6919>（`docs/404.html` 負責轉址，舊的 `?stock=6919` 也通）。
 
 ## 指標
 

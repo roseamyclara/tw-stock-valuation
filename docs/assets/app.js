@@ -163,12 +163,24 @@
     withTransition(() => { applyTheme(next); draw(); });
   });
 
+  // ---------------------------------------------------------------- 網址
+  const HOME = location.pathname.replace(/[^/]*$/, ""); // 本頁一定是從首頁網址載入，此時還沒改寫過
+  /** 網址是 …/代號 時回傳代號，否則 null */
+  function stockInUrl(url = location.href) {
+    const path = new URL(url).pathname;
+    return path.startsWith(HOME) && /^\d{4}$/.test(path.slice(HOME.length)) ? path.slice(HOME.length) : null;
+  }
+
   // ---------------------------------------------------------------- 分頁
   // 個股指標為首頁；#movers 漲跌幅排行與族群、#records 創新高與新低榜
   const PAGES = { stocks: "stocks", movers: "moversSection", records: "recordsSection" };
-  function showPage() {
+  const pageInHash = () => {
     const key = location.hash.slice(1);
-    const page = key === "movers" || key === "records" ? key : "stocks";
+    return key === "movers" || key === "records" ? key : "stocks";
+  };
+  let shownPage = "stocks";
+  function showPage() {
+    const page = shownPage = pageInHash();
     for (const [name, id] of Object.entries(PAGES)) $(id).hidden = name !== page;
     document.querySelectorAll(".page-tabs a[data-page]").forEach((a) => {
       if (a.dataset.page === page) a.setAttribute("aria-current", "page");
@@ -182,7 +194,12 @@
     if (page === "movers") renderMovers();
     window.scrollTo(0, 0);
   }
-  window.addEventListener("hashchange", () => withTransition(showPage));
+  window.addEventListener("hashchange", (e) => {
+    // 開關個股面板（網址換成 …/代號 再換回來）也會觸發 hashchange；底下的分頁沒變就不重畫、不捲回頂端
+    if (stockInUrl(e.newURL)) return;
+    if (stockInUrl(e.oldURL) && pageInHash() === shownPage) return;
+    withTransition(showPage);
+  });
 
   // ---------------------------------------------------------------- 頂欄與回頂端
   const topbar = $("topbar");
@@ -582,7 +599,7 @@
   }
 
   let toastTimer = null;
-  function toast(msg) {
+  function toast(msg, ms = 2000) {
     let el = document.querySelector(".toast");
     if (!el) {
       el = document.createElement("div");
@@ -593,7 +610,7 @@
     el.textContent = msg;
     el.classList.add("is-on");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("is-on"), 2000);
+    toastTimer = setTimeout(() => el.classList.remove("is-on"), ms);
   }
 
   // 固定高度的表格捲動區；表頭與左右捲動共用同一個容器。
@@ -829,17 +846,75 @@
   }
 
   // ---------------------------------------------------------------- 個股面板（stock-panel.js）
+  // 個股網址是「首頁網址＋代號」，例如 …/tw-stock-valuation/6919。這個路徑沒有實體檔案，
+  // 直接打開或重新整理時由 404.html 轉到 ?stock=代號，本頁再把網址改回 …/代號（見啟動段）。
+  // 從列表點開是 pushState，所以上一頁只會關閉面板；關閉鈕、Esc、點背景則回到開面板前的那一筆歷史。
+  let panel = null;   // 開著的面板 { code, drop }
+  let opening = null; // 載入中的代號
+
   function openStock(code) {
     window.openStock = openStock;
-    return SP.open(code, {
-      onRecordBadge(kind, close) {
-        state.recordKind = kind; state.recordShown = 50; state.recordSort = null;
-        if ($("recordKind").options.length > 1) $("recordKind").value = kind;
-        close();
-        if (location.hash === "#records") renderRecords();
-      },
-    });
+    if (stockInUrl() !== code) history.pushState({ stock: code }, "", HOME + code);
+    return showStock(code);
   }
+
+  /** 離開 …/代號：從列表開的就回上一頁，直接開連結進來的則改寫網址 */
+  function leaveStock() {
+    if (!stockInUrl()) return;
+    if (history.state && history.state.stock) history.back();
+    else history.replaceState(null, "", HOME + (shownPage === "stocks" ? "" : `#${shownPage}`));
+  }
+
+  /** 收掉面板但不動網址 */
+  function dropPanel() {
+    if (panel) panel.drop();
+  }
+
+  async function showStock(code) {
+    if (opening === code || (panel && panel.code === code)) return;
+    dropPanel();
+    opening = code;
+    let h = null;
+    const me = { code, drop() { if (panel === me) panel = null; me.quiet = true; h.close(); } };
+    try {
+      h = await SP.open(code, {
+        onRecordBadge(kind) {
+          state.recordKind = kind; state.recordShown = 50; state.recordSort = null;
+          if ($("recordKind").options.length > 1) $("recordKind").value = kind;
+          // 榜單另記一筆歷史，回上一頁會回到這個面板
+          dropPanel();
+          history.pushState(null, "", `${HOME}#records`);
+          showPage();
+        },
+        onClose() {
+          if (me.quiet) return;
+          panel = null;
+          leaveStock();
+        },
+      });
+    } finally {
+      if (opening === code) opening = null;
+    }
+    if (!h) { if (stockInUrl() === code) leaveStock(); return; }
+    if (stockInUrl() !== code) { me.drop(); return; } // 載入期間已按上一頁或改開別檔
+    panel = me;
+  }
+
+  /** 以 …/代號（經 404.html 轉來）或舊的 ?stock=代號 進站時，直接打開該股，網址統一成 …/代號 */
+  function openFromUrl() {
+    const code = new URLSearchParams(location.search).get("stock");
+    if (!code) return;
+    const known = state.rows.some((r) => r.c === code);
+    history.replaceState(null, "", HOME + (known ? code : location.hash));
+    if (known) showStock(code);
+    else toast(`找不到股票代碼 ${code.slice(0, 12)}`, 5000);
+  }
+
+  window.addEventListener("popstate", () => {
+    const code = stockInUrl();
+    if (code) showStock(code);
+    else dropPanel();
+  });
 
   // ---------------------------------------------------------------- 事件
   /** attr = data-* 屬性名，key = state 上的欄位名 */
@@ -1650,9 +1725,7 @@
       SP.prefetchStock(code);
     }, { passive: true });
 
-    // 其他頁（例如三率篩選）以 index.html?stock=代號 連過來時，直接打開該股詳細面板
-    const deepLink = new URLSearchParams(location.search).get("stock");
-    if (deepLink && state.rows.some((r) => r.c === deepLink)) openStock(deepLink);
+    openFromUrl();
 
     // 桌機／手機切換時重畫圖表尺寸
     MOBILE.addEventListener("change", () => {
