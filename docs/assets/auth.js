@@ -27,6 +27,7 @@
       border-radius:999px;padding:6px 14px;cursor:pointer;margin-left:auto;white-space:nowrap}
     .auth-btn:hover{border-color:var(--accent);color:var(--accent)}
     .auth-menu{position:relative;margin-left:auto}
+    .auth-menu + .icon-btn{margin-left:0}
     .auth-pop{position:absolute;right:0;top:calc(100% + 8px);min-width:200px;background:var(--surface-1);border:1px solid var(--border);
       border-radius:12px;padding:8px;box-shadow:var(--shadow-2);z-index:80}
     .auth-pop a,.auth-pop button{display:block;width:100%;text-align:left;font:inherit;font-size:13.5px;padding:8px 10px;border:0;background:none;
@@ -52,6 +53,7 @@
     .auth-google{display:flex;flex-direction:column;align-items:center;gap:10px}
     .auth-google-box{min-height:44px;display:flex;justify-content:center;color-scheme:light}
     .auth-google .msg{align-self:stretch;text-align:center;color:var(--text-secondary)}
+    .auth-google .msg:empty{display:none}
     .auth-google .msg.err{color:var(--down)}
     .auth-google .auth-ext{display:block;font-weight:700;padding:11px 18px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none}
     .auth-or{align-self:stretch;text-align:center;font-size:12px;color:var(--muted)}
@@ -86,7 +88,7 @@
       <button type="button" class="link" id="authForgot">忘記密碼？</button>
     </div>
     <p class="privacy" id="authPrivacy">登入時會記錄登入時間、IP 位址與其對應的大略地點（國家／城市），只用於帳號安全稽核與使用統計。</p>
-    <p class="privacy" id="authGooglePrivacy" hidden>登入後，你的模擬投資和回測會存到雲端，只有你自己看得到。<a href="privacy.html">隱私權說明</a></p>
+    <p class="privacy" id="authGooglePrivacy" hidden>登入後，你的模擬投資和回測會存到雲端，其他使用者看不到。<a href="privacy.html">隱私權說明</a></p>
   </form>`;
   document.body.appendChild(dialog);
   let mode = "in";
