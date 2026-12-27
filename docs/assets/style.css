@@ -1630,7 +1630,7 @@ td.ind {
   scroll-padding-left: calc(var(--tbl-hits-w) + var(--tbl-col1-w) + var(--tbl-col2-w) + 4px);
 }
 #stocks .table-scroll,
-#tbl { --tbl-hits-w: 56px; }
+#tbl { --tbl-hits-w: 62px; }
 #tbl.has-hits th:first-child,
 #tbl.has-hits td:first-child {
   width: var(--tbl-hits-w);
