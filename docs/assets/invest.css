@@ -55,6 +55,7 @@
 .iv-checks .iv-check { align-items: center; min-height: 32px; cursor: pointer; }
 .iv-checks .iv-check input { margin: 0; }
 .iv-conds { margin-top: var(--space-md); }
+.iv-conds > .note { padding-left: 0; }
 .iv-conds #btConds { display: grid; gap: var(--space-xs); margin-top: var(--space-xs); }
 .iv-cond { display: grid; grid-template-columns: 8em 11em 11em; align-items: center; gap: var(--space-xs) var(--space-sm); font-size: var(--text-sm); }
 .iv-cond .iv-input, .iv-cond .iv-input input { width: 100%; }
