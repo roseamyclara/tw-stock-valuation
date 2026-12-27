@@ -346,14 +346,16 @@
       g += `<line class="${Math.abs(v) < tick / 2 ? "axis" : "gridline"}" x1="${M.l}" x2="${W - M.r}" y1="${y}" y2="${y}"/><text class="tick" x="${M.l - 8}" y="${y + 4}" text-anchor="end">${int(v)}%</text>`;
     }
     const years = new Set(days.map((d) => d.slice(0, 4))).size;
+    const every = years > 2 ? Math.ceil(44 / ((W - M.l - M.r) / years)) : 1; // 放不下時固定隔幾年標一次
     let prev = "", lastX = -99;
     days.forEach((d, i) => {
       const k = years > 2 ? d.slice(0, 4) : d.slice(0, 7);
       if (k === prev) return;
       prev = k;
       if (!i && days.length > 30) return;
+      if (years > 2 && Number(k) % every) return;
       const x = X(i);
-      if (x - lastX < (years > 2 ? 44 : 60) || x > W - 24) return;
+      if (x - lastX < (years > 2 ? 30 : 60) || x > W - 24) return;
       lastX = x;
       g += `<text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${k}</text>`;
     });
