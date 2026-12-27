@@ -42,7 +42,7 @@
     addBatch(v.codes, v.label);
   });
 
-  const CHIPS = 40;
+  const CHIPS = window.matchMedia("(max-width: 860px)").matches ? 12 : 40; // 手機先列 12 檔，免得結果被擠到很下面
   let allChips = false;
   function paintList() {
     const b = cfg(), n = b.codes.length;

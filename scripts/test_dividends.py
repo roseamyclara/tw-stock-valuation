@@ -49,6 +49,17 @@ class Parse(unittest.TestCase):
         self.assertEqual(got, [{"c": "3152", "d": "2026-06-30", "ratio": 0.56531945, "refund": 4.34680553, "prev": 208.0, "ref": 360.24}])
         self.assertAlmostEqual((208 - 4.34680553) / 0.56531945, 360.24, 2)
 
+    def test_twse_reduction_detail(self):
+        """上市減資：東和 2026-01-12 每千股換 900 股、每股退 1 元，17.45 → 參考價 18.27"""
+        head = ["恢復買賣日期", "股票代號", "名稱", "停止買賣前收盤價格", "恢復買賣參考價", "詳細資料"]
+        det = {"stat": "OK", "fields": ["股票代號：", "股票名稱：", "停止買賣日期：", "每壹仟股換發新股票：", "每股退還股款：", "原股每股配發現金股利："],
+               "data": [["1414  ", "東和", "114/12/31", "900.00000000 股", "1.000000 元/股", "0 元/股"]]}
+        x, = D.read_twse_red([[head, ["115/01/12", "1414", "東和", "17.45", "18.27", "1414  ,20251230"]]], lambda c, d: det if (c, d) == ("1414", "20251230") else None)
+        self.assertEqual((x["c"], x["d"], x["ratio"], x["refund"]), ("1414", "2026-01-12", 0.9, 1.0))
+        self.assertAlmostEqual((x["prev"] - x["refund"]) / x["ratio"], x["ref"], 1)
+        with self.assertRaises(D.Unexpected):
+            D.read_red_detail({"fields": ["別的欄位"], "data": [["1"]]})
+
     def test_empty_exchange_answer(self):
         self.assertEqual(D.tables({"stat": "很抱歉，沒有符合條件的資料!"}), [])
         with self.assertRaises(D.Unexpected):

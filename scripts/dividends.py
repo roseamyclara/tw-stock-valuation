@@ -234,10 +234,20 @@ def read_twse_red(tbs: list[list], detail) -> list[dict]:
 
 
 def read_red_detail(d: dict | None) -> dict:
-    txt = re.sub(r"<[^>]+>|&nbsp;|[\s\"\[\],]+", " ", json.dumps(d or {}, ensure_ascii=False))
-    a = re.search(r"每壹?仟股換發新股票\S*\s*([\d.]+)", txt)
-    b = re.search(r"每股退還股款\S*\s*([\d.]+)", txt)
-    return {k: v for k, v in (("ratio", float(a[1]) / 1000 if a else 0), ("refund", float(b[1]) if b else 0)) if v}
+    """TWTAVUDetail：一列資料，欄名帶冒號、數字帶單位（900.00000000 股、1.000000 元/股）"""
+    if not d or not d.get("data"):
+        return {}
+    row = {re.sub(r"[\s:：]", "", str(k)): v for k, v in zip(d.get("fields") or [], d["data"][0])}
+    if "每壹仟股換發新股票" not in row or "每股退還股款" not in row:
+        raise Unexpected(f"減資明細的欄位變了：{list(row)[:6]}")
+
+    def first(v):
+        m = re.search(r"[\d,]*\.?\d+", str(v or ""))
+        return val(m[0]) if m else 0.0
+
+    x = {"ratio": round(first(row["每壹仟股換發新股票"]) / 1000, 8), "refund": first(row["每股退還股款"]),
+         "cash": first(row.get("原股每股配發現金股利"))}
+    return {k: v for k, v in x.items() if v}
 
 
 # ---------------------------------------------------------------- 合併
@@ -323,6 +333,7 @@ def settle(mops: dict, ex: list[dict], red: list[dict], market_at, covered) -> t
         if not 0 < ratio < 1.0001:
             continue
         r = out[x["c"]].setdefault(x["d"], [0, 0, 0, 0])
+        r[0] = r[0] or x.get("cash", 0)   # 減資同一天發的現金股利；公告已經有就不重複算
         r[2], r[3] = round(ratio, 8), round(refund, 8)
         want = (x["prev"] - r[0] - refund) / ratio
         if x["ref"] and abs(want / x["ref"] - 1) > 0.02:
