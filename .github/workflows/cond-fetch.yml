@@ -1,0 +1,40 @@
+name: 歷年營收與財報（暫時）
+on:
+  push:
+    branches: [feat/dividends]
+    paths: [.github/cond-fetch]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {what: rev, years: 2013-2026}
+          - {what: inc, years: 2013-2026}
+          - {what: con, years: 2018-2020}
+          - {what: con, years: 2021-2023}
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            cond_raw
+            requirements.txt
+            docs/data/latest.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - working-directory: scripts
+        run: |
+          python -u conditions.py fetch --what ${{ matrix.what }} --years ${{ matrix.years }} --max-minutes 115 2>&1 &
+          pid=$!
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          save() { cd "$GITHUB_WORKSPACE"; git add --sparse cond_raw 2>/dev/null || return 0; git diff --staged --quiet || git commit -qm "營收與財報原始資料 ${{ matrix.what }}"; for i in 1 2 3 4 5; do git pull -q --rebase origin feat/dividends && git push -q && break; sleep $((RANDOM % 8 + 3)); done; }
+          while kill -0 $pid 2>/dev/null; do sleep 60; (save); done
+          (save)
