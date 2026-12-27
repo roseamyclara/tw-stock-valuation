@@ -1,0 +1,31 @@
+name: 股利每日更新試跑（暫時）
+on:
+  push:
+    branches: [feat/dividends]
+    paths: [.github/daily-test]
+permissions:
+  contents: read
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/sim-backtest
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - working-directory: scripts
+        run: |
+          python -m unittest test_dividends && python dividends.py last && time python dividends.py daily --force
+          python dividends.py daily
+          cd .. && git diff --stat && git diff --word-diff=porcelain docs/data/invest/index.json | cut -c1-600
+          python - <<'P'
+          import json, subprocess
+          old = json.loads(subprocess.check_output(["git", "show", "HEAD:docs/data/invest/div-2026.json"])); new = json.load(open("docs/data/invest/div-2026.json"))
+          d = [c for c in sorted(set(old) | set(new)) if old.get(c) != new.get(c)]
+          print("不同", len(d), [(c, old.get(c), new.get(c)) for c in d[:20]])
+          P
