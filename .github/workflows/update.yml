@@ -166,6 +166,15 @@ jobs:
         timeout-minutes: 12
         continue-on-error: true
 
+      # 策略回測的市值條件用：每檔的發行股數，補上次之後的交易日（一天三次請求）；要排在股利後面，除權日才對得上
+      - name: 發行股數
+        if: steps.evening.outputs.skip != 'true'
+        working-directory: scripts
+        run: |
+          python -m unittest test_shares && python shares.py daily
+        timeout-minutes: 8
+        continue-on-error: true
+
       - name: 內部人持股與轉讓申報資料
         if: steps.evening.outputs.skip != 'true'
         working-directory: scripts

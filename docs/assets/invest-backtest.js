@@ -82,6 +82,7 @@
 
   // ---------------------------------------------------------------- 設定
   const startEl = $("#btStart"), endEl = $("#btEnd"), budgetEl = $("#btBudget"), lateEl = $("#btLate"), unitSeg = $("#btUnit");
+  const capEls = { capMin: $("#btCapMin"), capMax: $("#btCapMax") };
   let lastDay = "";
   const shift = (iso, years) => {
     const d = new Date(`${iso}T00:00:00Z`);
@@ -94,6 +95,7 @@
     if (document.activeElement !== endEl) endEl.value = b.end || lastDay;
     if (document.activeElement !== budgetEl) budgetEl.value = b.budget;
     lateEl.checked = b.late;
+    for (const k in capEls) if (document.activeElement !== capEls[k]) capEls[k].value = b[k] || "";
     unitSeg.querySelectorAll("button").forEach((x, i) => {
       const on = Number(x.dataset.unit) === b.unit;
       x.setAttribute("aria-pressed", String(on));
@@ -105,6 +107,12 @@
   startEl.addEventListener("change", () => set((b) => { b.start = startEl.value; }));
   endEl.addEventListener("change", () => set((b) => { b.end = endEl.value === lastDay ? "" : endEl.value; })); // 空的＝一直用最新一天
   budgetEl.addEventListener("change", () => { const v = Math.floor(Number(budgetEl.value)); if (v > 0 && v <= 1e10) set((b) => { b.budget = v; }); budgetEl.blur(); paintForm(); });
+  /** 空的、0 都是不限；填錯的字不收 */
+  const capOf = (el) => { const v = Number(el.value); return v > 0 && v < 1e7 ? v : 0; };
+  for (const k in capEls) {
+    capEls[k].addEventListener("change", () => { set((b) => { b[k] = capOf(capEls[k]); }); });
+    capEls[k].addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); capEls[k].blur(); } });
+  }
   lateEl.addEventListener("change", () => set((b) => { b.late = lateEl.checked; }));
   unitSeg.addEventListener("click", (e) => { const x = e.target.closest("button"); if (x) set((b) => { b.unit = Number(x.dataset.unit); }); });
   $("#btQuick").addEventListener("click", (e) => {
@@ -128,22 +136,25 @@
 
   async function run() {
     if (running) return;
-    const b = { ...cfg(), start: startEl.value, end: endEl.value };
+    const b = { ...cfg(), start: startEl.value, end: endEl.value, capMin: capOf(capEls.capMin), capMax: capOf(capEls.capMax) };
     const cost = { ...Store.get().settings };
     if (!b.start || !b.end) { status("請先選買進日和賣出日。"); return; }
     if (b.start < FIRST_DAY) { status(`股利資料從 ${FIRST_DAY.slice(0, 4)} 年開始才有，買進日請選 ${FIRST_DAY} 以後。`); return; }
     if (b.start >= b.end) { status("買進日要比賣出日早。"); return; }
+    const limited = b.capMin > 0 || b.capMax > 0;
+    if (b.capMin > 0 && b.capMax > 0 && b.capMin > b.capMax) { status("市值條件的「以上」要比「以下」小。"); return; }
     running = true;
     paintForm();
     status("讀取資料中…");
     $("#btResult").hidden = true;
     try {
-      const [kidx, didx, evOf] = await Promise.all([window.KLine.index(), Data.divIndex(), Data.events(b.start)]);
+      const [kidx, didx, evOf, sharesOf] = await Promise.all([window.KLine.index(), Data.divIndex(), Data.events(b.start),
+        Data.shares().catch((e) => { if (limited) throw e; return () => null; })]); // 沒設條件時，股數讀不到只是少一欄市值
       if (b.codes.length > MAX_FULL && b.start < `${kidx.years[0]}-01-01`) {
         status(`名單有 ${int(b.codes.length)} 檔。買進日在 ${kidx.years[0]} 年以前時一次最多 ${MAX_FULL} 檔，請先到首頁縮小搜尋範圍，或把買進日改到今年。`);
         return;
       }
-      const ok = [], out = [], failed = [];
+      const ok = [], out = [], failed = [], off = [];
       let done = 0;
       await pool(b.codes, 10, async (code) => {
         try {
@@ -151,6 +162,12 @@
           const ev = evOf(code, splits);
           const r = Core.backtest(rows, ev, { start: b.start, end: b.end, budget: b.budget, unit: b.unit, cost, late: b.late });
           r.code = code; r.name = nameOf(code);
+          if (r.buyDate) {
+            const row = rows.find((x) => x.d === r.buyDate), n = sharesOf(code, r.buyDate, row.m);
+            r.cap = n ? n * row.c : null;
+            if (limited && r.cap == null) { out.push({ ok: false, why: "nocap", code, name: r.name, buyDate: r.buyDate }); return; }
+            if (limited && !Core.capFits(r.cap, b.capMin, b.capMax)) { off.push(r); return; }
+          }
           const jumps = r.ok ? Core.breaks(rows, ev, r.buyDate, r.sellDate, didx.redFrom) : [];
           const bad = jumps.find((j) => j.bad);
           if (bad) out.push({ ok: false, why: bad.kind, j: bad, code, name: r.name }); // 股數變動查不到，報酬不能信，不參加排名
@@ -161,9 +178,9 @@
             ok.push(r);
           } else out.push(r);
         } catch (err) { console.error(code, err); failed.push({ code, name: nameOf(code), why: "load" }); }
-        if (++done % 5 === 0 || done === b.codes.length) status(`計算中… ${done} / ${b.codes.length} 檔`);
+        finally { if (++done % 5 === 0 || done === b.codes.length) status(`計算中… ${done} / ${b.codes.length} 檔`); }
       });
-      result = { b, cost, ok, out: [...out, ...failed], sort: { k: "total", dir: -1 }, open: null, shown: 100 };
+      result = { b, cost, ok, off, out: [...out, ...failed], sort: { k: "total", dir: -1 }, open: null, shown: 100 };
       status("");
       paintResult();
       $("#btResult").hidden = false;
@@ -192,6 +209,7 @@
   // ---------------------------------------------------------------- 結果
   const WHY = {
     none: () => "沒有這檔的價格資料",
+    nocap: (r) => `查不到 ${r.buyDate} 當時的發行股數，算不出市值，沒辦法判斷符不符合條件`,
     load: () => "資料讀取失敗，請再按一次開始回測",
     ended: (r) => `買進日之後沒有成交，最後一次成交是 ${r.last}`,
     early: (r) => `買進日還沒有價格，站上最早是 ${r.first}`,
@@ -202,14 +220,18 @@
     red: (r) => `${r.j.d} 恢復買賣時股價從 ${px(r.j.before)} 變成 ${px(r.j.after)}，像是減資換發新股，但查不到換發比例，報酬算不準`,
     jump: (r) => `${r.j.d} 股價從 ${px(r.j.before)} 變成 ${px(r.j.after)}，遠超過漲跌幅限制，查不到原因，報酬算不準`,
   };
-  const SORTS = { name: (r) => r.code, total: (r) => r.total, ret: (r) => r.ret, price: (r) => r.price, cash: (r) => r.cash, buyDate: (r) => r.buyDate, sellDate: (r) => r.sellDate };
+  const SORTS = { name: (r) => r.code, total: (r) => r.total, ret: (r) => r.ret, price: (r) => r.price, cash: (r) => r.cash, cap: (r) => r.cap ?? -1, buyDate: (r) => r.buyDate, sellDate: (r) => r.sellDate };
+
+  const yi = (v) => `${(v / 1e8).toLocaleString("en-US", { maximumFractionDigits: v < 1e10 ? 1 : 0, minimumFractionDigits: v < 1e10 ? 1 : 0 })} 億`;
+  const capText = (b) => [b.capMin > 0 ? `${b.capMin.toLocaleString("en-US")} 億以上` : "", b.capMax > 0 ? `${b.capMax.toLocaleString("en-US")} 億以下` : ""].filter(Boolean).join("、");
 
   function paintResult() {
-    const { ok, out, b } = result;
+    const { ok, out, off, b } = result;
     const best = [...ok].sort((x, y) => y.total - x.total);
     const sum = (f) => ok.reduce((a, r) => a + f(r), 0);
     const cost = sum((r) => r.paid + r.buyFee), total = sum((r) => r.total), win = ok.filter((r) => r.total > 0).length;
     $("#btNone").hidden = ok.length > 0;
+    $("#btNone").textContent = off.length && !out.length ? `名單裡沒有一檔在買進日的市值是 ${capText(b)}。` : "名單裡沒有一檔算得出來，原因列在下面。";
     $("#btHas").hidden = !ok.length;
     if (ok.length) {
       const top = best[0];
@@ -220,7 +242,8 @@
       for (const r of ok) count[r.buyDate] = (count[r.buyDate] || 0) + 1;
       const usual = Object.entries(count).sort((x, y) => y[1] - x[1])[0][0];
       const end = ok.map((r) => r.sellDate).sort().pop();
-      $("#btDates").textContent = `多數個股實際在 ${usual} 收盤買進${usual !== b.start ? `（${b.start} 沒有開市）` : ""}，用 ${end} 收盤計算賣出${end !== b.end ? `（${b.end} 沒有開市）` : ""}。日期不同的個股，表格裡會標出來。`;
+      $("#btDates").textContent = `多數個股實際在 ${usual} 收盤買進${usual !== b.start ? `（${b.start} 沒有開市）` : ""}，用 ${end} 收盤計算賣出${end !== b.end ? `（${b.end} 沒有開市）` : ""}。日期不同的個股，表格裡會標出來。`
+        + (capText(b) ? `市值條件：${capText(b)}，名單 ${int(b.codes.length)} 檔中買進 ${int(ok.length)} 檔。` : "");
       result.usual = usual; result.end = end;
       const kpi = (k, v, s = "") => `<div><div class="k">${k}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ""}</div>`;
       $("#btKpi").innerHTML = kpi("全部投入", money(cost), `${int(ok.length)} 檔，含買進手續費`) + kpi("價差", signed(sum((r) => r.price))) + kpi("股息", signed(sum((r) => r.cash)))
@@ -231,6 +254,9 @@
       paintRows();
       paintChart(best);
     }
+    $("#btCapBox").hidden = !off.length;
+    $("#btCapHead").textContent = `市值不符合、沒有買進的 ${int(off.length)} 檔`;
+    $("#btCapOut").innerHTML = [...off].sort((x, y) => y.cap - x.cap).map((r) => `<li><b>${esc(r.code)} ${esc(r.name)}</b><span>${r.buyDate} 市值 ${yi(r.cap)}</span></li>`).join("");
     $("#btOutBox").hidden = !out.length;
     $("#btOutHead").textContent = `沒有算進去的 ${out.length} 檔`;
     $("#btOut").innerHTML = out.map((r) => `<li><b>${esc(r.code)} ${esc(r.name)}</b><span>${esc(WHY[r.why](r))}</span></li>`).join("");
@@ -241,7 +267,7 @@
     const f = SORTS[sort.k];
     const rank = new Map([...ok].sort((a, b) => b.total - a.total).map((r, i) => [r.code, i + 1]));
     const rows = [...ok].sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * sort.dir || rank.get(a.code) - rank.get(b.code); });
-    const H = [["", "名次"], ["name", "個股"], ["total", "合計損益"], ["ret", "報酬率"], ["price", "價差"], ["cash", "股息"], ["", "費用"], ["buyDate", "買進"], ["sellDate", "賣出"], ["", "股數"]];
+    const H = [["", "名次"], ["name", "個股"], ["total", "合計損益"], ["ret", "報酬率"], ["price", "價差"], ["cash", "股息"], ["", "費用"], ["cap", "買進時市值"], ["buyDate", "買進"], ["sellDate", "賣出"], ["", "股數"]];
     $("#btHead").innerHTML = H.map(([k, t]) => (k ? `<th scope="col" aria-sort="${sort.k === k ? (sort.dir > 0 ? "ascending" : "descending") : "none"}"><button type="button" data-sort="${k}">${t}${sort.k === k ? (sort.dir > 0 ? " ↑" : " ↓") : ""}</button></th>` : `<th scope="col">${t}</th>`)).join("");
     const sel = $("#btSort");
     sel.value = `${sort.k}:${sort.dir}`;
@@ -252,7 +278,7 @@
         <td data-t="名次">${rank.get(r.code)}</td>
         <td data-t="個股"><button type="button" class="iv-name" data-more="${esc(r.code)}" aria-expanded="${open}"><b>${esc(r.name)}</b><span>${esc(r.code)}</span></button>${flag}</td>
         <td data-t="合計損益">${signed(r.total)}</td><td data-t="報酬率">${pct(r.ret)}</td>
-        <td data-t="價差">${signed(r.price)}</td><td data-t="股息">${signed(r.cash)}</td><td data-t="費用">${money(r.fees)}</td>
+        <td data-t="價差">${signed(r.price)}</td><td data-t="股息">${signed(r.cash)}</td><td data-t="費用">${money(r.fees)}</td><td data-t="買進時市值">${r.cap == null ? "—" : yi(r.cap)}</td>
         <td data-t="買進">${px(r.buyPrice)}<small${r.buyDate !== result.usual ? ' class="is-diff"' : ""}>${r.buyDate}</small></td>
         <td data-t="賣出">${px(r.sellPrice)}<small${r.sellDate !== result.end ? ' class="is-diff"' : ""}>${r.sellDate}</small></td>
         <td data-t="股數">${int(r.shares0)}${r.shares !== r.shares0 ? `<small>賣出時 ${int(r.shares)}</small>` : ""}</td></tr>`;
