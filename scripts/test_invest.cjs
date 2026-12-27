@@ -149,4 +149,47 @@ test("市場選擇：順序固定、不認得的字不收", () => {
   assert.equal(C.marketText("el"), "上市、興櫃");
 });
 
+test("大盤：同樣的錢、同樣的買賣日改買指數", () => {
+  const ix = C.indexSeries({ d: [18262, 1, 1, 3], p: [10000, 1000, -500, 1500], t: [20000, 2200, -1000, 3200] });
+  assert.deepEqual(ix.d, ["2020-01-01", "2020-01-02", "2020-01-03", "2020-01-06"]);
+  assert.deepEqual(ix.p, [10000, 11000, 10500, 12000]);
+  const one = [{ buyDate: "2020-01-01", sellDate: "2020-01-06", cost: 100 }];
+  assert.deepEqual(C.indexLine(ix.d, ix.p, one, ix.d).map((x) => +x.toFixed(6)), [100, 110, 105, 120]);
+  // 兩檔買賣日不同：還沒買進前算現金，賣出後不再變動；沒開市的日子用前一天的指數
+  const two = [...one, { buyDate: "2020-01-02", sellDate: "2020-01-03", cost: 110 }];
+  assert.deepEqual(C.indexLine(ix.d, ix.p, two, [...ix.d.slice(0, 3), "2020-01-05", ix.d[3]]).map((x) => +x.toFixed(6)), [210, 220, 210, 210, 225]);
+  assert.equal(C.indexLine(ix.d, ix.p, [{ buyDate: "2019-12-31", sellDate: "2020-01-06", cost: 1 }], ix.d), null); // 指數沒涵蓋到
+  assert.equal(C.indexLine(ix.d, ix.p, [{ buyDate: "2020-01-01", sellDate: "2020-01-20", cost: 1 }], ix.d), null);
+});
+
+test("買進條件：只用買進日已經公布的那一期", () => {
+  // 2026-11-14 是星期六，順延到 11-16，隔天才算公布；10 日是開市日就 11 日起
+  const cal = ["2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-12-10", "2026-12-24"];
+  const on = (d, m = "l", fi = false) => { const p = C.periodsOn(d, m, fi, cal); return `${p.rev} ${p.fin}`; };
+  assert.equal(on("2026-11-10"), "2026-09 2026Q2");
+  assert.equal(on("2026-11-11"), "2026-10 2026Q2");
+  assert.equal(on("2026-11-16"), "2026-10 2026Q2");
+  assert.equal(on("2026-11-17", "o"), "2026-10 2026Q3");
+  assert.equal(on("2026-11-17", "l", true), "2026-10 2026Q2"); // 金融保險業第三季到 11/29
+  assert.equal(on("2026-12-24", "e"), "2026-11 2026Q2");        // 興櫃沒有第三季
+  // 沒有開市日清單時只避開週末；跨年
+  const bare = (d, m) => { const p = C.periodsOn(d, m, false, []); return `${p.rev} ${p.fin}`; };
+  assert.equal(bare("2024-01-05", "l"), "2023-11 2023Q3");
+  assert.equal(bare("2024-04-01", "l"), "2024-02 2023Q3");      // 3/31 是星期日
+  assert.equal(bare("2024-04-02", "l"), "2024-02 2023Q4");
+  assert.equal(bare("2024-04-30", "e"), "2024-03 2023Q2");
+  assert.equal(bare("2024-05-01", "e"), "2024-03 2023Q4");
+});
+
+test("買進條件：六個數字與算不出來的原因", () => {
+  const v = C.condValues(20e9, [900, 12.5, -3.1, 10e6], [1e6, 2e6, 25, 0, 40.2]);
+  assert.deepEqual([v.ps.v, v.pe.v, v.ry.v, v.cy.v, v.ny.v, v.dy.v], [2, 10, 12.5, -3.1, 25, 40.2]);
+  const bad = C.condValues(null, [900, null, 1, null], [-5, -100, null, 4, null]);
+  assert.ok(bad.ps.none && bad.pe.why.includes("虧損") && bad.ry.why && bad.ny.why.includes("轉虧") && bad.dy.none);
+  assert.ok(C.condValues(null, [1, 1, 1, 9], [5, 9, 1, 0, 1]).pe.none);
+  const none = C.condValues(1, undefined, undefined);
+  assert.ok(C.CONDS.every((c) => none[c.k].none));
+  assert.ok(C.inRange(0, "0", "") && !C.inRange(-0.1, "0", "") && C.inRange(-20, "", "-10") && C.inRange(5, "", ""));
+});
+
 console.log(`${n} 項都過`);

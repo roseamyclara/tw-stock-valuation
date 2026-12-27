@@ -184,6 +184,86 @@
   /** 市值（元）在不在範圍內；min、max 是億元，0 是不限，剛好等於也算 */
   const capFits = (cap, min, max) => (!(min > 0) || cap >= min * 1e8) && (!(max > 0) || cap <= max * 1e8);
 
+  /** 買進條件；資料一期一檔（scripts/conditions.py），只用買進日已經過了公布期限的那一期 */
+  const CONDS = [
+    { k: "ps", name: "股價營收比", unit: "倍", of: "rev" }, { k: "pe", name: "本益比", unit: "倍", of: "fin" },
+    { k: "ry", name: "月營收年增", unit: "%", of: "rev" }, { k: "cy", name: "累計營收年增", unit: "%", of: "rev" },
+    { k: "ny", name: "淨利年增", unit: "%", of: "fin" }, { k: "dy", name: "合約負債年增", unit: "%", of: "fin" },
+  ];
+  const DUE = { // 法定申報期限 [季, 月, 日, 跨到下一年]；金融保險業取各業別裡最晚的，興櫃只有第二季和年度
+    l: [[1, 5, 15, 0], [2, 8, 14, 0], [3, 11, 14, 0], [4, 3, 31, 1]],
+    fi: [[1, 5, 30, 0], [2, 8, 31, 0], [3, 11, 29, 0], [4, 3, 31, 1]],
+    e: [[2, 8, 31, 0], [4, 4, 30, 1]],
+  };
+  const two = (n) => String(n).padStart(2, "0");
+
+  /** 期限遇假日順延到下一個開市日，那天收盤後才公布的也要排除，所以再隔一天才算公布。cal 是開市日清單 */
+  function publicFrom(due, cal) {
+    let lo = 0, hi = cal.length;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (cal[m] < due) lo = m + 1; else hi = m; }
+    const open = lo ? cal[lo] : null; // 清單沒有涵蓋到的日子只避開週末
+    const d = new Date(`${open || due}T00:00:00Z`);
+    if (!open) while (d.getUTCDay() % 6 === 0) d.setUTCDate(d.getUTCDate() + 1);
+    d.setUTCDate(d.getUTCDate() + 1);
+    return d.toISOString().slice(0, 10);
+  }
+  const dueOf = (p, market, finance) => {
+    const y = Number(p.slice(0, 4));
+    if (p[4] === "-") { const m = Number(p.slice(5)); return m === 12 ? `${y + 1}-01-10` : `${y}-${two(m + 1)}-10`; }
+    const x = DUE[market === "e" ? "e" : finance ? "fi" : "l"].find((q) => q[0] === Number(p[5]));
+    return x ? `${y + x[3]}-${two(x[1])}-${two(x[2])}` : null;
+  };
+
+  /** 某天已經公布的最新一期：{rev: "2023-11", fin: "2023Q3"} */
+  function periodsOn(day, market, finance, cal) {
+    let y = Number(day.slice(0, 4)), m = Number(day.slice(5, 7)), rev, fin;
+    do { m--; if (!m) { m = 12; y--; } rev = `${y}-${two(m)}`; } while (publicFrom(dueOf(rev), cal) > day);
+    y = Number(day.slice(0, 4));
+    for (let q = 4; !fin; q--) {
+      if (!q) { q = 4; y--; }
+      const due = dueOf(`${y}Q${q}`, market, finance);
+      if (due && publicFrom(due, cal) <= day) fin = `${y}Q${q}`;
+    }
+    return { rev, fin };
+  }
+
+  const NET_WHY = ["", "去年同期虧損、這期賺錢（轉盈），算不出年增率", "去年同期虧損、這期虧得比較少，算不出年增率", "去年同期虧損、這期虧得更多，算不出年增率", "去年同期賺錢、這期虧損（轉虧），算不出年增率", "去年同期淨利是 0，算不出年增率"];
+  /**
+   * 買進時的六個數字。r、f 是營收檔、財報檔裡這一檔的那一列，cap 是市值（元）。
+   * 每個是 {v} 數字、{why} 有資料但算不出來（當作不符合），或 {none} 查不到（不列入）。
+   */
+  function condValues(cap, r, f) {
+    const noRev = { none: "查不到當時已經公布的月營收" }, noFin = { none: "查不到當時已經公布的財報" }, noCap = { none: "查不到當時的發行股數，算不出市值" };
+    const yoy = (v) => (v == null ? { why: "去年同期沒有營收，算不出年增率" } : { v });
+    return {
+      ps: !r ? noRev : r[3] == null ? { none: "當時還沒有完整 12 個月的營收" } : cap == null ? noCap : { v: cap / (r[3] * 1000) },
+      pe: !f || f[0] == null ? noFin : f[1] == null ? { none: "當時還湊不齊近四季的淨利" } : f[1] <= 0 ? { why: "近四季虧損，沒有本益比" } : cap == null ? noCap : { v: cap / (f[1] * 1000) },
+      ry: r ? yoy(r[1]) : noRev, cy: r ? yoy(r[2]) : noRev,
+      ny: !f || f[0] == null ? noFin : f[2] != null ? { v: f[2] } : f[3] ? { why: NET_WHY[f[3]] } : { none: "查不到去年同期的淨利" },
+      dy: !f ? noFin : f[4] == null ? { none: "財報沒有單獨列出這期或去年同期的合約負債" } : { v: f[4] },
+    };
+  }
+  /** 上下限是字串，空的是不限 */
+  const inRange = (v, min, max) => (min === "" || v >= Number(min)) && (max === "" || v <= Number(max));
+
+  /** 大盤指數檔 → {d: [日期], p: [加權指數], t: [加權指數含股息]} */
+  function indexSeries(doc) {
+    const sum = (xs) => { let a = 0; return xs.map((x) => (a += x)); };
+    return { d: sum(doc.d).map((x) => new Date(x * 864e5).toISOString().slice(0, 10)), p: sum(doc.p), t: sum(doc.t) };
+  }
+
+  /**
+   * 同樣的錢、同樣的買賣日改買大盤會變多少：每檔的投入金額從它的買進日起跟著指數走，到它的賣出日為止，還沒買進前算現金。
+   * lots: [{buyDate, sellDate, cost}]；回傳每個日期的合計金額。指數沒有涵蓋到就回傳 null。
+   */
+  function indexLine(dates, v, lots, days) {
+    const at = (d) => { let lo = 0, hi = dates.length; while (lo < hi) { const m = (lo + hi) >> 1; if (dates[m] <= d) lo = m + 1; else hi = m; } return lo ? v[lo - 1] : null; };
+    const first = lots.reduce((a, l) => (l.buyDate < a ? l.buyDate : a), "9999"), last = lots.reduce((a, l) => (l.sellDate > a ? l.sellDate : a), "");
+    if (!dates.length || first < dates[0] || daysBetween(dates[dates.length - 1], last) > 10) return null;
+    const base = lots.map((l) => at(l.buyDate));
+    return days.map((d) => lots.reduce((a, l, i) => a + (d < l.buyDate ? l.cost : l.cost * at(d > l.sellDate ? l.sellDate : d) / base[i]), 0));
+  }
+
   /** 市場代碼，順序固定；選了哪些市場存成字串，例如 "lo" 是上市和上櫃 */
   const MARKETS = { l: "上市", o: "上櫃", e: "興櫃" };
   const marketSet = (s) => Object.keys(MARKETS).filter((m) => String(s).includes(m)).join("");
@@ -221,7 +301,7 @@
     return { sold, rest };
   }
 
-  const api = { SHARES_PER_LOT, DEFAULT_COST, feeOf, taxOf, sharesFor, hold, lowerBound, backtest, valueLine, breaks, mergeEvents, sharesOn, capFits, MARKETS, marketSet, marketText, lotNow, sell, daysBetween };
+  const api = { SHARES_PER_LOT, DEFAULT_COST, feeOf, taxOf, sharesFor, hold, lowerBound, backtest, valueLine, breaks, mergeEvents, sharesOn, capFits, MARKETS, marketSet, marketText, indexSeries, indexLine, CONDS, publicFrom, dueOf, periodsOn, condValues, inRange, lotNow, sell, daysBetween };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else window.InvestCore = api;
 })();

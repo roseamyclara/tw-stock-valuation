@@ -9,18 +9,20 @@
  *     sold:  [ 已賣出的每一筆，欄位見 invest-core.js 的 sell ],
  *     backtest: { codes: [代號], label: 名單來源說明, start, end, budget, unit: 1 | 1000, late,
  *                 capMin, capMax: 買進日市值的下限與上限（億元，0 是不限）,
- *                 markets: 買進日在哪些市場才買，l 上市、o 上櫃、e 興櫃，三個都有（"loe"）就是不限 } }
+ *                 markets: 買進日在哪些市場才買，l 上市、o 上櫃、e 興櫃，三個都有（"loe"）就是不限,
+ *                 psMin, psMax, peMin, … dyMax: 六個買進條件的下限與上限，數字寫成字串，"" 是不限（代碼見 invest-core.js 的 CONDS） } }
  *
  * 要換成雲端時，把 useBackend({ load(), save(doc) }) 換上去即可：load 回傳整份物件或 null（還沒有雲端資料），
  * save 收到整份物件。換上時雲端沒有資料就把這個瀏覽器的資料帶過去，有的話以雲端為準；瀏覽器裡的那份不會刪。 */
 (() => {
   "use strict";
   const KEY = "tw_invest_v1";
+  const COND_KEYS = ["ps", "pe", "ry", "cy", "ny", "dy"].flatMap((k) => [`${k}Min`, `${k}Max`]);
   const DEFAULTS = () => ({
     v: 1, updatedAt: null,
     settings: { sizeMode: "amount", amount: 100000, shares: 1000, feeRate: 0.1425, minFee: 20, taxRate: 0.3 },
     stars: {}, lots: [], sold: [],
-    backtest: { codes: [], label: "", start: "", end: "", budget: 100000, unit: 1, late: false, capMin: 0, capMax: 0, markets: "loe" },
+    backtest: { codes: [], label: "", start: "", end: "", budget: 100000, unit: 1, late: false, capMin: 0, capMax: 0, markets: "loe", ...Object.fromEntries(COND_KEYS.map((k) => [k, ""])) },
   });
 
   /** 補齊缺的欄位、丟掉形狀不對的內容，舊資料或手動改壞的資料都不會讓頁面壞掉 */
@@ -33,6 +35,7 @@
       const o = plain(x[k]);
       for (const f in d[k]) if (typeof o[f] === typeof d[k][f] && !(typeof o[f] === "number" && !(o[f] >= 0))) d[k][f] = o[f];
     }
+    for (const k of COND_KEYS) if (!/^-?\d{1,7}(\.\d{1,4})?$/.test(d.backtest[k])) d.backtest[k] = "";
     d.backtest.markets = [..."loe"].filter((m) => d.backtest.markets.includes(m)).join("");
     const code = (c) => /^[0-9A-Z]{4,6}$/.test(c);
     d.backtest.codes = [...new Set((Array.isArray(plain(x.backtest).codes) ? x.backtest.codes : []).map(String).filter(code))];
