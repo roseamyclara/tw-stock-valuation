@@ -277,8 +277,8 @@
       if (old()) return;
       result = { b, spec: spec.b, conds, cost, taiex, hide: new Set(["t"]), away: new Set(spec.away), ok, off, out: [...out, ...failed], gone: [], tint: new Map(), sort: { k: "total", dir: -1 }, open: null, shown: 100 };
       status("");
+      $("#btResult").hidden = false; // 先顯示再畫：藏著的時候量不到寬度，走勢圖會畫不出來
       paintResult();
-      $("#btResult").hidden = false;
       if (pressed) $("#btResult").scrollIntoView({ block: "start", behavior: "smooth" });
       else $("#btAgain").innerHTML = '上次的回測結果已經帶回來了。<button type="button" class="iv-link">看結果</button>';
       paintStale();
@@ -579,8 +579,10 @@
     if (v !== "*") $("#btLegend").querySelector(`[data-line="${CSS.escape(v)}"]`)?.focus({ preventScroll: true });
   });
   const box = $("#btChart"), tip = $("#btTip");
+  let drawn = 0; // 目前這張圖是照多寬畫的，0 是還沒畫（畫面藏著）
   function drawChart() {
-    if (!result || !result.chart || !box.clientWidth) return;
+    drawn = result && result.chart ? box.clientWidth : 0;
+    if (!drawn) return;
     const { days } = result.chart, series = result.chart.series.filter((s) => !result.hide.has(s.k) && !result.away.has(s.k));
     const W = box.clientWidth, H = W < 600 ? 230 : 300, M = { t: 12, r: 12, b: 26, l: 56 };
     const vals = series.flatMap((s) => s.v).filter((v) => v != null);
@@ -628,8 +630,7 @@
     svg.onpointerleave = hide;
   }
   if (window.ResizeObserver) {
-    let w = 0;
-    new ResizeObserver(() => { if (box.clientWidth && box.clientWidth !== w) { w = box.clientWidth; tip.hidden = true; drawChart(); } }).observe(box);
+    new ResizeObserver(() => { if (box.clientWidth && box.clientWidth !== drawn) { tip.hidden = true; drawChart(); } }).observe(box);
   }
 
   // ---------------------------------------------------------------- 換頁
