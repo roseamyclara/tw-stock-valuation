@@ -23,6 +23,7 @@
   const canon = (v) => (Array.isArray(v) ? `[${v.map(canon)}]` : isObj(v)
     ? `{${Object.keys(v).filter((k) => v[k] !== undefined).sort().map((k) => JSON.stringify(k) + ":" + canon(v[k]))}}` : JSON.stringify(v === undefined ? null : v));
   const same = (a, b) => canon(a) === canon(b);
+  const unknown = (r, known) => Object.fromEntries(Object.entries(r).filter(([k]) => !(k in known)));
   const bare = (r) => { const { updatedAt, ...rest } = r; return rest; };
 
   function createStore(Store, storage, now = Date.now) {
@@ -60,8 +61,10 @@
     const sorted = (m) => [...m.values()].sort((a, b) => (String(a.id) < String(b.id) ? -1 : 1));
 
     // 設定值整組比；從來沒動過（和預設一樣）時間記 0，不會蓋掉帳號裡改過的
+    // 帳號裡有這個頁面不認得的欄位（別台已經是新版）：原樣留著。帳號裡缺新欄位（別台還是舊版）：當作預設，不算改過
     function stampGroup(v, old, def, t) {
-      if (old && same(bare(old), v)) return old;
+      if (old) v = { ...unknown(bare(old), def), ...v };
+      if (old && same({ ...def, ...bare(old) }, v)) return old;
       if (!old && same(v, def)) return { ...v, updatedAt: 0 };
       return { ...v, updatedAt: old ? Math.max(t, old.updatedAt + 1) : t };
     }
@@ -73,16 +76,17 @@
       const d = Store.clean(raw), def = defaults();
       const first = !shadow.sim;
       const t = first ? Date.parse(d.updatedAt) || now() : now();
-      const old = shadow.sim || {};
-      const stars = new Map(Object.entries(d.stars).map(([c, at]) => [c, { at }]));
+      const old = shadow.sim || {}, oldStars = old.stars || {};
+      const stars = new Map(Object.entries(d.stars).map(([c, at]) => [c, { ...(oldStars[c] && !oldStars[c].deleted ? bare(oldStars[c]) : {}), at }]));
       const sim = {
+        ...old,
         version: VERSION,
         settings: stampGroup(d.settings, old.settings, def.settings, t),
-        stars: Object.fromEntries(stampAll(stars, new Map(Object.entries(old.stars || {})), t, false)),
+        stars: Object.fromEntries(stampAll(stars, new Map(Object.entries(oldStars)), t, false)),
         lots: sorted(stampAll(byId(raw.lots), byId(old.lots), t, first)),
         sold: sorted(stampAll(byId(raw.sold), byId(old.sold), t, first)), // 畫面上新的在前，時間依序遞減，順序才留得住
       };
-      const backtest = { version: VERSION, config: stampGroup(d.backtest, shadow.backtest && shadow.backtest.config, def.backtest, t) };
+      const backtest = { ...shadow.backtest, version: VERSION, config: stampGroup(d.backtest, shadow.backtest && shadow.backtest.config, def.backtest, t) };
       const next = { sim, backtest };
       if (!same(next, shadow)) writeShadow(next);
       return next;

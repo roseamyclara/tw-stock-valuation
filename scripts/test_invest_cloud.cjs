@@ -22,7 +22,7 @@ function server() {
   } };
 }
 /** 一個瀏覽器：分頁共用 localStorage，改動時其他分頁收到 storage 事件（可延後送達） */
-function browser(srv) {
+function browser(srv, src = STORE) {
   const m = new Map(), tabs = [];
   const box = { m, tabs, hold: false, queue: [], flush() { box.queue.splice(0).forEach((f) => f()); } };
   box.tab = () => {
@@ -36,7 +36,7 @@ function browser(srv) {
     };
     const w = { addEventListener: (t, f) => { if (t === 'storage') on.push(f); } };
     class FakeDate extends Date { constructor(...a) { super(...(a.length ? a : [clock])); } static now() { return clock; } }
-    vm.runInNewContext(STORE, { window: w, localStorage: storage, console, Date: FakeDate });
+    vm.runInNewContext(src, { window: w, localStorage: storage, console, Date: FakeDate });
     const S = w.InvestStore, store = Bridge.createStore(S, storage, () => clock), log = [];
     const sync = Sync.createSync({ store, storage, db: srv.client(), versions: store.versions, timers: { setTimeout: () => 1, clearTimeout() {} }, onStatus: (s) => log.push(s) });
     Object.assign(me, { S, store, sync, storage, log,
@@ -50,7 +50,7 @@ function browser(srv) {
   };
   return box;
 }
-const device = (srv) => browser(srv).tab();
+const device = (srv, src) => browser(srv, src).tab();
 const V = (stars, lots, sold = '') => ({ stars, lots, sold });
 
 test('登入前的收藏、持股、已賣出、設定和回測名單都帶進帳號，換裝置一模一樣', async () => {
@@ -185,4 +185,36 @@ test('存滿 500 筆賣出和全市場回測名單，仍在每類 256 KB 內', (
     d.backtest.codes = Array.from({ length: 2384 }, (_, i) => String(1000 + i));
   });
   for (const k of ['sim', 'backtest']) assert.ok(Buffer.byteLength(JSON.stringify(a.store.read(k))) < 262144 * 0.85, k);
+});
+
+// 之後的版本多了設定欄位（例如回測的市值條件）：舊頁面不認得，也不能弄丟
+const NEXT = STORE.replace('backtest: { codes: [],', (m) => m + ' newMin: 0, newMax: 0,');
+test('新舊版本混用：舊頁面修改後，不認得的欄位原樣留著；升級本身不算修改', async () => {
+  assert.notEqual(NEXT, STORE);
+  const s = server(), old = device(s), a = device(s, NEXT);
+  old.S.update((d) => { d.backtest.codes = ['2330']; }); await old.sync.signedIn('u1');
+  const w = s.writes; await a.sync.signedIn('u1');
+  assert.equal(s.writes, w); // 新版只是多了預設值，沒有東西要寫
+  assert.deepEqual([a.S.get().backtest.codes.join(), a.S.get().backtest.newMin], ['2330', 0]);
+  tick(); a.S.update((d) => { d.backtest.newMin = 50; d.backtest.newMax = 300; }); await a.sync.sync(); await old.sync.sync();
+  assert.equal('newMin' in old.S.get().backtest, false);
+  assert.equal(await old.sync.sync(), true);
+  tick(); old.S.update((d) => { d.backtest.codes = ['2330', '6919']; }); await old.sync.sync(); await a.sync.sync();
+  const { codes, newMin, newMax } = a.S.get().backtest;
+  assert.deepEqual([codes.join(), newMin, newMax], ['2330,6919', 50, 300]);
+  tick(); a.S.update((d) => { d.backtest.newMin = 0; }); await a.sync.sync(); await old.sync.sync(); await a.sync.sync();
+  assert.equal(a.S.get().backtest.newMin, 0); // 清掉條件不會又跑回來
+});
+
+test('帳號裡有整塊不認得的資料、收藏多了欄位：舊頁面存檔後都還在', async () => {
+  const s = server(), a = device(s);
+  a.star('6919'); a.S.update((d) => { d.backtest.codes = ['2330']; }); await a.sync.signedIn('u1');
+  for (const k of ['sim', 'backtest']) { s.rows.u1[k].data.extra = { x: 1, updatedAt: clock }; s.rows.u1[k].rev++; }
+  Object.assign(s.rows.u1.sim.data.stars['6919'], { note: '觀察', updatedAt: clock + 1 });
+  clock += 5000; await a.sync.sync();
+  a.star('6446'); a.S.update((d) => { d.backtest.codes = []; }); await a.sync.sync();
+  assert.equal(s.rows.u1.sim.data.extra.x, 1);
+  assert.equal(s.rows.u1.backtest.data.extra.x, 1);
+  assert.equal(s.rows.u1.sim.data.stars['6919'].note, '觀察');
+  assert.ok(s.rows.u1.sim.data.stars['6446']);
 });
