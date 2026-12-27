@@ -3,6 +3,7 @@
  *   data/invest/index.json           {asOf, base: 舊檔涵蓋到哪一年, years, ver, redFrom: {市場: 減資從哪天起查得到}, missing, doubt}
  *   data/invest/div-base.json        base 年底以前的股利、減資
  *   data/invest/div-<年>.json        之後每年一份，每日更新只改寫今年這份
+ *   data/invest/shares.json          歷年發行股數 {asOf, from, s: {代號: [...]}}（scripts/shares.py），只有策略回測會下載
  * 股利檔 {代號: [[日期, 每股現金, 每股配股, 減資換發比例, 減資每股退款], ...]}，尾端的 0 省略。 */
 (() => {
   "use strict";
@@ -32,8 +33,14 @@
 
   const last = () => getJSON("data/invest/last.json");
 
+  /** 歷年發行股數：回傳 (代號, 日期, 市場) => 當時的發行股數或 null */
+  async function shares() {
+    const doc = await getJSON("data/invest/shares.json");
+    return (code, day, market) => Core.sharesOn(doc.s[code], day, doc.asOf[market]);
+  }
+
   window.InvestData = {
-    last, events, divIndex,
+    last, events, divIndex, shares,
     /** 最近一次成交的收盤價 {price, day}；沒有就 null */
     async price(code) {
       const x = (await last()).p[code];

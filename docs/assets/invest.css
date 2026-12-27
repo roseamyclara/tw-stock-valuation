@@ -49,6 +49,8 @@
 .iv-page .card + .card { margin-top: var(--space-xs); }
 .iv-page .card-h .count { display: inline; margin-left: var(--space-2xs); }
 #btAdd { margin-top: var(--space-sm); }
+.iv-cap { margin-top: var(--space-md); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule-soft); }
+.iv-cap .iv-input input { padding-right: 4em; }
 .iv-form { display: grid; gap: var(--space-md); }
 .iv-form > *, .iv-page .card > * { min-width: 0; }
 .iv-form .range-box, .iv-form .disclosure { margin-bottom: 0; }
@@ -140,6 +142,8 @@
   /* 16px 避免 iOS 放大 */
   .iv-input input, .iv-sort select { min-height: var(--hit); font-size: var(--text-md); }
   .iv-btn { min-height: var(--hit); }
+  .iv-cap .iv-inline { display: grid; grid-template-columns: 1fr 1fr; }
+  .iv-cap .iv-input { width: 100%; }
   .iv-chips li, .iv-chips li button { min-height: 40px; }
   .iv-page .chart-wrap { margin-inline: calc(var(--space-2xs) * -1); }
 
@@ -163,7 +167,7 @@
   .iv-table.is-bt tbody td[data-t="名次"]::before { display: none; }
   .iv-table.is-bt tbody td[data-t="名次"] { font-family: var(--font-outlier); color: var(--color-muted); padding-top: 4px; }
   .iv-table.is-bt tbody td[data-t="合計損益"], .iv-table.is-bt tbody td[data-t="費用"], .iv-table.is-bt tbody td[data-t="價差"] { grid-column: auto; }
-  .iv-table.is-bt tbody td[data-t="合計損益"], .iv-table.is-bt tbody td[data-t="股息"], .iv-table.is-bt tbody td[data-t="賣出"] { grid-column-start: 2; }
+  .iv-table.is-bt tbody td[data-t="合計損益"], .iv-table.is-bt tbody td[data-t="股息"], .iv-table.is-bt tbody td[data-t="買進"] { grid-column-start: 2; }
   .iv-table tbody tr.iv-detail { display: block; padding: 0 0 var(--space-sm); }
   .iv-table tbody tr.iv-detail td { padding: var(--space-sm); }
   .iv-table tbody tr.iv-detail td::before { display: none; }
