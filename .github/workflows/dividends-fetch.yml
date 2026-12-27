@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [mops, tpex, twse]
+        group: [twse]
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -19,6 +19,7 @@ jobs:
           sparse-checkout: |
             scripts
             div_raw
+            docs/data/closes
             requirements.txt
       - uses: actions/setup-python@v5
         with:
@@ -27,7 +28,7 @@ jobs:
       - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
       - working-directory: scripts
         run: |
-          python -u dividends_fetch.py ${{ matrix.group }} 100 2>&1 | grep -v "INFO: Fetched" &
+          ln -s div_raw ../invest_raw; python -u dividends.py fetch --max-minutes 100 2>&1 | grep --line-buffered -v "INFO: Fetched" &
           pid=$!
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
