@@ -520,15 +520,15 @@
     }
     const ret = (v) => (x) => (x == null ? null : (x / v - 1) * 100);
     const series = ok.length > 1 ? [{ k: "all", name: "全部平均", ret: mine, color: "var(--color-ink)", v: all.map(ret(cost)) }] : [];
-    // 大盤：每檔的投入金額在同樣的買賣日改買指數
+    // 大盤：每檔的投入金額在同樣的買賣日改買指數。名單用實線，指數一條虛線、一條點線
     const ix = result.taiex, lots = ok.map((r) => ({ buyDate: r.buyDate, sellDate: r.sellDate, cost: r.paid + r.buyFee }));
     result.vs = null;
     const p = ix && Core.indexLine(ix.d, ix.p, lots, pick), t = ix && Core.indexLine(ix.d, ix.t, lots, pick);
     if (p && t) {
       const end = (v) => ret(cost)(v[v.length - 1]);
       result.vs = { p: end(p), t: end(t) };
-      series.push({ k: "p", name: "加權指數", ret: result.vs.p, color: "var(--color-muted)", v: p.map(ret(cost)) },
-        { k: "t", name: "加權指數含股息", ret: result.vs.t, color: "var(--color-muted)", dash: true, v: t.map(ret(cost)) });
+      series.push({ k: "p", name: "加權指數", ret: result.vs.p, color: "var(--color-muted)", dash: "is-dash", v: p.map(ret(cost)) },
+        { k: "t", name: "加權指數含股息", ret: result.vs.t, color: "var(--color-muted)", dash: "is-dot", v: t.map(ret(cost)) });
     }
     // 移除個股後，還在前三名的線不換顏色
     const top = best.slice(0, 3), keep = result.tint, tint = new Map(top.filter((r) => keep.has(r.code)).map((r) => [r.code, keep.get(r.code)]));
@@ -545,7 +545,7 @@
     if (chart.series.every((s) => away.has(s.k))) away.clear(); // 個股移除後剩下的線剛好都拿掉過，就全部放回來
     const on = chart.series.filter((s) => !away.has(s.k)), off = chart.series.filter((s) => away.has(s.k));
     if (on.every((s) => hide.has(s.k))) hide.delete(on[0].k); // 至少留一條看得到
-    $("#btLegend").innerHTML = on.map((s) => `<span class="iv-lg${hide.has(s.k) ? " is-off" : ""}"><button type="button" data-line="${esc(s.k)}" aria-pressed="${!hide.has(s.k)}"><i class="${s.dash ? "is-dash" : ""}" style="color:${s.color}"></i>${esc(s.name)} <b>${pct(s.ret)}</b></button>${on.length > 1 ? `<button type="button" class="iv-lg-x" data-away="${esc(s.k)}" aria-label="從圖上拿掉 ${esc(s.name)}" title="從圖上拿掉這條線">×</button>` : ""}</span>`).join("")
+    $("#btLegend").innerHTML = on.map((s) => `<span class="iv-lg${hide.has(s.k) ? " is-off" : ""}"><button type="button" data-line="${esc(s.k)}" aria-pressed="${!hide.has(s.k)}"><i class="${s.dash || ""}" style="color:${s.color}"></i>${esc(s.name)} <b>${pct(s.ret)}</b></button>${on.length > 1 ? `<button type="button" class="iv-lg-x" data-away="${esc(s.k)}" aria-label="從圖上拿掉 ${esc(s.name)}" title="從圖上拿掉這條線">×</button>` : ""}</span>`).join("")
       + (off.length ? `<select id="btLineBack" aria-label="把拿掉的線加回來"><option value="">加回拿掉的線（${off.length}）</option>${off.map((s) => `<option value="${esc(s.k)}">${esc(s.name)}</option>`).join("")}${off.length > 1 ? '<option value="*">全部加回</option>' : ""}</select>` : "");
   }
   function redrawLines() {
@@ -611,7 +611,7 @@
     });
     const path = (v) => { let on = false; return v.map((y, i) => { if (y == null) { on = false; return ""; } const c = on ? "L" : "M"; on = true; return `${c}${X(i).toFixed(1)},${Y(y).toFixed(1)}`; }).join(""); };
     // 全部平均畫在最上面
-    for (const s of [...series].reverse()) g += `<path class="line${s.dash ? " is-dash" : ""}" d="${path(s.v)}" style="stroke:${s.color}"/>`;
+    for (const s of [...series].reverse()) g += `<path class="line${s.dash ? ` ${s.dash}` : ""}" d="${path(s.v)}" style="stroke:${s.color}"/>`;
     box.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="報酬率走勢：${esc(series.map((s) => s.name).join("、"))}">${g}<line class="crosshair" y1="${M.t}" y2="${H - M.b}" visibility="hidden"/></svg>`;
     const svg = box.querySelector("svg"), cross = svg.querySelector(".crosshair");
     const hide = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); };
@@ -619,7 +619,7 @@
       const r = svg.getBoundingClientRect();
       const i = Math.max(0, Math.min(days.length - 1, Math.round((e.clientX - r.left - M.l) / (W - M.l - M.r) * (days.length - 1))));
       cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i)); cross.setAttribute("visibility", "visible");
-      tip.innerHTML = `<div class="tt-h">${days[i]}</div>${series.map((s) => `<div class="tt-r"><span><i class="${s.dash ? "is-dash" : ""}" style="color:${s.color}"></i>${esc(s.name)}</span><b>${s.v[i] == null ? "還沒買進" : pct(s.v[i])}</b></div>`).join("")}`;
+      tip.innerHTML = `<div class="tt-h">${days[i]}</div>${series.map((s) => `<div class="tt-r"><span><i class="${s.dash || ""}" style="color:${s.color}"></i>${esc(s.name)}</span><b>${s.v[i] == null ? "還沒買進" : pct(s.v[i])}</b></div>`).join("")}`;
       tip.hidden = false;
       const w = tip.offsetWidth, x = X(i);
       tip.style.left = `${Math.max(0, Math.min(W - w, x + (x > W / 2 ? -w - 12 : 12)))}px`;
