@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>隱私權說明｜台股觀測站</title>
+<meta name="description" content="台股觀測站會存哪些資料、用在哪裡，以及怎麼刪除。">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("theme");
+    if (t === "light" || t === "dark") document.documentElement.style.colorScheme = t;
+  } catch (_) {}
+})();
+</script>
+<style>
+  :root { color-scheme: light dark; }
+  html { background: light-dark(#f7f8fb, #0e1118); color: light-dark(#1b2130, #e6e9f0); }
+  body { max-width: 44rem; margin: 0 auto; padding: 32px 20px 64px; font: 16px/1.8 system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif; }
+  h1 { font-size: 26px; line-height: 1.3; margin: 16px 0 4px; }
+  h2 { font-size: 18px; margin: 32px 0 8px; }
+  p, ul { margin: 0 0 12px; }
+  ul { padding-left: 1.3em; }
+  li { margin-bottom: 6px; }
+  a { color: light-dark(#2456c8, #8fb0ff); }
+  .meta { color: light-dark(#5b6475, #9aa3b5); font-size: 14px; }
+</style>
+</head>
+<body>
+<p><a href="./">回台股觀測站</a></p>
+<h1>隱私權說明</h1>
+<p class="meta">最後更新：2026 年 12 月 27 日</p>
+<p>台股觀測站整理台灣股市的公開資料，並提供模擬投資和策略回測。不登入也能使用，登入只是為了讓你換裝置時看得到自己的資料。</p>
+
+<h2>用 Google 登入後會存什麼</h2>
+<ul>
+  <li><strong>Google 帳號的基本資料：</strong>email、姓名、頭像網址，以及 Google 給的帳號編號。只用來認出是你本人。</li>
+  <li><strong>你在本站做的內容：</strong>收藏的個股、模擬買賣紀錄，以及策略回測的設定和結果。</li>
+  <li><strong>登入狀態：</strong>登入時間和維持登入所需的憑證。</li>
+</ul>
+<p>本站拿不到你的 Google 密碼，也不會讀取你的信箱、雲端硬碟、聯絡人或其他 Google 資料。</p>
+
+<h2>誰看得到</h2>
+<p>你的模擬投資和回測存在 Supabase（雲端資料庫服務）。資料庫規則限定每個帳號只能讀寫自己的資料，其他使用者看不到。網站管理者為了維護資料庫，技術上能看到內容，不會拿去做其他用途。</p>
+<p>本站不販售個人資料，也不會把你的 Google 帳號資料交給廣告商。</p>
+
+<h2>不登入時</h2>
+<p>模擬投資和回測只存在你的瀏覽器裡，不會上傳。第一次登入時，這些資料會併入你的帳號。</p>
+
+<h2>所有訪客都會有的造訪紀錄</h2>
+<p>不論有沒有登入，打開網站時會記錄 IP 位址、由 IP 推估的國家和城市、瀏覽器種類、進站頁面、來源網站、時間，以及一個隨機產生的瀏覽器代號。用途是統計造訪量，目前沒有設定自動刪除的期限。</p>
+<p>這些紀錄不會和你的 Google 帳號連在一起。推估地點時，IP 會送到 ipwho.is 查詢。</p>
+
+<h2>會連到的其他服務</h2>
+<ul>
+  <li><strong>GitHub Pages：</strong>放置網站檔案。</li>
+  <li><strong>Supabase：</strong>登入和資料庫。</li>
+  <li><strong>Google：</strong>登入按鈕和網頁字型。</li>
+  <li><strong>jsDelivr：</strong>提供登入所需的程式檔。</li>
+  <li><strong>CounterAPI：</strong>計算瀏覽次數。</li>
+</ul>
+<p>你的瀏覽器連到這些服務時，對方會看到你的 IP 位址。</p>
+
+<h2>怎麼刪除</h2>
+<ul>
+  <li><strong>刪除單筆：</strong>在模擬投資或策略回測頁刪掉即可。</li>
+  <li><strong>刪除帳號和全部雲端資料：</strong>登入後點自己的帳號，選「刪除帳號與資料」。會立即從資料庫刪除，無法復原。</li>
+  <li><strong>取消 Google 的授權：</strong>到 Google 帳號的「第三方應用程式與服務」移除本站。這不會刪掉已存的資料，請先做上一項。</li>
+</ul>
+
+<h2>有問題時</h2>
+<p>可以在<a href="https://github.com/roseamyclara/tw-stock-valuation/issues" rel="noopener">專案的 GitHub 頁面</a>留言。那裡是公開的，請不要寫下 email 或其他個人資料。</p>
+</body>
+</html>
