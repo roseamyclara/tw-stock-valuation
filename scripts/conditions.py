@@ -20,6 +20,7 @@ import re
 import time
 from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 
 import build_operating_leads as O
 import kline as K
@@ -94,12 +95,12 @@ def parse_income(html: str, y: int, q: int) -> dict[str, list]:
 
 class Client(K.Client):
     def post(self, url: str, data: dict, parse):
-        get = self.s.get
-        self.s.get = lambda u: self.s.post(u, data=data)  # 節流、重試、限流判斷都沿用
+        session = self.s
+        self.s = SimpleNamespace(get=lambda u: session.post(u, data=data))  # 節流、重試、限流判斷都沿用 get
         try:
             return self.get(url, parse)
         finally:
-            self.s.get = get
+            self.s = session
 
 
 def revenue_month(c: K.Client, y: int, m: int) -> dict[str, list]:
