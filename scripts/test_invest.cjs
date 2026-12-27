@@ -120,4 +120,26 @@ test("價格斷點：查不到的減資不列入排名，除權息、有紀錄�
   assert.deepEqual(run([{ d: "2026-04-15", c: 50, m: "e" }, { d: "2026-04-16", c: 100, m: "o" }]), []);
 });
 
+test("某一天的發行股數：變動前後、沒有資料、下市後都分得清楚", () => {
+  const day = (iso) => Math.round(Date.parse(iso + "T00:00:00Z") / 864e5);
+  // 2010-01-08 起 100,000 千股；2012-07-10 起 110,000；2015-03-02 起不在市場；2018-05-04 重新掛牌 200,000
+  const at = [["2010-01-08", 100000], ["2012-07-10", 110000], ["2015-03-02", 0], ["2018-05-04", 200000]];
+  const enc = []; let d = 0, k = 0;
+  for (const [iso, n] of at) { enc.push(day(iso) - d, n - k); d = day(iso); k = n; }
+  const f = (x) => C.sharesOn(enc, x, "2026-12-24");
+  assert.equal(f("2012-07-09"), 100000000);
+  assert.equal(f("2012-07-10"), 110000000);
+  assert.equal(f("2016-01-04"), null);
+  assert.equal(f("2026-12-24"), 200000000);
+  assert.equal(f("2010-01-04"), 100000000);      // 剛掛牌、還沒輪到查詢日
+  assert.equal(f("2009-06-01"), null);            // 不拿後來的股數代替
+  assert.equal(C.sharesOn(enc, "2027-03-01", "2026-12-24"), null);
+  assert.equal(C.sharesOn(undefined, "2020-01-01", "2026-12-24"), null);
+});
+
+test("市值範圍：剛好等於也算，0 是不限", () => {
+  assert.ok(C.capFits(50e8, 50, 0) && C.capFits(50e8, 0, 50) && C.capFits(1, 0, 0));
+  assert.ok(!C.capFits(49.99e8, 50, 0) && !C.capFits(50.01e8, 0, 50) && C.capFits(75e8, 50, 100));
+});
+
 console.log(`${n} 項都過`);

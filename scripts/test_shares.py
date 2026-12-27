@@ -1,0 +1,89 @@
+"""發行股數的解析與整理：python -m unittest test_shares"""
+import json
+import unittest
+from datetime import date
+
+import kline as K
+import shares as S
+
+
+class Parse(unittest.TestCase):
+    def test_listed(self):
+        t = json.dumps({"stat": "OK", "date": "20261224", "fields": ["證券代號", "證券名稱", "國際證券編碼", "發行股數"],
+                        "data": [["2330", "台積電", "TW", "25,932,364,970"], ["00878", "ETF", "TW", "1,000"], ["9999", "空", "", "0"]]})
+        self.assertEqual(S.parse_listed(t, date(2026, 12, 24)), {"2330": 25932364970})
+        with self.assertRaises(K.Unexpected):
+            S.parse_listed(t, date(2026, 12, 23))
+        self.assertIsNone(S.parse_listed('{"stat":"很抱歉，沒有符合條件的資料!"}', date(2026, 12, 25)))
+
+    def test_otc(self):
+        t = json.dumps({"date": "20261224", "tables": [{"fields": ["代號", "名稱", "收盤 ", "發行股數 "], "data": [["1815", "富喬", "86.90", "614,627,462"]]}]})
+        self.assertEqual(S.parse_otc(t, date(2026, 12, 24)), {"1815": 614627462})
+
+    def test_esb(self):
+        t = 'TITLE,x\nDATADATE,日期:115年12月24日\nHEADER,證券代號,證券名稱,發行股數\nBODY,"6920 ","恆勁科技","1,234,000"\n'
+        self.assertEqual(S.parse_esb(t, date(2026, 12, 24)), {"6920": 1234000})
+        with self.assertRaises(K.Unexpected):
+            S.parse_esb(t, date(2026, 12, 23))
+
+
+class Build(unittest.TestCase):
+    def run_add(self, rows, events=()):
+        q = []
+        for d, n in rows:
+            S.add(q, d, n, list(events))
+        return q
+
+    def test_plain_change_uses_the_day_it_was_seen(self):
+        self.assertEqual(self.run_add([("2020-01-03", 1000000), ("2020-01-10", 1000500), ("2020-01-17", 1100000)]),
+                         [("2020-01-03", 1000000), ("2020-01-17", 1100000)])
+
+    def test_stock_dividend_counts_from_ex_date(self):
+        q = self.run_add([("2020-07-03", 1000000), ("2020-08-14", 1100000)], [("2020-07-08", 1.1)])
+        self.assertEqual(q[-1], ("2020-07-08", 1100000))
+
+    def test_unrelated_or_old_event_is_ignored(self):
+        q = self.run_add([("2020-07-03", 1000000), ("2020-08-14", 1300000)], [("2020-07-08", 1.1)])
+        self.assertEqual(q[-1][0], "2020-08-14")
+        q = self.run_add([("2020-01-03", 1000000), ("2020-08-14", 1100000)], [("2020-02-08", 1.1)])
+        self.assertEqual(q[-1][0], "2020-08-14")
+
+    def test_reduction_and_split(self):
+        self.assertEqual(self.run_add([("2020-07-03", 1000000), ("2020-07-31", 600000)], [("2020-07-27", 0.6)])[-1], ("2020-07-27", 600000))
+        self.assertEqual(self.run_add([("2020-07-03", 1000000), ("2020-07-31", 10000000)], [("2020-07-27", 10.0)])[-1], ("2020-07-27", 10000000))
+
+    def test_unlisted_reduction_uses_resume_day(self):
+        halts = S.resumes([("2010-07-01", 5.0), ("2010-07-20", 10.2), ("2010-07-21", 10.0)])
+        self.assertEqual(halts[0][0], "2010-07-20")
+        q = []
+        S.add(q, "2010-06-30", 1000000, [], halts)
+        S.add(q, "2010-07-30", 500000, [], halts, "2010-06-30")
+        self.assertEqual(q[-1], ("2010-07-20", 500000))
+        q = []                                     # 增資和停牌無關，照查到的那天算
+        S.add(q, "2010-06-30", 1000000, [], halts)
+        S.add(q, "2010-07-30", 2000000, [], halts, "2010-06-30")
+        self.assertEqual(q[-1][0], "2010-07-30")
+
+    def test_tenfold_typo_is_fixed_but_split_is_not(self):
+        rows = [("2025-07-31", 39000000), ("2025-08-29", 4000000), ("2025-12-31", 4000000), ("2026-01-30", 40000000)]
+        self.assertEqual([n for _, n in S.fix_typos(rows, [])], [39000000, 40000000, 40000000, 40000000])
+        self.assertEqual([n for _, n in S.fix_typos([("2020-01-31", 513956000), ("2020-02-27", 5139560000), ("2020-03-31", 513956000)], [])], [513956000] * 3)
+        rows = [("2020-06-30", 1000000), ("2020-07-31", 10000000)]
+        self.assertEqual(S.fix_typos(rows, [("2020-07-27", 10.0)]), rows)
+
+    def test_factor(self):
+        self.assertAlmostEqual(S.factor(["2020-01-01", 1.0, 0.1]), 1.1)
+        self.assertAlmostEqual(S.factor(["2020-01-01", 0, 0, 0.6, 1]), 0.6)
+
+    def test_encode_round_trip(self):
+        q = [("2004-02-11", 20222000000), ("2004-07-01", 0), ("2010-01-04", 25902706000)]
+        self.assertEqual(S.decode(S.encode(q)), q)
+
+    def test_samples(self):
+        a, b = S.samples(["2020-01-02", "2020-01-03", "2020-01-10", "2020-01-30", "2020-02-03"])
+        self.assertEqual(a, ["2020-01-02", "2020-01-30", "2020-02-03"])
+        self.assertEqual(b, ["2020-01-03", "2020-01-10"])
+
+
+if __name__ == "__main__":
+    unittest.main()

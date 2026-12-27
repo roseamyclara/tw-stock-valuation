@@ -163,6 +163,27 @@
     return [...by.values()].sort((a, b) => (a.d < b.d ? -1 : 1));
   }
 
+  // ---------------------------------------------------------------- 市值
+  const SHARES_LATE = 31; // 第一次查到股數之前、最後一次更新之後，最多容許差這麼多天
+
+  /**
+   * 某一天的發行股數；查不到回 null。
+   * enc: data/invest/shares.json 的一檔 [日序, 千股, 相隔天數, 千股增減, ...]；asOf 是這個市場的股數更新到哪一天。
+   * 股數是 0 的那段表示當時不在市場的報表裡，也算查不到，不拿別天的股數代替。
+   */
+  function sharesOn(enc, day, asOf) {
+    if (!enc || !enc.length) return null;
+    const t = Math.round(Date.parse(day + "T00:00:00Z") / 864e5);
+    if (asOf && daysBetween(asOf, day) > SHARES_LATE) return null;
+    let d = enc[0], n = enc[1];
+    if (t < d) return d - t <= SHARES_LATE && n > 0 ? n * 1000 : null;
+    for (let i = 2; i < enc.length && d + enc[i] <= t; i += 2) { d += enc[i]; n += enc[i + 1]; }
+    return n > 0 ? n * 1000 : null;
+  }
+
+  /** 市值（元）在不在範圍內；min、max 是億元，0 是不限，剛好等於也算 */
+  const capFits = (cap, min, max) => (!(min > 0) || cap >= min * 1e8) && (!(max > 0) || cap <= max * 1e8);
+
   // ---------------------------------------------------------------- 模擬投資的一筆持股
   /**
    * lot {id, code, buyDate, buyPrice, shares, from, cost, fee, cash, other}
@@ -195,7 +216,7 @@
     return { sold, rest };
   }
 
-  const api = { SHARES_PER_LOT, DEFAULT_COST, feeOf, taxOf, sharesFor, hold, lowerBound, backtest, valueLine, breaks, mergeEvents, lotNow, sell, daysBetween };
+  const api = { SHARES_PER_LOT, DEFAULT_COST, feeOf, taxOf, sharesFor, hold, lowerBound, backtest, valueLine, breaks, mergeEvents, sharesOn, capFits, lotNow, sell, daysBetween };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else window.InvestCore = api;
 })();
