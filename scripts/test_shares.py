@@ -25,6 +25,8 @@ class Parse(unittest.TestCase):
         self.assertEqual(S.parse_esb(t, date(2026, 12, 24)), {"6920": 1234000})
         with self.assertRaises(K.Unexpected):
             S.parse_esb(t, date(2026, 12, 23))
+        old = 'TITLE,x\nDATADATE,交易日期: 96年01月31日\nHEADER,證券代號,名稱,股本\nBODY,"1563  ","巧新  ","2,173         "\n'
+        self.assertEqual(S.parse_esb(old, date(2007, 1, 31)), {"1563": 217300000})
 
 
 class Build(unittest.TestCase):

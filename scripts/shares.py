@@ -3,7 +3,8 @@
 來源（官方的「全市場單日」報表，一次請求一天）
     上市  www.twse.com.tw  MI_QFIIS（外資及陸資投資持股統計，欄位「發行股數」）
     上櫃  www.tpex.org.tw  afterTrading/otc（上櫃股票行情，欄位「發行股數」）
-    興櫃  www.tpex.org.tw  EMdes010（興櫃股票日行情表 CSV，欄位「發行股數」）
+    興櫃  www.tpex.org.tw  EMdes010（興櫃股票日行情表 CSV，欄位「發行股數」；
+          2009 年以前沒有這一欄，只有「股本」百萬元，照當時一律每股 10 元面額換算成股數）
 歷史部分每月查一天（該月最後一個交易日；fetch 第二輪會再補到每週一天），變動算在查到新股數的那天；每日更新每個交易日都查。
 配股、減資、面額變更例外：股價在除權日或恢復買賣日就變了，新股數卻常常晚幾週才進報表，中間照報表算，
 市值會憑空少一截或多一截。查得到對應的事件時，股數改從事件那天起算（和證交所編指數的做法相同）。
@@ -85,18 +86,21 @@ def parse_esb(text: str, day: date) -> dict[str, int] | None:
             return None
         raise K.Unexpected(f"興櫃行情 {day}：看不懂的回應 {text[:60]!r}")
     ix = seen = None
+    unit = 1
     rows = []
     for r in csv.reader(io.StringIO(text)):
         if r and r[0] == "DATADATE":
             m = re.search(r"(\d+)年(\d+)月(\d+)日", r[1])
             seen = date(int(m[1]) + 1911, int(m[2]), int(m[3])) if m else None
         elif r and r[0] == "HEADER":
-            ix = K._index(r, {"c": "證券代號", "s": "發行股數"})
+            old = "發行股數" not in r and "股本" in r and day.year < 2010
+            unit = 100_000 if old else 1          # 股本百萬元 ÷ 每股面額 10 元
+            ix = K._index(r, {"c": "證券代號", "s": "股本" if old else "發行股數"})
         elif r and r[0] == "BODY":
             rows.append(r)
     if seen != day or not ix:
         raise K.Unexpected(f"興櫃行情日期或欄位不符：要 {day}，回 {seen}")
-    return _pick(rows, ix["c"], ix["s"]) or None
+    return {c: n * unit for c, n in _pick(rows, ix["c"], ix["s"]).items()} or None
 
 
 PARSERS = {"l": parse_listed, "o": parse_otc, "e": parse_esb}
