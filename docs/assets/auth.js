@@ -1,5 +1,8 @@
 /* 會員登入（Supabase Auth）：頂欄登入按鈕、登入／註冊／忘記密碼／設定新密碼視窗；登入成功後記錄一次登入（IP 與地點由伺服器端解析）。
- * 未設定 supabase-config.js 時整個功能隱藏，網站其他部分照常運作。 */
+ * 未設定 supabase-config.js 時整個功能隱藏，網站其他部分照常運作。
+ * <body data-auth="google"> 的頁面只提供 Google 登入（不顯示 Email 與密碼），沒有 googleClientId 時不顯示登入按鈕。
+ * 登入按鈕放在 #authSlot；沒有這個元素就放在頂欄。
+ * window.twAccount（選用，由個人資料同步提供）：beforeSignOut({force}) 回傳 false 代表還有變更沒存到雲端。 */
 (function () {
   const cfg = window.SUPABASE_CONFIG || {};
   if (!cfg.url || !cfg.anonKey || !window.supabase) return;
@@ -9,6 +12,9 @@
     return new URLSearchParams(hash).get("type") === "recovery" ||
       new URLSearchParams(search).get("type") === "recovery";
   };
+  const googleId = window.TwGoogle ? String(cfg.googleClientId || "") : "";
+  const googleOnly = !!(document.body.dataset && document.body.dataset.auth === "google");
+  if (googleOnly && !googleId) return;
   let pendingInitialRecovery = hasRecoveryParam();
   const redirectUrl = () => location.origin + location.pathname;
   const sb = window.supabase.createClient(cfg.url, cfg.anonKey);
@@ -21,6 +27,7 @@
       border-radius:999px;padding:6px 14px;cursor:pointer;margin-left:auto;white-space:nowrap}
     .auth-btn:hover{border-color:var(--accent);color:var(--accent)}
     .auth-menu{position:relative;margin-left:auto}
+    .auth-menu + .icon-btn{margin-left:0}
     .auth-pop{position:absolute;right:0;top:calc(100% + 8px);min-width:200px;background:var(--surface-1);border:1px solid var(--border);
       border-radius:12px;padding:8px;box-shadow:var(--shadow-2);z-index:80}
     .auth-pop a,.auth-pop button{display:block;width:100%;text-align:left;font:inherit;font-size:13.5px;padding:8px 10px;border:0;background:none;
@@ -42,20 +49,35 @@
     .auth-form .msg{font-size:13px;min-height:1.2em;color:var(--down)}
     .auth-form .msg.ok{color:var(--accent)}
     .auth-form .privacy{font-size:11.5px;color:var(--muted);line-height:1.6}
+    .auth-form .privacy a{color:inherit}
+    .auth-google{display:flex;flex-direction:column;align-items:center;gap:10px}
+    .auth-google-box{min-height:44px;display:flex;justify-content:center;color-scheme:light}
+    .auth-google .msg{align-self:stretch;text-align:center;color:var(--text-secondary)}
+    .auth-google .msg:empty{display:none}
+    .auth-google .msg.err{color:var(--down)}
+    .auth-google .auth-ext{display:block;font-weight:700;padding:11px 18px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none}
+    .auth-or{align-self:stretch;text-align:center;font-size:12px;color:var(--muted)}
     .auth-form .row{display:flex;justify-content:space-between;align-items:center}
   `;
   document.head.appendChild(style);
 
-  const slot = document.querySelector(".topbar-in");
+  const ownSlot = document.getElementById("authSlot");
+  const slot = ownSlot || document.querySelector(".topbar-in");
   const holder = document.createElement("div");
   holder.className = "auth-menu";
-  slot.insertBefore(holder, document.getElementById("themeToggle") || null);
+  if (ownSlot) slot.appendChild(holder);
+  else slot.insertBefore(holder, document.getElementById("themeToggle") || null);
 
   const dialog = document.createElement("dialog");
   dialog.className = "auth-dialog";
   dialog.innerHTML = `<form class="auth-form" method="dialog">
     <div class="row"><h3 id="authTitle">登入</h3><button type="button" class="link" id="authClose" aria-label="關閉">關閉</button></div>
     <p class="hint" id="authHint" hidden></p>
+    <div class="auth-google" id="authGoogle" hidden>
+      <div class="auth-google-box" id="authGoogleBox"></div>
+      <div class="msg" id="authGoogleMsg" role="status"></div>
+      <div class="auth-or" id="authOr">或使用 Email</div>
+    </div>
     <label id="authEmailWrap">Email<input type="email" id="authEmail" autocomplete="email" required></label>
     <label id="authPasswordWrap"><span id="authPasswordLabel">密碼</span><input type="password" id="authPassword" autocomplete="current-password" minlength="6" required></label>
     <label id="authConfirmWrap" hidden>確認新密碼<input type="password" id="authPasswordConfirm" autocomplete="new-password" minlength="6"></label>
@@ -66,6 +88,7 @@
       <button type="button" class="link" id="authForgot">忘記密碼？</button>
     </div>
     <p class="privacy" id="authPrivacy">登入時會記錄登入時間、IP 位址與其對應的大略地點（國家／城市），只用於帳號安全稽核與使用統計。</p>
+    <p class="privacy" id="authGooglePrivacy" hidden>登入後，你的模擬投資和回測會存到雲端，其他使用者看不到。<a href="privacy.html">隱私權說明</a></p>
   </form>`;
   document.body.appendChild(dialog);
   let mode = "in";
@@ -76,6 +99,19 @@
 
   function openDialog() {
     if (!dialog.open) dialog.showModal();
+    if (googleId && mode === "in") mountGoogle();
+  }
+
+  function mountGoogle() {
+    window.TwGoogle.mount({
+      box: $("authGoogleBox"), sb, clientId: googleId,
+      dark: (document.documentElement.getAttribute("data-theme") || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark",
+      onMessage: (text, isError) => {
+        $("authGoogleMsg").textContent = text;
+        $("authGoogleMsg").className = isError ? "msg err" : "msg";
+      },
+      onDone: () => dialog.close(),
+    });
   }
 
   function errText(error, fallback) {
@@ -107,6 +143,10 @@
     hint.textContent = isForgot ? "請輸入註冊時的 Email，我們會寄送重設密碼連結到您的信箱。"
       : isRecovery ? "請設定您的新密碼（至少 6 個字元）。" : "";
 
+    $("authGoogle").hidden = !(googleId && isIn);
+    $("authOr").hidden = googleOnly;
+    $("authGooglePrivacy").hidden = !(googleId && isIn);
+
     $("authEmailWrap").hidden = isRecovery || isDone;
     $("authEmail").required = !(isRecovery || isDone);
 
@@ -126,6 +166,11 @@
     $("authSwitch").textContent = isIn ? "還沒有帳號？註冊" : isUp ? "已有帳號？登入" : "返回登入";
     $("authForgot").hidden = !isIn;
     $("authPrivacy").hidden = isForgot || isRecovery || isDone;
+
+    if (googleOnly) { // 這一頁只有 Google 登入；密碼欄位、註冊和忘記密碼都收起來
+      for (const id of ["authEmailWrap", "authPasswordWrap", "authConfirmWrap", "authSubmit", "authMsg", "authLinks", "authPrivacy"]) $(id).hidden = true;
+      $("authEmail").required = $("authPassword").required = false;
+    }
 
     const msg = $("authMsg");
     msg.className = isDone ? "msg ok" : "msg";
@@ -223,6 +268,35 @@
     if (pop) pop.hidden = true;
   });
 
+  // 還有變更沒存到雲端時先問；使用者選擇不登出就回傳 false
+  async function readyToLeave() {
+    const acct = window.twAccount;
+    if (!acct || await acct.beforeSignOut()) return true;
+    if (!window.confirm("還有變更沒存到雲端，現在登出會遺失這些變更。仍要登出嗎？")) return false;
+    await acct.beforeSignOut({ force: true });
+    return true;
+  }
+
+  async function signOut() {
+    if (!(await readyToLeave())) return;
+    if (googleId) window.TwGoogle.signedOut();
+    if (googleOnly) await sb.auth.signOut({ scope: "local" }); // 只登出這台裝置，其他裝置照常
+    else await sb.auth.signOut();
+  }
+
+  async function deleteAccount() {
+    if (!window.confirm("要永久刪除你的帳號，以及雲端裡所有的模擬投資和回測嗎？刪除後無法復原。")) return;
+    const { error } = await sb.rpc("delete_my_account");
+    if (error) {
+      window.alert(/admin account/.test(error.message || "") ? "管理員帳號不能從這裡刪除。" : "刪除沒有成功，資料都還在。請稍後再試。");
+      return;
+    }
+    if (window.twAccount) await window.twAccount.beforeSignOut({ force: true });
+    if (googleId) window.TwGoogle.signedOut();
+    await sb.auth.signOut({ scope: "local" });
+    window.alert("帳號和雲端資料都已刪除。");
+  }
+
   async function render(session) {
     currentSession = session || null;
     if (!session) {
@@ -237,12 +311,15 @@
     holder.innerHTML = `<button type="button" class="auth-btn" aria-haspopup="true">${esc(label)} ▾</button>
       <div class="auth-pop" hidden><div class="who">${esc(email)}</div>
       ${recoveryActive ? '<button type="button" data-recovery>設定新密碼</button>' : ""}
-      ${isAdmin ? '<a href="admin.html">訪客分析後台</a>' : ""}<button type="button" data-out>登出</button></div>`;
+      ${isAdmin ? '<a href="admin.html">訪客分析後台</a>' : ""}<button type="button" data-out>登出</button>
+      ${googleId && !isAdmin ? '<a href="privacy.html">隱私權說明</a><button type="button" data-del>刪除帳號與資料</button>' : ""}</div>`;
     const pop = holder.querySelector(".auth-pop");
     holder.querySelector(".auth-btn").addEventListener("click", (e) => { e.stopPropagation(); pop.hidden = !pop.hidden; });
     const recBtn = holder.querySelector("[data-recovery]");
     if (recBtn) recBtn.addEventListener("click", () => { pop.hidden = true; setMode("recovery"); openDialog(); });
-    holder.querySelector("[data-out]").addEventListener("click", () => sb.auth.signOut());
+    holder.querySelector("[data-out]").addEventListener("click", signOut);
+    const delBtn = holder.querySelector("[data-del]");
+    if (delBtn) delBtn.addEventListener("click", deleteAccount);
   }
 
   function enterRecovery(session) {

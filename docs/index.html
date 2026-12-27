@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="assets/sidebar.css?v=20261227-side">
 <link rel="stylesheet" href="assets/invest.css?v=20261227-cap">
 </head>
-<body class="has-side off-hours">
+<body class="has-side off-hours" data-auth="google">
 
 <!-- ============ 頂欄 ============ -->
 <header class="topbar" id="topbar">
@@ -166,7 +166,7 @@
   <section class="section page iv-page" id="simSection" data-page="sim" hidden>
     <div class="section-head">
       <h2>模擬投資</h2>
-      <p class="note">在個股詳細頁按星號，就會用最新收盤價買進，買完會出現在這裡。想賣的時候按「賣出」，用當時最新的收盤價結算。紀錄存在你現在用的這個瀏覽器，換裝置或清除瀏覽資料就看不到。</p>
+      <p class="note">在個股詳細頁按星號，就會用最新收盤價買進，買完會出現在這裡。想賣的時候按「賣出」，用當時最新的收盤價結算。<span data-cloud-status>紀錄存在你現在用的這個瀏覽器，換裝置或清除瀏覽資料就看不到。</span></p>
       <p class="note" id="simAsof"></p>
     </div>
     <div class="iv-form">
@@ -364,7 +364,7 @@
   <footer>
     <p>
       合約負債、存貨與財報期營收未揭露時保留空白，不視為 0。本站僅整理公開資料，不構成投資建議。
-      <a href="https://github.com/roseamyclara/tw-stock-valuation" rel="noopener">原始碼</a>
+      <a href="https://github.com/roseamyclara/tw-stock-valuation" rel="noopener">原始碼</a>　<a href="privacy.html">隱私權說明</a>
     </p>
     <p id="coverage"></p>
     <p id="revenueCoverage"></p>
@@ -397,8 +397,15 @@
 <script src="assets/op-ui.js?v=20261215-mobile"></script>
 <script src="assets/insider.js?v=20261215-mobile"></script>
 <script src="assets/op-layout-fix.js?v=20261211-detailperf"></script>
-<script src="assets/supabase-config.js?v=20261202-hallmark"></script>
+<script src="assets/supabase-config.js?v=20261227-login"></script>
 <script src="assets/visit.js?v=20261202-hallmark"></script>
 <script src="assets/receipts-hide.js?v=20261211-detailperf"></script>
+<!-- 登入與雲端同步：順序見 cloud.js。版本固定並驗證雜湊，檔案被換掉就不會執行 -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<script src="assets/cloud-sync.js?v=20261227-login"></script>
+<script src="assets/invest-cloud.js?v=20261227-login"></script>
+<script src="assets/google-login.js?v=20261227-login"></script>
+<script src="assets/auth.js?v=20261227-login"></script>
+<script src="assets/cloud.js?v=20261227-login"></script>
 </body>
 </html>

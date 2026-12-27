@@ -410,6 +410,6 @@ test('updateUser error during recovery shows Chinese message and keeps recovery 
 });
 
 test('docs/admin.html bumps cache-bust query string on assets/auth.js', () => {
-  assert.match(adminHtml, /src="assets\/auth\.js\?v=20261129-auth"/);
-  assert.doesNotMatch(adminHtml, /src="assets\/auth\.js\?v=20261115-ui"/);
+  assert.match(adminHtml, /src="assets\/auth\.js\?v=20261227-google"/);
+  assert.doesNotMatch(adminHtml, /src="assets\/auth\.js\?v=20261129-auth"/);
 });

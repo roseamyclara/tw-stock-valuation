@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="assets/sidebar.css?v=20261227-side">
 <link rel="stylesheet" href="assets/invest.css?v=20261227-cap">
 </head>
-<body class="has-side off-hours scr-page">
+<body class="has-side off-hours scr-page" data-auth="google">
 
 <header class="topbar" id="topbar">
   <div class="topbar-in">
@@ -211,5 +211,13 @@
 <script src="assets/invest-data.js?v=20261227-cap"></script>
 <script src="assets/invest-ui.js?v=20261227-cap"></script>
 <script src="assets/screener.js?v=20261215-mobile"></script>
+<!-- 登入與雲端同步：順序見 cloud.js。版本固定並驗證雜湊，檔案被換掉就不會執行 -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<script src="assets/supabase-config.js?v=20261227-login"></script>
+<script src="assets/cloud-sync.js?v=20261227-login"></script>
+<script src="assets/invest-cloud.js?v=20261227-login"></script>
+<script src="assets/google-login.js?v=20261227-login"></script>
+<script src="assets/auth.js?v=20261227-login"></script>
+<script src="assets/cloud.js?v=20261227-login"></script>
 </body>
 </html>
