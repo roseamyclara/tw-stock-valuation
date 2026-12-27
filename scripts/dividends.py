@@ -1,7 +1,7 @@
 """模擬投資與策略回測要用的股利、減資與最近收盤價（docs/data/invest/，前端 docs/assets/invest-data.js 讀取）。
 
 來源（都是官方的整批報表，一次請求一個市場一年或一段期間）
-    股利  mopsov.twse.com.tw  ajax_t108sb27（除權除息公告）      上市、上櫃、興櫃，依目前市場別查，2004 年起
+    股利  mopsov.twse.com.tw  ajax_t108sb27（除權除息公告）      上市、上櫃、興櫃，依目前市場別查，2005 年起
     核對  www.twse.com.tw     TWT49U（除權除息計算結果表）       上市
           www.tpex.org.tw     bulletin/exDailyQ（除權除息計算結果） 上櫃
     減資  www.twse.com.tw     TWTAUU 與 TWTAVUDetail（減資恢復買賣參考價） 上市
@@ -48,7 +48,7 @@ from util import DATA_DIR, ROOT, log, now_taipei, num, read_json
 
 OUT = DATA_DIR / "invest"
 RAW = ROOT / "invest_raw"
-FIRST_YEAR = 2004
+FIRST_YEAR = 2005   # 公告從民國 94 年才有資料
 T, O = "https://www.twse.com.tw/rwd/zh/", "https://www.tpex.org.tw/www/zh-tw/"
 MOPS = "https://mopsov.twse.com.tw/mops/web/ajax_t108sb27"
 KINDS = {"l": "sii", "o": "otc", "e": "rotc"}
