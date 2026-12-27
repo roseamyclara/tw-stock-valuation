@@ -83,6 +83,8 @@
   // ---------------------------------------------------------------- 設定
   const startEl = $("#btStart"), endEl = $("#btEnd"), budgetEl = $("#btBudget"), lateEl = $("#btLate"), unitSeg = $("#btUnit");
   const capEls = { capMin: $("#btCapMin"), capMax: $("#btCapMax") };
+  const mktEls = [...root.querySelectorAll("#btMkt input[value]")], mktAll = $("#btMktAll");
+  const pickedMarkets = () => Core.marketSet(mktEls.filter((x) => x.checked).map((x) => x.value).join(""));
   let lastDay = "";
   const shift = (iso, years) => {
     const d = new Date(`${iso}T00:00:00Z`);
@@ -96,6 +98,9 @@
     if (document.activeElement !== budgetEl) budgetEl.value = b.budget;
     lateEl.checked = b.late;
     for (const k in capEls) if (document.activeElement !== capEls[k]) capEls[k].value = b[k] || "";
+    for (const x of mktEls) x.checked = b.markets.includes(x.value);
+    mktAll.checked = b.markets === "loe";
+    mktAll.indeterminate = b.markets !== "" && b.markets !== "loe";
     unitSeg.querySelectorAll("button").forEach((x, i) => {
       const on = Number(x.dataset.unit) === b.unit;
       x.setAttribute("aria-pressed", String(on));
@@ -113,6 +118,8 @@
     capEls[k].addEventListener("change", () => { set((b) => { b[k] = capOf(capEls[k]); }); });
     capEls[k].addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); capEls[k].blur(); } });
   }
+  for (const x of mktEls) x.addEventListener("change", () => set((b) => { b.markets = pickedMarkets(); }));
+  mktAll.addEventListener("change", () => { const all = mktAll.checked; set((b) => { b.markets = all ? "loe" : ""; }); });
   lateEl.addEventListener("change", () => set((b) => { b.late = lateEl.checked; }));
   unitSeg.addEventListener("click", (e) => { const x = e.target.closest("button"); if (x) set((b) => { b.unit = Number(x.dataset.unit); }); });
   $("#btQuick").addEventListener("click", (e) => {
@@ -136,13 +143,14 @@
 
   async function run() {
     if (running) return;
-    const b = { ...cfg(), start: startEl.value, end: endEl.value, capMin: capOf(capEls.capMin), capMax: capOf(capEls.capMax) };
+    const b = { ...cfg(), start: startEl.value, end: endEl.value, capMin: capOf(capEls.capMin), capMax: capOf(capEls.capMax), markets: pickedMarkets() };
     const cost = { ...Store.get().settings };
     if (!b.start || !b.end) { status("請先選買進日和賣出日。"); return; }
     if (b.start < FIRST_DAY) { status(`股利資料從 ${FIRST_DAY.slice(0, 4)} 年開始才有，買進日請選 ${FIRST_DAY} 以後。`); return; }
     if (b.start >= b.end) { status("買進日要比賣出日早。"); return; }
     const limited = b.capMin > 0 || b.capMax > 0;
     if (b.capMin > 0 && b.capMax > 0 && b.capMin > b.capMax) { status("市值條件的「以上」要比「以下」小。"); return; }
+    if (!b.markets) { status("請至少勾選一個市場。"); return; }
     running = true;
     paintForm();
     status("讀取資料中…");
@@ -164,9 +172,11 @@
           r.code = code; r.name = nameOf(code);
           if (r.buyDate) {
             const row = rows.find((x) => x.d === r.buyDate), n = sharesOf(code, r.buyDate, row.m);
+            r.market = row.m;
+            if (!b.markets.includes(row.m)) { r.offBy = "market"; off.push(r); return; }
             r.cap = n ? n * row.c : null;
             if (limited && r.cap == null) { out.push({ ok: false, why: "nocap", code, name: r.name, buyDate: r.buyDate }); return; }
-            if (limited && !Core.capFits(r.cap, b.capMin, b.capMax)) { off.push(r); return; }
+            if (limited && !Core.capFits(r.cap, b.capMin, b.capMax)) { r.offBy = "cap"; off.push(r); return; }
           }
           const jumps = r.ok ? Core.breaks(rows, ev, r.buyDate, r.sellDate, didx.redFrom) : [];
           const bad = jumps.find((j) => j.bad);
@@ -225,13 +235,16 @@
   const yi = (v) => `${(v / 1e8).toLocaleString("en-US", { maximumFractionDigits: v < 1e10 ? 1 : 0, minimumFractionDigits: v < 1e10 ? 1 : 0 })} 億`;
   const capText = (b) => [b.capMin > 0 ? `${b.capMin.toLocaleString("en-US")} 億以上` : "", b.capMax > 0 ? `${b.capMax.toLocaleString("en-US")} 億以下` : ""].filter(Boolean).join("、");
 
+  /** 這次用了哪些條件；三個市場都選就不提市場 */
+  const ruleText = (b) => [b.markets !== "loe" ? `買進日在${Core.marketText(b.markets)}` : "", capText(b) ? `市值 ${capText(b)}` : ""].filter(Boolean).join("，");
+
   function paintResult() {
     const { ok, out, off, b } = result;
     const best = [...ok].sort((x, y) => y.total - x.total);
     const sum = (f) => ok.reduce((a, r) => a + f(r), 0);
     const cost = sum((r) => r.paid + r.buyFee), total = sum((r) => r.total), win = ok.filter((r) => r.total > 0).length;
     $("#btNone").hidden = ok.length > 0;
-    $("#btNone").textContent = off.length && !out.length ? `名單裡沒有一檔在買進日的市值是 ${capText(b)}。` : "名單裡沒有一檔算得出來，原因列在下面。";
+    $("#btNone").textContent = off.length && !out.length ? `名單裡沒有一檔符合條件：${ruleText(b)}。` : "名單裡沒有一檔算得出來，原因列在下面。";
     $("#btHas").hidden = !ok.length;
     if (ok.length) {
       const top = best[0];
@@ -243,7 +256,7 @@
       const usual = Object.entries(count).sort((x, y) => y[1] - x[1])[0][0];
       const end = ok.map((r) => r.sellDate).sort().pop();
       $("#btDates").textContent = `多數個股實際在 ${usual} 收盤買進${usual !== b.start ? `（${b.start} 沒有開市）` : ""}，用 ${end} 收盤計算賣出${end !== b.end ? `（${b.end} 沒有開市）` : ""}。日期不同的個股，表格裡會標出來。`
-        + (capText(b) ? `市值條件：${capText(b)}，名單 ${int(b.codes.length)} 檔中買進 ${int(ok.length)} 檔。` : "");
+        + (ruleText(b) ? `條件：${ruleText(b)}。名單 ${int(b.codes.length)} 檔中買進 ${int(ok.length)} 檔。` : "");
       result.usual = usual; result.end = end;
       const kpi = (k, v, s = "") => `<div><div class="k">${k}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ""}</div>`;
       $("#btKpi").innerHTML = kpi("全部投入", money(cost), `${int(ok.length)} 檔，含買進手續費`) + kpi("價差", signed(sum((r) => r.price))) + kpi("股息", signed(sum((r) => r.cash)))
@@ -255,8 +268,9 @@
       paintChart(best);
     }
     $("#btCapBox").hidden = !off.length;
-    $("#btCapHead").textContent = `市值不符合、沒有買進的 ${int(off.length)} 檔`;
-    $("#btCapOut").innerHTML = [...off].sort((x, y) => y.cap - x.cap).map((r) => `<li><b>${esc(r.code)} ${esc(r.name)}</b><span>${r.buyDate} 市值 ${yi(r.cap)}</span></li>`).join("");
+    const kinds = [["market", "市場"], ["cap", "市值"]].filter(([k]) => off.some((r) => r.offBy === k)).map(([, t]) => t);
+    $("#btCapHead").textContent = `${kinds.join("或")}不符合、沒有買進的 ${int(off.length)} 檔`;
+    $("#btCapOut").innerHTML = [...off].sort((x, y) => (x.offBy < y.offBy ? 1 : x.offBy > y.offBy ? -1 : 0) || (y.cap || 0) - (x.cap || 0)).map((r) => `<li><b>${esc(r.code)} ${esc(r.name)}</b><span>${r.buyDate} ${r.offBy === "market" ? `在${Core.MARKETS[r.market]}` : `市值 ${yi(r.cap)}`}</span></li>`).join("");
     $("#btOutBox").hidden = !out.length;
     $("#btOutHead").textContent = `沒有算進去的 ${out.length} 檔`;
     $("#btOut").innerHTML = out.map((r) => `<li><b>${esc(r.code)} ${esc(r.name)}</b><span>${esc(WHY[r.why](r))}</span></li>`).join("");
@@ -278,7 +292,7 @@
         <td data-t="名次">${rank.get(r.code)}</td>
         <td data-t="個股"><button type="button" class="iv-name" data-more="${esc(r.code)}" aria-expanded="${open}"><b>${esc(r.name)}</b><span>${esc(r.code)}</span></button>${flag}</td>
         <td data-t="合計損益">${signed(r.total)}</td><td data-t="報酬率">${pct(r.ret)}</td>
-        <td data-t="價差">${signed(r.price)}</td><td data-t="股息">${signed(r.cash)}</td><td data-t="費用">${money(r.fees)}</td><td data-t="買進時市值">${r.cap == null ? "—" : yi(r.cap)}</td>
+        <td data-t="價差">${signed(r.price)}</td><td data-t="股息">${signed(r.cash)}</td><td data-t="費用">${money(r.fees)}</td><td data-t="買進時市值">${r.cap == null ? "—" : yi(r.cap)}<small>${Core.MARKETS[r.market]}</small></td>
         <td data-t="買進">${px(r.buyPrice)}<small${r.buyDate !== result.usual ? ' class="is-diff"' : ""}>${r.buyDate}</small></td>
         <td data-t="賣出">${px(r.sellPrice)}<small${r.sellDate !== result.end ? ' class="is-diff"' : ""}>${r.sellDate}</small></td>
         <td data-t="股數">${int(r.shares0)}${r.shares !== r.shares0 ? `<small>賣出時 ${int(r.shares)}</small>` : ""}</td></tr>`;

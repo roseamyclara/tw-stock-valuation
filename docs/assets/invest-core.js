@@ -184,6 +184,11 @@
   /** 市值（元）在不在範圍內；min、max 是億元，0 是不限，剛好等於也算 */
   const capFits = (cap, min, max) => (!(min > 0) || cap >= min * 1e8) && (!(max > 0) || cap <= max * 1e8);
 
+  /** 市場代碼，順序固定；選了哪些市場存成字串，例如 "lo" 是上市和上櫃 */
+  const MARKETS = { l: "上市", o: "上櫃", e: "興櫃" };
+  const marketSet = (s) => Object.keys(MARKETS).filter((m) => String(s).includes(m)).join("");
+  const marketText = (s) => [...marketSet(s)].map((m) => MARKETS[m]).join("、");
+
   // ---------------------------------------------------------------- 模擬投資的一筆持股
   /**
    * lot {id, code, buyDate, buyPrice, shares, from, cost, fee, cash, other}
@@ -216,7 +221,7 @@
     return { sold, rest };
   }
 
-  const api = { SHARES_PER_LOT, DEFAULT_COST, feeOf, taxOf, sharesFor, hold, lowerBound, backtest, valueLine, breaks, mergeEvents, sharesOn, capFits, lotNow, sell, daysBetween };
+  const api = { SHARES_PER_LOT, DEFAULT_COST, feeOf, taxOf, sharesFor, hold, lowerBound, backtest, valueLine, breaks, mergeEvents, sharesOn, capFits, MARKETS, marketSet, marketText, lotNow, sell, daysBetween };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else window.InvestCore = api;
 })();
