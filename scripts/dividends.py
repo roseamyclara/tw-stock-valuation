@@ -604,8 +604,9 @@ def cmd_daily(args) -> int:
 
     try:
         mops, ex, red, lack = collect(year, get)
-        # 公告的年度是基準日的年度：年初的除權息可能列在去年，年底也可能先公告明年的
-        for y in ([year - 1] if now.month <= 3 else []) + ([year + 1] if now.month == 12 else []):
+        # 公告的年度是基準日的年度：年初的除權息可能列在去年，年底也可能先公告明年的。
+        # 今年這份每次整份重寫，所以去年的公告整年都要一起查，不然興櫃年初的除息會消失
+        for y in [year - 1] + ([year + 1] if now.month == 12 else []):
             mops += collect_mops(y, get)
     finally:
         c.close()
