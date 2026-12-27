@@ -1,0 +1,28 @@
+name: 興櫃早年股數（暫時）
+on:
+  push:
+    branches: [feat/dividends]
+    paths: [.github/shares-esb]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            shares_raw
+            requirements.txt
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - working-directory: scripts
+        run: python -u shares.py fetch --market e --max-minutes 18
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --sparse shares_raw; git diff --staged --quiet || git commit -qm "發行股數原始資料 e 早年"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin feat/dividends && git push -q && break; sleep 5; done
