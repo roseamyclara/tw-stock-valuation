@@ -317,12 +317,19 @@ def settle(mops: dict, ex: list[dict], red: list[dict], market_at, covered) -> t
             doubt[code].append([d, f"查到的股利和交易所參考價對不上（差 {gap * 100:.1f}%）"])
         st["核對相符" if gap <= 0.004 else "有差距"] += 1
         out[code][d] = [cash, stk, 0, 0]
+    def halted(d: str, resume: str) -> bool:
+        """除息日落在減資停止買賣期間：計算結果表不列，參考價併在減資的恢復買賣參考價裡"""
+        return 0 <= (date.fromisoformat(resume) - date.fromisoformat(d)).days <= 30
+
+    resumes: dict[str, list[str]] = defaultdict(list)
+    for x in red:
+        resumes[x["c"]].append(x["d"])
     for code, days in mops.items():
         for d, e in days.items():
             if (code, d) in official:
                 continue
             m = market_at(code, d)
-            if m in ("l", "o") and covered(m, d):
+            if m in ("l", "o") and covered(m, d) and not any(halted(d, z) for z in resumes[code]):
                 st["公告有、交易所沒有"] += 1
                 continue
             out[code][d] = [e["cash"], e["stk"], 0, 0]
@@ -335,9 +342,11 @@ def settle(mops: dict, ex: list[dict], red: list[dict], market_at, covered) -> t
         if not 0 < ratio < 1.0001:
             continue
         r = out[x["c"]].setdefault(x["d"], [0, 0, 0, 0])
-        r[0] = r[0] or x.get("cash", 0)   # 減資同一天發的現金股利；公告已經有就不重複算
+        paid = sum(v[0] for d, v in out[x["c"]].items() if halted(d, x["d"]) and (x["c"], d) not in official)
+        if not paid:                      # 公告沒有、減資明細有寫的現金股利
+            r[0] = paid = x.get("cash", 0)
         r[2], r[3] = round(ratio, 8), round(refund, 8)
-        want = (x["prev"] - r[0] - refund) / ratio
+        want = (x["prev"] - paid - refund) / ratio
         if x["ref"] and abs(want / x["ref"] - 1) > 0.02:
             doubt[x["c"]].append([x["d"], "減資的換發比例和參考價對不上"])
         st["減資"] += 1

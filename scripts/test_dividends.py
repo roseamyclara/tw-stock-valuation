@@ -113,6 +113,18 @@ class Settle(unittest.TestCase):
         ev, _, _ = D.settle({}, [], red, lambda c, d: "l", yes)
         self.assertAlmostEqual(ev["2380"]["2026-06-29"][2], 6.6 / 23.86, 5)
 
+    def test_dividend_during_reduction_halt(self):
+        """中興電 2014：除息日 11/27 在減資停止買賣期間，計算結果表沒有；(19.6 − 0.8 − 1.25) ÷ 0.875 ＝ 20.05"""
+        m = self.mops(row("1513", "103/11/27", "0.8"))
+        red = [{"c": "1513", "d": "2014-12-10", "ratio": 0.875, "refund": 1.25, "prev": 19.6, "ref": 20.05}]
+        ev, doubt, _ = D.settle(m, [], red, lambda c, d: "l", yes)
+        self.assertEqual(ev["1513"], {"2014-11-27": [0.8, 0, 0, 0], "2014-12-10": [0, 0, 0.875, 1.25]})
+        self.assertFalse(doubt)
+        # 公告沒有、減資明細有寫的，補在恢復買賣那天；公告有的不重複算
+        red[0]["cash"] = 0.8
+        self.assertEqual(D.settle({}, [], red, lambda c, d: "l", yes)[0]["1513"], {"2014-12-10": [0.8, 0, 0.875, 1.25]})
+        self.assertEqual(D.settle(m, [], red, lambda c, d: "l", yes)[0]["1513"]["2014-12-10"][0], 0)
+
     def test_pack(self):
         self.assertEqual(D.pack({"2026-07-01": [0.8, 0, 0, 0], "2020-01-01": [0, 0, 0.5, 1]}), [["2020-01-01", 0, 0, 0.5, 1], ["2026-07-01", 0.8]])
 
