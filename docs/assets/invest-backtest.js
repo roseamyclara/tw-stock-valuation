@@ -61,7 +61,7 @@
     if (b.id === "btMoreChips") { allChips = !allChips; paintList(); return; }
     set((x) => { x.codes = x.codes.filter((c) => c !== b.dataset.rm); });
   });
-  $("#btClear").addEventListener("click", () => set((b) => { b.codes = []; b.label = ""; }));
+  $("#btClear").addEventListener("click", () => set((b) => { b.codes = []; b.label = ""; shown = b.ran = ""; })); // 名單清掉了，下次來就不帶回舊的結果
   $("#btStars").addEventListener("click", () => set((b) => {
     b.codes = [...new Set([...b.codes, ...Object.keys(Store.get().stars)])];
     b.label = b.label ? `${b.label}＋我的收藏` : "我的收藏";
@@ -143,9 +143,52 @@
   });
   UI.mountCost($("#btCost"));
 
+  // ---------------------------------------------------------------- 記住上次的回測
+  // 存的是「上次用哪些名單和設定算的」，不存算好的數字：回來時照著重算一次，賣出日選最新一天的就會用到最新的收盤價。
+  // 跟名單放在同一組資料，登入時一起同步到帳號、登出時一起清掉。
+  let running = false, result = null, page = "";
+  let turn = 0;   // 每次開始計算加一；較早開始的看到不同就放棄
+  let shown = ""; // 畫面上（或正在算）的是哪一次
+  const SPEC = ["codes", "start", "end", "budget", "unit", "late", "capMin", "capMax", "markets", ...condKeys];
+  const pack = (b, cost, away) => JSON.stringify({ b: Object.fromEntries(SPEC.map((k) => [k, b[k]])), cost: { feeRate: cost.feeRate, minFee: cost.minFee, taxRate: cost.taxRate }, away });
+  function unpack(text) {
+    try {
+      const x = JSON.parse(text), d = Store.clean({ v: 1, settings: x.cost, backtest: x.b });
+      return d.backtest.codes.length && d.backtest.start ? { b: d.backtest, cost: d.settings, away: (Array.isArray(x.away) ? x.away : []).map(String) } : null;
+    } catch (_) { return null; }
+  }
+  /** 結果被手動調整過（移除個股、拿掉線）：記住的那份跟著改 */
+  const remember = (f) => set((b) => {
+    if (f) f(b);
+    result.spec.codes = result.b.codes;
+    shown = b.ran = pack(result.spec, result.cost, [...result.away]);
+  });
+  /** 記住的和畫面上的不同（剛打開、剛登入或登出、別台裝置算過）：換成記住的那次 */
+  function restore() {
+    const text = cfg().ran;
+    if (page !== "backtest" || text === shown) return;
+    shown = text;
+    turn++;
+    running = false;
+    result = null;
+    $("#btResult").hidden = true;
+    $("#btAgain").hidden = true;
+    status("");
+    if (unpack(text)) compute(text, false);
+    paintForm();
+  }
+  /** 結果出來後又改了名單或設定：說清楚下面是改之前的 */
+  function paintStale() {
+    if (!result || $("#btResult").hidden) return;
+    const b = cfg(), now = pack({ ...b, start: b.start || startEl.value }, Store.get().settings, []);
+    status(now === pack(result.spec, result.cost, []) ? "" : "名單或設定改過了，下面是改之前的結果。按「開始回測」更新。");
+  }
+  $("#btAgain").addEventListener("click", (e) => { if (e.target.closest("button")) $("#btResult").scrollIntoView({ block: "start", behavior: "smooth" }); });
+
   // ---------------------------------------------------------------- 執行
-  let running = false, result = null;
   const status = (t) => { $("#btStatus").textContent = t; };
+
+  const condsOf = (b) => Core.CONDS.map((c) => ({ ...c, min: b[`${c.k}Min`], max: b[`${c.k}Max`] })).filter((c) => c.min !== "" || c.max !== "");
 
   async function pool(items, size, work) {
     let i = 0;
@@ -154,36 +197,52 @@
     }));
   }
 
-  async function run() {
+  /** 按「開始回測」：檢查設定，記下來，開始算 */
+  function run() {
     if (running) return;
     const b = { ...cfg(), start: startEl.value, end: endEl.value, capMin: capOf(capEls.capMin), capMax: capOf(capEls.capMax), markets: pickedMarkets(), ...Object.fromEntries(condKeys.map((k) => [k, condOf(condEls[k])])) };
-    const cost = { ...Store.get().settings };
     if (!b.start || !b.end) { status("請先選買進日和賣出日。"); return; }
     if (b.start < FIRST_DAY) { status(`股利資料從 ${FIRST_DAY.slice(0, 4)} 年開始才有，買進日請選 ${FIRST_DAY} 以後。`); return; }
     if (b.start >= b.end) { status("買進日要比賣出日早。"); return; }
-    const limited = b.capMin > 0 || b.capMax > 0;
     if (b.capMin > 0 && b.capMax > 0 && b.capMin > b.capMax) { status("市值條件的「以上」要比「以下」小。"); return; }
-    const conds = Core.CONDS.map((c) => ({ ...c, min: b[`${c.k}Min`], max: b[`${c.k}Max`] })).filter((c) => c.min !== "" || c.max !== "");
+    const conds = condsOf(b);
     const swapped = conds.find((c) => c.min !== "" && c.max !== "" && Number(c.min) > Number(c.max));
     if (swapped) { status(`${swapped.name}的「以上」要比「以下」小。`); return; }
     if (!b.markets) { status("請至少勾選一個市場。"); return; }
-    running = true;
+    const away = [...(result ? result.away : [])].filter((k) => !/^\d/.test(k)); // 平均和大盤的線拿掉過就繼續不畫
+    shown = pack({ ...b, end: b.end === lastDay ? "" : b.end }, Store.get().settings, away); // 賣出日空的＝一直用最新一天
+    set((x) => { x.start = b.start; x.ran = shown; });
+    compute(shown, true);
+  }
+
+  /** 照記下來的名單和設定算出結果。pressed：剛按按鈕；不是的話就是把上次的結果帶回來，不捲動畫面 */
+  async function compute(text, pressed) {
+    const mine = ++turn, old = () => mine !== turn;
+    const say = (t) => { if (!old()) status(t); };
+    const spec = unpack(text), cost = spec.cost;
+    running = pressed;
     paintForm();
-    status("讀取資料中…");
+    say(pressed ? "讀取資料中…" : "");
     $("#btResult").hidden = true;
+    $("#btAgain").hidden = pressed;
+    $("#btAgain").textContent = "正在帶回上次的回測結果…";
     try {
+      if (!lastDay) lastDay = (await window.KLine.index()).asOf;
+      const b = { ...spec.b, end: spec.b.end || lastDay };
+      const limited = b.capMin > 0 || b.capMax > 0, conds = condsOf(b);
       const [kidx, didx, evOf, sharesOf, taiex] = await Promise.all([window.KLine.index(), Data.divIndex(), Data.events(b.start),
         Data.shares().catch((e) => { if (limited) throw e; return () => null; }), Data.taiex().catch((e) => { console.error(e); return null; })]); // 沒設條件時，股數讀不到只是少一欄市值
       if (b.codes.length > MAX_FULL && b.start < `${kidx.years[0]}-01-01`) {
-        status(`名單有 ${int(b.codes.length)} 檔。買進日在 ${kidx.years[0]} 年以前時一次最多 ${MAX_FULL} 檔，請先到首頁縮小搜尋範圍，或把買進日改到今年。`);
+        say(`名單有 ${int(b.codes.length)} 檔。買進日在 ${kidx.years[0]} 年以前時一次最多 ${MAX_FULL} 檔，請先到首頁縮小搜尋範圍，或把買進日改到今年。`);
         return;
       }
       const facts = await Data.conditions(taiex ? taiex.d : []).catch((e) => { if (conds.length) throw e; return null; });
       const early = conds.map((c) => ({ ...c, day: Core.publicFrom(Core.dueOf(facts.from[c.k], "l"), taiex ? taiex.d : []) })).filter((c) => b.start < c.day).sort((x, y) => (x.day < y.day ? 1 : -1))[0];
-      if (early) { status(`${early.name}的資料從 ${early.day} 起才查得到，買進日請選那天以後，或把這個條件清空。`); return; }
+      if (early) { say(`${early.name}的資料從 ${early.day} 起才查得到，買進日請選那天以後，或把這個條件清空。`); return; }
       const ok = [], out = [], failed = [], off = [];
       let done = 0;
       await pool(b.codes, 10, async (code) => {
+        if (old()) return;
         try {
           const { rows, splits } = await Data.closes(code, b.start);
           const ev = evOf(code, splits);
@@ -213,19 +272,25 @@
             ok.push(r);
           } else out.push(r);
         } catch (err) { console.error(code, err); failed.push({ code, name: nameOf(code), why: "load" }); }
-        finally { if (++done % 5 === 0 || done === b.codes.length) status(`計算中… ${done} / ${b.codes.length} 檔`); }
+        finally { if (++done % 5 === 0 || done === b.codes.length) say(`計算中… ${done} / ${b.codes.length} 檔`); }
       });
-      result = { b, conds, cost, taiex, hide: new Set(["t"]), away: new Set([...(result ? result.away : [])].filter((k) => !/^\d/.test(k))),  ok, off, out: [...out, ...failed], gone: [], tint: new Map(), sort: { k: "total", dir: -1 }, open: null, shown: 100 };
+      if (old()) return;
+      result = { b, spec: spec.b, conds, cost, taiex, hide: new Set(["t"]), away: new Set(spec.away), ok, off, out: [...out, ...failed], gone: [], tint: new Map(), sort: { k: "total", dir: -1 }, open: null, shown: 100 };
       status("");
       paintResult();
       $("#btResult").hidden = false;
-      $("#btResult").scrollIntoView({ block: "start", behavior: "smooth" });
+      if (pressed) $("#btResult").scrollIntoView({ block: "start", behavior: "smooth" });
+      else $("#btAgain").innerHTML = '上次的回測結果已經帶回來了。<button type="button" class="iv-link">看結果</button>';
+      paintStale();
     } catch (err) {
       console.error(err);
-      status("資料讀取失敗，請檢查網路後再按一次。");
+      say("資料讀取失敗，請檢查網路後再按一次。");
     } finally {
-      running = false;
-      paintForm();
+      if (!old()) {
+        running = false;
+        if ($("#btResult").hidden) $("#btAgain").hidden = true;
+        paintForm();
+      }
     }
   }
   $("#btForm").addEventListener("submit", (e) => { e.preventDefault(); run(); });
@@ -366,7 +431,7 @@
       result.gone.unshift({ r, at: result.b.codes.indexOf(code) });
       result.b.codes = result.b.codes.filter((c) => c !== code);
       if (result.open === code) result.open = null;
-      set((b) => { b.codes = b.codes.filter((c) => c !== code); });
+      remember((b) => { b.codes = b.codes.filter((c) => c !== code); });
     });
     UI.toast(`已移除 ${nameOf(code)}，其他的重算好了`);
     (next ? root.querySelector(`[data-drop="${next}"]`) : root.querySelector("#btGoneHead"))?.focus({ preventScroll: true });
@@ -379,7 +444,7 @@
       const [{ r, at }] = result.gone.splice(i, 1);
       result.ok.push(r);
       result.b.codes = put(result.b.codes, at);
-      set((b) => { if (!b.codes.includes(code)) b.codes = put(b.codes, at); });
+      remember((b) => { if (!b.codes.includes(code)) b.codes = put(b.codes, at); });
     });
     UI.toast(`已加回 ${nameOf(code)}`);
     root.querySelector(`[data-drop="${code}"]`)?.focus({ preventScroll: true });
@@ -496,6 +561,7 @@
       const on = chart.series.filter((s) => !away.has(s.k)).map((s) => s.k), i = on.indexOf(gone);
       away.add(gone);
       redrawLines();
+      remember();
       $("#btLegend").querySelector(`[data-line="${CSS.escape(on[i + 1] || on[i - 1])}"]`)?.focus({ preventScroll: true });
       return;
     }
@@ -509,6 +575,7 @@
     const v = e.target.value, { hide, away } = result;
     for (const k of v === "*" ? [...away] : [v]) { away.delete(k); hide.delete(k); }
     redrawLines();
+    remember();
     if (v !== "*") $("#btLegend").querySelector(`[data-line="${CSS.escape(v)}"]`)?.focus({ preventScroll: true });
   });
   const box = $("#btChart"), tip = $("#btTip");
@@ -566,11 +633,13 @@
   }
 
   // ---------------------------------------------------------------- 換頁
-  Store.subscribe(() => { paintList(); paintForm(); });
-  App.onPage(async (page) => {
+  Store.subscribe(() => { paintList(); paintForm(); restore(); paintStale(); });
+  App.onPage(async (name) => {
+    page = name;
     if (page !== "backtest") return;
     paintList();
     paintForm();
+    restore();
     if (!lastDay) {
       try { lastDay = (await window.KLine.index()).asOf; paintForm(); } catch (_) { status("價格資料讀取失敗，請重新整理。"); }
     }

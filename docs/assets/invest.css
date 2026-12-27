@@ -21,6 +21,8 @@
 .iv-link { padding: 0; border: 0; background: none; color: var(--color-accent); font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: var(--color-accent-line); text-underline-offset: .16em; }
 .iv-row-btns { display: inline-flex; flex-wrap: wrap; gap: var(--space-xs); }
 .iv-inline { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-sm); }
+.iv-again { margin: var(--space-xs) 0 0; color: var(--color-ink-2); }
+.iv-again .iv-link { padding-block: 10px; }
 .iv-inline > .note { margin: 0; align-self: center; }
 .iv-field { display: grid; gap: var(--space-2xs); min-width: 0; font-size: var(--text-xs); color: var(--color-muted); }
 .iv-input { position: relative; display: inline-flex; align-items: center; width: 168px; max-width: 100%; }

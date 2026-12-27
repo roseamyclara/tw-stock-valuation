@@ -10,7 +10,8 @@
  *     backtest: { codes: [代號], label: 名單來源說明, start, end, budget, unit: 1 | 1000, late,
  *                 capMin, capMax: 買進日市值的下限與上限（億元，0 是不限）,
  *                 markets: 買進日在哪些市場才買，l 上市、o 上櫃、e 興櫃，三個都有（"loe"）就是不限,
- *                 psMin, psMax, peMin, … dyMax: 六個買進條件的下限與上限，數字寫成字串，"" 是不限（代碼見 invest-core.js 的 CONDS） } }
+ *                 psMin, psMax, peMin, … dyMax: 六個買進條件的下限與上限，數字寫成字串，"" 是不限（代碼見 invest-core.js 的 CONDS）,
+ *                 ran: 上次按「開始回測」時用的名單、設定與費率（JSON 字串，見 invest-backtest.js 的 pack），"" 是沒有 } }
  *
  * 要換成雲端時，把 useBackend({ load(), save(doc) }) 換上去即可：load 回傳整份物件或 null（還沒有雲端資料），
  * save 收到整份物件。換上時雲端沒有資料就把這個瀏覽器的資料帶過去，有的話以雲端為準；瀏覽器裡的那份不會刪。 */
@@ -22,7 +23,7 @@
     v: 1, updatedAt: null,
     settings: { sizeMode: "amount", amount: 100000, shares: 1000, feeRate: 0.1425, minFee: 20, taxRate: 0.3 },
     stars: {}, lots: [], sold: [],
-    backtest: { codes: [], label: "", start: "", end: "", budget: 100000, unit: 1, late: false, capMin: 0, capMax: 0, markets: "loe", ...Object.fromEntries(COND_KEYS.map((k) => [k, ""])) },
+    backtest: { codes: [], label: "", start: "", end: "", budget: 100000, unit: 1, late: false, capMin: 0, capMax: 0, markets: "loe", ran: "", ...Object.fromEntries(COND_KEYS.map((k) => [k, ""])) },
   });
 
   /** 補齊缺的欄位、丟掉形狀不對的內容，舊資料或手動改壞的資料都不會讓頁面壞掉 */
