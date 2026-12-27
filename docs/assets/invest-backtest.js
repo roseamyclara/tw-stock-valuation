@@ -355,13 +355,13 @@
     const path = (v) => { let on = false; return v.map((y, i) => { if (y == null) { on = false; return ""; } const c = on ? "L" : "M"; on = true; return `${c}${X(i).toFixed(1)},${Y(y).toFixed(1)}`; }).join(""); };
     // 全部平均畫在最上面
     for (const s of [...series].reverse()) g += `<path class="line" d="${path(s.v)}" style="stroke:${s.color}"/>`;
-    box.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="報酬率走勢：${esc(series.map((s) => s.name).join("、"))}">${g}<line class="crosshair" y1="${M.t}" y2="${H - M.b}" x1="-9" x2="-9"/></svg>`;
+    box.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="報酬率走勢：${esc(series.map((s) => s.name).join("、"))}">${g}<line class="crosshair" y1="${M.t}" y2="${H - M.b}" visibility="hidden"/></svg>`;
     const svg = box.querySelector("svg"), cross = svg.querySelector(".crosshair");
-    const hide = () => { tip.hidden = true; cross.setAttribute("x1", -9); cross.setAttribute("x2", -9); };
+    const hide = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); };
     svg.onpointermove = svg.onpointerdown = (e) => {
       const r = svg.getBoundingClientRect();
       const i = Math.max(0, Math.min(days.length - 1, Math.round((e.clientX - r.left - M.l) / (W - M.l - M.r) * (days.length - 1))));
-      cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i));
+      cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i)); cross.setAttribute("visibility", "visible");
       tip.innerHTML = `<div class="tt-h">${days[i]}</div>${series.map((s) => `<div class="tt-r"><span><i style="background:${s.color}"></i>${esc(s.name)}</span><b>${s.v[i] == null ? "還沒買進" : pct(s.v[i])}</b></div>`).join("")}`;
       tip.hidden = false;
       const w = tip.offsetWidth, x = X(i);

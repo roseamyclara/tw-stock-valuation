@@ -157,6 +157,15 @@ jobs:
         timeout-minutes: 15
         continue-on-error: true
 
+      # 模擬投資與策略回測用：每檔最近收盤價（由 K 線整理，不連網），以及今年的股利與減資（一天查一次）
+      - name: 最近收盤價與股利
+        if: steps.evening.outputs.skip != 'true'
+        working-directory: scripts
+        run: |
+          python -m unittest test_dividends && python dividends.py last && python dividends.py daily
+        timeout-minutes: 12
+        continue-on-error: true
+
       - name: 內部人持股與轉讓申報資料
         if: steps.evening.outputs.skip != 'true'
         working-directory: scripts
