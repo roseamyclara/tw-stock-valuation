@@ -215,7 +215,7 @@
         } catch (err) { console.error(code, err); failed.push({ code, name: nameOf(code), why: "load" }); }
         finally { if (++done % 5 === 0 || done === b.codes.length) status(`計算中… ${done} / ${b.codes.length} 檔`); }
       });
-      result = { b, conds, cost, taiex, hide: new Set(["t"]), ok, off, out: [...out, ...failed], sort: { k: "total", dir: -1 }, open: null, shown: 100 };
+      result = { b, conds, cost, taiex, hide: new Set(["t"]), ok, off, out: [...out, ...failed], gone: [], tint: new Map(), sort: { k: "total", dir: -1 }, open: null, shown: 100 };
       status("");
       paintResult();
       $("#btResult").hidden = false;
@@ -272,12 +272,12 @@
   const ruleText = (b) => [b.markets !== "loe" ? `買進日在${Core.marketText(b.markets)}` : "", capText(b) ? `市值 ${capText(b)}` : "", ...result.conds.map(condText)].filter(Boolean).join("，");
 
   function paintResult() {
-    const { ok, out, off, b } = result;
+    const { ok, out, off, gone, b } = result;
     const best = [...ok].sort((x, y) => y.total - x.total);
     const sum = (f) => ok.reduce((a, r) => a + f(r), 0);
     const cost = sum((r) => r.paid + r.buyFee), total = sum((r) => r.total), win = ok.filter((r) => r.total > 0).length;
     $("#btNone").hidden = ok.length > 0;
-    $("#btNone").textContent = off.length && !out.length ? `名單裡沒有一檔符合條件：${ruleText(b)}。` : "名單裡沒有一檔算得出來，原因列在下面。";
+    $("#btNone").textContent = gone.length ? "買進的個股都移除了，可以在下面加回來。" : off.length && !out.length ? `名單裡沒有一檔符合條件：${ruleText(b)}。` : "名單裡沒有一檔算得出來，原因列在下面。";
     $("#btHas").hidden = !ok.length;
     if (ok.length) {
       const top = best[0];
@@ -301,6 +301,9 @@
       paintChart(best, total / cost * 100);
       paintVs(total / cost * 100);
     }
+    $("#btGoneBox").hidden = !gone.length;
+    $("#btGoneHead").textContent = `手動移除的 ${int(gone.length)} 檔`;
+    $("#btGone").innerHTML = gone.map(({ r }) => `<li><b>${esc(r.code)} ${esc(r.name)}</b><span>${pct(r.ret)}</span><button type="button" class="iv-link" data-back="${esc(r.code)}" aria-label="加回 ${esc(r.name)}">加回</button></li>`).join("");
     $("#btCapBox").hidden = !off.length;
     const kinds = [["market", () => "市場"], ["cap", () => "市值"], ["cond", (r) => r.miss.name]].flatMap(([k, f]) => off.filter((r) => r.offBy === k).map(f)).filter((t, i, a) => a.indexOf(t) === i);
     $("#btCapHead").textContent = `${kinds.length > 2 ? "條件" : kinds.join("或")}不符合、沒有買進的 ${int(off.length)} 檔`;
@@ -324,7 +327,7 @@
     const f = SORTS[sort.k] || condSort(sort.k);
     const rank = new Map([...ok].sort((a, b) => b.total - a.total).map((r, i) => [r.code, i + 1]));
     const rows = [...ok].sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * sort.dir || rank.get(a.code) - rank.get(b.code); });
-    const H = [["", "名次"], ["name", "個股"], ["total", "合計損益"], ["ret", "報酬率"], ["price", "價差"], ["cash", "股息"], ["", "費用"], ["cap", "買進時市值"], ...result.conds.map((c) => [c.k, c.name]), ["buyDate", "買進"], ["sellDate", "賣出"], ["", "股數"]];
+    const H = [["", '<span class="sr-only">移除</span>'], ["", "名次"], ["name", "個股"], ["total", "合計損益"], ["ret", "報酬率"], ["price", "價差"], ["cash", "股息"], ["", "費用"], ["cap", "買進時市值"], ...result.conds.map((c) => [c.k, c.name]), ["buyDate", "買進"], ["sellDate", "賣出"], ["", "股數"]];
     $("#btHead").innerHTML = H.map(([k, t]) => (k ? `<th scope="col" aria-sort="${sort.k === k ? (sort.dir > 0 ? "ascending" : "descending") : "none"}"><button type="button" data-sort="${k}">${t}${sort.k === k ? (sort.dir > 0 ? " ↑" : " ↓") : ""}</button></th>` : `<th scope="col">${t}</th>`)).join("");
     const sel = $("#btSort");
     sel.querySelectorAll("[data-cond]").forEach((o) => o.remove());
@@ -334,6 +337,7 @@
       const flag = r.jumps.length || r.gaps.length || r.doubt.length ? ' <span class="iv-flag">待確認</span>' : "";
       const open = result.open === r.code;
       const main = `<tr class="iv-row${open ? " is-open" : ""}" data-row="${esc(r.code)}">
+        <td data-t="移除"><button type="button" class="iv-x" data-drop="${esc(r.code)}" aria-label="移除 ${esc(r.name)}" title="移除這檔，其他的重算">×</button></td>
         <td data-t="名次">${rank.get(r.code)}</td>
         <td data-t="個股"><button type="button" class="iv-name" data-more="${esc(r.code)}" aria-expanded="${open}"><b>${esc(r.name)}</b><span>${esc(r.code)}</span></button>${flag}</td>
         <td data-t="合計損益">${signed(r.total)}</td><td data-t="報酬率">${pct(r.ret)}</td>
@@ -344,6 +348,41 @@
       return main + (open ? `<tr class="iv-detail"><td colspan="${H.length}">${detail(r)}</td></tr>` : "");
     }).join("");
     $("#btMore").hidden = rows.length <= result.shown;
+  }
+
+  /** 手動調整：從結果和名單一起拿掉（或加回），排名、平均、走勢圖和大盤比較都重算。不用重新下載 */
+  function repaint(work) {
+    const body = $("#btBody"), y = body.getBoundingClientRect().top;
+    work();
+    paintResult();
+    if (result.ok.length && y) window.scrollBy({ top: body.getBoundingClientRect().top - y, behavior: "instant" }); // 上面的名單會變矮，讓表格留在原地
+  }
+  function drop(code) {
+    const at = result.ok.findIndex((r) => r.code === code);
+    if (at < 0) return;
+    const order = [...root.querySelectorAll("[data-drop]")].map((x) => x.dataset.drop), next = order[order.indexOf(code) + 1] || order[order.indexOf(code) - 1];
+    repaint(() => {
+      const [r] = result.ok.splice(at, 1);
+      result.gone.unshift({ r, at: result.b.codes.indexOf(code) });
+      result.b.codes = result.b.codes.filter((c) => c !== code);
+      if (result.open === code) result.open = null;
+      set((b) => { b.codes = b.codes.filter((c) => c !== code); });
+    });
+    UI.toast(`已移除 ${nameOf(code)}，其他的重算好了`);
+    (next ? root.querySelector(`[data-drop="${next}"]`) : root.querySelector("#btGoneHead"))?.focus({ preventScroll: true });
+  }
+  function back(code) {
+    const i = result.gone.findIndex((x) => x.r.code === code);
+    if (i < 0) return;
+    const put = (list, at) => { const a = list.filter((c) => c !== code); a.splice(at, 0, code); return a; };
+    repaint(() => {
+      const [{ r, at }] = result.gone.splice(i, 1);
+      result.ok.push(r);
+      result.b.codes = put(result.b.codes, at);
+      set((b) => { if (!b.codes.includes(code)) b.codes = put(b.codes, at); });
+    });
+    UI.toast(`已加回 ${nameOf(code)}`);
+    root.querySelector(`[data-drop="${code}"]`)?.focus({ preventScroll: true });
   }
 
   /** 買進當時的估值與成長，附上用的是哪一期 */
@@ -379,6 +418,8 @@
   root.addEventListener("click", (e) => {
     const t = e.target.closest("button");
     if (t?.dataset.open) { App.openStock(t.dataset.open); return; }
+    if (t?.dataset.drop) { drop(t.dataset.drop); return; }
+    if (t?.dataset.back) { back(t.dataset.back); return; }
     if (t?.dataset.sort) {
       const k = t.dataset.sort, s = result.sort;
       result.sort = { k, dir: s.k === k ? -s.dir : k === "name" ? 1 : -1 };
@@ -424,7 +465,11 @@
       series.push({ k: "p", name: "加權指數", ret: result.vs.p, color: "var(--color-muted)", v: p.map(ret(cost)) },
         { k: "t", name: "加權指數含股息", ret: result.vs.t, color: "var(--color-muted)", dash: true, v: t.map(ret(cost)) });
     }
-    best.slice(0, 3).forEach((r, i) => { series.push({ k: r.code, name: r.name, ret: r.ret, color: COLORS[i], v: line(r).map(ret(r.paid + r.buyFee)) }); });
+    // 移除個股後，還在前三名的線不換顏色
+    const top = best.slice(0, 3), keep = result.tint, tint = new Map(top.filter((r) => keep.has(r.code)).map((r) => [r.code, keep.get(r.code)]));
+    for (const r of top) if (!tint.has(r.code)) tint.set(r.code, COLORS.find((c) => ![...tint.values()].includes(c)));
+    result.tint = tint;
+    top.forEach((r) => { series.push({ k: r.code, name: r.name, ret: r.ret, color: tint.get(r.code), v: line(r).map(ret(r.paid + r.buyFee)) }); });
     result.chart = { days: pick, series };
     paintLegend();
     drawChart();
