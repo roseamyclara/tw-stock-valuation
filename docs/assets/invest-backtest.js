@@ -14,7 +14,7 @@
   const nameOf = (c) => (App.row(c) || {}).n || c;
 
   // ---------------------------------------------------------------- 名單
-  /** 首頁按「加入策略回測」：已有名單時問要換掉還是合併 */
+  /** 首頁按「加入策略回測」（搜尋時是勾選的個股）：已有名單時問要換掉還是合併 */
   async function addBatch(codes, label) {
     if (!codes.length) { UI.toast("目前的條件沒有符合的個股"); return; }
     const had = cfg().codes;
@@ -39,6 +39,7 @@
   document.getElementById("toBacktest")?.addEventListener("click", () => {
     const v = App.view();
     if (!v) { UI.toast("搜尋結果還在載入，請稍等一下再按"); return; }
+    if (v.searched && !v.codes.length) { UI.toast("先勾選個股，或按「全選」，再加入策略回測"); return; }
     addBatch(v.codes, v.label);
   });
 
