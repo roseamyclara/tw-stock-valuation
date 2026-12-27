@@ -83,6 +83,10 @@
   // ---------------------------------------------------------------- 設定
   const startEl = $("#btStart"), endEl = $("#btEnd"), budgetEl = $("#btBudget"), lateEl = $("#btLate"), unitSeg = $("#btUnit");
   const capEls = { capMin: $("#btCapMin"), capMax: $("#btCapMax") };
+  const condKeys = Core.CONDS.flatMap(({ k }) => [`${k}Min`, `${k}Max`]);
+  $("#btConds").innerHTML = Core.CONDS.map((c) => `<div class="iv-cond"><span class="iv-cond-n">${c.name}</span>${[["Min", "以上", "下限"], ["Max", "以下", "上限"]].map(([s, t, w]) => `<span class="iv-input"><input type="number" id="bt_${c.k}${s}" inputmode="text" step="any" placeholder="不限" aria-label="${c.name}${w}"><span class="iv-unit">${c.unit}${t}</span></span>`).join("")}</div>`).join("");
+  let condShown = false;
+  const condEls = Object.fromEntries(condKeys.map((k) => [k, $(`#bt_${k}`)]));
   const mktEls = [...root.querySelectorAll("#btMkt input[value]")], mktAll = $("#btMktAll");
   const pickedMarkets = () => Core.marketSet(mktEls.filter((x) => x.checked).map((x) => x.value).join(""));
   let lastDay = "";
@@ -98,6 +102,10 @@
     if (document.activeElement !== budgetEl) budgetEl.value = b.budget;
     lateEl.checked = b.late;
     for (const k in capEls) if (document.activeElement !== capEls[k]) capEls[k].value = b[k] || "";
+    for (const k of condKeys) if (document.activeElement !== condEls[k]) condEls[k].value = b[k];
+    const used = Core.CONDS.filter((c) => b[`${c.k}Min`] !== "" || b[`${c.k}Max`] !== "").length;
+    $("#btCondHead").textContent = used ? `營收與財報條件（用了 ${used} 項）` : "營收與財報條件：股價營收比、本益比、年增率、合約負債";
+    if (used && !condShown) { condShown = true; $("#btCondBox").open = true; } // 設過條件就先展開，免得忘了有條件
     for (const x of mktEls) x.checked = b.markets.includes(x.value);
     mktAll.checked = b.markets === "loe";
     mktAll.indeterminate = b.markets !== "" && b.markets !== "loe";
@@ -117,6 +125,11 @@
   for (const k in capEls) {
     capEls[k].addEventListener("change", () => { set((b) => { b[k] = capOf(capEls[k]); }); });
     capEls[k].addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); capEls[k].blur(); } });
+  }
+  const condOf = (el) => { const v = el.value.trim(); return v !== "" && Math.abs(Number(v)) < 1e7 ? String(Number(Number(v).toFixed(4))) : ""; };
+  for (const k of condKeys) {
+    condEls[k].addEventListener("change", () => set((b) => { b[k] = condOf(condEls[k]); }));
+    condEls[k].addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); condEls[k].blur(); } });
   }
   for (const x of mktEls) x.addEventListener("change", () => set((b) => { b.markets = pickedMarkets(); }));
   mktAll.addEventListener("change", () => { const all = mktAll.checked; set((b) => { b.markets = all ? "loe" : ""; }); });
@@ -143,13 +156,16 @@
 
   async function run() {
     if (running) return;
-    const b = { ...cfg(), start: startEl.value, end: endEl.value, capMin: capOf(capEls.capMin), capMax: capOf(capEls.capMax), markets: pickedMarkets() };
+    const b = { ...cfg(), start: startEl.value, end: endEl.value, capMin: capOf(capEls.capMin), capMax: capOf(capEls.capMax), markets: pickedMarkets(), ...Object.fromEntries(condKeys.map((k) => [k, condOf(condEls[k])])) };
     const cost = { ...Store.get().settings };
     if (!b.start || !b.end) { status("請先選買進日和賣出日。"); return; }
     if (b.start < FIRST_DAY) { status(`股利資料從 ${FIRST_DAY.slice(0, 4)} 年開始才有，買進日請選 ${FIRST_DAY} 以後。`); return; }
     if (b.start >= b.end) { status("買進日要比賣出日早。"); return; }
     const limited = b.capMin > 0 || b.capMax > 0;
     if (b.capMin > 0 && b.capMax > 0 && b.capMin > b.capMax) { status("市值條件的「以上」要比「以下」小。"); return; }
+    const conds = Core.CONDS.map((c) => ({ ...c, min: b[`${c.k}Min`], max: b[`${c.k}Max`] })).filter((c) => c.min !== "" || c.max !== "");
+    const swapped = conds.find((c) => c.min !== "" && c.max !== "" && Number(c.min) > Number(c.max));
+    if (swapped) { status(`${swapped.name}的「以上」要比「以下」小。`); return; }
     if (!b.markets) { status("請至少勾選一個市場。"); return; }
     running = true;
     paintForm();
@@ -162,6 +178,9 @@
         status(`名單有 ${int(b.codes.length)} 檔。買進日在 ${kidx.years[0]} 年以前時一次最多 ${MAX_FULL} 檔，請先到首頁縮小搜尋範圍，或把買進日改到今年。`);
         return;
       }
+      const facts = await Data.conditions(taiex ? taiex.d : []).catch((e) => { if (conds.length) throw e; return null; });
+      const early = conds.map((c) => ({ ...c, day: Core.publicFrom(Core.dueOf(facts.from[c.k], "l"), taiex ? taiex.d : []) })).filter((c) => b.start < c.day).sort((x, y) => (x.day < y.day ? 1 : -1))[0];
+      if (early) { status(`${early.name}的資料從 ${early.day} 起才查得到，買進日請選那天以後，或把這個條件清空。`); return; }
       const ok = [], out = [], failed = [], off = [];
       let done = 0;
       await pool(b.codes, 10, async (code) => {
@@ -177,6 +196,12 @@
             r.cap = n ? n * row.c : null;
             if (limited && r.cap == null) { out.push({ ok: false, why: "nocap", code, name: r.name, buyDate: r.buyDate }); return; }
             if (limited && !Core.capFits(r.cap, b.capMin, b.capMax)) { r.offBy = "cap"; off.push(r); return; }
+            const x = facts && await facts(code, r.buyDate, row.m);
+            if (x) r.at = { ...x, v: Core.condValues(r.cap, x.r, x.f) };
+            const none = conds.find((c) => r.at.v[c.k].none);
+            if (none) { out.push({ ok: false, why: "nodata", text: `${none.name}：${r.at.v[none.k].none}`, code, name: r.name }); return; }
+            r.miss = conds.find((c) => r.at.v[c.k].why || !Core.inRange(r.at.v[c.k].v, c.min, c.max));
+            if (r.miss) { r.offBy = "cond"; off.push(r); return; }
           }
           const jumps = r.ok ? Core.breaks(rows, ev, r.buyDate, r.sellDate, didx.redFrom) : [];
           const bad = jumps.find((j) => j.bad);
@@ -190,7 +215,7 @@
         } catch (err) { console.error(code, err); failed.push({ code, name: nameOf(code), why: "load" }); }
         finally { if (++done % 5 === 0 || done === b.codes.length) status(`計算中… ${done} / ${b.codes.length} 檔`); }
       });
-      result = { b, cost, taiex, hide: new Set(["t"]), ok, off, out: [...out, ...failed], sort: { k: "total", dir: -1 }, open: null, shown: 100 };
+      result = { b, conds, cost, taiex, hide: new Set(["t"]), ok, off, out: [...out, ...failed], sort: { k: "total", dir: -1 }, open: null, shown: 100 };
       status("");
       paintResult();
       $("#btResult").hidden = false;
@@ -220,6 +245,7 @@
   const WHY = {
     none: () => "沒有這檔的價格資料",
     nocap: (r) => `查不到 ${r.buyDate} 當時的發行股數，算不出市值，沒辦法判斷符不符合條件`,
+    nodata: (r) => r.text,
     load: () => "資料讀取失敗，請再按一次開始回測",
     ended: (r) => `買進日之後沒有成交，最後一次成交是 ${r.last}`,
     early: (r) => `買進日還沒有價格，站上最早是 ${r.first}`,
@@ -230,13 +256,20 @@
     red: (r) => `${r.j.d} 恢復買賣時股價從 ${px(r.j.before)} 變成 ${px(r.j.after)}，像是減資換發新股，但查不到換發比例，報酬算不準`,
     jump: (r) => `${r.j.d} 股價從 ${px(r.j.before)} 變成 ${px(r.j.after)}，遠超過漲跌幅限制，查不到原因，報酬算不準`,
   };
+  const OFF_ORDER = ["market", "cap", "cond"];
   const SORTS = { name: (r) => r.code, total: (r) => r.total, ret: (r) => r.ret, price: (r) => r.price, cash: (r) => r.cash, cap: (r) => r.cap ?? -1, buyDate: (r) => r.buyDate, sellDate: (r) => r.sellDate };
 
   const yi = (v) => `${(v / 1e8).toLocaleString("en-US", { maximumFractionDigits: v < 1e10 ? 1 : 0, minimumFractionDigits: v < 1e10 ? 1 : 0 })} 億`;
   const capText = (b) => [b.capMin > 0 ? `${b.capMin.toLocaleString("en-US")} 億以上` : "", b.capMax > 0 ? `${b.capMax.toLocaleString("en-US")} 億以下` : ""].filter(Boolean).join("、");
 
+  const condNum = (c, v) => (c.unit === "%" ? pctText(v) : `${v.toLocaleString("en-US", { maximumFractionDigits: 2 })} 倍`);
+  const pctText = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+  const condText = (c) => `${c.name} ${[c.min !== "" ? `${c.min.replace("-", "−")}${c.unit === "%" ? "% " : ` ${c.unit}`}以上` : "", c.max !== "" ? `${c.max.replace("-", "−")}${c.unit === "%" ? "% " : ` ${c.unit}`}以下` : ""].filter(Boolean).join("、")}`;
+  const condCell = (r, k) => { const c = Core.CONDS.find((x) => x.k === k), x = r.at && r.at.v[k]; return x && x.v != null ? condNum(c, x.v) : "—"; };
+  const condSort = (k) => (r) => (r.at && r.at.v[k].v != null ? r.at.v[k].v : -Infinity);
+  const periodText = (p) => (p[4] === "-" ? `${p.slice(0, 4)} 年 ${Number(p.slice(5))} 月營收` : `${p.slice(0, 4)} 年${p[5] === "4" ? "全年" : `第 ${p[5]} 季`}財報`);
   /** 這次用了哪些條件；三個市場都選就不提市場 */
-  const ruleText = (b) => [b.markets !== "loe" ? `買進日在${Core.marketText(b.markets)}` : "", capText(b) ? `市值 ${capText(b)}` : ""].filter(Boolean).join("，");
+  const ruleText = (b) => [b.markets !== "loe" ? `買進日在${Core.marketText(b.markets)}` : "", capText(b) ? `市值 ${capText(b)}` : "", ...result.conds.map(condText)].filter(Boolean).join("，");
 
   function paintResult() {
     const { ok, out, off, b } = result;
@@ -269,9 +302,9 @@
       paintVs(total / cost * 100);
     }
     $("#btCapBox").hidden = !off.length;
-    const kinds = [["market", "市場"], ["cap", "市值"]].filter(([k]) => off.some((r) => r.offBy === k)).map(([, t]) => t);
-    $("#btCapHead").textContent = `${kinds.join("或")}不符合、沒有買進的 ${int(off.length)} 檔`;
-    $("#btCapOut").innerHTML = [...off].sort((x, y) => (x.offBy < y.offBy ? 1 : x.offBy > y.offBy ? -1 : 0) || (y.cap || 0) - (x.cap || 0)).map((r) => `<li><b>${esc(r.code)} ${esc(r.name)}</b><span>${r.buyDate} ${r.offBy === "market" ? `在${Core.MARKETS[r.market]}` : `市值 ${yi(r.cap)}`}</span></li>`).join("");
+    const kinds = [["market", () => "市場"], ["cap", () => "市值"], ["cond", (r) => r.miss.name]].flatMap(([k, f]) => off.filter((r) => r.offBy === k).map(f)).filter((t, i, a) => a.indexOf(t) === i);
+    $("#btCapHead").textContent = `${kinds.length > 2 ? "條件" : kinds.join("或")}不符合、沒有買進的 ${int(off.length)} 檔`;
+    $("#btCapOut").innerHTML = [...off].sort((x, y) => OFF_ORDER.indexOf(x.offBy) - OFF_ORDER.indexOf(y.offBy) || (x.miss && y.miss ? Core.CONDS.findIndex((c) => c.k === x.miss.k) - Core.CONDS.findIndex((c) => c.k === y.miss.k) : 0) || (y.cap || 0) - (x.cap || 0)).map((r) => `<li><b>${esc(r.code)} ${esc(r.name)}</b><span>${r.buyDate} ${r.offBy === "market" ? `在${Core.MARKETS[r.market]}` : r.offBy === "cap" ? `市值 ${yi(r.cap)}` : r.at.v[r.miss.k].why ? esc(r.at.v[r.miss.k].why) : `${r.miss.name} ${condNum(r.miss, r.at.v[r.miss.k].v)}`}</span></li>`).join("");
     $("#btOutBox").hidden = !out.length;
     $("#btOutHead").textContent = `沒有算進去的 ${out.length} 檔`;
     $("#btOut").innerHTML = out.map((r) => `<li><b>${esc(r.code)} ${esc(r.name)}</b><span>${esc(WHY[r.why](r))}</span></li>`).join("");
@@ -288,12 +321,14 @@
 
   function paintRows() {
     const { ok, sort } = result;
-    const f = SORTS[sort.k];
+    const f = SORTS[sort.k] || condSort(sort.k);
     const rank = new Map([...ok].sort((a, b) => b.total - a.total).map((r, i) => [r.code, i + 1]));
     const rows = [...ok].sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * sort.dir || rank.get(a.code) - rank.get(b.code); });
-    const H = [["", "名次"], ["name", "個股"], ["total", "合計損益"], ["ret", "報酬率"], ["price", "價差"], ["cash", "股息"], ["", "費用"], ["cap", "買進時市值"], ["buyDate", "買進"], ["sellDate", "賣出"], ["", "股數"]];
+    const H = [["", "名次"], ["name", "個股"], ["total", "合計損益"], ["ret", "報酬率"], ["price", "價差"], ["cash", "股息"], ["", "費用"], ["cap", "買進時市值"], ...result.conds.map((c) => [c.k, c.name]), ["buyDate", "買進"], ["sellDate", "賣出"], ["", "股數"]];
     $("#btHead").innerHTML = H.map(([k, t]) => (k ? `<th scope="col" aria-sort="${sort.k === k ? (sort.dir > 0 ? "ascending" : "descending") : "none"}"><button type="button" data-sort="${k}">${t}${sort.k === k ? (sort.dir > 0 ? " ↑" : " ↓") : ""}</button></th>` : `<th scope="col">${t}</th>`)).join("");
     const sel = $("#btSort");
+    sel.querySelectorAll("[data-cond]").forEach((o) => o.remove());
+    sel.insertAdjacentHTML("beforeend", result.conds.map((c) => `<option data-cond value="${c.k}:-1">${c.name} 高到低</option><option data-cond value="${c.k}:1">${c.name} 低到高</option>`).join(""));
     sel.value = `${sort.k}:${sort.dir}`;
     $("#btBody").innerHTML = rows.slice(0, result.shown).map((r) => {
       const flag = r.jumps.length || r.gaps.length || r.doubt.length ? ' <span class="iv-flag">待確認</span>' : "";
@@ -302,13 +337,19 @@
         <td data-t="名次">${rank.get(r.code)}</td>
         <td data-t="個股"><button type="button" class="iv-name" data-more="${esc(r.code)}" aria-expanded="${open}"><b>${esc(r.name)}</b><span>${esc(r.code)}</span></button>${flag}</td>
         <td data-t="合計損益">${signed(r.total)}</td><td data-t="報酬率">${pct(r.ret)}</td>
-        <td data-t="價差">${signed(r.price)}</td><td data-t="股息">${signed(r.cash)}</td><td data-t="費用">${money(r.fees)}</td><td data-t="買進時市值">${r.cap == null ? "—" : yi(r.cap)}<small>${Core.MARKETS[r.market]}</small></td>
+        <td data-t="價差">${signed(r.price)}</td><td data-t="股息">${signed(r.cash)}</td><td data-t="費用">${money(r.fees)}</td><td data-t="買進時市值">${r.cap == null ? "—" : yi(r.cap)}<small>${Core.MARKETS[r.market]}</small></td>${result.conds.map((c) => `<td data-t="${c.name}">${condCell(r, c.k)}</td>`).join("")}
         <td data-t="買進">${px(r.buyPrice)}<small${r.buyDate !== result.usual ? ' class="is-diff"' : ""}>${r.buyDate}</small></td>
         <td data-t="賣出">${px(r.sellPrice)}<small${r.sellDate !== result.end ? ' class="is-diff"' : ""}>${r.sellDate}</small></td>
         <td data-t="股數">${int(r.shares0)}${r.shares !== r.shares0 ? `<small>賣出時 ${int(r.shares)}</small>` : ""}</td></tr>`;
       return main + (open ? `<tr class="iv-detail"><td colspan="${H.length}">${detail(r)}</td></tr>` : "");
     }).join("");
     $("#btMore").hidden = rows.length <= result.shown;
+  }
+
+  /** 買進當時的估值與成長，附上用的是哪一期 */
+  function atBuy(r) {
+    if (!r.at) return "";
+    return `<p class="iv-line">買進時：${Core.CONDS.map((c) => { const x = r.at.v[c.k]; return `${c.name} ${x.v != null ? condNum(c, x.v) : `—（${esc(x.why || x.none)}）`}`; }).join("；")}。用 ${periodText(r.at.rev)}和 ${periodText(r.at.fin)}，都是買進日已經公布的。</p>`;
   }
 
   /** 展開一檔：買進到賣出的每一步，可以照著驗算 */
@@ -331,7 +372,7 @@
       ...r.doubt.map(([d, note]) => `${d}：${note}`),
       ...r.jumps.map((j) => `${j.d} 股價從 ${px(j.before)} 變成 ${px(j.after)}，變動很大，沒有對應的除權息或減資紀錄。可能是正常漲跌，也可能是有查不到的股本變動。`),
     ];
-    return `${warn.length ? `<ul class="iv-warns">${warn.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}<ol class="iv-steps">${li.join("")}</ol>
+    return `${warn.length ? `<ul class="iv-warns">${warn.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}<ol class="iv-steps">${li.join("")}</ol>${atBuy(r)}
       <p class="iv-line">價差 ${signed(r.price)} ＋ 股息 ${signed(r.cash)} － 費用 ${money(r.fees)} ＝ ${signed(r.total)} 元 <button type="button" class="iv-link" data-open="${esc(r.code)}">看個股詳細頁</button></p>`;
   }
 

@@ -31,7 +31,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='2' y='2' width='12' height='12' rx='1' fill='%236b7280'/><path d='M3 6h10M3 10h10M7 3v10' stroke='white'/></svg>">
 <link rel="stylesheet" href="assets/mobile.css">
 <link rel="stylesheet" href="assets/sidebar.css?v=20261227-side">
-<link rel="stylesheet" href="assets/invest.css?v=20261227-index">
+<link rel="stylesheet" href="assets/invest.css?v=20261227-cond">
 </head>
 <body class="has-side off-hours" data-auth="google">
 
@@ -241,6 +241,10 @@
         </div>
         <p class="note">看買進日當天在哪個市場。例如當時在興櫃、現在已經上櫃的，算興櫃。</p>
       </div>
+      <details class="disclosure iv-conds" id="btCondBox"><summary id="btCondHead"></summary>
+        <div id="btConds"></div>
+        <p class="note">只用買進日已經公布的數字，不會用到後來才知道的。可以只填一格，空著就不限。成長率填負數代表衰退，例如 −10。</p>
+      </details>
     </div>
 
     <form class="card iv-form" id="btForm" autocomplete="off">
@@ -291,6 +295,10 @@
           <li>興櫃沒有收盤價，用當天的成交均價。</li>
           <li>市值＝買進日收盤價 × 當時的發行股數。股數來自證交所和櫃買中心的每日報表，過去的資料每月取一天，增資後最多晚一個月反映；興櫃 2009 年以前的報表只有股本，照每股面額 10 元換算；報表只算已上市櫃或登錄興櫃的股數，私募還沒掛牌的不算；配股、減資和面額變更從除權或恢復買賣那天起算。</li>
           <li>加權指數是證交所的發行量加權股價指數，不含股息；含股息的是同一個指數的報酬指數。比較時把每檔的投入金額，在同樣的買進日和賣出日改買大盤來算，沒有扣手續費和稅。輸贏是和含股息的比，因為名單的報酬也算了股息。</li>
+          <li>營收和財報條件用買進日已經公布的最新一期。月營收次月 10 日、財報到法定期限（第一季 5/15、第二季 8/14、第三季 11/14、全年 3/31，金融保險業和興櫃較晚）才算公布，遇假日順延，再隔一天才用。公司提早公布的，也等到期限過後才用。興櫃只看第二季和全年財報。</li>
+          <li>股價營收比＝市值 ÷ 近 12 個月營收；本益比＝市值 ÷ 近四季歸屬母公司淨利，虧損就沒有本益比。淨利年增是年初累計到那一季、和去年同期比，跟首頁的「淨利年增%」一樣；去年同期虧損時算不出來，當作不符合。</li>
+          <li>合約負債年增是資產負債表的「合約負債－流動」和去年同季比，跟首頁的「合約負債YoY%」一樣。沒有單獨列出的公司查不到，不會買。</li>
+          <li>營收和財報是現在查到的報表數字，公司後來更正過的，會和當時公布的不同。</li>
           <li>股息用除息前的股數計算，領到後放著，不再投入。沒有扣所得稅和二代健保補充保費。</li>
           <li>配股、減資和換發新股會改變股數，反映在價差裡。不足 1 股的部分按面額 10 元折現。</li>
           <li>現金增資當作沒有認購。</li>
@@ -398,15 +406,15 @@
 <script src="assets/mobile.js"></script>
 <script src="assets/kline.js?v=20261227-side"></script>
 <script src="assets/stock-panel.js?v=20261227-side"></script>
-<script src="assets/invest-core.js?v=20261227-index"></script>
-<script src="assets/invest-store.js?v=20261227-index"></script>
-<script src="assets/invest-data.js?v=20261227-index"></script>
-<script src="assets/invest-ui.js?v=20261227-index"></script>
+<script src="assets/invest-core.js?v=20261227-cond"></script>
+<script src="assets/invest-store.js?v=20261227-cond"></script>
+<script src="assets/invest-data.js?v=20261227-cond"></script>
+<script src="assets/invest-ui.js?v=20261227-cond"></script>
 <script src="assets/mover-range.js?v=20261225-range"></script>
 <script src="assets/holder-change.js?v=20261225-holders"></script>
 <script src="assets/app.js?v=20261227-side"></script>
-<script src="assets/invest-sim.js?v=20261227-index"></script>
-<script src="assets/invest-backtest.js?v=20261227-index"></script>
+<script src="assets/invest-sim.js?v=20261227-cond"></script>
+<script src="assets/invest-backtest.js?v=20261227-cond"></script>
 <script src="assets/op-ui.js?v=20261215-mobile"></script>
 <script src="assets/insider.js?v=20261215-mobile"></script>
 <script src="assets/op-layout-fix.js?v=20261211-detailperf"></script>

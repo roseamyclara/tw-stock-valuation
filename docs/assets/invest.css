@@ -54,6 +54,11 @@
 .iv-checks { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); }
 .iv-checks .iv-check { align-items: center; min-height: 32px; cursor: pointer; }
 .iv-checks .iv-check input { margin: 0; }
+.iv-conds { margin-top: var(--space-md); }
+.iv-conds #btConds { display: grid; gap: var(--space-xs); margin-top: var(--space-xs); }
+.iv-cond { display: grid; grid-template-columns: 8em 11em 11em; align-items: center; gap: var(--space-xs) var(--space-sm); font-size: var(--text-sm); }
+.iv-cond .iv-input, .iv-cond .iv-input input { width: 100%; }
+.iv-cond .iv-input input { padding-right: 4.5em; }
 .iv-form { display: grid; gap: var(--space-md); }
 .iv-form > *, .iv-page .card > * { min-width: 0; }
 .iv-form .range-box, .iv-form .disclosure { margin-bottom: 0; }
@@ -155,6 +160,8 @@
   .iv-cap .iv-inline { display: grid; grid-template-columns: 1fr 1fr; }
   .iv-cap .iv-input { width: 100%; }
   .iv-checks .iv-check { min-height: 40px; }
+  .iv-cond { grid-template-columns: 1fr 1fr; }
+  .iv-cond-n { grid-column: 1 / -1; }
   .iv-chips li, .iv-chips li button { min-height: 40px; }
   .iv-page .chart-wrap { margin-inline: calc(var(--space-2xs) * -1); }
 

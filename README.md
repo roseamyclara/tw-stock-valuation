@@ -171,6 +171,7 @@ python -m http.server -d ../docs 8000   # 開 http://localhost:8000
 - 市值條件：`scripts/shares.py` 整理歷年發行股數成 `shares.json`（上市 2004-02、上櫃 2007-07、興櫃 2007-01 起，其中 2009 年以前由股本換算；過去每月至少一天，之後每個交易日），市值＝買進日收盤 × 當時股數。查不到當時股數的個股不買並寫明原因，不拿今天的股數代替。
 - 市場條件：上市、上櫃、興櫃可以選一個、多個或全選，看買進日當天的市場（K 線資料每天都記了市場），不是現在的市場。
 - 大盤比較：`scripts/taiex.py` 整理加權指數與報酬指數（含股息）成 `taiex.json`，2004-02 起，每日更新。把每檔的投入金額在同樣的買賣日改買指數來算；名單的報酬含股息，所以輸贏和含股息的指數比。
+- 營收與財報條件：`scripts/conditions.py` 整理成 `cond/`，一期一檔（月營收與損益 2013 起、合約負債 2018 起）。股價營收比、本益比用買進日市值算，年增率和首頁同一套規則；只用買進日已經過了法定公布期限的那一期。查不到的個股不買並寫明原因。
 - 測試：`node scripts/test_invest.cjs`、`cd scripts && python -m unittest test_dividends test_shares`。
 
 ## 業務標籤（docs/data/tags.json）
