@@ -1,0 +1,36 @@
+name: 股利補歷史（暫時）
+on:
+  push:
+    branches: [feat/dividends]
+    paths: [.github/div-fetch]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [mops, tpex, twse]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            div_raw
+            requirements.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - working-directory: scripts
+        run: |
+          python -u dividends_fetch.py ${{ matrix.group }} 100 2>&1 | grep -v "INFO: Fetched" &
+          pid=$!
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          save() { cd "$GITHUB_WORKSPACE"; git add --sparse div_raw; git diff --staged --quiet || git commit -qm "股利原始資料 ${{ matrix.group }}"; for i in 1 2 3 4 5; do git pull -q --rebase origin feat/dividends && git push -q && break; sleep $((RANDOM % 8 + 3)); done; }
+          while kill -0 $pid 2>/dev/null; do sleep 150; (save); done
+          (save)
