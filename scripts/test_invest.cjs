@@ -149,4 +149,17 @@ test("市場選擇：順序固定、不認得的字不收", () => {
   assert.equal(C.marketText("el"), "上市、興櫃");
 });
 
+test("大盤：同樣的錢、同樣的買賣日改買指數", () => {
+  const ix = C.indexSeries({ d: [18262, 1, 1, 3], p: [10000, 1000, -500, 1500], t: [20000, 2200, -1000, 3200] });
+  assert.deepEqual(ix.d, ["2020-01-01", "2020-01-02", "2020-01-03", "2020-01-06"]);
+  assert.deepEqual(ix.p, [10000, 11000, 10500, 12000]);
+  const one = [{ buyDate: "2020-01-01", sellDate: "2020-01-06", cost: 100 }];
+  assert.deepEqual(C.indexLine(ix.d, ix.p, one, ix.d).map((x) => +x.toFixed(6)), [100, 110, 105, 120]);
+  // 兩檔買賣日不同：還沒買進前算現金，賣出後不再變動；沒開市的日子用前一天的指數
+  const two = [...one, { buyDate: "2020-01-02", sellDate: "2020-01-03", cost: 110 }];
+  assert.deepEqual(C.indexLine(ix.d, ix.p, two, [...ix.d.slice(0, 3), "2020-01-05", ix.d[3]]).map((x) => +x.toFixed(6)), [210, 220, 210, 210, 225]);
+  assert.equal(C.indexLine(ix.d, ix.p, [{ buyDate: "2019-12-31", sellDate: "2020-01-06", cost: 1 }], ix.d), null); // 指數沒涵蓋到
+  assert.equal(C.indexLine(ix.d, ix.p, [{ buyDate: "2020-01-01", sellDate: "2020-01-20", cost: 1 }], ix.d), null);
+});
+
 console.log(`${n} 項都過`);

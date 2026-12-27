@@ -184,6 +184,24 @@
   /** 市值（元）在不在範圍內；min、max 是億元，0 是不限，剛好等於也算 */
   const capFits = (cap, min, max) => (!(min > 0) || cap >= min * 1e8) && (!(max > 0) || cap <= max * 1e8);
 
+  /** 大盤指數檔 → {d: [日期], p: [加權指數], t: [加權指數含股息]} */
+  function indexSeries(doc) {
+    const sum = (xs) => { let a = 0; return xs.map((x) => (a += x)); };
+    return { d: sum(doc.d).map((x) => new Date(x * 864e5).toISOString().slice(0, 10)), p: sum(doc.p), t: sum(doc.t) };
+  }
+
+  /**
+   * 同樣的錢、同樣的買賣日改買大盤會變多少：每檔的投入金額從它的買進日起跟著指數走，到它的賣出日為止，還沒買進前算現金。
+   * lots: [{buyDate, sellDate, cost}]；回傳每個日期的合計金額。指數沒有涵蓋到就回傳 null。
+   */
+  function indexLine(dates, v, lots, days) {
+    const at = (d) => { let lo = 0, hi = dates.length; while (lo < hi) { const m = (lo + hi) >> 1; if (dates[m] <= d) lo = m + 1; else hi = m; } return lo ? v[lo - 1] : null; };
+    const first = lots.reduce((a, l) => (l.buyDate < a ? l.buyDate : a), "9999"), last = lots.reduce((a, l) => (l.sellDate > a ? l.sellDate : a), "");
+    if (!dates.length || first < dates[0] || daysBetween(dates[dates.length - 1], last) > 10) return null;
+    const base = lots.map((l) => at(l.buyDate));
+    return days.map((d) => lots.reduce((a, l, i) => a + (d < l.buyDate ? l.cost : l.cost * at(d > l.sellDate ? l.sellDate : d) / base[i]), 0));
+  }
+
   /** 市場代碼，順序固定；選了哪些市場存成字串，例如 "lo" 是上市和上櫃 */
   const MARKETS = { l: "上市", o: "上櫃", e: "興櫃" };
   const marketSet = (s) => Object.keys(MARKETS).filter((m) => String(s).includes(m)).join("");
@@ -221,7 +239,7 @@
     return { sold, rest };
   }
 
-  const api = { SHARES_PER_LOT, DEFAULT_COST, feeOf, taxOf, sharesFor, hold, lowerBound, backtest, valueLine, breaks, mergeEvents, sharesOn, capFits, MARKETS, marketSet, marketText, lotNow, sell, daysBetween };
+  const api = { SHARES_PER_LOT, DEFAULT_COST, feeOf, taxOf, sharesFor, hold, lowerBound, backtest, valueLine, breaks, mergeEvents, sharesOn, capFits, MARKETS, marketSet, marketText, indexSeries, indexLine, lotNow, sell, daysBetween };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else window.InvestCore = api;
 })();

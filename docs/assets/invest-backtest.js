@@ -156,8 +156,8 @@
     status("讀取資料中…");
     $("#btResult").hidden = true;
     try {
-      const [kidx, didx, evOf, sharesOf] = await Promise.all([window.KLine.index(), Data.divIndex(), Data.events(b.start),
-        Data.shares().catch((e) => { if (limited) throw e; return () => null; })]); // 沒設條件時，股數讀不到只是少一欄市值
+      const [kidx, didx, evOf, sharesOf, taiex] = await Promise.all([window.KLine.index(), Data.divIndex(), Data.events(b.start),
+        Data.shares().catch((e) => { if (limited) throw e; return () => null; }), Data.taiex().catch((e) => { console.error(e); return null; })]); // 沒設條件時，股數讀不到只是少一欄市值
       if (b.codes.length > MAX_FULL && b.start < `${kidx.years[0]}-01-01`) {
         status(`名單有 ${int(b.codes.length)} 檔。買進日在 ${kidx.years[0]} 年以前時一次最多 ${MAX_FULL} 檔，請先到首頁縮小搜尋範圍，或把買進日改到今年。`);
         return;
@@ -190,7 +190,7 @@
         } catch (err) { console.error(code, err); failed.push({ code, name: nameOf(code), why: "load" }); }
         finally { if (++done % 5 === 0 || done === b.codes.length) status(`計算中… ${done} / ${b.codes.length} 檔`); }
       });
-      result = { b, cost, ok, off, out: [...out, ...failed], sort: { k: "total", dir: -1 }, open: null, shown: 100 };
+      result = { b, cost, taiex, hide: new Set(["t"]), ok, off, out: [...out, ...failed], sort: { k: "total", dir: -1 }, open: null, shown: 100 };
       status("");
       paintResult();
       $("#btResult").hidden = false;
@@ -265,7 +265,8 @@
       $("#btFlag").hidden = !flagged;
       $("#btFlag").textContent = `有 ${flagged} 檔標了「待確認」：持有期間有查不到或對不上的股利、減資，報酬可能不準。點開該列看原因。`;
       paintRows();
-      paintChart(best);
+      paintChart(best, total / cost * 100);
+      paintVs(total / cost * 100);
     }
     $("#btCapBox").hidden = !off.length;
     const kinds = [["market", "市場"], ["cap", "市值"]].filter(([k]) => off.some((r) => r.offBy === k)).map(([, t]) => t);
@@ -274,6 +275,15 @@
     $("#btOutBox").hidden = !out.length;
     $("#btOutHead").textContent = `沒有算進去的 ${out.length} 檔`;
     $("#btOut").innerHTML = out.map((r) => `<li><b>${esc(r.code)} ${esc(r.name)}</b><span>${esc(WHY[r.why](r))}</span></li>`).join("");
+  }
+
+  /** 大盤比較：用含股息的指數比，因為名單的報酬也算了股息 */
+  function paintVs(mine) {
+    const x = result.vs, el = $("#btVs");
+    el.hidden = !x;
+    if (!x) return;
+    const gap = mine - x.t, w = Math.abs(gap).toFixed(2);
+    el.innerHTML = `<strong>${gap >= 0.005 ? `贏大盤 ${w} 個百分點` : gap <= -0.005 ? `輸大盤 ${w} 個百分點` : "和大盤一樣"}</strong>。名單全部平均 ${pct(mine)}，同一段期間加權指數含股息 ${pct(x.t)}，不含股息 ${pct(x.p)}。`;
   }
 
   function paintRows() {
@@ -347,8 +357,8 @@
   $("#btMore").addEventListener("click", () => { result.shown += 200; paintRows(); });
 
   // ---------------------------------------------------------------- 走勢圖
-  const COLORS = ["var(--color-ink)", "var(--series-1)", "var(--series-2)", "var(--series-3)"];
-  function paintChart(best) {
+  const COLORS = ["var(--series-1)", "var(--series-2)", "var(--series-3)"];
+  function paintChart(best, mine) {
     const { ok } = result;
     const days = [...new Set(ok.flatMap((r) => r.rows.slice(r.i, r.j + 1).map((x) => x.d)))].sort();
     const step = Math.max(1, Math.ceil(days.length / 320));
@@ -361,17 +371,42 @@
       cost += c;
       line(r).forEach((v, i) => { all[i] += v == null ? c : v; }); // 還沒買進前算現金
     }
-    const series = ok.length > 1 ? [{ name: "全部平均", v: all.map((x) => (x / cost - 1) * 100) }] : [];
-    for (const r of best.slice(0, 3)) { const c = r.paid + r.buyFee; series.push({ name: r.name, v: line(r).map((x) => (x == null ? null : (x / c - 1) * 100)) }); }
-    series.forEach((s, i) => { s.color = COLORS[ok.length > 1 ? i : i + 1]; });
+    const ret = (v) => (x) => (x == null ? null : (x / v - 1) * 100);
+    const series = ok.length > 1 ? [{ k: "all", name: "全部平均", ret: mine, color: "var(--color-ink)", v: all.map(ret(cost)) }] : [];
+    // 大盤：每檔的投入金額在同樣的買賣日改買指數
+    const ix = result.taiex, lots = ok.map((r) => ({ buyDate: r.buyDate, sellDate: r.sellDate, cost: r.paid + r.buyFee }));
+    result.vs = null;
+    const p = ix && Core.indexLine(ix.d, ix.p, lots, pick), t = ix && Core.indexLine(ix.d, ix.t, lots, pick);
+    if (p && t) {
+      const end = (v) => ret(cost)(v[v.length - 1]);
+      result.vs = { p: end(p), t: end(t) };
+      series.push({ k: "p", name: "加權指數", ret: result.vs.p, color: "var(--color-muted)", v: p.map(ret(cost)) },
+        { k: "t", name: "加權指數含股息", ret: result.vs.t, color: "var(--color-muted)", dash: true, v: t.map(ret(cost)) });
+    }
+    best.slice(0, 3).forEach((r, i) => { series.push({ k: r.code, name: r.name, ret: r.ret, color: COLORS[i], v: line(r).map(ret(r.paid + r.buyFee)) }); });
     result.chart = { days: pick, series };
-    $("#btLegend").innerHTML = series.map((s) => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join("");
+    paintLegend();
     drawChart();
   }
+  /** 圖例也是開關：漲太多的那檔會把其他線壓扁，關掉它刻度就會重算 */
+  function paintLegend() {
+    $("#btLegend").innerHTML = result.chart.series.map((s) => `<button type="button" data-line="${esc(s.k)}" aria-pressed="${!result.hide.has(s.k)}"><i class="${s.dash ? "is-dash" : ""}" style="color:${s.color}"></i>${esc(s.name)} <b>${pct(s.ret)}</b></button>`).join("");
+  }
+  $("#btLegend").addEventListener("click", (e) => {
+    const k = e.target.closest("button")?.dataset.line;
+    if (!k) return;
+    const { hide, chart } = result;
+    if (hide.has(k)) hide.delete(k);
+    else if (chart.series.filter((s) => !hide.has(s.k)).length > 1) hide.add(k); // 至少留一條
+    paintLegend();
+    tip.hidden = true;
+    drawChart();
+    $("#btLegend").querySelector(`[data-line="${CSS.escape(k)}"]`)?.focus();
+  });
   const box = $("#btChart"), tip = $("#btTip");
   function drawChart() {
     if (!result || !result.chart || !box.clientWidth) return;
-    const { days, series } = result.chart;
+    const { days } = result.chart, series = result.chart.series.filter((s) => !result.hide.has(s.k));
     const W = box.clientWidth, H = W < 600 ? 230 : 300, M = { t: 12, r: 12, b: 26, l: 56 };
     const vals = series.flatMap((s) => s.v).filter((v) => v != null);
     let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
@@ -401,7 +436,7 @@
     });
     const path = (v) => { let on = false; return v.map((y, i) => { if (y == null) { on = false; return ""; } const c = on ? "L" : "M"; on = true; return `${c}${X(i).toFixed(1)},${Y(y).toFixed(1)}`; }).join(""); };
     // 全部平均畫在最上面
-    for (const s of [...series].reverse()) g += `<path class="line" d="${path(s.v)}" style="stroke:${s.color}"/>`;
+    for (const s of [...series].reverse()) g += `<path class="line${s.dash ? " is-dash" : ""}" d="${path(s.v)}" style="stroke:${s.color}"/>`;
     box.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="報酬率走勢：${esc(series.map((s) => s.name).join("、"))}">${g}<line class="crosshair" y1="${M.t}" y2="${H - M.b}" visibility="hidden"/></svg>`;
     const svg = box.querySelector("svg"), cross = svg.querySelector(".crosshair");
     const hide = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); };
@@ -409,7 +444,7 @@
       const r = svg.getBoundingClientRect();
       const i = Math.max(0, Math.min(days.length - 1, Math.round((e.clientX - r.left - M.l) / (W - M.l - M.r) * (days.length - 1))));
       cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i)); cross.setAttribute("visibility", "visible");
-      tip.innerHTML = `<div class="tt-h">${days[i]}</div>${series.map((s) => `<div class="tt-r"><span><i style="background:${s.color}"></i>${esc(s.name)}</span><b>${s.v[i] == null ? "還沒買進" : pct(s.v[i])}</b></div>`).join("")}`;
+      tip.innerHTML = `<div class="tt-h">${days[i]}</div>${series.map((s) => `<div class="tt-r"><span><i class="${s.dash ? "is-dash" : ""}" style="color:${s.color}"></i>${esc(s.name)}</span><b>${s.v[i] == null ? "還沒買進" : pct(s.v[i])}</b></div>`).join("")}`;
       tip.hidden = false;
       const w = tip.offsetWidth, x = X(i);
       tip.style.left = `${Math.max(0, Math.min(W - w, x + (x > W / 2 ? -w - 12 : 12)))}px`;

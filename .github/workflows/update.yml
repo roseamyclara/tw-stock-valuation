@@ -175,6 +175,15 @@ jobs:
         timeout-minutes: 8
         continue-on-error: true
 
+      # 策略回測和大盤比較用：加權指數與報酬指數，重查這個月（兩次請求）
+      - name: 大盤指數
+        if: steps.evening.outputs.skip != 'true'
+        working-directory: scripts
+        run: |
+          python -m unittest test_taiex && python taiex.py daily
+        timeout-minutes: 4
+        continue-on-error: true
+
       - name: 內部人持股與轉讓申報資料
         if: steps.evening.outputs.skip != 'true'
         working-directory: scripts
