@@ -215,7 +215,7 @@
         } catch (err) { console.error(code, err); failed.push({ code, name: nameOf(code), why: "load" }); }
         finally { if (++done % 5 === 0 || done === b.codes.length) status(`計算中… ${done} / ${b.codes.length} 檔`); }
       });
-      result = { b, conds, cost, taiex, hide: new Set(["t"]), ok, off, out: [...out, ...failed], gone: [], tint: new Map(), sort: { k: "total", dir: -1 }, open: null, shown: 100 };
+      result = { b, conds, cost, taiex, hide: new Set(["t"]), away: new Set([...(result ? result.away : [])].filter((k) => !/^\d/.test(k))),  ok, off, out: [...out, ...failed], gone: [], tint: new Map(), sort: { k: "total", dir: -1 }, open: null, shown: 100 };
       status("");
       paintResult();
       $("#btResult").hidden = false;
@@ -476,23 +476,45 @@
   }
   /** 圖例也是開關：漲太多的那檔會把其他線壓扁，關掉它刻度就會重算 */
   function paintLegend() {
-    $("#btLegend").innerHTML = result.chart.series.map((s) => `<button type="button" data-line="${esc(s.k)}" aria-pressed="${!result.hide.has(s.k)}"><i class="${s.dash ? "is-dash" : ""}" style="color:${s.color}"></i>${esc(s.name)} <b>${pct(s.ret)}</b></button>`).join("");
+    const { hide, away, chart } = result;
+    if (chart.series.every((s) => away.has(s.k))) away.clear(); // 個股移除後剩下的線剛好都拿掉過，就全部放回來
+    const on = chart.series.filter((s) => !away.has(s.k)), off = chart.series.filter((s) => away.has(s.k));
+    if (on.every((s) => hide.has(s.k))) hide.delete(on[0].k); // 至少留一條看得到
+    $("#btLegend").innerHTML = on.map((s) => `<span class="iv-lg${hide.has(s.k) ? " is-off" : ""}"><button type="button" data-line="${esc(s.k)}" aria-pressed="${!hide.has(s.k)}"><i class="${s.dash ? "is-dash" : ""}" style="color:${s.color}"></i>${esc(s.name)} <b>${pct(s.ret)}</b></button>${on.length > 1 ? `<button type="button" class="iv-lg-x" data-away="${esc(s.k)}" aria-label="從圖上拿掉 ${esc(s.name)}" title="從圖上拿掉這條線">×</button>` : ""}</span>`).join("")
+      + (off.length ? `<select id="btLineBack" aria-label="把拿掉的線加回來"><option value="">加回拿掉的線（${off.length}）</option>${off.map((s) => `<option value="${esc(s.k)}">${esc(s.name)}</option>`).join("")}${off.length > 1 ? '<option value="*">全部加回</option>' : ""}</select>` : "");
   }
-  $("#btLegend").addEventListener("click", (e) => {
-    const k = e.target.closest("button")?.dataset.line;
-    if (!k) return;
-    const { hide, chart } = result;
-    if (hide.has(k)) hide.delete(k);
-    else if (chart.series.filter((s) => !hide.has(s.k)).length > 1) hide.add(k); // 至少留一條
+  function redrawLines() {
     paintLegend();
     tip.hidden = true;
     drawChart();
+  }
+  $("#btLegend").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const { hide, away, chart } = result, k = b.dataset.line, gone = b.dataset.away;
+    if (gone) { // 只動這張圖：不影響平均、排名和名單
+      const on = chart.series.filter((s) => !away.has(s.k)).map((s) => s.k), i = on.indexOf(gone);
+      away.add(gone);
+      redrawLines();
+      $("#btLegend").querySelector(`[data-line="${CSS.escape(on[i + 1] || on[i - 1])}"]`)?.focus({ preventScroll: true });
+      return;
+    }
+    if (hide.has(k)) hide.delete(k);
+    else if (chart.series.filter((s) => !hide.has(s.k) && !away.has(s.k)).length > 1) hide.add(k); // 至少留一條
+    redrawLines();
     $("#btLegend").querySelector(`[data-line="${CSS.escape(k)}"]`)?.focus();
+  });
+  $("#btLegend").addEventListener("change", (e) => {
+    if (e.target.id !== "btLineBack" || !e.target.value) return;
+    const v = e.target.value, { hide, away } = result;
+    for (const k of v === "*" ? [...away] : [v]) { away.delete(k); hide.delete(k); }
+    redrawLines();
+    if (v !== "*") $("#btLegend").querySelector(`[data-line="${CSS.escape(v)}"]`)?.focus({ preventScroll: true });
   });
   const box = $("#btChart"), tip = $("#btTip");
   function drawChart() {
     if (!result || !result.chart || !box.clientWidth) return;
-    const { days } = result.chart, series = result.chart.series.filter((s) => !result.hide.has(s.k));
+    const { days } = result.chart, series = result.chart.series.filter((s) => !result.hide.has(s.k) && !result.away.has(s.k));
     const W = box.clientWidth, H = W < 600 ? 230 : 300, M = { t: 12, r: 12, b: 26, l: 56 };
     const vals = series.flatMap((s) => s.v).filter((v) => v != null);
     let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
