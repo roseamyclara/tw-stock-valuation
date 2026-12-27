@@ -265,10 +265,10 @@ def merge_mops(items: list[dict]) -> dict[str, dict[str, dict]]:
     return out
 
 
-def settle(mops: dict, ex: list[dict], red: list[dict], market_at, until: dict[str, str]) -> tuple[dict, dict, dict]:
+def settle(mops: dict, ex: list[dict], red: list[dict], market_at, covered) -> tuple[dict, dict, dict]:
     """
     合併成 {代號: {日期: [cash, stk, ratio, refund]}} 與 doubt。
-    market_at(代號, 日期) → 那天在哪個市場成交（l/o/e，沒有成交是 None）；until[市場] 是計算結果表涵蓋到哪天。
+    market_at(代號, 日期) → 那天在哪個市場成交（l/o/e，沒有成交是 None）；covered(市場, 日期) → 計算結果表有沒有涵蓋那天。
     """
     out: dict[str, dict[str, list]] = defaultdict(dict)
     doubt: dict[str, list] = defaultdict(list)
@@ -310,7 +310,7 @@ def settle(mops: dict, ex: list[dict], red: list[dict], market_at, until: dict[s
             if (code, d) in official:
                 continue
             m = market_at(code, d)
-            if m in ("l", "o") and d <= until.get(m, ""):
+            if m in ("l", "o") and covered(m, d):
                 st["公告有、交易所沒有"] += 1
                 continue
             out[code][d] = [e["cash"], e["stk"], 0, 0]
@@ -436,7 +436,8 @@ class Web(Client):
 def jobs(year: int) -> list[tuple[str, str, object]]:
     js = lambda t: tables(_json(t))  # noqa: E731
     out = [(f"mops-{k}-{year}", f"{MOPS}#{k}-{year}", parse_mops_html) for k in KINDS.values()]
-    out.append((f"twsered-{year}", f"{T}reducation/TWTAUU?startDate={year}0101&endDate={year}1231&response=json", js))
+    if year >= 2011:    # 證交所的減資資料從民國 100 年起才有
+        out.append((f"twsered-{year}", f"{T}reducation/TWTAUU?startDate={year}0101&endDate={year}1231&response=json", js))
     out += [(f"twseex-{year}-{a}", f"{T}exRight/TWT49U?startDate={year}{a}&endDate={year}{b}&response=json", js) for a, b in CHUNKS]
     if year >= 2007:
         out.append((f"tpexred-{year}", f"{O}bulletin/revivt?startDate={year}/01/01&endDate={year}/12/31&response=json", js))
@@ -531,28 +532,25 @@ def cmd_build(_args) -> int:
     at = market_lookup(codes)
     asof = read_json(kline.OUT / "index.json", {})["asOf"]
     get, base = raw_get(), now.year - 1
-    docs: dict[str, dict] = {"base": {}, str(now.year): {}}
-    doubt: dict[str, list] = defaultdict(list)
     lack: dict[int, dict] = {}
-    total: dict[str, int] = defaultdict(int)
-    allm = []
+    mops, ex, red = [], [], []
     for y in range(FIRST_YEAR, now.year + 1):
-        mops, ex, red, lack[y] = collect(y, get)
-        until = {m: min(asof, f"{y}-12-31") for m in "lo"}
-        if any(k.startswith("twseex") for k in lack[y]):
-            until["l"] = ""
-        if f"tpexex-{y}" in lack[y] or y < 2007:
-            until["o"] = ""
-        mops = [x for x in mops if x["c"] in codes]
-        ev, dt, st = settle(merge_mops(mops), [x for x in ex if x["c"] in codes], [x for x in red if x["c"] in codes], at, until)
-        for c, days in ev.items():
-            docs["base" if y <= base else str(y)].setdefault(c, {}).update(days)
-        for c, v in dt.items():
-            doubt[c] += v
-        for k, n in st.items():
-            total[k] += n
-        log(f"{y} {st} 缺 {list(lack[y])}")
-    log(f"合計 {dict(total)}")
+        m, e, r, lack[y] = collect(y, get)
+        mops, ex, red = mops + m, ex + e, red + r
+        log(f"{y} 公告 {len(m)}、計算結果 {len(e)}、減資 {len(r)}，缺 {list(lack[y])}")
+
+    # 公告的年度是權利分派基準日的年度，除權息日可能落在隔年，所以全部年度放在一起合併
+    def covered(m: str, d: str) -> bool:
+        x = lack.get(int(d[:4]), {})
+        return d <= asof and not any(k.startswith("twseex" if m == "l" else "tpexex") for k in x) and (m == "l" or d >= "2007-01-01")
+
+    pick = lambda xs: [x for x in xs if x["c"] in codes]  # noqa: E731
+    ev, doubt, st = settle(merge_mops(pick(mops)), pick(ex), pick(red), at, covered)
+    log(f"合併 {st}")
+    docs: dict[str, dict] = {"base": defaultdict(dict), str(now.year): defaultdict(dict)}
+    for c, days in ev.items():
+        for d, v in days.items():
+            docs["base" if int(d[:4]) <= base else str(now.year)][c][d] = v
     idx = {"asOf": asof, "checked": now.isoformat(timespec="minutes"), "base": base, "years": [str(now.year)], "ver": {},
            "missing": spans(lack), "doubt": doubt}
     write(docs, idx, codes)
@@ -584,15 +582,16 @@ def cmd_daily(args) -> int:
 
     try:
         mops, ex, red, lack = collect(year, get)
-        # 十二月會先公告明年一月的除權息
-        ahead = (collect_mops(year + 1, get) or []) if now.month == 12 else []
+        # 公告的年度是基準日的年度：年初的除權息可能列在去年，年底也可能先公告明年的
+        for y in ([year - 1] if now.month <= 3 else []) + ([year + 1] if now.month == 12 else []):
+            mops += collect_mops(y, get)
     finally:
         c.close()
     if lack:
         log(f"有查不到的來源，這次不更新，明天再查：{list(lack)}")
         return 1
-    ev, dt, st = settle(merge_mops([x for x in mops + ahead if x["c"] in codes]), [x for x in ex if x["c"] in codes],
-                        [x for x in red if x["c"] in codes], at, {"l": asof, "o": asof})
+    ev, dt, st = settle(merge_mops([x for x in mops if x["c"] in codes and x["d"] >= f"{year}-01-01"]), [x for x in ex if x["c"] in codes],
+                        [x for x in red if x["c"] in codes], at, lambda m, d: d <= asof)
     log(f"{year} {st}，{c.requests} 次請求")
     for code in list(idx["doubt"]):
         idx["doubt"][code] = [x for x in idx["doubt"][code] if x[0] < f"{year}-01-01"]

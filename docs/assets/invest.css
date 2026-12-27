@@ -45,7 +45,10 @@
 
 /* ---- 版面 ---- */
 .iv-page { padding-top: var(--space-md); }
-.iv-page .card + .card { margin-top: var(--space-md); }
+.iv-page .card { border-bottom: 0; }
+.iv-page .card + .card { margin-top: var(--space-xs); }
+.iv-page .card-h .count { display: inline; margin-left: var(--space-2xs); }
+#btAdd { margin-top: var(--space-sm); }
 .iv-form { display: grid; gap: var(--space-md); }
 .iv-form > *, .iv-page .card > * { min-width: 0; }
 .iv-form .range-box, .iv-form .disclosure { margin-bottom: 0; }
@@ -62,7 +65,7 @@
 .iv-kpi { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 .iv-top { margin-top: var(--space-xs); font-size: var(--text-lg); line-height: 1.5; }
 .iv-rules { margin: var(--space-xs) 0 0; padding-left: 1.4em; font-size: var(--text-sm); line-height: 1.7; color: var(--color-ink-2); max-width: 72ch; }
-#toBacktest { margin-left: auto; }
+#toBacktest { flex: none; }
 
 .iv-chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); list-style: none; margin: var(--space-sm) 0; padding: 0; }
 .iv-chips:empty { display: none; }
