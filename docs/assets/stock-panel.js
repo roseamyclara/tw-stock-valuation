@@ -800,6 +800,7 @@
       }));
     };
     ov.querySelector(".close").addEventListener("click", close);
+    if (window.InvestUI) window.InvestUI.mountStar(ov.querySelector(".panel-head"), base.c, base.n); // 收藏＝加入模擬投資
     bindRecordBadges(ov);
     ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
     document.addEventListener("keydown", esc2);

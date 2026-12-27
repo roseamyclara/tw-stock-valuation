@@ -172,17 +172,19 @@
   }
 
   // ---------------------------------------------------------------- 分頁
-  // 個股指標為首頁；#movers 漲跌幅排行與族群、#records 創新高與新低榜
-  const PAGES = { stocks: "stocks", movers: "moversSection", records: "recordsSection" };
+  // 個股指標為首頁；#movers 漲跌幅排行與族群、#records 創新高與新低榜、#sim 模擬投資、#backtest 策略回測
+  const PAGES = { stocks: "stocks", movers: "moversSection", records: "recordsSection", sim: "simSection", backtest: "backtestSection" };
   const pageInHash = () => {
     const key = location.hash.slice(1);
-    return key === "movers" || key === "records" ? key : "stocks";
+    return Object.hasOwn(PAGES, key) ? key : "stocks";
   };
+  const pageListeners = []; // 模擬投資與策略回測頁（invest-*.js）在切到該頁時才動作
+  let started = false;
   let shownPage = "stocks";
   function showPage() {
     const page = shownPage = pageInHash();
     for (const [name, id] of Object.entries(PAGES)) $(id).hidden = name !== page;
-    document.querySelectorAll(".page-tabs a[data-page]").forEach((a) => {
+    document.querySelectorAll(".side-nav a[data-page]").forEach((a) => {
       if (a.dataset.page === page) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
@@ -192,6 +194,8 @@
     }
     if (page === "records") loadRecords();
     if (page === "movers") renderMovers();
+    started = true;
+    for (const f of pageListeners) f(page);
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", (e) => {
@@ -690,9 +694,11 @@
     // 非純代號搜尋且法說會索引尚未載入時，先等索引載入完成再由 ensureCapIndex 重跑篩選，避免 AND 短暫顯示 0 檔
     if (terms.length && !skipCapForNumericCode && capIndex === null) {
       $("count").textContent = "載入法說會索引中…";
+      state.waiting = true;
       ensureCapIndex();
       return;
     }
+    state.waiting = false;
     const isAnd = state.searchMode === "and";
     let v = state.rows.filter((r) => {
       if (state.filterMarket && r.m !== state.filterMarket) return false;
@@ -915,6 +921,29 @@
     if (code) showStock(code);
     else dropPanel();
   });
+
+  // ---------------------------------------------------------------- 給 invest-sim.js、invest-backtest.js 用
+  window.InvestApp = {
+    rows: () => state.rows,
+    row: (code) => state.rowByCode && state.rowByCode.get(code),
+    openStock,
+    /** 首頁目前列出的全部個股（不只畫面上那幾列）與條件說明；搜尋還沒跑完回 null */
+    view() {
+      if (state.waiting) return null;
+      const q = state.q.trim().split(/[\s\u3000]+/u).filter(Boolean);
+      const label = [q.length ? `搜尋「${q.join(state.searchMode === "and" ? " 且 " : " 或 ")}」` : "",
+        LABEL[state.filterMarket], state.industry, state.tag ? `標籤「${state.tag}」` : ""].filter(Boolean).join("、");
+      return { codes: state.view.map((r) => r.c), label: label || "全部個股" };
+    },
+    /** 換到某一頁；個股面板開著就先收掉 */
+    go(page) {
+      dropPanel();
+      if (stockInUrl() || pageInHash() !== page) history.pushState(null, "", `${HOME}#${page}`);
+      showPage();
+    },
+    /** 換頁時呼叫 f(頁名)；資料已載入的話立刻先呼叫一次 */
+    onPage(f) { pageListeners.push(f); if (started) f(shownPage); },
+  };
 
   // ---------------------------------------------------------------- 事件
   /** attr = data-* 屬性名，key = state 上的欄位名 */
