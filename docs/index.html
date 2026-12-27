@@ -13,11 +13,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261227-kline">
 <script>
-/* 先套用使用者存過的深淺色，避免載入時閃一下；完整邏輯在 app.js */
+/* 先套用使用者存過的深淺色與側邊欄開合，避免載入時閃一下；完整邏輯在 app.js */
 (function () {
   var d = document.documentElement;
   d.classList.add("js");
   try {
+    if (localStorage.getItem("sidebar") === "closed") d.setAttribute("data-side", "closed");
     var t = localStorage.getItem("theme");
     if (t !== "light" && t !== "dark") return;
     d.setAttribute("data-theme", t);
@@ -29,26 +30,41 @@
 </script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='2' y='2' width='12' height='12' rx='1' fill='%236b7280'/><path d='M3 6h10M3 10h10M7 3v10' stroke='white'/></svg>">
 <link rel="stylesheet" href="assets/mobile.css">
+<link rel="stylesheet" href="assets/sidebar.css?v=20261227-side">
+<link rel="stylesheet" href="assets/invest.css?v=20261227-side">
 </head>
-<body class="off-hours">
+<body class="has-side off-hours">
 
 <!-- ============ 頂欄 ============ -->
 <header class="topbar" id="topbar">
   <div class="topbar-in">
+    <button class="icon-btn side-toggle" id="sideToggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="開啟頁面選單"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
     <a class="brand" href="#top" aria-label="台股觀測站（回到頁首）">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="bm-bg" x="1" y="1" width="22" height="22" rx="5"/><path class="bm-line" d="M5 16.5 9.5 11l3.5 3 6-7" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <span class="brand-txt">台股觀測站</span>
     </a>
-    <!-- 手機顯示短標籤；完整名稱以 .t-full 提供給輔助科技（短標籤 aria-hidden，避免重複朗讀） -->
-    <nav class="page-tabs" aria-label="頁面" style="--tabs:4">
-      <a href="#stocks" data-page="stocks" aria-current="page"><span class="t-full">個股指標</span><span class="t-short" aria-hidden="true">個股</span></a>
-      <a href="#movers" data-page="movers"><span class="t-full">漲跌幅排行與族群</span><span class="t-short" aria-hidden="true">漲跌排行</span></a>
-      <a href="#records" data-page="records"><span class="t-full">創新高與新低榜</span><span class="t-short" aria-hidden="true">新高新低</span></a>
-      <a href="screener.html"><span class="t-full">三率篩選</span><span class="t-short" aria-hidden="true">三率篩選</span></a>
-    </nav>
     <button class="icon-btn" id="themeToggle" type="button" aria-label="切換深淺色"></button>
   </div>
 </header>
+
+<!-- ============ 側邊欄：寬螢幕固定在左側、可收起；1024px 以下是從左邊滑出的抽屜（sidebar.js） ============ -->
+<nav class="sidebar" id="sidebar" aria-label="頁面">
+  <div class="side-in">
+    <p class="side-h" id="sideH1">看盤</p>
+    <ul class="side-nav" aria-labelledby="sideH1">
+      <li><a href="#stocks" data-page="stocks" aria-current="page"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5h13M3.5 10h13M3.5 15h13M8 5v10"/></svg><span>個股指標</span></a></li>
+      <li><a href="#movers" data-page="movers"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16V9M10 16V4M16 16v-5"/></svg><span>漲跌幅排行與族群</span></a></li>
+      <li><a href="#records" data-page="records"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 14 4.5-5 3.5 3 5-7M12.5 5h4v4"/></svg><span>創新高與新低榜</span></a></li>
+      <li><a href="screener.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5h13l-5 6v4.5l-3-1.5v-3z"/></svg><span>三率篩選</span></a></li>
+    </ul>
+    <p class="side-h" id="sideH2">我的投資</p>
+    <ul class="side-nav" aria-labelledby="sideH2">
+      <li><a href="#sim" data-page="sim"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 3 2.1 4.4 4.9.7-3.5 3.4.8 4.8L10 14l-4.3 2.3.8-4.8L3 8.1l4.9-.7z"/></svg><span>模擬投資</span><span class="side-n" id="simCount" hidden></span></a></li>
+      <li><a href="#backtest" data-page="backtest"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.8-4.3M4 3.5v3h3M10 6.8V10l2.3 1.6"/></svg><span>策略回測</span></a></li>
+    </ul>
+  </div>
+</nav>
+<div class="side-scrim" id="sideScrim" hidden></div>
 
 <div class="wrap" id="top">
 
@@ -146,6 +162,122 @@
     </div>
   </section>
 
+  <!-- ============ 模擬投資（invest-sim.js） ============ -->
+  <section class="section page iv-page" id="simSection" data-page="sim" hidden>
+    <div class="section-head">
+      <h2>模擬投資</h2>
+      <p class="note">在個股詳細頁按星號，就會用最新收盤價買進，買完會出現在這裡。想賣的時候按「賣出」，用當時最新的收盤價結算。紀錄存在你現在用的這個瀏覽器，換裝置或清除瀏覽資料就看不到。</p>
+      <p class="note" id="simAsof"></p>
+    </div>
+    <div class="iv-form">
+      <div class="iv-group">
+        <span class="iv-lbl" id="simSizeLbl">按星號時買多少</span>
+        <div class="iv-inline">
+          <div class="seg" id="simSizeSeg" role="group" aria-labelledby="simSizeLbl" style="--n:2">
+            <button type="button" data-by="amount" aria-pressed="true">固定金額</button>
+            <button type="button" data-by="shares" aria-pressed="false">固定股數</button>
+          </div>
+          <span class="iv-input"><input type="number" id="simSize" inputmode="numeric" min="1" step="1" aria-labelledby="simSizeLbl"><span class="iv-unit" id="simSizeUnit">元</span></span>
+        </div>
+        <p class="note" id="simSizeHint"></p>
+      </div>
+      <details class="disclosure" id="simCost"></details>
+    </div>
+    <p class="iv-warn" id="simWarn" role="status" hidden></p>
+    <div class="iv-empty" id="simEmpty" hidden>
+      <p>還沒有持股。到<a href="#stocks">個股指標</a>點開一檔個股，按標題旁的星號就會買進。</p>
+    </div>
+    <div id="simBody" hidden>
+      <div class="kv iv-kpi" id="simKpi"></div>
+      <h3 class="iv-h" id="simHoldHead">持有中</h3>
+      <div id="simHold"></div>
+      <div id="simIdleBox" hidden>
+        <h3 class="iv-h">有收藏、沒有持股</h3>
+        <ul class="iv-idle" id="simIdle"></ul>
+      </div>
+      <div id="simSoldBox" hidden>
+        <h3 class="iv-h">已賣出</h3>
+        <div id="simSold"></div>
+      </div>
+      <p class="note">損益＝價差＋股息－手續費－證交稅，持有中的還沒扣賣出費用。遇到除權息、減資或換發新股，股數和股息會自動調整；股息不再投入。</p>
+    </div>
+  </section>
+
+  <!-- ============ 策略回測（invest-backtest.js） ============ -->
+  <section class="section page iv-page" id="backtestSection" data-page="backtest" hidden>
+    <div class="section-head">
+      <h2>策略回測</h2>
+      <p class="note">把一批個股在同一天各買一樣多的錢，抱到賣出日，看哪一檔賺最多。股息有算進去。</p>
+      <p class="note"><strong>名單是用今天的資料選的</strong>，當年未必選得到同一批，結果通常會比真的照做好看。</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-h">1. 個股名單 <span class="count" id="btCount"></span></h3>
+        <span class="iv-row-btns"><button type="button" class="iv-btn" id="btStars" hidden>加入我的收藏</button><button type="button" class="iv-btn" id="btClear" hidden>清空</button></span>
+      </div>
+      <p class="note" id="btFrom"></p>
+      <p class="note" id="btEmpty">到<a href="#stocks">個股指標</a>搜尋或篩選，再按「加入策略回測」，整批結果就會放進來。也可以在下面自己輸入。</p>
+      <ul class="iv-chips" id="btChips"></ul>
+      <form class="iv-inline" id="btAdd" autocomplete="off">
+        <span class="iv-input is-wide"><input type="text" id="btAddQ" enterkeyhint="done" placeholder="代號或名稱，可用空格分隔多檔" aria-label="輸入代號或名稱加入名單"></span>
+        <button type="submit" class="iv-btn">加入</button>
+      </form>
+    </div>
+
+    <form class="card iv-form" id="btForm" autocomplete="off">
+      <h3 class="card-h">2. 期間與金額</h3>
+      <div class="range-box">
+        <label>買進日<input type="date" id="btStart" required></label>
+        <label>賣出日<input type="date" id="btEnd" required></label>
+      </div>
+      <div class="iv-quick" id="btQuick" role="group" aria-label="快速選擇期間">
+        <button type="button" class="iv-btn" data-y="ytd">今年</button><button type="button" class="iv-btn" data-y="1">1 年</button><button type="button" class="iv-btn" data-y="3">3 年</button><button type="button" class="iv-btn" data-y="5">5 年</button><button type="button" class="iv-btn" data-y="10">10 年</button>
+      </div>
+      <div class="iv-inline">
+        <label class="iv-field"><span>每檔投入</span><span class="iv-input"><input type="number" id="btBudget" inputmode="numeric" min="1" step="1"><span class="iv-unit">元</span></span></label>
+        <div class="iv-field"><span id="btUnitLbl">買賣單位</span>
+          <div class="seg" id="btUnit" role="group" aria-labelledby="btUnitLbl" style="--n:2">
+            <button type="button" data-unit="1" aria-pressed="true">零股也買</button>
+            <button type="button" data-unit="1000" aria-pressed="false">只買整張</button>
+          </div>
+        </div>
+      </div>
+      <label class="iv-check"><input type="checkbox" id="btLate"> 買進日還沒掛牌的個股，改在第一個有成交的交易日買進（沒勾就不算進去）</label>
+      <details class="disclosure" id="btCost"></details>
+      <div class="iv-inline"><button type="submit" class="iv-btn is-main is-big" id="btRun">開始回測</button><span class="note" id="btStatus" role="status"></span></div>
+    </form>
+
+    <div class="card" id="btResult" hidden>
+      <h3 class="card-h">3. 結果</h3>
+      <p class="note" id="btNone" hidden>名單裡沒有一檔算得出來，原因列在下面。</p>
+      <div id="btHas">
+        <p class="iv-top" id="btTop"></p>
+        <p class="note" id="btDates"></p>
+        <div class="kv iv-kpi" id="btKpi"></div>
+        <p class="iv-warn" id="btFlag" hidden></p>
+        <div class="iv-chart-head"><strong>報酬率走勢</strong><span class="iv-legend" id="btLegend"></span></div>
+        <div class="chart-wrap"><div class="iv-chart" id="btChart"></div><div class="tooltip" id="btTip" hidden></div></div>
+        <div class="iv-chart-head"><strong>每一檔的結果</strong>
+          <label class="iv-sort">排序 <select id="btSort"><option value="total:-1">合計損益 高到低</option><option value="total:1">合計損益 低到高</option><option value="ret:-1">報酬率 高到低</option><option value="ret:1">報酬率 低到高</option><option value="price:-1">價差 高到低</option><option value="price:1">價差 低到高</option><option value="cash:-1">股息 高到低</option><option value="cash:1">股息 低到高</option><option value="buyDate:1">買進日 早到晚</option><option value="buyDate:-1">買進日 晚到早</option><option value="sellDate:1">賣出日 早到晚</option><option value="sellDate:-1">賣出日 晚到早</option><option value="name:1">代號 小到大</option><option value="name:-1">代號 大到小</option></select></label></div>
+        <div class="iv-scroll"><table class="iv-table is-bt"><thead><tr id="btHead"></tr></thead><tbody id="btBody"></tbody></table></div>
+        <button type="button" class="more" id="btMore" hidden>顯示更多</button>
+      </div>
+      <details class="disclosure iv-out" id="btOutBox" hidden><summary id="btOutHead"></summary><ul id="btOut"></ul></details>
+      <details class="disclosure"><summary>計算方式</summary>
+        <ul class="iv-rules">
+          <li>用買進日的收盤價買進、賣出日的收盤價賣出。那天沒開市或停牌，買進用之後第一個、賣出用之前最後一個有成交的交易日。</li>
+          <li>興櫃沒有收盤價，用當天的成交均價。</li>
+          <li>股息用除息前的股數計算，領到後放著，不再投入。沒有扣所得稅和二代健保補充保費。</li>
+          <li>配股、減資和換發新股會改變股數，反映在價差裡。不足 1 股的部分按面額 10 元折現。</li>
+          <li>現金增資當作沒有認購。</li>
+          <li>股利從 2005 年起、上市減資從 2011 年起、上櫃減資從 2013 年起查得到；興櫃減資沒有整批資料。停牌後股價突然跳升、像是查不到的減資，就不列入排名，原因寫在「沒有算進去」。</li>
+          <li>合計損益＝價差＋股息－手續費－證交稅，報酬率用投入金額加買進手續費計算。</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
   <!-- ============ 個股表 ============ -->
   <section class="section page" id="stocks" data-page="stocks">
     <!-- 標題與篩選列釘住，捲個股清單時一直看得到 -->
@@ -153,6 +285,7 @@
       <div class="stock-bar-head">
         <h2>個股指標</h2>
         <span class="count" id="count"></span>
+        <button type="button" class="iv-btn" id="toBacktest" title="把目前列出的個股全部放進策略回測">加入策略回測</button>
       </div>
       <div class="filters">
         <div class="search">
@@ -238,12 +371,19 @@
 <div class="counterapi" ns="roseamyclara.github.io" action="view" key="tw-stock-valuation" invisible="true" aria-hidden="true"></div>
 <div class="counterapi" ns="roseamyclara.github.io" action="visitor" key="tw-stock-valuation" unique="true" invisible="true" aria-hidden="true"></div>
 
+<script src="assets/sidebar.js?v=20261227-side"></script>
 <script src="assets/mobile.js"></script>
-<script src="assets/kline.js?v=20261227b"></script>
-<script src="assets/stock-panel.js?v=20261226-kline"></script>
+<script src="assets/kline.js?v=20261227-side"></script>
+<script src="assets/stock-panel.js?v=20261227-side"></script>
+<script src="assets/invest-core.js?v=20261227-side"></script>
+<script src="assets/invest-store.js?v=20261227-side"></script>
+<script src="assets/invest-data.js?v=20261227-side"></script>
+<script src="assets/invest-ui.js?v=20261227-side"></script>
 <script src="assets/mover-range.js?v=20261225-range"></script>
 <script src="assets/holder-change.js?v=20261225-holders"></script>
-<script src="assets/app.js?v=20261227-stockurl"></script>
+<script src="assets/app.js?v=20261227-side"></script>
+<script src="assets/invest-sim.js?v=20261227-side"></script>
+<script src="assets/invest-backtest.js?v=20261227-side"></script>
 <script src="assets/op-ui.js?v=20261215-mobile"></script>
 <script src="assets/insider.js?v=20261215-mobile"></script>
 <script src="assets/op-layout-fix.js?v=20261211-detailperf"></script>

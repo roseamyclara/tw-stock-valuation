@@ -167,15 +167,24 @@
   }
 
   const INDEX = "data/kline/index.json";
-  async function load(code, idx) {
+  /** 未換算面額的日線（元 × 100）；since 給的話，今年以後的就不下載舊檔 */
+  async function loadRaw(code, idx, since = "") {
     const ver = (k) => (idx.ver && idx.ver[k] ? `?v=${idx.ver[k]}` : "");
     const shard = code.slice(0, 2);
-    const hasBase = !(idx.noBase || []).includes(code);
+    const hasBase = !(idx.noBase || []).includes(code) && !(since && since >= `${idx.years[0]}-01-01`);
     const [base, ...years] = await Promise.all([
       hasBase ? getJSON(`data/kline/d/${code}.json${ver("d")}`) : null,
       ...idx.years.filter((y) => idx.ver[`${y}/${shard}`]).map((y) => getJSON(`data/kline/y/${y}/${shard}.json${ver(`${y}/${shard}`)}`)),
     ]);
-    return applySplits(joinRows(decodeBase(base), years.map((d) => decodeYear(d, code))), idx.splits && idx.splits[code]);
+    return joinRows(decodeBase(base), years.map((d) => decodeYear(d, code)));
+  }
+  const load = (code, idx) => loadRaw(code, idx).then((rows) => applySplits(rows, idx.splits && idx.splits[code]));
+
+  /** 策略回測用：實際成交的收盤價（元）[{d, c, m}] 與面額變更日期；沒有這檔就是空的 */
+  async function closes(code, since) {
+    const idx = await getJSON(INDEX);
+    const rows = await loadRaw(code, idx, since);
+    return { rows: rows.map((r) => ({ d: toISO(r.t), c: r.c / 100, m: r.m })), splits: (idx.splits && idx.splits[code]) || [] };
   }
   getJSON(INDEX).catch(() => {});   // 先取好，點開個股時就知道有沒有這檔
 
@@ -559,5 +568,5 @@
     }
   }
 
-  window.KLine = { mount };
+  window.KLine = { mount, closes, index: () => getJSON(INDEX) };
 })();
