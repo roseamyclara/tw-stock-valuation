@@ -1,4 +1,4 @@
-name: 發行股數每日更新試跑（暫時）
+name: 指數與條件每日更新試跑（暫時）
 on:
   push:
     branches: [feat/dividends]
@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: feat/backtest-mktcap
+          ref: feat/backtest-conditions
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -20,23 +20,30 @@ jobs:
       - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
       - working-directory: scripts
         run: |
-          python -m unittest test_shares
-          cp ../docs/data/invest/shares.json /tmp/full.json
+          python -m unittest test_taiex test_conditions
+          cp -r ../docs/data/invest /tmp/full
           python - <<'P'
-          import json, shares as S
-          doc = json.loads(S.OUT.read_text())
-          doc["asOf"] = {m: "2026-12-17" for m in "loe"}
-          doc["s"] = {c: S.encode([x for x in S.decode(q) if x[0] <= "2026-12-17"]) for c, q in doc["s"].items()}
-          S.write({**doc, "s": {c: q for c, q in doc["s"].items() if q}})
+          import json
+          from pathlib import Path
+          I = Path("../docs/data/invest")
+          t = json.loads((I / "taiex.json").read_text())
+          for k in "dpt": t[k] = t[k][:-5]
+          (I / "taiex.json").write_text(json.dumps(t))
+          for f in ("rev-2026-11", "fin-2026Q3"):
+              p = I / "cond" / f"{f}.json"; d = json.loads(p.read_text())
+              p.write_text(json.dumps({c: r for i, (c, r) in enumerate(d.items()) if i % 3}))
           P
-          time python shares.py daily
-          time python shares.py daily
+          time python taiex.py daily
+          time python conditions.py daily
           python - <<'P'
-          import json, shares as S
-          a, b = json.load(open("/tmp/full.json")), json.loads(S.OUT.read_text())
-          print("::notice::更新到", b["asOf"], "檔數", len(a["s"]), len(b["s"]))
-          d = [(c, S.decode(a["s"].get(c, []))[-2:], S.decode(b["s"].get(c, []))[-2:]) for c in a["s"] if a["s"][c] != b["s"].get(c)]
-          last = [x for x in d if not x[2] or x[1][-1][1] != x[2][-1][1]]
-          print("::notice::日期不同", len(d), "最後股數不同", len(last), str(last[:15]).replace("\n", ""))
-          print("::notice::例", str(d[:8]))
+          import json
+          from pathlib import Path
+          A, B = Path("/tmp/full"), Path("../docs/data/invest")
+          L = lambda p: json.loads(p.read_text())
+          a, b = L(A / "taiex.json"), L(B / "taiex.json")
+          print("::notice::指數", len(a["d"]), len(b["d"]), "相同", [a[k] == b[k] for k in "dpt"])
+          for f in ("rev-2026-10", "rev-2026-11", "fin-2026Q2", "fin-2026Q3"):
+              a, b = L(A / "cond" / f"{f}.json"), L(B / "cond" / f"{f}.json")
+              d = [(c, a.get(c), b.get(c)) for c in sorted(set(a) | set(b)) if a.get(c) != b.get(c)]
+              print("::notice::", f, len(a), len(b), "不同", len(d), str(d[:8]))
           P
