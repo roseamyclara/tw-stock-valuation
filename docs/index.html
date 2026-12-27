@@ -31,7 +31,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='2' y='2' width='12' height='12' rx='1' fill='%236b7280'/><path d='M3 6h10M3 10h10M7 3v10' stroke='white'/></svg>">
 <link rel="stylesheet" href="assets/mobile.css">
 <link rel="stylesheet" href="assets/sidebar.css?v=20261227-side">
-<link rel="stylesheet" href="assets/invest.css?v=20261227-cond">
+<link rel="stylesheet" href="assets/invest.css?v=20261227-lines">
 </head>
 <body class="has-side off-hours" data-auth="google">
 
@@ -279,19 +279,21 @@
         <div class="kv iv-kpi" id="btKpi"></div>
         <p class="iv-vs" id="btVs" hidden></p>
         <p class="iv-warn" id="btFlag" hidden></p>
-        <div class="iv-chart-head"><strong>報酬率走勢</strong><span class="note">按名稱可以隱藏或顯示那條線</span></div>
+        <div class="iv-chart-head"><strong>報酬率走勢</strong><span class="note">按名稱暫時隱藏，按 × 整條拿掉</span></div>
         <div class="iv-legend" id="btLegend" role="group" aria-label="走勢圖要顯示的線"></div>
         <div class="chart-wrap"><div class="iv-chart" id="btChart"></div><div class="tooltip" id="btTip" hidden></div></div>
-        <div class="iv-chart-head"><strong>每一檔的結果</strong>
+        <div class="iv-chart-head"><strong>每一檔的結果</strong><span class="note">按 × 移除一檔，其他的馬上重算</span>
           <label class="iv-sort">排序 <select id="btSort"><option value="total:-1">合計損益 高到低</option><option value="total:1">合計損益 低到高</option><option value="ret:-1">報酬率 高到低</option><option value="ret:1">報酬率 低到高</option><option value="price:-1">價差 高到低</option><option value="price:1">價差 低到高</option><option value="cash:-1">股息 高到低</option><option value="cash:1">股息 低到高</option><option value="cap:-1">買進時市值 高到低</option><option value="cap:1">買進時市值 低到高</option><option value="buyDate:1">買進日 早到晚</option><option value="buyDate:-1">買進日 晚到早</option><option value="sellDate:1">賣出日 早到晚</option><option value="sellDate:-1">賣出日 晚到早</option><option value="name:1">代號 小到大</option><option value="name:-1">代號 大到小</option></select></label></div>
         <div class="iv-scroll"><table class="iv-table is-bt"><thead><tr id="btHead"></tr></thead><tbody id="btBody"></tbody></table></div>
         <button type="button" class="more" id="btMore" hidden>顯示更多</button>
       </div>
+      <details class="disclosure iv-out" id="btGoneBox" hidden><summary id="btGoneHead"></summary><ul id="btGone"></ul></details>
       <details class="disclosure iv-out" id="btCapBox" hidden><summary id="btCapHead"></summary><ul id="btCapOut"></ul></details>
       <details class="disclosure iv-out" id="btOutBox" hidden><summary id="btOutHead"></summary><ul id="btOut"></ul></details>
       <details class="disclosure"><summary>計算方式</summary>
         <ul class="iv-rules">
           <li>用買進日的收盤價買進、賣出日的收盤價賣出。那天沒開市或停牌，買進用之後第一個、賣出用之前最後一個有成交的交易日。</li>
+          <li>在結果裡按 × 移除的個股，也會從上面的名單拿掉。平均、排名、走勢圖和大盤比較只算剩下的個股；想加回來，展開表格下面的「手動移除」。</li>
           <li>興櫃沒有收盤價，用當天的成交均價。</li>
           <li>市值＝買進日收盤價 × 當時的發行股數。股數來自證交所和櫃買中心的每日報表，過去的資料每月取一天，增資後最多晚一個月反映；興櫃 2009 年以前的報表只有股本，照每股面額 10 元換算；報表只算已上市櫃或登錄興櫃的股數，私募還沒掛牌的不算；配股、減資和面額變更從除權或恢復買賣那天起算。</li>
           <li>加權指數是證交所的發行量加權股價指數，不含股息；含股息的是同一個指數的報酬指數。比較時把每檔的投入金額，在同樣的買進日和賣出日改買大盤來算，沒有扣手續費和稅。輸贏是和含股息的比，因為名單的報酬也算了股息。</li>
@@ -406,15 +408,15 @@
 <script src="assets/mobile.js"></script>
 <script src="assets/kline.js?v=20261227-side"></script>
 <script src="assets/stock-panel.js?v=20261227-side"></script>
-<script src="assets/invest-core.js?v=20261227-cond"></script>
-<script src="assets/invest-store.js?v=20261227-cond"></script>
-<script src="assets/invest-data.js?v=20261227-cond"></script>
-<script src="assets/invest-ui.js?v=20261227-cond"></script>
+<script src="assets/invest-core.js?v=20261227-lines"></script>
+<script src="assets/invest-store.js?v=20261227-lines"></script>
+<script src="assets/invest-data.js?v=20261227-lines"></script>
+<script src="assets/invest-ui.js?v=20261227-lines"></script>
 <script src="assets/mover-range.js?v=20261225-range"></script>
 <script src="assets/holder-change.js?v=20261225-holders"></script>
 <script src="assets/app.js?v=20261227-side"></script>
-<script src="assets/invest-sim.js?v=20261227-cond"></script>
-<script src="assets/invest-backtest.js?v=20261227-cond"></script>
+<script src="assets/invest-sim.js?v=20261227-lines"></script>
+<script src="assets/invest-backtest.js?v=20261227-lines"></script>
 <script src="assets/op-ui.js?v=20261215-mobile"></script>
 <script src="assets/insider.js?v=20261215-mobile"></script>
 <script src="assets/op-layout-fix.js?v=20261211-detailperf"></script>
