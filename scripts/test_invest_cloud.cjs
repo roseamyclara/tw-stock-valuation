@@ -183,6 +183,7 @@ test('存滿 500 筆賣出和全市場回測名單，仍在每類 256 KB 內', (
   a.S.update((d) => {
     for (let i = 0; i < 500; i++) d.sold.push({ id: 'mfx1a2b3' + i + '-2026-12-25-1237', code: '6919', name: '康霈*', buyDate: '2026-12-24', buyPrice: 80.7, shares: 1237, cost: 99825.9, fee: 142, cash: 1234.5678, other: 0, sellDate: '2026-12-25', sellPrice: 80.7, sellFee: 142, tax: 299, gain: 0, total: -583, ret: -0.5832 });
     d.backtest.codes = Array.from({ length: 2384 }, (_, i) => String(1000 + i));
+    d.backtest.ran = JSON.stringify({ b: { codes: d.backtest.codes } });
   });
   for (const k of ['sim', 'backtest']) assert.ok(Buffer.byteLength(JSON.stringify(a.store.read(k))) < 262144 * 0.85, k);
 });
@@ -217,4 +218,12 @@ test('帳號裡有整塊不認得的資料、收藏多了欄位：舊頁面存�
   assert.equal(s.rows.u1.backtest.data.extra.x, 1);
   assert.equal(s.rows.u1.sim.data.stars['6919'].note, '觀察');
   assert.ok(s.rows.u1.sim.data.stars['6446']);
+});
+
+test('上次的回測跟著帳號走：登出清掉，登入帶回來，換裝置也有', async () => {
+  const s = server(), a = device(s), b = device(s), ran = JSON.stringify({ b: { codes: ['2330'], start: '2024-01-02' } });
+  a.S.update((d) => { d.backtest.codes = ['2330']; d.backtest.ran = ran; }); await a.sync.signedIn('u1');
+  assert.equal(await a.sync.beforeSignOut(), true); assert.equal(a.S.get().backtest.ran, '');
+  await a.sync.signedIn('u1'); assert.equal(a.S.get().backtest.ran, ran);
+  await b.sync.signedIn('u1'); assert.equal(b.S.get().backtest.ran, ran);
 });

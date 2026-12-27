@@ -31,7 +31,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='2' y='2' width='12' height='12' rx='1' fill='%236b7280'/><path d='M3 6h10M3 10h10M7 3v10' stroke='white'/></svg>">
 <link rel="stylesheet" href="assets/mobile.css">
 <link rel="stylesheet" href="assets/sidebar.css?v=20261227-side">
-<link rel="stylesheet" href="assets/invest.css?v=20261227-lines">
+<link rel="stylesheet" href="assets/invest.css?v=20261227-keep">
 </head>
 <body class="has-side off-hours" data-auth="google">
 
@@ -209,6 +209,7 @@
       <h2>策略回測</h2>
       <p class="note">把一批個股在同一天各買一樣多的錢，抱到賣出日，看哪一檔賺最多。股息有算進去。</p>
       <p class="note"><strong>名單是用今天的資料選的</strong>，當年未必選得到同一批，結果通常會比真的照做好看。</p>
+      <p class="iv-again" id="btAgain" role="status" hidden></p>
     </div>
 
     <div class="card">
@@ -292,6 +293,7 @@
       <details class="disclosure iv-out" id="btOutBox" hidden><summary id="btOutHead"></summary><ul id="btOut"></ul></details>
       <details class="disclosure"><summary>計算方式</summary>
         <ul class="iv-rules">
+          <li>網站會記住上次回測的名單、設定和手動移除的個股，下次打開自動重算一次。賣出日選最新一天的，會改用最新的收盤價，所以數字可能和上次不同。有登入就跟著帳號走，換裝置也看得到。</li>
           <li>用買進日的收盤價買進、賣出日的收盤價賣出。那天沒開市或停牌，買進用之後第一個、賣出用之前最後一個有成交的交易日。</li>
           <li>在結果裡按 × 移除的個股，也會從上面的名單拿掉。平均、排名、走勢圖和大盤比較只算剩下的個股；想加回來，展開表格下面的「手動移除」。</li>
           <li>興櫃沒有收盤價，用當天的成交均價。</li>
@@ -408,15 +410,15 @@
 <script src="assets/mobile.js"></script>
 <script src="assets/kline.js?v=20261227-side"></script>
 <script src="assets/stock-panel.js?v=20261227-side"></script>
-<script src="assets/invest-core.js?v=20261227-lines"></script>
-<script src="assets/invest-store.js?v=20261227-lines"></script>
-<script src="assets/invest-data.js?v=20261227-lines"></script>
-<script src="assets/invest-ui.js?v=20261227-lines"></script>
+<script src="assets/invest-core.js?v=20261227-keep"></script>
+<script src="assets/invest-store.js?v=20261227-keep"></script>
+<script src="assets/invest-data.js?v=20261227-keep"></script>
+<script src="assets/invest-ui.js?v=20261227-keep"></script>
 <script src="assets/mover-range.js?v=20261225-range"></script>
 <script src="assets/holder-change.js?v=20261225-holders"></script>
 <script src="assets/app.js?v=20261227-side"></script>
-<script src="assets/invest-sim.js?v=20261227-lines"></script>
-<script src="assets/invest-backtest.js?v=20261227-lines"></script>
+<script src="assets/invest-sim.js?v=20261227-keep"></script>
+<script src="assets/invest-backtest.js?v=20261227-keep"></script>
 <script src="assets/op-ui.js?v=20261215-mobile"></script>
 <script src="assets/insider.js?v=20261215-mobile"></script>
 <script src="assets/op-layout-fix.js?v=20261211-detailperf"></script>
