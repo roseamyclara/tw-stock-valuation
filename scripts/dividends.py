@@ -436,12 +436,12 @@ class Web(Client):
 def jobs(year: int) -> list[tuple[str, str, object]]:
     js = lambda t: tables(_json(t))  # noqa: E731
     out = [(f"mops-{k}-{year}", f"{MOPS}#{k}-{year}", parse_mops_html) for k in KINDS.values()]
-    if year >= 2011:    # 證交所的減資資料從民國 100 年起才有
-        out.append((f"twsered-{year}", f"{T}reducation/TWTAUU?startDate={year}0101&endDate={year}1231&response=json", js))
     out += [(f"twseex-{year}-{a}", f"{T}exRight/TWT49U?startDate={year}{a}&endDate={year}{b}&response=json", js) for a, b in CHUNKS]
     if year >= 2007:
         out.append((f"tpexred-{year}", f"{O}bulletin/revivt?startDate={year}/01/01&endDate={year}/12/31&response=json", js))
         out.append((f"tpexex-{year}", f"{O}bulletin/exDailyQ?startDate={year}/01/01&endDate={year}/12/31&response=json", js))
+    if year >= 2011:    # 證交所的減資資料從民國 100 年起才有
+        out.append((f"twsered-{year}", f"{T}reducation/TWTAUU?startDate={year}0101&endDate={year}1231&response=json", js))
     return out
 
 

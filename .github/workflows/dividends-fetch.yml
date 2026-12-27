@@ -28,10 +28,10 @@ jobs:
       - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
       - working-directory: scripts
         run: |
-          ln -s div_raw ../invest_raw; python -u dividends.py fetch --max-minutes 100 2>&1 | grep --line-buffered -v "INFO: Fetched" &
+          ln -s div_raw ../invest_raw; python -u dividends.py fetch --max-minutes 100 2>&1 &
           pid=$!
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           save() { cd "$GITHUB_WORKSPACE"; git add --sparse div_raw; git diff --staged --quiet || git commit -qm "股利原始資料 ${{ matrix.group }}"; for i in 1 2 3 4 5; do git pull -q --rebase origin feat/dividends && git push -q && break; sleep $((RANDOM % 8 + 3)); done; }
-          while kill -0 $pid 2>/dev/null; do sleep 150; (save); done
+          while kill -0 $pid 2>/dev/null; do sleep 60; (save); done
           (save)
