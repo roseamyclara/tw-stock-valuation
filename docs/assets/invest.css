@@ -51,6 +51,9 @@
 #btAdd { margin-top: var(--space-sm); }
 .iv-cap { margin-top: var(--space-md); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule-soft); }
 .iv-cap .iv-input input { padding-right: 4em; }
+.iv-checks { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); }
+.iv-checks .iv-check { align-items: center; min-height: 32px; cursor: pointer; }
+.iv-checks .iv-check input { margin: 0; }
 .iv-form { display: grid; gap: var(--space-md); }
 .iv-form > *, .iv-page .card > * { min-width: 0; }
 .iv-form .range-box, .iv-form .disclosure { margin-bottom: 0; }
@@ -144,6 +147,7 @@
   .iv-btn { min-height: var(--hit); }
   .iv-cap .iv-inline { display: grid; grid-template-columns: 1fr 1fr; }
   .iv-cap .iv-input { width: 100%; }
+  .iv-checks .iv-check { min-height: 40px; }
   .iv-chips li, .iv-chips li button { min-height: 40px; }
   .iv-page .chart-wrap { margin-inline: calc(var(--space-2xs) * -1); }
 

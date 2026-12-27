@@ -142,4 +142,11 @@ test("市值範圍：剛好等於也算，0 是不限", () => {
   assert.ok(!C.capFits(49.99e8, 50, 0) && !C.capFits(50.01e8, 0, 50) && C.capFits(75e8, 50, 100));
 });
 
+test("市場選擇：順序固定、不認得的字不收", () => {
+  assert.equal(C.marketSet("eol"), "loe");
+  assert.equal(C.marketSet("ex"), "e");
+  assert.equal(C.marketSet(""), "");
+  assert.equal(C.marketText("el"), "上市、興櫃");
+});
+
 console.log(`${n} 項都過`);
