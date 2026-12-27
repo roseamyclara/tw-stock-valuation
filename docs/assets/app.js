@@ -57,6 +57,10 @@
       return capIndex;
     }));
   }
+  // hitCounts：本次搜尋各檔的關鍵字出現次數 代號 → { each: [每個關鍵字的次數], total }；沒有搜尋時為 null。
+  // 計數範圍與搜尋比對的文字相同：代號、名稱、業務標籤、法說會重點（純代號搜尋不含法說會重點）。
+  let hitCounts = null, hitTerms = [];
+  const timesIn = (text, q) => text.split(q).length - 1;
   const capHitMark = (c) => (capHits.has(c) ? ` <span class="cap-hit" title="搜尋字出現在法說會重點">法說會</span>` : "");
 
   const RETURN_PERIODS = { d1: "1日", w1: "1週", m1: "30天", m3: "3個月", ytd: "今年迄今", y1: "1年", y3: "3年", y5: "5年" };
@@ -347,7 +351,18 @@
     return cell(operatingChangeValue(r, changeField, kind), 1, true);
   }
 
+  /** 關鍵字出現次數；兩個以上關鍵字時，下方小字列出各自的次數（順序同輸入順序） */
+  const hitTotal = (r) => hitCounts?.get(r.c)?.total ?? null;
+  const hitDetail = (r) => hitTerms.map((q, i) => `「${q}」${hitCounts.get(r.c).each[i]} 次`).join("、");
+  function hitCell(r) {
+    const h = hitCounts?.get(r.c);
+    if (!h) return null;
+    const parts = h.each.length > 1 ? `<small class="hit-parts">${h.each.join("＋<wbr>")}</small>` : "";
+    return `<span title="${esc(hitDetail(r))}">${h.total}</span>${parts}`;
+  }
+
   const COLS = [
+    { k: "hits", t: "出現次數", sel: "關鍵字出現次數", cls: "hits", get: hitCell, val: hitTotal },
     { k: "c", t: "代號", cls: "code", get: (r) => r.c },
     { k: "n", t: "名稱", cls: "name-cell", get: (r) => `${esc(r.n)} <span class="mkt">${LABEL[r.m]}</span>${capHitMark(r.c)}` },
     {
@@ -397,8 +412,8 @@
     { k: "big_chg", t: "月增減", sel: "大戶持股月增減", get: (r) => cell(tdccOf(r.c)[1], 2, true), val: (r) => tdccOf(r.c)[1] },
   ];
 
-  const FIXED_COLUMNS = ["c", "n", "i"];
-  const visibleCols = () => [...FIXED_COLUMNS, ...state.selectedColumns].map(k => COLS.find(c => c.k === k));
+  const FIXED_COLUMNS = ["hits", "c", "n", "i"];   // hits 只在有輸入搜尋字時出現
+  const visibleCols = () => [...FIXED_COLUMNS.filter(k => k !== "hits" || hitCounts), ...state.selectedColumns].map(k => COLS.find(c => c.k === k));
   const columnLabel = c => c.k === "priceReturn" ? "漲跌幅（可選期間）" : (c.sel || c.t);
   let draggedColumn = null;
 
@@ -490,7 +505,14 @@
   // 文字欄位第一次點由小到大比較直覺；數值欄位習慣先看大的
   const FIRST_DIR = { c: 1, n: 1, i: 1 };
   const firstDir = (k) => FIRST_DIR[k] || -1;
-  const activeSorts = () => (state.sorts.length ? state.sorts : (state.selectedColumns.includes("cap") ? DEFAULT_SORTS : [{ k: "c", dir: 1 }]));
+  // 出現次數同分的很多，所以固定排在最前面，其他條件（沒設就用預設）接著分先後；不占 MAX_SORTS 的名額。
+  // 清空搜尋時欄位收起、條件先不套用，下次搜尋再接著用。
+  const usableSorts = () => state.sorts.filter((s) => s.k !== "hits" || hitCounts);
+  const activeSorts = () => {
+    const set = usableSorts();
+    return set.some((s) => s.k !== "hits") ? set
+      : [...set, ...(state.selectedColumns.includes("cap") ? DEFAULT_SORTS : [{ k: "c", dir: 1 }])];
+  };
 
   const valueOf = (r, k) => {
     const col = COLS.find((c) => c.k === k);
@@ -499,17 +521,19 @@
   };
 
   const HEAD_HINT = `點一次由大到小、再點一次由小到大、第三次移除；最多同時 ${MAX_SORTS} 欄，數字越小越優先`;
+  const HITS_HINT = "關鍵字在代號、名稱、業務標籤與法說會重點出現的次數，多個關鍵字分別計算後加總｜點一次由多到少、再點一次由少到多、第三次移除";
 
   function thHtml(c, columnIndex) {
-    const i = state.sorts.findIndex((s) => s.k === c.k);
-    const s = i >= 0 ? state.sorts[i] : null;
+    const sorts = usableSorts();
+    const i = sorts.findIndex((s) => s.k === c.k);
+    const s = i >= 0 ? sorts[i] : null;
     const aria = s ? (s.dir > 0 ? "ascending" : "descending") : "none";
     const ind = s
       ? `<span class="sort-ind" aria-hidden="true">${s.dir > 0 ? "↑" : "↓"}<b>${i + 1}</b></span>`
       : "";
 
     if (c.k === "rev_note") return `<th draggable="true" data-letter="${String.fromCharCode(65 + columnIndex)}" data-k="rev_note" title="公司申報原文；拖曳可移動或移出表格">${c.t}</th>`;
-    const tip = c.sel ? `${c.sel}｜${HEAD_HINT}` : HEAD_HINT;
+    const tip = c.k === "hits" ? HITS_HINT : c.sel ? `${c.sel}｜${HEAD_HINT}` : HEAD_HINT;
     if (c.k === "priceReturn") return `<th draggable="${!FIXED_COLUMNS.includes(c.k)}" data-letter="${String.fromCharCode(65 + columnIndex)}" data-k="${c.k}" aria-sort="${aria}" title="${HEAD_HINT}">
       <button type="button" class="return-sort" aria-label="排序漲跌幅">${c.t}${ind}</button>
       <select class="return-period" aria-label="選擇漲跌幅期間">${periodOptions()}</select></th>`;
@@ -549,17 +573,13 @@
     try {
       const saved = JSON.parse(localStorage.getItem("stockSorts"));
       if (Array.isArray(saved)) {
-        state.sorts = saved.filter(s => s && COLS.some(c => c.k === s.k)
-          && [1, -1].includes(s.dir)).slice(0, MAX_SORTS);
+        const ok = saved.filter(s => s && COLS.some(c => c.k === s.k) && [1, -1].includes(s.dir));
+        state.sorts = [...ok.filter(s => s.k === "hits").slice(0, 1), ...ok.filter(s => s.k !== "hits").slice(0, MAX_SORTS)];
       }
     } catch (_) {}
 
     const sel = $("sortMobile");
-    sel.innerHTML = SORTABLE.map((k) => {
-      const c = COLS.find((x) => x.k === k);
-      const t = c.sel || c.t;
-      return `<option value="${k}">${t}　由大到小</option><option value="${k}:asc">${t}　由小到大</option>`;
-    }).join("");
+    fillSortMobile();
     syncSortUI();
     // 手機的下拉選單維持單欄排序：選了就取代掉整組條件
     sel.addEventListener("change", (e) => {
@@ -570,6 +590,15 @@
       applyFilters();
       syncSortUI();
     });
+  }
+
+  /** 手機排序選單；出現次數只在搜尋時列出 */
+  function fillSortMobile() {
+    $("sortMobile").innerHTML = (hitCounts ? ["hits", ...SORTABLE] : SORTABLE).map((k) => {
+      const c = COLS.find((x) => x.k === k);
+      const t = c.sel || c.t, unit = k === "hits" ? ["多", "少"] : ["大", "小"];
+      return `<option value="${k}">${t}　由${unit[0]}到${unit[1]}</option><option value="${k}:asc">${t}　由${unit[1]}到${unit[0]}</option>`;
+    }).join("");
   }
 
   /**
@@ -583,8 +612,10 @@
       const s = state.sorts[i];
       if (s.dir === firstDir(k)) s.dir = -firstDir(k);   // 第二次：反向
       else state.sorts.splice(i, 1);                     // 第三次：移除
+    } else if (k === "hits") {
+      state.sorts.unshift({ k, dir: -1 });
     } else {
-      if (state.sorts.length >= MAX_SORTS) { toast(`最多同時排序 ${MAX_SORTS} 欄，請先取消一個`); return; }
+      if (state.sorts.filter((s) => s.k !== "hits").length >= MAX_SORTS) { toast(`最多同時排序 ${MAX_SORTS} 欄，請先取消一個`); return; }
       state.sorts.push({ k, dir: firstDir(k) });
     }
     saveSorts();
@@ -597,7 +628,7 @@
     paintHead();
     const sel = $("sortMobile");
     const primary = activeSorts()[0];
-    if (SORTABLE.includes(primary.k)) {
+    if (primary.k === "hits" || SORTABLE.includes(primary.k)) {
       sel.value = primary.dir > 0 ? `${primary.k}:asc` : primary.k;
     }
   }
@@ -700,6 +731,9 @@
     }
     state.waiting = false;
     const isAnd = state.searchMode === "and";
+    const hadHits = !!hitCounts;
+    hitTerms = terms;
+    hitCounts = terms.length ? new Map() : null;
     let v = state.rows.filter((r) => {
       if (state.filterMarket && r.m !== state.filterMarket) return false;
       if (state.industry && r.i !== state.industry) return false;
@@ -722,9 +756,17 @@
           if (!fullMatched) return false;
           capHits.add(r.c);
         }
+        const texts = [code, name, ...tags, (!skipCapForNumericCode && capIndex && capIndex[r.c]) || ""];
+        const each = terms.map((q) => texts.reduce((n, t) => n + timesIn(t, q), 0));
+        hitCounts.set(r.c, { each, total: each.reduce((a, b) => a + b, 0) });
       }
       return true;
     });
+    if (hadHits !== !!hitCounts) {   // 出現次數欄剛出現或剛收起：表頭與手機排序選單跟著換
+      $("tbl").classList.toggle("has-hits", !!hitCounts);
+      fillSortMobile();
+      syncSortUI();
+    }
     // 依序比對每個排序條件，先分出勝負的那個決定順序
     const sorts = activeSorts();
     v.sort((a, b) => {
@@ -750,13 +792,13 @@
     const tags = ts.length
       ? ts.map((t) => `<button type="button" class="tag${state.tag === t ? " is-active" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")
       : (r.i ? `<button type="button" class="tag ind-tag${state.industry === r.i ? " is-active" : ""}" data-ind="${esc(r.i)}">${esc(r.i)}</button>` : "");
-    const metrics = visibleCols().filter(c => !["c", "n", "i", "p", "cap"].includes(c.k))
+    const metrics = visibleCols().filter(c => !["hits", "c", "n", "i", "p", "cap"].includes(c.k))
       .map(c => [c.k === "priceReturn" ? RETURN_PERIODS[state.returnPeriod] + "漲跌幅%" : (c.sel || c.t), c.get(r)]);
     return `<div class="scard" data-c="${r.c}" role="button" tabindex="0">
       <div class="scard-top">
         <div class="scard-id">
           <div class="scard-name"><span class="nm">${esc(r.n)}</span><span class="mkt">${LABEL[r.m]}</span>${capHitMark(r.c)}</div>
-          <div class="scard-code">${r.c}</div>
+          <div class="scard-code">${hitTotal(r) == null ? "" : `<span class="scard-hits" title="${esc(hitDetail(r))}">出現 ${hitTotal(r)} 次${hitTerms.length > 1 ? `（${hitCounts.get(r.c).each.join("＋")}）` : ""}</span>`}${r.c}</div>
         </div>
         <div class="scard-price">
           ${state.selectedColumns.includes("p") ? `<div class="p">${fmt(r.p) ?? "—"}</div>` : ""}
