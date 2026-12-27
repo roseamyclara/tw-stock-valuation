@@ -5,13 +5,14 @@
  * 合併規則（mergeDocs）
  *   - 每一筆紀錄以 id 對應，updatedAt 較新的整筆勝出；兩邊都有的紀錄不會少。
  *   - 少了一筆不算刪除；要刪除須留下 { id, deleted: true, updatedAt }，否則另一台裝置會把它帶回來。
- *   - 其他欄位（設定值等）跟著整份 updatedAt 較新的那一份。
+ *   - 自己帶 updatedAt 的欄位（例如設定值整組）取較新的那組；其他欄位跟著整份 updatedAt 較新的那一份。
  *   - a、b 對調結果相同，重複合併也不會變，所以多台裝置先後同步都會得到同一份。
  *
  * 瀏覽器裡的資料屬於誰（OWNER_KEY）
  *   - 沒有主人＝登入前的資料，第一次登入時併進帳號。
  *   - 主人是別人＝上一位使用者留下的，一律清掉，不會混進現在的帳號。
  *   - 登出後清掉瀏覽器裡的那一份；還有沒存到雲端的變更時先回報，不直接清。
+ *   - 讀過雲端後主人不再是自己＝別的分頁已經登出或換人，這個分頁立刻停止同步，不把資料寫回來。
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -77,6 +78,7 @@
       const x = a[k], y = b[k];
       if (x === undefined || y === undefined) out[k] = x === undefined ? y : x;
       else if (k === "updatedAt" || k === "version") out[k] = Math.max(Number(x) || 0, Number(y) || 0);
+      else if (isObj(x) && isObj(y) && Number.isFinite(x.updatedAt) && Number.isFinite(y.updatedAt)) out[k] = pick(x, y);
       else if (isRecordList(x) && isRecordList(y)) out[k] = mergeList(x, y);
       else if ((isRecordMap(x) || isRecordMap(y)) && isObj(x) && isObj(y)) out[k] = mergeMap(x, y);
       else out[k] = newer[k];
@@ -140,7 +142,8 @@
       const known = cloud[kind];
       return !known || !same(mergeDocs(local, known.data), known.data);
     };
-    const hasUnsaved = () => !!uid && store.kinds.some((k) => (loaded ? dirty(k) : !!store.read(k)));
+    const taken = () => loaded && owner() !== uid; // 別的分頁登出或換了帳號
+    const hasUnsaved = () => !!uid && !taken() && store.kinds.some((k) => (loaded ? dirty(k) : !!store.read(k)));
 
     function schedule() {
       timers.clearTimeout(timer);
@@ -149,7 +152,7 @@
 
     // 讀雲端 → 合併 → 寫回瀏覽器 → 有差異才上傳；上傳撞到別台裝置就重來
     async function run(mine, me) {
-      const live = () => mine === gen && uid === me;
+      const live = () => mine === gen && uid === me && !taken();
       for (let attempt = 0; attempt < 5; attempt++) {
         const rows = await db.pull(me);
         if (!live()) return false;
@@ -184,6 +187,7 @@
 
     function sync() {
       if (!uid) return Promise.resolve(false);
+      if (taken()) { stop(); return Promise.resolve(false); }
       timers.clearTimeout(timer); timer = null;
       if (running && running.gen === gen) return running.promise; // 進行中的那次結束前會再檢查一次變更
       const mine = gen, me = uid;
@@ -199,8 +203,14 @@
       return promise;
     }
 
+    function stop() {
+      gen++; uid = null; cloud = {}; loaded = false;
+      timers.clearTimeout(timer); timer = null;
+      onStatus("guest");
+    }
+
     const unsubscribe = store.subscribe(() => {
-      if (applying || !uid) return;
+      if (applying || !uid || taken()) return;
       onStatus("pending");
       schedule();
     });
@@ -220,18 +230,14 @@
           if (hasUnsaved()) await sync();
           if (hasUnsaved()) return false;
         }
-        gen++; uid = null; cloud = {}; loaded = false;
-        timers.clearTimeout(timer); timer = null;
+        if (taken()) { stop(); return true; }
         clearLocal(); setOwner(null);
-        onStatus("guest");
+        stop();
         return true;
       },
       // 登入狀態自己消失（憑證過期、在別的分頁登出）：停止同步，瀏覽器裡的資料留著等同一人回來
       signedOut() {
-        if (!uid) return;
-        gen++; uid = null; cloud = {}; loaded = false;
-        timers.clearTimeout(timer); timer = null;
-        onStatus("guest");
+        if (uid) stop();
       },
       sync,
       hasUnsaved,

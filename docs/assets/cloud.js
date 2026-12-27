@@ -1,27 +1,27 @@
-/* 把登入狀態（auth.js）、頁面資料（window.TwUserStore）和雲端同步（cloud-sync.js）接起來。
- * 載入順序：supabase-js → supabase-config.js → cloud-sync.js → 資料模組 → google-login.js → auth.js → 本檔。
+/* 把登入狀態（auth.js）、頁面資料（window.TwUserStore，見 invest-cloud.js）和雲端同步（cloud-sync.js）接起來。
+ * 載入順序：invest-store.js、supabase-js、supabase-config.js → cloud-sync.js → invest-cloud.js → google-login.js → auth.js → 本檔。
  * 缺任何一個就什麼都不做，資料照舊只存在瀏覽器。
- * 同步狀態放在 <html data-cloud="guest|syncing|synced|pending|error">，並填進 #cloudStatus（有的話）。 */
+ * 同步狀態放在 <html data-cloud="guest|syncing|synced|pending|error">，並填進每個 [data-cloud-status]（原本寫的是只存在瀏覽器的說明）。 */
 (function () {
   "use strict";
   const sb = window.twAuth, store = window.TwUserStore, lib = window.TwCloudSync;
   if (!sb || !store || !lib) return;
 
   const TEXT = {
-    guest: "資料只存在這個瀏覽器",
-    syncing: "同步中…",
-    pending: "有變更，準備同步…",
-    synced: "已存到你的帳號",
-    error: "暫時無法同步，變更先留在這個瀏覽器",
+    guest: "紀錄只存在你現在用的這個瀏覽器。用右上角的「登入」存到你的 Google 帳號，換裝置也看得到。",
+    syncing: "正在和你的 Google 帳號同步…",
+    pending: "正在和你的 Google 帳號同步…",
+    synced: "紀錄已存到你的 Google 帳號，換裝置登入也看得到。",
+    error: "現在連不上雲端，紀錄先留在這個瀏覽器，連上後會自動補存。",
   };
   const ERR = {
-    outdated: "網站已更新，請重新整理後再繼續",
-    "23514": "資料太多，超過帳號可存的上限。請刪掉一些回測紀錄",
+    outdated: "網站已更新，請重新整理頁面，才能繼續存到你的帳號。",
+    "23514": "紀錄太多，超過帳號可存的上限。請刪掉一些已賣出的紀錄。",
   };
   function show(state, detail) {
     document.documentElement.dataset.cloud = state;
-    const el = document.getElementById("cloudStatus");
-    if (el) el.textContent = (state === "error" && ERR[detail && detail.code]) || TEXT[state];
+    const text = (state === "error" && ERR[detail && detail.code]) || TEXT[state];
+    document.querySelectorAll("[data-cloud-status]").forEach((el) => { if (el.textContent !== text) el.textContent = text; });
   }
 
   const sync = lib.createSync({
