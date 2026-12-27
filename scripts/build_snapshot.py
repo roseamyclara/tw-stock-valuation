@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 
 import sys
+from functools import lru_cache
 from statistics import median
 from typing import Any
 
@@ -183,24 +184,60 @@ def merge(
 
 # --------------------------------------------------------------- 指標計算
 
-def ttm_revenue(r: dict) -> tuple[float | None, str]:
-    """近十二個月營收（千元）與其計算基礎。
+@lru_cache(maxsize=12)
+def condition_revenue(path):
+    """回測條件檔的第一欄是申報單月營收（千元），保留負數。"""
+    return read_json(path, {}) or {}
 
-    月營收公布的是「今年累計」與「去年同期累計」，但沒有「去年全年」。
-    有歷史資料時用精確公式；沒有時用去年同期的季節性比例推估。
-    """
-    cum, cum_ly, ym = r.get("cum"), r.get("cum_ly"), r.get("ym")
-    parsed = roc_ym(ym) if ym else None
-    if not (cum and parsed):
+
+def ttm_revenue(code: str, r: dict, parsed: tuple[int, int] | None, saved: dict) -> tuple[float | None, str]:
+    """以本次申報月份為截止日，連續十二個月營收（千元）不足時才推估。"""
+    if not parsed:
         return None, "無"
-    month = parsed[1]
-    if month >= 12:
+
+    year, month = parsed
+    # 最新申報的累計數包含追溯調整，優先於逐月加總。
+    cum = r.get("cum")
+    if cum is None:
+        cum = saved.get(month_key(year, month))
+    if month == 12 and cum is not None:
         return cum, "實際"
 
-    fy_ly = r.get("_fy_last_year")          # 由歷史資料填入（去年 12 月累計營收）
-    if fy_ly:
-        return cum + (fy_ly - (cum_ly or 0)), "實際"
+    history = read_json(DATA_DIR / "fin_history" / f"{code}.json", {}) or {}
+    monthly = history.get("rev") or {}
 
+    def monthly_sum(y, first, last):
+        total = 0
+        for m in range(first, last + 1):
+            ym = month_key(y, m)
+            amount = r.get("month") if (y, m) == parsed else monthly.get(ym)
+            if amount is None:
+                # fin_history 會過濾負營收，並可能缺少轉板前的月份。
+                rows = condition_revenue(DATA_DIR / "invest" / "cond" / f"rev-{ym}.json")
+                row = rows.get(code)
+                amount = row[0] if row else None
+            if not isinstance(amount, (int, float)):
+                return None
+            total += amount
+        return total
+
+    current = cum if cum is not None else monthly_sum(year, 1, month)
+    prior = monthly_sum(year - 1, month + 1, 12)
+    cum_ly = r.get("cum_ly")
+    # 全年累計也可能追溯調整，無法判斷調整屬於哪些月份。
+    # 僅在剩餘月份不完整時才用累計差額，優先取去年保存的同期數。
+    if prior is None:
+        fy = saved.get(month_key(year - 1, 12))
+        previous = saved.get(month_key(year - 1, month))
+        if previous is None:
+            previous = cum_ly
+        if fy is not None and previous is not None:
+            prior = fy - previous
+    if current is not None and prior is not None:
+        return current + prior, "實際"
+
+    if not cum:
+        return None, "無"
     if cum_ly and cum_ly > 0:
         # 去年剩餘月份營收 ≈ 去年同期累計 × (12−M)/M
         return cum + cum_ly * (12 - month) / month, "估算"
@@ -262,6 +299,7 @@ def latest_saved_income(hist: dict) -> dict:
 
 def finalise(stocks: dict[str, dict]) -> list[dict]:
     """算出 P/S 與各項成長率，並清掉內部欄位。"""
+    condition_revenue.cache_clear()
     fundamentals = read_json(DATA_DIR / "fundamentals.json", {}) or {}
     out = []
     for code, s in sorted(stocks.items()):
@@ -270,14 +308,8 @@ def finalise(stocks: dict[str, dict]) -> list[dict]:
         i = s.pop("_inc", {}) or {}
         shares = s.pop("_shares", None)
 
-        # 去年全年營收（若歷史中有 12 月的累計數）
-        parsed = roc_ym(r.get("ym", "")) if r.get("ym") else None
-        if parsed:
-            last_dec = (hist.get("rev_cum") or {}).get(month_key(parsed[0] - 1, 12))
-            if last_dec:
-                r["_fy_last_year"] = last_dec
-
-        ttm, basis = ttm_revenue(r)
+        parsed = roc_ym(r.get("ym"))
+        ttm, basis = ttm_revenue(code, r, parsed, hist.get("rev_cum") or {})
         cap = s.get("cap")
         # 營收單位是千元，市值是元 → 換算後相除
         s["ps"] = rnd(cap / (ttm * 1000)) if (cap and ttm and ttm > 0) else None
