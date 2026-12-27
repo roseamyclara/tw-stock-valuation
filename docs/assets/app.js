@@ -61,6 +61,9 @@
   // 計數範圍與搜尋比對的文字相同：代號、名稱、業務標籤、法說會重點（純代號搜尋不含法說會重點）。
   let hitCounts = null, hitTerms = [];
   const timesIn = (text, q) => text.split(q).length - 1;
+  // picked：搜尋結果裡勾選、準備加入策略回測的代號。換關鍵字就清掉；切市場、產業或排序時保留，但只算目前列出的。
+  const picked = new Set();
+  const pickedCodes = () => state.view.filter((r) => picked.has(r.c)).map((r) => r.c);
   const capHitMark = (c) => (capHits.has(c) ? ` <span class="cap-hit" title="搜尋字出現在法說會重點">法說會</span>` : "");
 
   const RETURN_PERIODS = { d1: "1日", w1: "1週", m1: "30天", m3: "3個月", ytd: "今年迄今", y1: "1年", y3: "3年", y5: "5年" };
@@ -361,7 +364,10 @@
     return `<span title="${esc(hitDetail(r))}">${h.total}</span>${parts}`;
   }
 
+  const pickBox = (r) => `<input type="checkbox" data-pick="${r.c}" aria-label="勾選 ${esc(r.n)}（${r.c}）"${picked.has(r.c) ? " checked" : ""}>`;
+
   const COLS = [
+    { k: "pick", t: "全選", cls: "pick", get: pickBox },
     { k: "hits", t: "出現次數", sel: "關鍵字出現次數", cls: "hits", get: hitCell, val: hitTotal },
     { k: "c", t: "代號", cls: "code", get: (r) => r.c },
     { k: "n", t: "名稱", cls: "name-cell", get: (r) => `${esc(r.n)} <span class="mkt">${LABEL[r.m]}</span>${capHitMark(r.c)}` },
@@ -412,8 +418,9 @@
     { k: "big_chg", t: "月增減", sel: "大戶持股月增減", get: (r) => cell(tdccOf(r.c)[1], 2, true), val: (r) => tdccOf(r.c)[1] },
   ];
 
-  const FIXED_COLUMNS = ["hits", "c", "n", "i"];   // hits 只在有輸入搜尋字時出現
-  const visibleCols = () => [...FIXED_COLUMNS.filter(k => k !== "hits" || hitCounts), ...state.selectedColumns].map(k => COLS.find(c => c.k === k));
+  const FIXED_COLUMNS = ["pick", "hits", "c", "n", "i"];
+  const SEARCH_COLUMNS = ["pick", "hits"];   // 只在有輸入搜尋字時出現
+  const visibleCols = () => [...FIXED_COLUMNS.filter(k => hitCounts || !SEARCH_COLUMNS.includes(k)), ...state.selectedColumns].map(k => COLS.find(c => c.k === k));
   const columnLabel = c => c.k === "priceReturn" ? "漲跌幅（可選期間）" : (c.sel || c.t);
   let draggedColumn = null;
 
@@ -532,6 +539,7 @@
       ? `<span class="sort-ind" aria-hidden="true">${s.dir > 0 ? "↑" : "↓"}<b>${i + 1}</b></span>`
       : "";
 
+    if (c.k === "pick") return `<th class="pick" data-letter="${String.fromCharCode(65 + columnIndex)}" data-k="pick" title="勾選或取消全部搜尋結果"><label><input type="checkbox" data-pick-all>${c.t}</label></th>`;
     if (c.k === "rev_note") return `<th draggable="true" data-letter="${String.fromCharCode(65 + columnIndex)}" data-k="rev_note" title="公司申報原文；拖曳可移動或移出表格">${c.t}</th>`;
     const tip = c.k === "hits" ? HITS_HINT : c.sel ? `${c.sel}｜${HEAD_HINT}` : HEAD_HINT;
     if (c.k === "priceReturn") return `<th draggable="${!FIXED_COLUMNS.includes(c.k)}" data-letter="${String.fromCharCode(65 + columnIndex)}" data-k="${c.k}" aria-sort="${aria}" title="${HEAD_HINT}">
@@ -547,13 +555,44 @@
     bindReturnPeriod();
     thead.querySelectorAll("th").forEach(th => {
       th.addEventListener("click", e => {
-        if (th.dataset.k !== "rev_note" && !e.target.closest("select")) sortBy(th.dataset.k);
+        if (!["rev_note", "pick"].includes(th.dataset.k) && !e.target.closest("select")) sortBy(th.dataset.k);
       });
       const key = th.dataset.k;
       if (!FIXED_COLUMNS.includes(key)) {
         bindColumnDrag(th, key);
         bindColumnDrop(th, false, key);
       }
+    });
+    syncPicks();
+  }
+
+  /** 全選框與「加入策略回測」按鈕跟著勾選走；沒有搜尋時不用勾，按鈕加入目前列出的全部 */
+  function syncPicks() {
+    const n = hitCounts ? pickedCodes().length : 0, total = state.view.length;
+    document.querySelectorAll("[data-pick-all]").forEach((box) => {
+      box.checked = n > 0 && n === total;
+      box.indeterminate = n > 0 && n < total;
+      box.disabled = !total;
+    });
+    $("pickAll").hidden = !hitCounts || !total;
+    $("pickAllText").textContent = `全選 ${total} 檔`;
+    const btn = $("toBacktest");
+    btn.textContent = n ? `加入策略回測（${n} 檔）` : "加入策略回測";
+    btn.title = hitCounts ? (n ? "把勾選的個股放進策略回測" : "先勾選個股，才能加入策略回測") : "把目前列出的個股全部放進策略回測";
+    btn.classList.toggle("is-off", !!hitCounts && !n);
+  }
+
+  /** 勾選框：表格與手機卡片共用；全選包含「顯示更多」還沒列出來的 */
+  function bindPicks() {
+    $("stocks").addEventListener("change", (e) => {
+      const { pick, pickAll } = e.target.dataset;
+      if (pick !== undefined) picked[e.target.checked ? "add" : "delete"](pick);
+      else if (pickAll !== undefined) {
+        const on = e.target.checked;
+        state.view.forEach((r) => picked[on ? "add" : "delete"](r.c));
+        document.querySelectorAll("#stocks [data-pick]").forEach((box) => { box.checked = on; });
+      } else return;
+      syncPicks();
     });
   }
 
@@ -732,6 +771,7 @@
     state.waiting = false;
     const isAnd = state.searchMode === "and";
     const hadHits = !!hitCounts;
+    if (terms.join("\n") !== hitTerms.join("\n")) picked.clear();
     hitTerms = terms;
     hitCounts = terms.length ? new Map() : null;
     let v = state.rows.filter((r) => {
@@ -792,10 +832,11 @@
     const tags = ts.length
       ? ts.map((t) => `<button type="button" class="tag${state.tag === t ? " is-active" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")
       : (r.i ? `<button type="button" class="tag ind-tag${state.industry === r.i ? " is-active" : ""}" data-ind="${esc(r.i)}">${esc(r.i)}</button>` : "");
-    const metrics = visibleCols().filter(c => !["hits", "c", "n", "i", "p", "cap"].includes(c.k))
+    const metrics = visibleCols().filter(c => !["pick", "hits", "c", "n", "i", "p", "cap"].includes(c.k))
       .map(c => [c.k === "priceReturn" ? RETURN_PERIODS[state.returnPeriod] + "漲跌幅%" : (c.sel || c.t), c.get(r)]);
     return `<div class="scard" data-c="${r.c}" role="button" tabindex="0">
       <div class="scard-top">
+        ${hitCounts ? `<label class="pick">${pickBox(r)}</label>` : ""}
         <div class="scard-id">
           <div class="scard-name"><span class="nm">${esc(r.n)}</span><span class="mkt">${LABEL[r.m]}</span>${capHitMark(r.c)}</div>
           <div class="scard-code">${hitTotal(r) == null ? "" : `<span class="scard-hits" title="${esc(hitDetail(r))}">出現 ${hitTotal(r)} 次${hitTerms.length > 1 ? `（${hitCounts.get(r.c).each.join("＋")}）` : ""}</span>`}${r.c}</div>
@@ -857,6 +898,7 @@
     });
 
     renderTagMembers();
+    syncPicks();
 
     $("more").hidden = state.view.length <= state.shown;
     syncOverflowHint();
@@ -864,6 +906,8 @@
 
     // 點標籤是篩選，不是打開個股。再點一次同一個就取消。
     const onPick = (el, code) => (e) => {
+      const pick = e.target.closest(".pick");   // 勾選框：不打開個股；點到框外的空白也算勾選
+      if (pick) { if (e.target === pick && pick.matches("td")) pick.querySelector("input").click(); return; }
       const tag = e.target.closest(".tag");
       if (tag) {
         e.stopPropagation();
@@ -888,6 +932,7 @@
     $("cards").querySelectorAll(".scard").forEach((el) => {
       el.addEventListener("click", onPick(el, el.dataset.c));
       el.addEventListener("keydown", (e) => {
+        if (e.target.closest(".pick")) return;
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openStock(el.dataset.c); }
       });
     });
@@ -969,13 +1014,14 @@
     rows: () => state.rows,
     row: (code) => state.rowByCode && state.rowByCode.get(code),
     openStock,
-    /** 首頁目前列出的全部個股（不只畫面上那幾列）與條件說明；搜尋還沒跑完回 null */
+    /** 首頁要放進策略回測的個股與條件說明：有搜尋時是勾選的（searched 為 true），沒搜尋時是目前列出的全部；搜尋還沒跑完回 null */
     view() {
       if (state.waiting) return null;
       const q = state.q.trim().split(/[\s\u3000]+/u).filter(Boolean);
       const label = [q.length ? `搜尋「${q.join(state.searchMode === "and" ? " 且 " : " 或 ")}」` : "",
         LABEL[state.filterMarket], state.industry, state.tag ? `標籤「${state.tag}」` : ""].filter(Boolean).join("、");
-      return { codes: state.view.map((r) => r.c), label: label || "全部個股" };
+      const all = state.view.map((r) => r.c), codes = hitCounts ? pickedCodes() : all;
+      return { codes, searched: !!hitCounts, label: (label || "全部個股") + (codes.length < all.length ? `勾選 ${codes.length} 檔` : "") };
     },
     /** 換到某一頁；個股面板開著就先收掉 */
     go(page) {
@@ -986,6 +1032,8 @@
     /** 換頁時呼叫 f(頁名)；資料已載入的話立刻先呼叫一次 */
     onPage(f) { pageListeners.push(f); if (started) f(shownPage); },
   };
+
+  bindPicks();
 
   // ---------------------------------------------------------------- 事件
   /** attr = data-* 屬性名，key = state 上的欄位名 */

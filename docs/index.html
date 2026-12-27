@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261227-hits">
+<link rel="stylesheet" href="assets/style.css?v=20261227-pick">
 <script>
 /* 先套用使用者存過的深淺色與側邊欄開合，避免載入時閃一下；完整邏輯在 app.js */
 (function () {
@@ -218,7 +218,7 @@
         <span class="iv-row-btns"><button type="button" class="iv-btn" id="btStars" hidden>加入我的收藏</button><button type="button" class="iv-btn" id="btClear" hidden>清空</button></span>
       </div>
       <p class="note" id="btFrom"></p>
-      <p class="note" id="btEmpty">到<a href="#stocks">個股指標</a>搜尋或篩選，再按「加入策略回測」，整批結果就會放進來。也可以在下面自己輸入。</p>
+      <p class="note" id="btEmpty">到<a href="#stocks">個股指標</a>搜尋，勾選個股或按「全選」，再按「加入策略回測」就會放進來。也可以在下面自己輸入。</p>
       <ul class="iv-chips" id="btChips"></ul>
       <form class="iv-inline" id="btAdd" autocomplete="off">
         <span class="iv-input is-wide"><input type="text" id="btAddQ" enterkeyhint="done" placeholder="代號或名稱，可用空格分隔多檔" aria-label="輸入代號或名稱加入名單"></span>
@@ -381,6 +381,7 @@
 
 
     <!-- 手機：卡片列表 -->
+    <label class="pick-all" id="pickAll" hidden><input type="checkbox" data-pick-all><span id="pickAllText">全選</span></label>
     <div class="stock-cards" id="cards"></div>
 
     <button class="more" id="more" type="button" hidden>顯示更多</button>
@@ -416,9 +417,9 @@
 <script src="assets/invest-ui.js?v=20261227-redraw"></script>
 <script src="assets/mover-range.js?v=20261225-range"></script>
 <script src="assets/holder-change.js?v=20261225-holders"></script>
-<script src="assets/app.js?v=20261227-hits"></script>
+<script src="assets/app.js?v=20261227-pick"></script>
 <script src="assets/invest-sim.js?v=20261227-redraw"></script>
-<script src="assets/invest-backtest.js?v=20261227-redraw"></script>
+<script src="assets/invest-backtest.js?v=20261227-pick"></script>
 <script src="assets/op-ui.js?v=20261215-mobile"></script>
 <script src="assets/insider.js?v=20261215-mobile"></script>
 <script src="assets/op-layout-fix.js?v=20261211-detailperf"></script>

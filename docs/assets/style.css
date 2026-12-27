@@ -1625,43 +1625,89 @@ td.ind {
 }
 #tbl tr:hover td:first-child,
 #tbl tr:hover td:nth-child(2) { background: var(--color-paper-2); }
-/* 搜尋時代號前面多一欄「出現次數」：次數、代號、名稱三欄一起固定在左側 */
+/* 搜尋時代號前面多「勾選」與「出現次數」兩欄：勾選、次數、代號、名稱四欄一起固定在左側 */
 #stocks .table-scroll:has(#tbl.has-hits) {
-  scroll-padding-left: calc(var(--tbl-hits-w) + var(--tbl-col1-w) + var(--tbl-col2-w) + 4px);
+  scroll-padding-left: calc(var(--tbl-pick-w) + var(--tbl-hits-w) + var(--tbl-col1-w) + var(--tbl-col2-w) + 4px);
 }
 #stocks .table-scroll,
-#tbl { --tbl-hits-w: 62px; }
+#tbl { --tbl-pick-w: 44px; --tbl-hits-w: 62px; }
 #tbl.has-hits th:first-child,
 #tbl.has-hits td:first-child {
-  width: var(--tbl-hits-w);
-  min-width: var(--tbl-hits-w);
-  max-width: var(--tbl-hits-w);
-  text-align: right;
+  width: var(--tbl-pick-w);
+  min-width: var(--tbl-pick-w);
+  max-width: var(--tbl-pick-w);
+  padding: 0;
+  text-align: center;
 }
 #tbl.has-hits th:nth-child(2),
 #tbl.has-hits td:nth-child(2) {
-  width: var(--tbl-col1-w);
-  min-width: var(--tbl-col1-w);
-  max-width: var(--tbl-col1-w);
-  left: var(--tbl-hits-w);
+  width: var(--tbl-hits-w);
+  min-width: var(--tbl-hits-w);
+  max-width: var(--tbl-hits-w);
+  left: var(--tbl-pick-w);
+  text-align: right;
   border-right: 0;
 }
 #tbl.has-hits th:nth-child(3),
+#tbl.has-hits td:nth-child(3),
+#tbl.has-hits th:nth-child(4),
+#tbl.has-hits td:nth-child(4) {
+  position: sticky;
+  text-align: left;
+}
+#tbl.has-hits th:nth-child(3),
 #tbl.has-hits td:nth-child(3) {
+  width: var(--tbl-col1-w);
+  min-width: var(--tbl-col1-w);
+  max-width: var(--tbl-col1-w);
+  left: calc(var(--tbl-pick-w) + var(--tbl-hits-w));
+}
+#tbl.has-hits th:nth-child(4),
+#tbl.has-hits td:nth-child(4) {
   width: var(--tbl-col2-w);
   min-width: var(--tbl-col2-w);
   max-width: var(--tbl-col2-w);
-  position: sticky;
-  left: calc(var(--tbl-hits-w) + var(--tbl-col1-w));
-  text-align: left;
+  left: calc(var(--tbl-pick-w) + var(--tbl-hits-w) + var(--tbl-col1-w));
   white-space: normal;
   overflow-wrap: break-word;
   border-right: var(--rule-hair) solid var(--color-rule-2);
 }
-#tbl.has-hits th:nth-child(3) { z-index: 3; background: var(--color-paper-2); }
-#tbl.has-hits td:nth-child(3) { z-index: 2; background: var(--color-paper); }
-#tbl.has-hits tr:hover td:nth-child(3) { background: var(--color-paper-2); }
-#tbl.has-hits th:nth-child(4) { text-align: left; }
+#tbl.has-hits th:nth-child(3),
+#tbl.has-hits th:nth-child(4) { z-index: 3; background: var(--color-paper-2); }
+#tbl.has-hits td:nth-child(3),
+#tbl.has-hits td:nth-child(4) { z-index: 2; background: var(--color-paper); }
+#tbl.has-hits tr:hover td:nth-child(3),
+#tbl.has-hits tr:hover td:nth-child(4) { background: var(--color-paper-2); }
+#tbl.has-hits th:nth-child(5) { text-align: left; }
+.pick input,
+.pick-all input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  vertical-align: middle;
+  cursor: pointer;
+}
+#tbl th.pick label {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.pick-all { display: none; }   /* 手機卡片沒有表頭，全選放在卡片上方 */
+@media (max-width: 860px) {
+  .pick-all:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: var(--hit);
+    padding: 0 var(--space-2xs);
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+  .pick-all input { width: 22px; height: 22px; }
+}
+#toBacktest.is-off { opacity: .55; }
 #tbl td.hits { font-weight: 600; }
 .hit-parts {
   display: block;
@@ -1889,6 +1935,16 @@ th[data-k="rev_note"] { cursor: grab; text-align: left; }
   gap: var(--space-sm);
 }
 .scard-id { min-width: 0; flex: 1 1 auto; }
+/* 勾選框的觸控範圍往卡片左上外推，字的位置不變 */
+.scard .pick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--hit);
+  height: var(--hit);
+  margin: calc(var(--space-xs) * -1) calc(var(--space-xs) * -1) calc(var(--space-xs) * -1) calc(var(--space-sm) * -1);
+}
+.scard .pick input { width: 22px; height: 22px; }
 .scard-name {
   display: flex;
   align-items: center;
@@ -3177,6 +3233,7 @@ footer a:hover {
   #tbl tr:hover td:first-child,
   #tbl tr:hover td:nth-child(2),
   #tbl.has-hits tr:hover td:nth-child(3),
+  #tbl.has-hits tr:hover td:nth-child(4),
   .rec-table tr:hover td:first-child,
   .rec-table tr:hover td:nth-child(2) { background: var(--color-paper); }
 }
