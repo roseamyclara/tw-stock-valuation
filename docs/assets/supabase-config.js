@@ -6,5 +6,5 @@ window.SUPABASE_CONFIG = {
   anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt3cHFndWFla29kemZtbXlxaGFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI0MjQzNDEsImV4cCI6MjEwODAwMDM0MX0.gZyUrP5fNH6B7o1wB7kXf-zOs3WcW58aeUGxxokXYBs",
   // Google 登入用的用戶端 ID（公開值，結尾是 .apps.googleusercontent.com）。空白時網站不顯示 Google 登入。
   // 「用戶端密鑰」只能填在 Supabase 後台，不要放在這裡。
-  googleClientId: "preview-only.apps.googleusercontent.com",
+  googleClientId: "",
 };
