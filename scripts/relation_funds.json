@@ -62,11 +62,26 @@
    "held": [
     {
      "code": "6589",
-     "pct": 2.27,
-     "asOf": "2025-04-29",
+     "pct": 2.29,
+     "asOf": "2026-03-31",
      "source": [
-      "台康生技 113 年度年報前十大股東",
-      "https://zh-tw.eirgenix.com/download/454410"
+      "台康生技 2026 年年報前十大股東"
+     ]
+    },
+    {
+     "code": "6939",
+     "pct": 7.9,
+     "asOf": "2026-04-28",
+     "source": [
+      "啟弘生技 2026 年年報前十大股東"
+     ]
+    },
+    {
+     "code": "6620",
+     "pct": 1.12,
+     "asOf": "2026-04-19",
+     "source": [
+      "漢達 2026 年年報前十大股東"
      ]
     }
    ],
@@ -77,22 +92,6 @@
      "source": [
       "風傳媒 2020 年 10 月報導",
       "https://www.storm.mg/article/3134915"
-     ]
-    },
-    {
-     "code": "6620",
-     "text": "2019 年 7 月現金增資時入股",
-     "source": [
-      "台杉投資官網的台杉生技基金投資名單",
-      "https://www.taiwaniacapital.com/tw/portfolios/category"
-     ]
-    },
-    {
-     "code": "6939",
-     "text": "列在台杉生技基金的投資名單",
-     "source": [
-      "台杉投資官網的台杉生技基金投資名單",
-      "https://www.taiwaniacapital.com/tw/portfolios/category"
      ]
     }
    ]
