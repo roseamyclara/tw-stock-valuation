@@ -51,6 +51,7 @@ def agm():
         time.sleep(4)
     if len(out) > 1900: cache.write_text(json.dumps(out))
     return out
+LOG = []
 def one(code, m, dates):
     kind = "F04" if m == "esb" else "F17"
     if m != "esb":
@@ -78,14 +79,15 @@ def main():
         while True:
             if time.monotonic() - t0 > MIN * 60: break
             try:
-                fn, b, kind = one(code, r["m"], dates)
+                w = time.monotonic(); fn, b, kind = one(code, r["m"], dates); w2 = time.monotonic()
                 rec = {"none": True} if not b else {"file": fn, "kind": kind, **tables_safe(b, kind == "F04")}
                 p.write_text(json.dumps(rec, ensure_ascii=False, separators=(",", ":"))); n += 1; ok += 1; streak = 0
+                LOG.append(f"{code} {kind} {len(b or b'')} 抓 {w2-w:.1f}s 解析 {time.monotonic()-w2:.1f}s")
                 break
             except RuntimeError as e:
                 s = str(e); streak += 1
                 if "throttl" in s or "量" in s or "稍後" in s:
-                    print(f"被限流：{code}，之前連續成功 {ok}，gap {D.gap:.1f}", flush=True); ok = 0
+                    LOG.append(f"{code} 限流 {s[-60:]}"); print(f"被限流：{code}，之前連續成功 {ok}，gap {D.gap:.1f}", flush=True); ok = 0
                     D.gap = min(20, D.gap * 1.3); time.sleep(min(900, 90 * streak))
                 else:
                     print(code, s, flush=True)
@@ -93,6 +95,7 @@ def main():
             except Exception as e:
                 print(code, "parse", repr(e)[:150], flush=True); p.write_text(json.dumps({"error": repr(e)[:120]}, ensure_ascii=False)); break
         if time.monotonic() - t0 > MIN * 60: break
+    (ROOT / 'relations_raw' / 'log-doc.txt').write_text('\n'.join(LOG))
     STATE.write_text(json.dumps({"gap": D.gap}))
     print("doc 本輪", n, "剩", sum(1 for r in rows if not (OUT / f"{r['c']}.json").exists()), "gap", round(D.gap, 1), flush=True)
 main()

@@ -35,13 +35,15 @@ def parse(doc, y, q):
             for n, c, v in f: d.setdefault(re.sub(r"\d+$", "", n), v)
             if d.get("NameOfRelatedParty"): rel.append([d["NameOfRelatedParty"], d.get("RelatedPartyRelationship", "")])
     return {"asOf": end[4:], "sub": sub, "inv": inv, "rel": rel}
+LOG = []
 def fetch(code, y, q, rid):
     err = None
     for a in range(4):
         if a: time.sleep(10 * 2 ** a)
-        time.sleep(1.0)
+        time.sleep(1.0); w = time.monotonic()
         try:
             r = S.get("https://mopsov.twse.com.tw/server-java/t164sb01", params={"step": 1, "CO_ID": code, "SYEAR": y, "SSEASON": q, "REPORT_ID": rid}, timeout=90)
+            LOG.append(f"{code} {rid} {y}Q{q} {r.status_code} {len(r.content)} {time.monotonic()-w:.1f}s")
             if r.status_code == 200:
                 try: t = r.content.decode("utf-8")
                 except UnicodeDecodeError: t = r.content.decode("big5hkscs", "replace")
@@ -49,11 +51,11 @@ def fetch(code, y, q, rid):
                 if "<ix:non" in t: return t
                 err = "無 iXBRL " + re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", t))[:80]
             else: err = f"HTTP {r.status_code}"
-        except requests.RequestException as e: err = str(e)[:100]
+        except requests.RequestException as e: err = str(e)[:100]; LOG.append(f"{code} {rid} {err} {time.monotonic()-w:.1f}s")
     raise RuntimeError(err)
 def main():
     rows = json.loads((ROOT / "docs/data/latest.json").read_text())
-    rows.sort(key=lambda r: ({"esb": 0}.get(r["m"], 1), -(r.get("cap") or 0)))
+    rows.sort(key=lambda r: -(r.get("cap") or 0) * (0.05 if r["m"] == "esb" else 1))
     t0 = time.monotonic(); n = bad = 0
     for r in rows:
         code = r["c"]; p = OUT / f"{code}.json"
@@ -70,6 +72,7 @@ def main():
         except RuntimeError as e:
             bad += 1; print(code, e, flush=True)
             if bad >= 8: print("連續失敗，先停"); time.sleep(300); bad = 0
+    (ROOT / 'relations_raw' / 'log-ix.txt').write_text('\n'.join(LOG))
     left = sum(1 for r in rows if not (OUT / f"{r['c']}.json").exists())
     print("ix 本輪", n, "剩", left, flush=True)
 main()
