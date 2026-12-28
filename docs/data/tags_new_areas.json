@@ -1,8 +1,8 @@
 {
   "themes": {
     "無人機": {
-      "count": 89,
-      "addedCount": 88,
+      "count": 90,
+      "addedCount": 89,
       "members": [
         {
           "code": "1536",
@@ -115,6 +115,14 @@
           "source": "captain.新領域",
           "match": "無人機",
           "snippet": "…聯合骨科）；半導體前端設備機構件；航太 AS9100 認證、商用無人機零件（法說彙整）。"
+        },
+        {
+          "code": "2630",
+          "name": "亞航",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "積極開拓澳洲市場（p10）；兼顧維修、產製及研發發展無人機業務（p11）；中長期開拓機體重大維修（p11）"
         },
         {
           "code": "2634",
@@ -2123,8 +2131,8 @@
       ]
     },
     "矽光子": {
-      "count": 28,
-      "addedCount": 28,
+      "count": 29,
+      "addedCount": 29,
       "members": [
         {
           "code": "1597",
@@ -2213,6 +2221,14 @@
           "source": "captain.新領域",
           "match": "矽光子",
           "snippet": "…戶導入，MPO 廠區與產線建設進行中（p13）；與工研院合作研發矽光子與光耦合（FAU）技術，持續推進合作研發與工程驗證，評估試產線及…"
+        },
+        {
+          "code": "5297",
+          "name": "廣化",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "矽光子",
+          "snippet": "…D視覺及AI製程能力；長期規劃PLP／Wafer級真空貼附焊接、矽光子應用與鍵合設備（p21）"
         },
         {
           "code": "6147",
@@ -2831,8 +2847,8 @@
       ]
     },
     "低軌衛星": {
-      "count": 44,
-      "addedCount": 43,
+      "count": 45,
+      "addedCount": 44,
       "members": [
         {
           "code": "1536",
@@ -3017,6 +3033,14 @@
           "source": "captain.新領域",
           "match": "低軌衛星",
           "snippet": "…品搶攻美國市場（p18）。高階電池應用：佐茂電池模組切入BBU、低軌衛星、無人機、人形機器人（p16、p20），低軌衛星產品已開始交貨（…"
+        },
+        {
+          "code": "6134",
+          "name": "萬旭",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "低軌衛星",
+          "snippet": "…為營收成長亮點（p12）；美國科羅拉多州第二據點針對航太、國防與低軌衛星（p15）；泰國萬旭增加東南亞布局（p17）"
         },
         {
           "code": "6190",
@@ -3935,8 +3959,8 @@
       ]
     },
     "邊緣AI": {
-      "count": 59,
-      "addedCount": 57,
+      "count": 60,
+      "addedCount": 58,
       "members": [
         {
           "code": "2331",
@@ -4113,6 +4137,14 @@
           "source": "captain.新領域",
           "match": "AI 邊緣運算",
           "snippet": "AI 邊緣運算：EdgeX-6000 搭載 NVIDIA／AMD AI 加速卡…"
+        },
+        {
+          "code": "4906",
+          "name": "正文",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "邊緣AI",
+          "snippet": "…模組與光網路等新事業（p5）；Wi-Fi毫米波解決方案（p9）；邊緣AI與系統模組（p15、p18）；高速800G、1.6T光模組（p2…"
         },
         {
           "code": "4961",
@@ -4413,8 +4445,8 @@
       ]
     },
     "AI伺服器": {
-      "count": 178,
-      "addedCount": 171,
+      "count": 179,
+      "addedCount": 172,
       "members": [
         {
           "code": "1504",
@@ -5441,6 +5473,14 @@
           "snippet": "…Token費用貴、資安差、延遲嚴重，以及Ai and RAN（=AI server＋5G/6G基地台）之好一些（p11、p12、p13）；醫療AI…"
         },
         {
+          "code": "6573",
+          "name": "虹揚-KY",
+          "added": true,
+          "source": "captain.新領域摘要",
+          "match": "AI伺服器",
+          "snippet": "車用、AI伺服器與SiC產品"
+        },
+        {
           "code": "6658",
           "name": "聯策",
           "added": true,
@@ -5843,8 +5883,8 @@
       ]
     },
     "HVDC": {
-      "count": 30,
-      "addedCount": 30,
+      "count": 31,
+      "addedCount": 31,
       "members": [
         {
           "code": "1623",
@@ -5973,6 +6013,14 @@
           "source": "captain.新領域",
           "match": "HVDC",
           "snippet": "…4 少量量產；BBU 與國內及北美電源大廠合作開發（3kW 至 HVDC）、送樣中，年產能約 15 萬套（法說彙整）（p16-21）；2…"
+        },
+        {
+          "code": "3675",
+          "name": "德微",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "HVDC",
+          "snippet": "AI全面應用，以HVDC 800V為例，隨AI基礎建設需求逐步放量（p7）；新產品IGB…"
         },
         {
           "code": "5309",
@@ -6287,8 +6335,8 @@
       ]
     },
     "800G/1.6T光通訊": {
-      "count": 44,
-      "addedCount": 44,
+      "count": 45,
+      "addedCount": 45,
       "members": [
         {
           "code": "2241",
@@ -6483,6 +6531,14 @@
           "snippet": "光燿聚焦 400G/800G MT 跳線並朝 1.6T 邁進（p10，法說彙整）；森崴能源以…"
         },
         {
+          "code": "4906",
+          "name": "正文",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "800G",
+          "snippet": "…米波解決方案（p9）；邊緣AI與系統模組（p15、p18）；高速800G、1.6T光模組（p22、p30）"
+        },
+        {
           "code": "4966",
           "name": "譜瑞-KY",
           "added": true,
@@ -6645,8 +6701,8 @@
       ]
     },
     "先進封裝": {
-      "count": 87,
-      "addedCount": 86,
+      "count": 88,
+      "addedCount": 87,
       "members": [
         {
           "code": "1560",
@@ -7025,6 +7081,14 @@
           "snippet": "先進封裝設備配置：Chip Sorter 精密挑揀與 Chip Bond…"
         },
         {
+          "code": "6643",
+          "name": "M31",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "Chiplet",
+          "snippet": "…HY v5.0已矽驗證，並推進至3nm（p16）；車用IP平台與Chiplet方案（p42、p44）"
+        },
+        {
           "code": "6658",
           "name": "聯策",
           "added": true,
@@ -7347,8 +7411,8 @@
       ]
     },
     "FOPLP": {
-      "count": 26,
-      "addedCount": 26,
+      "count": 27,
+      "addedCount": 27,
       "members": [
         {
           "code": "2360",
@@ -7453,6 +7517,14 @@
           "source": "captain.新領域",
           "match": "FOPLP",
           "snippet": "…封裝 TIM1（Testing）、CoPoS 先進封裝 TGV/FOPLP（Testing）、ABF（Ready）、Power 封裝（Te…"
+        },
+        {
+          "code": "5297",
+          "name": "廣化",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "PLP",
+          "snippet": "…機、310×310mm真空回焊與3D視覺及AI製程能力；長期規劃PLP／Wafer級真空貼附焊接、矽光子應用與鍵合設備（p21）"
         },
         {
           "code": "6207",
@@ -7783,8 +7855,8 @@
       ]
     },
     "碳化矽/氮化鎵": {
-      "count": 27,
-      "addedCount": 27,
+      "count": 28,
+      "addedCount": 28,
       "members": [
         {
           "code": "2317",
@@ -7913,6 +7985,14 @@
           "source": "captain.新領域",
           "match": "SiC",
           "snippet": "…CPO 世代（p15）；導線架封裝擴充 TOLL、TO-247、SiC/GaN、IPM/IGBT 模組封裝，切入新能源與 AI 電源（…"
+        },
+        {
+          "code": "6573",
+          "name": "虹揚-KY",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "SiC",
+          "snippet": "…、伺服器算力（p14）；產品藍圖含低正向壓降橋式整流器、TVS、SiC蕭特基與SiC MOSFET（p12）"
         },
         {
           "code": "6651",
@@ -8203,8 +8283,8 @@
       ]
     },
     "儲能": {
-      "count": 74,
-      "addedCount": 66,
+      "count": 75,
+      "addedCount": 67,
       "members": [
         {
           "code": "1504",
@@ -8517,6 +8597,14 @@
           "source": "captain.新領域",
           "match": "儲能",
           "snippet": "儲能系統：B.E.S.T.儲能牆壁掛式電池儲能系統，單相220V輸入…"
+        },
+        {
+          "code": "6134",
+          "name": "萬旭",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "儲能產品、車用電子與航太工控為營收成長亮點（p12）；美國科羅拉多州…"
         },
         {
           "code": "6179",
@@ -8991,8 +9079,8 @@
       ]
     },
     "國防軍工": {
-      "count": 44,
-      "addedCount": 44,
+      "count": 45,
+      "addedCount": 45,
       "members": [
         {
           "code": "1460",
@@ -9121,6 +9209,14 @@
           "source": "captain.新領域",
           "match": "軍工",
           "snippet": "…伸、VAR二次精煉擴充；新營廠連鑄線串連下游生產棒材及盤元；發展軍工半成品、AI伺服器液冷模組用高清淨不鏽鋼（簡報 p22-25、p…"
+        },
+        {
+          "code": "6134",
+          "name": "萬旭",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "國防",
+          "snippet": "…太工控為營收成長亮點（p12）；美國科羅拉多州第二據點針對航太、國防與低軌衛星（p15）；泰國萬旭增加東南亞布局（p17）"
         },
         {
           "code": "6176",
