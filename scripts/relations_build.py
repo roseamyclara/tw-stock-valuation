@@ -14,6 +14,7 @@ from util import DATA_DIR, log, read_json
 SELF = {"本公司", "母公司", "本集團", "公司", "合併公司", "本行", "本銀行"}
 FIN = re.compile("金融|證券|保險|銀行|金控")
 SEAT = re.compile("[CDS]")
+PLACE = re.compile("^(?:台灣|香港|中國|大陸|美國|日本|新加坡|越南|泰國|馬來西亞|印尼|上海|蘇州|昆山|東莞|深圳|廣州|北京|薩摩亞|開曼|模里西斯|註.*|BVI|HK|USA?|SAMOA|CAYMAN|TAIWAN|CHINA|[0-9]+)$")
 
 
 class Rel:
@@ -30,6 +31,7 @@ class Rel:
                 self.code[key(v[1])] = c
         for alias, c in (groups.get("aliases") or {}).items():
             self.code[key(alias)] = c
+        self.by_short = {key(v[0]): c for c, v in self.names.items()}
         self.sub = self._subsidiaries()
         self.owner = lambda n: self.code.get(key(n)) or self.sub.get(key(n))
         self.edges = self._edges()
@@ -49,11 +51,16 @@ class Rel:
                 continue
             held: dict[str, float] = defaultdict(float)
             parent: dict[str, tuple[float, str]] = {}
+            nick: dict[str, str] = {}       # 「雲川興業股份有限公司(雲川,台灣)」：同一份財報裡會只寫簡稱
             for a, b, pct in d["rows"]:
                 kb = key(b)
                 if not kb or kb in self.code:
                     continue
                 held[kb] += pct
+                for m in re.findall(r"\(([^()]+)\)", nfkc(b)):
+                    k2 = key(re.split("[,、:;]", re.sub("^(?:以下)?簡稱|^原名", "", m))[0])
+                    if len(k2) >= 2 and k2 not in self.by_short and k2 not in self.code and not PLACE.search(k2):
+                        nick[k2] = kb if nick.get(k2, kb) == kb else ""
                 if kb not in parent or pct > parent[kb][0]:
                     parent[kb] = (pct, a)
             own: dict[str, str] = {}
@@ -69,9 +76,30 @@ class Rel:
                         own[kb] = top
                         cand[kb][top] = max(cand[kb].get(top, 0), held[kb])
                         break
-                    cur = key(a) if key(a) in parent else ""
+                    ka = key(a)
+                    cur = ka if ka in parent else nick.get(ka, "")
+            own.update({k2: own[kb] for k2, kb in nick.items() if kb in own and k2 not in own})
             self.chain[p] = own
         return {k: next(iter(v)) for k, v in cand.items() if len(v) == 1 and len(k) >= 2}
+
+    def _investor(self, p: str, a: str) -> str | None:
+        """財報裡的投資方是哪家上市櫃公司；「本公司、甲及乙」這種合併寫法也算本公司。"""
+        k, own = key(a), self.chain[p]
+        hit = self._resolve_self(p, a) or own.get(k)
+        if hit:
+            return hit
+        me = self.names[p]
+        if k.startswith(key(me[0])) and key(me[1]).startswith(k):       # 仁寶電腦＝仁寶電腦工業
+            return p
+        if k in self.by_short:
+            return self.by_short[k]
+        near = {v for n, v in own.items() if len(k) >= 2 and n.startswith(k)}
+        return near.pop() if len(near) == 1 else None
+
+    def _joint(self, p: str, a: str) -> bool:
+        parts = [x for x in re.split("[、/,及與]", re.sub("等?(?:子公司|公司)?$", "", a)) if x]
+        who = [self._investor(p, x) for x in parts]
+        return len(parts) > 1 and p in who and all(w in (p, None) for w in who)
 
     # -------------------------------------------------- 入股
     def _edges(self) -> dict[tuple[str, str], dict[str, Any]]:
@@ -83,7 +111,12 @@ class Rel:
                 t = self.code.get(key(b))
                 if not t:
                     continue
-                i = self._resolve_self(p, a) or self.chain[p].get(key(a))
+                i = self._investor(p, a)
+                if i is None and t != p and pct < 100 and self._joint(p, a):
+                    x = e[(p, t)]
+                    x["joint"], x["period"] = max(x.get("joint", 0), pct), d["period"]
+                    x["via"].add(a)
+                    continue
                 if i != p or t == p:     # 上層公司的財報也會列子公司的投資；算在真正出手的那家頭上
                     continue
                 x = e[(i, t)]
@@ -108,6 +141,7 @@ class Rel:
                     e[(i, t)]["top"] += pct
                     e[(i, t)]["date"] = d["date"]
         for x in e.values():
+            x["ix"] = max(x["ix"], x.get("joint", 0))
             other = max(x["ins"], x["top"])
             x["pct"] = round(min(100.0, x["ix"] if x["ix"] >= other * 0.7 else other), 2)
         return dict(e)
@@ -294,10 +328,14 @@ def load() -> Rel:
 
 # ------------------------------------------------------------------ 輸出
 
+NOT_OWNER = re.compile(r"銀行|保險|證券|人壽|票券|委員會|財團法人|基金會|協會|大學")      # 理財或公益性質，不當成背後的股東
+
+
 def show(n: str) -> str:
     """說明文字用的公司名：去掉國別與公司型態，英文字之間補空格。"""
     n = re.sub(r"^(?:英屬)?(?:維京群島|開曼群島|蓋曼群島|百慕達|薩摩亞|新加坡|香港|馬來西亞|塞席爾|模里西斯|安圭拉|美國|日本|荷蘭|澳大利亞|澳洲)商", "", n)
     n = re.sub(r"股份有限公司|有限公司|\(股\)公司|\(有\)公司", "", n) or n
+    n = re.sub(r"(?<=[一-鿿]{4})股(?:份(?:有限?)?)?$", "", n)
     return re.sub(r"(?<=[a-z.,])(?=[A-Z])", " ", n).strip()
 
 
@@ -348,6 +386,30 @@ def stake_rows(r: Rel) -> tuple[dict[str, list[dict[str, Any]]], dict[str, list[
         out[t].append({"t": f"{r.short[i]}入股", "k": "s", "d": d, "s": r.source(i, t)})
         down[i].append((x["pct"], r.short[t]))
     return out, down
+
+
+def shared_rows(r: Rel, group_of: dict[str, set[str]]) -> dict[str, list[dict[str, Any]]]:
+    """同一家未上市公司在兩檔以上各持有 5% 以上：兩檔都標「○○入股」。只出現在一檔的未上市股東不標，那多半是經營者自己的投資公司。"""
+    own: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
+    for t, hs in r.holders.items():
+        for k, x in hs.items():
+            n = nfkc(x["n"])
+            if x["code"] or not CORP.search(n) or is_fund(n) or NOT_OWNER.search(n):
+                continue
+            if x["pct"] >= (GROUP_MIN if VC.search(n) else STAKE_MIN):
+                own[k][t] = x
+    out: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for v in own.values():
+        if len(v) < 2 or set.intersection(*(group_of.get(t, set()) for t in v)):    # 同一集團的已經有集團標籤
+            continue
+        order = sorted(v, key=lambda t: -v[t]["pct"])
+        for t, x in v.items():
+            others = "、".join(f"{r.short[o]} {pct_text(v[o]['pct'])}" for o in order if o != t)
+            seat = f"，派任董監事 {x['seat']} 席" + ("，含董事長" if x["chair"] else "") if x["seat"] else ""
+            date = (r.hold["stocks"].get(t) or {}).get("date")
+            src = f"董監持股申報 {r.ins['asOf']}" if x["src"] == "ins" else f"{r.short[t]} 年報前十大股東" + (f" {date}" if date else "")
+            out[t].append({"t": f"{show(x['n'])}入股", "k": "s", "d": f"{show(x['n'])}（未上市）持有 {pct_text(x['pct'])}{seat}，也持有{others}", "s": src})
+    return out
 
 
 def person_rows(r: Rel, group_of: dict[str, set[str]]) -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, Any]]]:
@@ -414,6 +476,8 @@ def main() -> int:
         for c in mem:
             group_of[c].add(name)
     g, (s, down) = group_rows(r, members), stake_rows(r)
+    for c, rows in shared_rows(r, group_of).items():
+        s[c].extend(rows)
     p, pending = person_rows(r, group_of)
     tags: dict[str, list[dict[str, Any]]] = {}
     links: dict[str, list[dict[str, Any]]] = {}

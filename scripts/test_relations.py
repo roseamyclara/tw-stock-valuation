@@ -60,6 +60,21 @@ class Stakes(unittest.TestCase):
         self.assertEqual(r.edges[("1", "2")]["pct"], 7.0)
         self.assertNotIn(("1", "3"), r.edges)      # 乙出手的投資不算在甲頭上
 
+    def test_joint_and_nickname_investors(self):
+        inv = {"1": {"period": "2026Q3", "rows": [["本公司", "雲川興業股份有限公司 (雲川,台灣)", 100.0], ["本公司、雲川", "乙科技股份有限公司(乙科,台灣)", 29.2], ["雲川", "丙生技股份有限公司", 8.0],
+                                                 ["本公司及戊", "丁商業銀行股份有限公司", 30.0]]}}
+        r = rel(inv=inv)
+        self.assertEqual(r.edges[("1", "2")]["pct"], 29.2)
+        self.assertEqual(r.edges[("1", "3")]["pct"], 8.0)
+        self.assertNotIn(("1", "4"), r.edges)      # 和另一家上市櫃公司合寫的比例，不知道各多少
+
+    def test_same_unlisted_owner(self):
+        x, bank = "萬寶投資股份有限公司", "戊人壽保險股份有限公司"
+        r = rel({"1": [[x, "B", 17.6, [], ""], [bank, "B", 11.0, [], ""]], "2": [[x, "DB", 15.0, ["王一"], ""], [bank, "B", 12.0, [], ""]], "3": [["獨資投資股份有限公司", "B", 40.0, [], ""]]})
+        got = B.shared_rows(r, {})
+        self.assertEqual({c: [y["t"] for y in v] for c, v in got.items()}, {"1": ["萬寶投資入股"], "2": ["萬寶投資入股"]})
+        self.assertEqual(B.shared_rows(r, {"1": {"甲集團"}, "2": {"甲集團"}}), {})
+
     def test_funds_never_count(self):
         r = rel(hold={"2": {"date": "", "file": "", "rows": [["丁商業銀行股份有限公司受託保管甲基金專戶", 30.0]]}})
         self.assertEqual(r.edges, {})

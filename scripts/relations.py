@@ -12,6 +12,7 @@
 規則
     入股：投資方必須是上市、上櫃或興櫃公司（含它持股過半的子公司），持股 5% 以上，或持股 1% 以上且有董監席次。
           銀行、保險、證券等金融業的持股多半是理財或承銷，要 20% 以上才算；基金、保管專戶、政府基金、創投都不算。
+          同一家未上市公司在兩檔以上各持有 5% 以上，這幾檔也標（只出現在一檔的多半是經營者自己的投資公司，不標）。
     集團：名稱與核心公司列在 relation_groups.json；成員由官方持股算出來——集團內公司與集團投資公司合計持股
           20% 以上，或 5% 以上且由集團派任董事長；本身是另一個集團核心的公司不併入。
     人物：同一人在兩家以上是董事長或持股 5% 以上（只當總經理的不算）；同名不算數，兩家公司之間要另有
@@ -69,10 +70,11 @@ def key(s: str) -> str:
     """比對用：台臺同、去掉括號註記與公司組織字樣。"""
     s = tidy(s).upper()
     s = re.sub(r"\((?:股|有)\)", "", s)
-    s = re.sub(r"\([^()]*\)", "", s)
+    s = re.sub(r"\([^()]*\)", " ", s)
     s = re.sub(r"[((].*$", "", s) if s.count("(") > s.count(")") else s
-    s = s.replace("臺", "台").replace("份有限公司", "份有限公司")
+    s = s.strip().replace("臺", "台").replace("份有限公司", "份有限公司")
     s = re.sub(r"股份有限公司|有限公司|股份公司|公司$|\(股\)公司|\(股\)", "", s)
+    s = re.sub(r"(?<=[一-鿿]{4})股(?:份(?:有限?)?)?$", "", s)      # 表格換行被切斷的「○○投資股」
     s = re.sub(r"\b(?:CO|LTD|LIMITED|INC|CORP|CORPORATION|COMPANY|PTY|PTE|LLC|PLC)\b", "", s) if re.search(r"[A-Z]{3}", s) else s
     return re.sub(r"[\s.,,。・·\-'’\"&*]", "", s)
 
@@ -210,10 +212,14 @@ def holder_rows(rec: dict, issued: float | None) -> tuple[list[list], str]:
                     continue
                 sh = pct = None
                 for c in (nfkc(c) for c in r[i + 1:i + 6] if c):
+                    # 公司和它的代表人常擠在同一格（157,697,62619、4.220.00），只取前面那家公司的
+                    two = re.match(r"\d{1,3}(?:,\d{3})+(?=\d)", c)
                     if sh is None and re.fullmatch(r"[\d,]{3,}", c):
-                        sh = num(c)
+                        sh = num(two[0] if two else c)
                     elif pct is None and PCT.match(c) and ("." in c or "%" in c or sh is not None):
                         pct = num(c)
+                    elif pct is None and sh is not None and (two := re.match(r"\d{1,2}\.\d{2}(?=\d+\.\d)", c)):
+                        pct = num(two[0])
                     if sh is not None and pct is not None:
                         break
                 if not sh:
