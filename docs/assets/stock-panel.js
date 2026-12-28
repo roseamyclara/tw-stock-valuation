@@ -520,10 +520,13 @@
     const doc = await (linksP || (linksP = getJSON("data/relations/links.json", { stocks: {} })));
     const rows = doc && doc.stocks && doc.stocks[code];
     if (!box.isConnected || !rows || !rows.length) return;
+    const tag = (x) => `<span class="tag static rel-tag${x.m ? " rel-media" : ""}">${esc(x.t)}</span>`;
+    const own = rows.filter((x) => x.k !== "d"), head = box.closest(".panel")?.querySelector(".rel-head");
+    if (head && own.length) { head.innerHTML = own.map(tag).join(""); head.hidden = false; }
     box.innerHTML = `<h4>集團與入股</h4>
       <p class="note">依公司向證交所、櫃買中心與公開資訊觀測站申報的持股整理；只有媒體報導、查不到申報的會標明。</p>
       <ul class="rel-list">${rows.map((x) => `<li>
-        <span class="tag static rel-tag${x.m ? " rel-media" : ""}">${esc(x.t)}</span>
+        ${tag(x)}
         <div class="rel-body"><div>${esc(x.d)}</div><div class="rel-src">${x.u && /^https:\/\//.test(x.u)
           ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.s)}</a>` : esc(x.s)}</div></div></li>`).join("")}</ul>`;
   }
@@ -704,6 +707,7 @@
       ${tagsOf(base.c).length
         ? `<div class="panel-tags">${tagsOf(base.c).map((t) => `<span class="tag static">${esc(t)}</span>`).join("")}</div>`
         : ""}
+      <div class="panel-tags rel-head" hidden></div>
       <div class="kv">
         <div><div class="k">股價</div><div class="v">${fmt(base.p) ?? "—"}</div></div>
         <div><div class="k">本益比</div><div class="v">${fmt(base.pe) ?? "—"}</div></div>

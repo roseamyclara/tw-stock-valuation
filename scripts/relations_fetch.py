@@ -1,7 +1,7 @@
 """抓集團／入股標籤要用的官方資料。沙盒與本機多半連不到官方站，請在 GitHub Actions 的「集團入股資料更新」手動執行。
 
     python relations_fetch.py insiders               董監持股、一成以上大股東、公司全名（每月；幾分鐘）
-    python relations_fetch.py reports --max-minutes 300   iXBRL 財報的合併子公司與被投資公司（每季；約 2～3 小時）
+    python relations_fetch.py reports --max-minutes 300   iXBRL 財報的合併子公司與被投資公司（每季；約 4 小時，可分次）
     python relations_fetch.py holders --max-minutes 300   年報前十大股東（每年 6 月股東會後；官方站有流量限制，要分幾次）
 
 抓完直接併進 docs/data/relations/*.json；reports、holders 可以中斷，下次從還沒更新的公司接續。
@@ -13,6 +13,7 @@ import argparse
 import html
 import json
 import multiprocessing as mp
+import queue
 import re
 import tempfile
 import time
@@ -47,13 +48,13 @@ class Pace:
         err = ""
         for a in range(4):
             if a:
-                time.sleep(5 * 2 ** a)
+                time.sleep(30 * a)
             wait = self.gap - (time.monotonic() - self.last)
             if wait > 0:
                 time.sleep(wait)
             self.last = time.monotonic()
             try:
-                r = S.request(method, url, timeout=120, **kw)
+                r = S.request(method, url, timeout=60, **kw)
                 if r.status_code == 200:
                     return r
                 err = f"HTTP {r.status_code}"
@@ -128,7 +129,7 @@ def report(pace: Pace, code: str, year: int, quarter: int) -> dict | None:
 
 
 def reports(minutes: float) -> None:
-    today, pace, t0 = date.today(), Pace(1), time.monotonic()
+    today, pace, t0 = date.today(), Pace(5), time.monotonic()
     y = today.year
     md = (today.month, today.day)
     done = [(y, 3), (y, 2), (y, 1), (y - 1, 4)] if md >= (11, 16) else [(y, 2), (y, 1), (y - 1, 4)] if md >= (8, 16) else [(y, 1), (y - 1, 4)] if md >= (5, 17) else [(y - 1, 4), (y - 1, 3)] if md >= (4, 1) else [(y - 1, 3), (y - 1, 2)]
@@ -184,9 +185,13 @@ def tables(b: bytes, annual: bool) -> dict:
     p = mp.Process(target=_child, args=(b, annual, q))
     p.start()
     try:
-        return q.get(timeout=150)
-    except Exception as exc:  # noqa: BLE001
-        raise ValueError("PDF 解析失敗") from exc
+        for _ in range(120):
+            try:
+                return q.get(timeout=1)
+            except queue.Empty:
+                if not p.is_alive():
+                    break
+        raise ValueError("PDF 解析失敗")
     finally:
         p.join(5)
         if p.is_alive():

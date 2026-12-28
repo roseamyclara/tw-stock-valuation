@@ -222,7 +222,7 @@ class Rel:
 
     # -------------------------------------------------- 人物
     def person_roles(self) -> dict[str, dict[str, dict[str, Any]]]:
-        """{姓名: {代號: {role, pct, via}}}：董事長、總經理、直接或透過持股過半的公司持有 5% 以上。"""
+        """{姓名: {代號: {role, pct, via}}}：董事長，或直接、透過持股過半的公司持有 5% 以上。專業經理人（只當總經理）不算。"""
         out: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
 
         def put(n: str, t: str, **kw: Any) -> None:
@@ -245,8 +245,6 @@ class Rel:
                 put(self.chairs[t], t, role="董事長")
             for name, role, pct, reps, chair in rows:
                 if not is_corp(name):
-                    if "G" in role:
-                        put(name, t, role="總經理")
                     if (pct or 0) >= PERSON_MIN:
                         put(name, t, pct=pct, src=f"董監持股申報 {self.ins['asOf']}")
                 else:
@@ -353,9 +351,6 @@ def person_rows(r: Rel, group_of: dict[str, set[str]]) -> tuple[dict[str, list[d
     for n in sorted(set(roles) | set(known)):
         v = roles.get(n, {})
         k = known.get(n, {})
-        lead = {t for t, x in v.items() if "董事長" in x["roles"] or x["pct"] >= PERSON_MIN}
-        if not lead and not k:
-            continue
         # 有官方關聯的公司連成一群；人工查證過同一人的（persons）也連在一起
         left, comps = set(v), []
         same = set(k.get("codes") or [])
@@ -372,7 +367,7 @@ def person_rows(r: Rel, group_of: dict[str, set[str]]) -> tuple[dict[str, list[d
         media = {m["code"]: m for m in k.get("media") or []}
         for c in comps:
             codes = (c | (set(media) if c & same else set())) - diff
-            if len(codes) < 2 or not (codes & lead):
+            if len(codes) < 2:
                 continue
             def say(t: str) -> str:
                 if t in media and t not in v:
@@ -382,7 +377,7 @@ def person_rows(r: Rel, group_of: dict[str, set[str]]) -> tuple[dict[str, list[d
                 if x["pct"]:
                     s.append((f"透過{x['via']}" if x["via"] else "") + f"持股 {pct_text(x['pct'])}")
                 return f"{r.short[t]}（{'、'.join(s)}）"
-            order = sorted(codes, key=lambda t: (t in media and t not in v, -(1 if t in lead else 0), t))
+            order = sorted(codes, key=lambda t: (t in media and t not in v, t))
             for t in codes:
                 others = [o for o in order if o != t]
                 m = media.get(t) if t not in v else None

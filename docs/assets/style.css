@@ -2134,6 +2134,7 @@ th[data-k="rev_note"] { cursor: grab; text-align: left; }
   margin-top: var(--space-xs);
 }
 
+.panel-tags[hidden] { display: none; }
 .rel-list { list-style: none; margin: var(--space-xs) 0 0; padding: 0; }
 .rel-list li {
   display: grid;
