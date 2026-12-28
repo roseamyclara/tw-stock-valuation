@@ -93,7 +93,11 @@ def main():
     try: import pdfplumber
     except ImportError: import subprocess; subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=False)
     rows = json.loads((ROOT / "docs/data/latest.json").read_text())
-    rows.sort(key=lambda r: (r["m"] != "esb", -(r.get("cap") or 0)))
+    rows.sort(key=lambda r: -(r.get("cap") or 0))
+    k = {"e": 0, "x": 0}
+    for r in rows:   # 興櫃 1 檔、上市櫃 4 檔交錯，各自市值大的先
+        e = "e" if r["m"] == "esb" else "x"; k[e] += 1; r["_o"] = k[e] * (4 if e == "e" else 1)
+    rows.sort(key=lambda r: r["_o"])
     dates = agm(); print("AGM", len(dates), flush=True)
     t0 = time.monotonic(); n = 0; streak = 0; ok = 0
     for r in rows:
