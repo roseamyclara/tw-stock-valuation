@@ -1,0 +1,19 @@
+name: K線再核對
+on:
+  push:
+    branches: [feat/kline]
+    paths: [scripts/recheck_kline.py]
+permissions:
+  contents: read
+jobs:
+  recheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - run: git fetch -q --depth 1 origin main && git checkout FETCH_HEAD -- docs/data/kline docs/data/latest.json
+      - working-directory: scripts
+        run: python recheck_kline.py
