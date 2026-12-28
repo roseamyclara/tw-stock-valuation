@@ -22,3 +22,14 @@ jobs:
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
       - run: bash relations_tools/run-${{ matrix.what }}.txt
+  more:      # 接著抓前十大股東，單一工作最長 6 小時抓不完
+    needs: crawl
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: feat/relations-data }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: bash relations_tools/run-doc.txt
