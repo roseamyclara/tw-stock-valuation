@@ -1,0 +1,1493 @@
+{
+ "aliases": {
+  "日月光半導體製造股份有限公司": "3711",
+  "矽品精密工業股份有限公司": "3711"
+ },
+ "groups": [
+  {
+   "name": "台塑集團",
+   "core": [
+    "1301",
+    "1303",
+    "1326",
+    "6505"
+   ],
+   "entities": [
+    "長庚醫療財團法人"
+   ],
+   "leaders": [
+    "王文淵"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "遠東集團",
+   "core": [
+    "1402",
+    "1102",
+    "2903",
+    "4904"
+   ],
+   "entities": [
+    "遠鼎投資股份有限公司",
+    "遠鼎股份有限公司",
+    "裕鼎實業股份有限公司",
+    "裕利投資股份有限公司",
+    "百揚投資股份有限公司",
+    "裕民股份有限公司",
+    "亞洲投資股份有限公司",
+    "鼎鼎企業管理顧問股份有限公司"
+   ],
+   "leaders": [
+    "徐旭東"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "潤泰集團",
+   "core": [
+    "2915",
+    "9945"
+   ],
+   "entities": [
+    "匯弘投資股份有限公司",
+    "長春投資股份有限公司",
+    "宜泰投資股份有限公司",
+    "盈家投資股份有限公司",
+    "潤泰興股份有限公司",
+    "盛成投資股份有限公司",
+    "潤華染織廠股份有限公司",
+    "景鴻投資股份有限公司",
+    "尹書田醫療財團法人"
+   ],
+   "leaders": [
+    "尹衍樑"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ],
+   "media": [
+    {
+     "code": "4147",
+     "text": "與浩鼎、圓祥並列潤泰投資的三大生技公司",
+     "source": [
+      "聯合報 2026-05-26",
+      "https://udn.com/news/story/124893/9526523"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "統一集團",
+   "core": [
+    "1216",
+    "2912"
+   ],
+   "entities": [
+    "高權投資股份有限公司"
+   ],
+   "leaders": [
+    "羅智先"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "鴻海科技集團",
+   "core": [
+    "2317"
+   ],
+   "entities": [
+    "鴻景國際投資股份有限公司",
+    "華創車電技術中心股份有限公司"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "台積電集團",
+   "core": [
+    "2330"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "廣達集團",
+   "core": [
+    "2382"
+   ],
+   "entities": [
+    "千宇投資股份有限公司",
+    "達啟投資股份有限公司"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "緯創集團",
+   "core": [
+    "3231"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "富邦集團",
+   "core": [
+    "2881",
+    "3045"
+   ],
+   "entities": [
+    "明東實業股份有限公司",
+    "台固新創投資股份有限公司",
+    "福記投資股份有限公司"
+   ],
+   "leaders": [
+    "蔡明忠",
+    "蔡明興"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "和碩集團",
+   "core": [
+    "4938"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "金仁寶集團",
+   "core": [
+    "2312",
+    "2324"
+   ],
+   "entities": [
+    "鵬寶科技股份有限公司",
+    "瑞信興業股份有限公司",
+    "合寶投資股份有限公司",
+    "斌寶投資股份有限公司",
+    "至寶科技股份有限公司",
+    "瑞新投資股份有限公司"
+   ],
+   "leaders": [
+    "許勝雄"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "國泰集團",
+   "core": [
+    "2882",
+    "2501"
+   ],
+   "entities": [
+    "萬寶開發股份有限公司",
+    "霖園投資股份有限公司"
+   ],
+   "leaders": [
+    "蔡宏圖"
+   ],
+   "source": [
+    "股感 2020-03-12（國泰建設屬國泰金蔡家的霖園集團，透過萬寶開發、霖園投資持股）",
+    "https://www.stockfeel.com.tw/%E5%9C%8B%E5%BB%BA2501-%E7%87%9F%E5%BB%BA%E6%A5%AD%E5%A4%A9%E5%AD%97%E7%AC%AC%E4%B8%80%E8%99%9F%E8%80%81%E5%BB%BA%E5%95%86/"
+   ]
+  },
+  {
+   "name": "文曄集團",
+   "core": [
+    "3036"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "大聯大集團",
+   "core": [
+    "3702"
+   ],
+   "leaders": [
+    "黃偉祥"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "長榮集團",
+   "core": [
+    "2603",
+    "2618"
+   ],
+   "entities": [
+    "長榮國際股份有限公司",
+    "立榮航空股份有限公司"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "聯華神通集團",
+   "core": [
+    "2347",
+    "3706",
+    "1229"
+   ],
+   "entities": [
+    "神通電腦股份有限公司",
+    "美豐投資股份有限公司",
+    "資豐投資股份有限公司",
+    "義源投資股份有限公司"
+   ],
+   "leaders": [
+    "苗豐強"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "英業達集團",
+   "core": [
+    "2356"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "日月光集團",
+   "core": [
+    "3711"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "華碩集團",
+   "core": [
+    "2357"
+   ],
+   "leaders": [
+    "施崇棠"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "和泰集團",
+   "core": [
+    "2207"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "聯發科集團",
+   "core": [
+    "2454"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "中信集團",
+   "core": [
+    "2891"
+   ],
+   "entities": [
+    "仲成投資股份有限公司",
+    "宜詮投資股份有限公司"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "新光集團",
+   "core": [
+    "1409",
+    "1419",
+    "9925",
+    "2850"
+   ],
+   "entities": [
+    "臺灣新光實業股份有限公司",
+    "新光醫療財團法人",
+    "新光開發股份有限公司",
+    "德岳實業股份有限公司",
+    "綿豪實業股份有限公司",
+    "紘恩股份有限公司",
+    "濟真股份有限公司"
+   ],
+   "leaders": [
+    "吳東進"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "台達集團",
+   "core": [
+    "2308"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "華新麗華集團",
+   "core": [
+    "1605",
+    "2344",
+    "2492"
+   ],
+   "entities": [
+    "金鑫投資股份有限公司"
+   ],
+   "leaders": [
+    "焦佑倫",
+    "焦佑衡",
+    "焦佑鈞"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "中鋼集團",
+   "core": [
+    "2002"
+   ],
+   "entities": [
+    "中龍鋼鐵股份有限公司",
+    "景裕國際股份有限公司"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "聯電集團",
+   "core": [
+    "2303"
+   ],
+   "entities": [
+    "迅捷投資股份有限公司"
+   ],
+   "leaders": [
+    "洪嘉聰"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "凱基金控集團",
+   "core": [
+    "2883"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "友達集團",
+   "core": [
+    "2409"
+   ],
+   "leaders": [
+    "彭双浪"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "宏碁集團",
+   "core": [
+    "2353"
+   ],
+   "entities": [
+    "宏榮投資股份有限公司"
+   ],
+   "leaders": [
+    "陳俊聖"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "技嘉集團",
+   "core": [
+    "2376"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "寶成國際集團",
+   "core": [
+    "9904"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "中華電信集團",
+   "core": [
+    "2412"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "永豐餘集團",
+   "core": [
+    "1907",
+    "8069"
+   ],
+   "entities": [
+    "信誼企業股份有限公司",
+    "永豐紙業股份有限公司",
+    "上誼文化實業股份有限公司",
+    "永豐餘典範投資股份有限公司",
+    "元成發科技股份有限公司",
+    "何世投資股份有限公司"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "陽明海運集團",
+   "core": [
+    "2609"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "明基佳世達集團",
+   "core": [
+    "2352"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "裕隆集團",
+   "core": [
+    "2201"
+   ],
+   "entities": [
+    "台元紡織股份有限公司",
+    "裕隆經管企業股份有限公司",
+    "樂文實業股份有限公司"
+   ],
+   "leaders": [
+    "嚴陳莉蓮"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "群創集團",
+   "core": [
+    "3481"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "三商集團",
+   "core": [
+    "2905"
+   ],
+   "entities": [
+    "樹人投資股份有限公司",
+    "商林投資股份有限公司"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "華航集團",
+   "core": [
+    "2610"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "元大金控集團",
+   "core": [
+    "2885"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "台新金控集團",
+   "core": [
+    "2887"
+   ],
+   "leaders": [
+    "吳東亮"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "台泥企業團",
+   "core": [
+    "1101",
+    "2104"
+   ],
+   "entities": [
+    "信昌投資股份有限公司",
+    "嘉利實業股份有限公司",
+    "興城投資股份有限公司",
+    "恆強投資股份有限公司",
+    "富品投資股份有限公司",
+    "泰和興業股份有限公司",
+    "中成開發投資股份有限公司"
+   ],
+   "leaders": [
+    "張安平"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "萬海集團",
+   "core": [
+    "2615"
+   ],
+   "leaders": [
+    "陳柏廷"
+   ],
+   "source": [
+    "天下雜誌 50 大集團調查（2025 年 5 月）",
+    "https://cdn-www.cw.com.tw/article-pdf/202505/article-pdf-6821cdb2bd7685.24387491.pdf"
+   ]
+  },
+  {
+   "name": "中天生技集團",
+   "core": [
+    "4128"
+   ],
+   "entities": [
+    "廣博實業股份有限公司"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "晟德集團",
+   "core": [
+    "4123"
+   ],
+   "entities": [
+    "玉晟管理顧問股份有限公司",
+    "佳軒科技股份有限公司"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "中美晶集團",
+   "core": [
+    "5483"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "東元集團",
+   "core": [
+    "1504"
+   ],
+   "entities": [
+    "東和國際投資股份有限公司",
+    "合遠國際投資有限公司",
+    "東光投資股份有限公司"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "大同集團",
+   "core": [
+    "2371"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "台灣鋼鐵集團",
+   "core": [
+    "5009",
+    "6248"
+   ],
+   "entities": [
+    "台灣鋼鐵股份有限公司",
+    "慶欣欣鋼鐵股份有限公司",
+    "易昇鋼鐵股份有限公司",
+    "台鋼民生控股股份有限公司",
+    "台鋼科技控股股份有限公司",
+    "台鋼鋼鐵控股股份有限公司",
+    "易通展科技股份有限公司"
+   ],
+   "leaders": [
+    "王炯棻"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "國巨集團",
+   "core": [
+    "2327"
+   ],
+   "entities": [
+    "陳氏傳承股份有限公司",
+    "旭昌興企業有限公司",
+    "士亨興業有限公司"
+   ],
+   "leaders": [
+    "陳泰銘"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "神盾集團",
+   "core": [
+    "6462"
+   ],
+   "leaders": [
+    "羅森洲"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "光寶集團",
+   "core": [
+    "2301"
+   ],
+   "entities": [
+    "大松投資股份有限公司"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "力晶集團",
+   "core": [
+    "6770"
+   ],
+   "entities": [
+    "力晶創新投資控股股份有限公司",
+    "智立投資股份有限公司",
+    "仁典投資股份有限公司",
+    "世成科技股份有限公司"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "台聚集團",
+   "core": [
+    "1304"
+   ],
+   "entities": [
+    "聯聚國際投資股份有限公司"
+   ],
+   "leaders": [
+    "吳亦圭"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "威盛集團",
+   "core": [
+    "2388"
+   ],
+   "entities": [
+    "全德投資股份有限公司"
+   ],
+   "leaders": [
+    "陳文琦"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "能率集團",
+   "core": [
+    "5392",
+    "2374"
+   ],
+   "entities": [
+    "能率國際股份有限公司",
+    "佳美投資股份有限公司",
+    "云辰投資股份有限公司"
+   ],
+   "leaders": [
+    "董俊仁"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "聲寶集團",
+   "core": [
+    "1604"
+   ],
+   "leaders": [
+    "陳盛沺"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "仰德集團",
+   "core": [
+    "1503",
+    "2704"
+   ],
+   "entities": [
+    "仰德投資事業股份有限公司",
+    "常德投資股份有限公司",
+    "和昇投資有限公司"
+   ],
+   "leaders": [
+    "許育瑞"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "義聯集團",
+   "core": [
+    "2023",
+    "9957"
+   ],
+   "entities": [
+    "偉喬投資開發(股)公司",
+    "國喬投資開發(股)公司",
+    "佳源投資開發(股)公司",
+    "裕勝投資開發(股)公司",
+    "國統投資開發(股)公司",
+    "聯輝開發股份有限公司"
+   ],
+   "leaders": [
+    "林義守"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "耐斯集團",
+   "core": [
+    "1217"
+   ],
+   "entities": [
+    "耐斯企業股份有限公司",
+    "台灣第一生化科技股份有限公司"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "永信集團",
+   "core": [
+    "3705"
+   ],
+   "entities": [
+    "永銓投資股份有限公司"
+   ],
+   "source": [
+    "工商時報 2024-10-28",
+    "https://www.ctee.com.tw/news/20241028700059-430504"
+   ]
+  },
+  {
+   "name": "生達集團",
+   "core": [
+    "1720"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "東洋集團",
+   "core": [
+    "4105"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "健喬集團",
+   "core": [
+    "4114"
+   ],
+   "entities": [
+    "祐僑股份有限公司"
+   ],
+   "leaders": [
+    "林智暉"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "錸德集團",
+   "core": [
+    "2349"
+   ],
+   "entities": [
+    "中凱投資股份有限公司"
+   ],
+   "leaders": [
+    "葉垂景"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "中環集團",
+   "core": [
+    "2323"
+   ],
+   "leaders": [
+    "翁明顯"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "群光電子集團",
+   "core": [
+    "2385"
+   ],
+   "entities": [
+    "東菱投資股份有限公司"
+   ],
+   "source": [
+    "中時新聞網 2023-08-29",
+    "https://wantrich.chinatimes.com/news/20230829900297-420101"
+   ]
+  },
+  {
+   "name": "正崴集團",
+   "core": [
+    "2392"
+   ],
+   "entities": [
+    "鑫鴻國際投資股份有限公司",
+    "富臨國際投資股份有限公司",
+    "台灣富璘投資股份有限公司"
+   ],
+   "leaders": [
+    "郭台強"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "正隆集團",
+   "core": [
+    "1904"
+   ],
+   "entities": [
+    "山發股份有限公司",
+    "山富貿易股份有限公司"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "榮成集團",
+   "core": [
+    "1909"
+   ],
+   "entities": [
+    "錢江投資股份有限公司",
+    "榮聖投資股份有限公司"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "力麗集團",
+   "core": [
+    "1444",
+    "1447"
+   ],
+   "entities": [
+    "順煜投資股份有限公司",
+    "力茂投資股份有限公司",
+    "東廷投資股份有限公司",
+    "力贊投資股份有限公司"
+   ],
+   "leaders": [
+    "郭紹儀"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "中纖集團",
+   "core": [
+    "1718"
+   ],
+   "entities": [
+    "中纖投資股份有限公司",
+    "磐亞投資股份有限公司"
+   ],
+   "leaders": [
+    "王貴賢"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "台南幫集團",
+   "core": [
+    "1440"
+   ],
+   "entities": [
+    "永原投資股份有限公司",
+    "新復興實業股份有限公司",
+    "新永興投資股份有限公司",
+    "瑞興國際投資股份有限公司"
+   ],
+   "leaders": [
+    "侯博明"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "大億集團",
+   "core": [
+    "1521"
+   ],
+   "entities": [
+    "大緯投資企業股份有限公司"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "上曜集團",
+   "core": [
+    "1316"
+   ],
+   "entities": [
+    "正曜國際有限公司"
+   ],
+   "leaders": [
+    "張祐銘"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "威京集團",
+   "core": [
+    "2524",
+    "1314"
+   ],
+   "entities": [
+    "威京開發投資股份有限公司",
+    "天籟投資股份有限公司",
+    "天剛投資股份有限公司",
+    "京華租賃股份有限公司"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "三地集團",
+   "core": [
+    "1438"
+   ],
+   "entities": [
+    "陸瑩投資股份有限公司",
+    "德美投資股份有限公司",
+    "三地建築有限公司",
+    "三嘉開發建築股份有限公司"
+   ],
+   "leaders": [
+    "鍾育霖"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "美吾華集團",
+   "core": [
+    "1731"
+   ],
+   "entities": [
+    "力領投資股份有限公司",
+    "誠意投資股份有限公司",
+    "華蔚有限公司"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "頂新集團",
+   "core": [
+    "1201"
+   ],
+   "entities": [
+    "康清股份有限公司",
+    "康勝投資有限公司"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "震旦集團",
+   "core": [
+    "2373"
+   ],
+   "entities": [
+    "震旦國際股份有限公司"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "遠雄集團",
+   "core": [
+    "5522"
+   ],
+   "entities": [
+    "遠東建設事業股份有限公司",
+    "遠雄國際投資股份有限公司",
+    "信宇投資股份有限公司"
+   ],
+   "leaders": [
+    "趙文嘉"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "炎洲集團",
+   "core": [
+    "4306"
+   ],
+   "entities": [
+    "英全國際股份有限公司",
+    "亞朔股份有限公司",
+    "萬洲化學股份有限公司"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "華榮集團",
+   "core": [
+    "1608"
+   ],
+   "entities": [
+    "美達股份有限公司"
+   ],
+   "leaders": [
+    "王宏仁"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "泰山集團",
+   "core": [
+    "1218"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "中鼎集團",
+   "core": [
+    "9933"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "凌陽集團",
+   "core": [
+    "2401"
+   ],
+   "leaders": [
+    "黃洲杰"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "宏泰集團",
+   "core": [
+    "1612",
+    "2534"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "三陽集團",
+   "core": [
+    "2206"
+   ],
+   "leaders": [
+    "吳清源"
+   ],
+   "source": [
+    "愛玩股 集團股分類",
+    "https://www.istock.tw/post/corporate_groups"
+   ]
+  },
+  {
+   "name": "長華集團",
+   "core": [
+    "8070"
+   ],
+   "source": [
+    "中時新聞網 2026-03-25",
+    "https://wantrich.chinatimes.com/news/20260325900784-420101"
+   ]
+  },
+  {
+   "name": "保瑞集團",
+   "core": [
+    "6472"
+   ],
+   "leaders": [
+    "盛保熙"
+   ],
+   "source": [
+    "聯合報 2026-01（保瑞集團聖地牙哥廠擴建啟用）",
+    "https://udn.com/news/story/7241/9293020"
+   ]
+  },
+  {
+   "name": "訊聯集團",
+   "core": [
+    "1784"
+   ],
+   "leaders": [
+    "蔡政憲"
+   ],
+   "source": [
+    "聯合報（企業生日快樂／訊聯）",
+    "https://udn.com/news/story/7241/8896981"
+   ]
+  },
+  {
+   "name": "旺旺集團",
+   "core": [
+    "9928"
+   ],
+   "entities": [
+    "神旺投資股份有限公司"
+   ],
+   "source": [
+    "PChome 股市",
+    "https://pchome.megatime.com.tw/stock/sid9928.html"
+   ]
+  },
+  {
+   "name": "宜進集團",
+   "core": [
+    "1457",
+    "4420",
+    "1413"
+   ],
+   "entities": [],
+   "leaders": [
+    "詹正田"
+   ],
+   "source": [
+    "聯合新聞網 2025-12-12（宜進集團聯合法說會）",
+    "https://udn.com/news/story/7252/9199648"
+   ]
+  },
+  {
+   "name": "和大集團",
+   "core": [
+    "1536",
+    "8935"
+   ],
+   "entities": [],
+   "leaders": [
+    "沈國榮"
+   ],
+   "source": [
+    "工商時報 2026-06-05（和大集團總裁沈國榮續任邦泰董事長）",
+    "https://www.ctee.com.tw/news/20260605702036-430503"
+   ]
+  }
+ ],
+ "persons": [
+  {
+   "name": "林雨新",
+   "codes": [
+    "6696",
+    "7832"
+   ],
+   "source": [
+    "智新 114 年度年報（林雨新持有最大股東 Gene Company 59.3%，仁新列為實質關係人）",
+    "https://www.intelli-gene.com/simg_thumbs/annualdownload/74b37b7455a07973.pdf"
+   ],
+   "media": [
+    {
+     "code": "7850",
+     "text": "媒體報導「仁新創辦人林雨新家族」為股東，前十大股東名單沒有本人",
+     "source": [
+      "中時新聞網 2025-07-31",
+      "https://wantrich.chinatimes.com/news/20250731900598-420501"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "吳清源",
+   "codes": [
+    "2206",
+    "2913"
+   ],
+   "source": [
+    "工商時報 2022-12-05（三陽集團董事長吳清源入主台灣農林）",
+    "https://www.ctee.com.tw/news/20221205700030-430505"
+   ]
+  },
+  {
+   "name": "陳柏廷",
+   "codes": [
+    "2615",
+    "1903"
+   ],
+   "source": [
+    "鏡週刊 2021-02（萬海航運與士林紙業董事長）",
+    "https://www.mirrormedia.mg/story/20210203fin006"
+   ]
+  },
+  {
+   "name": "汪秉龍",
+   "codes": [
+    "6261",
+    "6168"
+   ],
+   "source": [
+    "今周刊 2004-03-04（宏齊與久元董事長）",
+    "https://www.businesstoday.com.tw/article/category/80393/post/200403040016/"
+   ]
+  },
+  {
+   "name": "蔡明忠",
+   "codes": [
+    "3045",
+    "8454",
+    "6901"
+   ],
+   "source": [
+    "商業周刊 2023-09-07（蔡明忠、蔡明興個人持有鑽石生技股份）",
+    "https://www.businessweekly.com.tw/business/blog/3013229"
+   ]
+  },
+  {
+   "name": "蔡明興",
+   "codes": [
+    "2881",
+    "6901"
+   ],
+   "source": [
+    "商業周刊 2023-09-07（蔡明忠、蔡明興個人持有鑽石生技股份）",
+    "https://www.businessweekly.com.tw/business/blog/3013229"
+   ]
+  },
+  {
+   "name": "許崑泰",
+   "codes": [
+    "2362",
+    "2385"
+   ],
+   "source": [
+    "鏡週刊 2020-01-17（群光電子董事長許崑泰身兼藍天電腦董事長）",
+    "https://www.mirrormedia.mg/story/20200117fin007"
+   ]
+  }
+ ]
+}
