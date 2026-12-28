@@ -414,7 +414,7 @@ def shared_rows(r: Rel, group_of: dict[str, set[str]]) -> dict[str, list[dict[st
 
 
 def fund_rows(r: Rel, funds: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
-    """國發基金、台杉水牛二號：直接投資的公司都標，沒有持股門檻。
+    """國發基金、台杉各號水牛基金：直接投資的公司都標，沒有持股門檻。
     list 是基金自己公布的完整名單；董監持股申報比名單新，出現就標。沒有完整名單的基金才另外看年報前十大股東。"""
     out: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for f in funds:
