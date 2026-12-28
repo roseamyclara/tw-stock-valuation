@@ -135,6 +135,16 @@ python -m http.server -d ../docs 8000   # 開 http://localhost:8000
 - 每檔一個檔案，最多保留 260 週（約五年）；內容沒變的檔案不改寫。由每日更新的「集保大戶持股」步驟（`build_tdcc.py`）產生。
 - 測試：`cd scripts && python test_tdcc.py && python test_backfill_tdcc.py`。
 
+## 股本（docs/data/capital.json）
+
+個股指標的「股本」欄。直接用官方公司基本資料的**實收資本額**（新台幣元，含特別股與私募股），不用「股數 × 10 元」推算：
+有些公司面額不是 10 元或沒有面額、存託憑證的面額是外幣，交易所報表的發行股數也不含還沒掛牌的私募股。
+
+- 來源：證交所 `t187ap03_L`（上市）、`t187ap03_P`（公開發行），櫃買中心 `mopsfin_t187ap03_O`（上櫃）、`mopsfin_t187ap03_R`（興櫃）。
+  四份名單都沒有的個股（轉板當天、剛下市）到公開資訊觀測站單查；已不繼續公開發行的公司留白。
+- 每日更新的「股本」步驟一天查一次；名單不完整時沿用上次的檔案。
+- 測試：`cd scripts && python -m unittest test_capital`。
+
 ## 個股 K 線（docs/data/kline/）
 
 個股詳細頁的日、週、月 K 線與成交量。週線、月線由日線在瀏覽器合成，只存日線。

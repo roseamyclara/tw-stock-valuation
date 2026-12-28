@@ -175,6 +175,15 @@ jobs:
         timeout-minutes: 8
         continue-on-error: true
 
+      # 個股指標的股本欄：公司基本資料的實收資本額，一天查一次（四份名單，加上名單外的幾檔單查）
+      - name: 股本
+        if: steps.evening.outputs.skip != 'true'
+        working-directory: scripts
+        run: |
+          python -m unittest test_capital && python capital.py daily
+        timeout-minutes: 6
+        continue-on-error: true
+
       # 策略回測和大盤比較用：加權指數與報酬指數，重查這個月（兩次請求）
       - name: 大盤指數
         if: steps.evening.outputs.skip != 'true'
