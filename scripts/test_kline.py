@@ -99,6 +99,7 @@ class Format(unittest.TestCase):
         self.assertEqual(K.drop_reused(rows, {"2005-01-04": "舊公司", "2020-05-04": "新公司"}), rows[2:])
         self.assertEqual(K.drop_reused(rows, {"2005-01-04": "同一家", "2020-05-04": "同一家"}), rows)
         self.assertEqual(K.drop_reused(rows, {"2005-01-04": "巨有", "2020-05-04": "巨有科技"}), rows)
+        self.assertEqual(K.drop_reused(rows, {"2005-01-04": "亞全", "2020-05-04": "基因"}), rows)
 
 
 class Stocks(unittest.TestCase):
@@ -199,6 +200,7 @@ class Old(unittest.TestCase):
         first = {"5347": ("2007-07-02", "o"), "2330": ("2004-02-11", "l"), "6176": ("2004-11-08", "l"),
                  "6500": ("2007-01-02", "e"), "8000": ("2012-01-02", "o")}
         self.assertEqual(K.old_targets(first), {"5347": "2007-07", "6176": "2004-11"})
+        self.assertEqual(K.old_targets({"1582": ("2007-01-02", "e")}), {"1582": "2007-07"})  # 興櫃轉上櫃的也要往前補
 
     def test_walk_back_stops_after_four_empty_months_and_resumes(self):
         class Fake:
@@ -214,6 +216,14 @@ class Old(unittest.TestCase):
             doc = json.loads(p.read_text())
         self.assertEqual(Fake.asked, ["2004-04", "2004-03", "2004-02", "2004-01", "2003-12", "2003-11", "2003-10", "2003-09", "2003-08"])
         self.assertEqual((doc["next"], sorted(doc["rows"])), (None, ["2003-12-01", "2004-03-01"]))
+
+    def test_walk_back_crosses_long_halt_until_listing_month(self):
+        have = ("2003-11-01", "2002-11-01")
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / "5011.json"
+            month = lambda code, d: {d.isoformat(): [1, 1, 1, 1, 1]} if d.isoformat() in have else {}
+            self.assertTrue(K.walk_back(month, "5011", p, "2003-11", float("inf"), "2002-10"))
+            self.assertEqual(sorted(json.loads(p.read_text())["rows"]), ["2002-11-01", "2003-11-01"])
 
 
 if __name__ == "__main__":
