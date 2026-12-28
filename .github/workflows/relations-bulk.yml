@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: feat/relations-data }
-      - run: pip install requests && python relations_tools/$(tail -1 relations_tools/run-bulk.txt)
+      - run: pip install requests pymupdf && python relations_tools/$(tail -1 relations_tools/run-bulk.txt)
       - if: always()
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
