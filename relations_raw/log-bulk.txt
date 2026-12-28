@@ -1,0 +1,12 @@
+2026 3 還缺 2219
+2026 3 200 application/x-zip-compressed; charset=iso-8859-1 90807412 9s
+檔數 2083 ['tifrs-fr1-m1-ci-ir-4205-2026Q3.html', 'tifrs-fr1-m1-ci-ir-7806-2026Q3.html', 'tifrs-fr1-m1-ci-cr-1264-2026Q3.html', 'tifrs-fr1-m1-ci-cr-1294-2026Q3.html', 'tifrs-fr1-m1-ci-cr-1295-2026Q3.html', 'tifrs-fr1-m1-ci-cr-1780-2026Q3.html'] [('tifrs-fr1-m1-ci-cr-#-#.html', 1816), ('tifrs-fr1-m1-ci-ir-#-#.html', 178), ('tifrs-fr1-m1-bd-cr-#-#.html', 20), ('tifrs-fr1-m1-basi-cr-#-#.html', 19), ('tifrs-fr2-m1-fh-cr-#-#.html', 10), ('tifrs-fr2-m1-ci-cr-#-#.html', 9), ('tifrs-fr2-m1-ins-ir-#-#.html', 9), ('tifrs-fr1-m1-basi-ir-#-#.html', 7), ('tifrs-fr2-m1-ins-cr-#-#.html', 6), ('tifrs-fr1-m1-fh-cr-#-#.html', 3), ('tifrs-fr1-m1-mim-cr-#-#.html', 2), ('tifrs-fr2-m1-mim-cr-#-#.html', 2)]
+對到 1924 寫出 1924
+2026 2 還缺 295
+2026 2 200 application/x-zip-compressed; charset=iso-8859-1 112459253 16s
+檔數 2734 ['tifrs-fr1-m1-ci-ir-4205-2026Q2.html', 'tifrs-fr1-m1-ci-ir-7806-2026Q2.html', 'tifrs-fr1-m1-ci-cr-1264-2026Q2.html', 'tifrs-fr1-m1-ci-cr-1294-2026Q2.html', 'tifrs-fr1-m1-ci-cr-1295-2026Q2.html', 'tifrs-fr1-m1-ci-cr-1780-2026Q2.html'] [('tifrs-fr1-m1-ci-cr-#-#.html', 1783), ('tifrs-fr1-m2-ci-cr-#-#.html', 361), ('tifrs-fr1-m2-ci-ir-#-#.html', 211), ('tifrs-fr1-m1-ci-ir-#-#.html', 171), ('tifrs-fr1-m2-bd-ir-#-#.html', 45), ('tifrs-fr1-m1-bd-er-#-#.html', 20), ('tifrs-fr1-m1-bd-cr-#-#.html', 20), ('tifrs-fr1-m1-basi-cr-#-#.html', 19), ('tifrs-fr1-m2-basi-ir-#-#.html', 15), ('tifrs-fr1-m2-bd-cr-#-#.html', 15), ('tifrs-fr2-m1-ins-ir-#-#.html', 10), ('tifrs-fr2-m1-fh-cr-#-#.html', 10)]
+對到 286 寫出 286
+2025 4 還缺 9
+2025 4 200 application/x-zip-compressed; charset=iso-8859-1 132911836 723s
+檔數 2759 ['tifrs-fr1-m1-ci-ir-4205-2025Q4.html', 'tifrs-fr1-m2-ci-ir-7806-2025Q4.html', 'tifrs-fr1-m1-ci-cr-1264-2025Q4.html', 'tifrs-fr1-m1-ci-cr-1294-2025Q4.html', 'tifrs-fr1-m1-ci-cr-1295-2025Q4.html', 'tifrs-fr1-m1-ci-cr-1780-2025Q4.html'] [('tifrs-fr1-m1-ci-cr-#-#.html', 1782), ('tifrs-fr1-m2-ci-cr-#-#.html', 369), ('tifrs-fr1-m2-ci-ir-#-#.html', 198), ('tifrs-fr1-m1-ci-ir-#-#.html', 177), ('tifrs-fr1-m2-bd-ir-#-#.html', 45), ('tifrs-fr1-m1-bd-er-#-#.html', 20), ('tifrs-fr1-m1-bd-cr-#-#.html', 20), ('tifrs-fr1-m1-basi-cr-#-#.html', 20), ('tifrs-fr1-m2-bd-cr-#-#.html', 17), ('tifrs-fr1-m2-basi-ir-#-#.html', 13), ('tifrs-fr1-m1-fh-cr-#-#.html', 13), ('tifrs-fr1-m1-ins-ir-#-#.html', 10)]
+對到 3 寫出 3
