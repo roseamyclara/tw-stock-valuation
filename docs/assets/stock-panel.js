@@ -513,6 +513,21 @@
     hit.addEventListener("pointerleave", hide);
   }
 
+  /** 集團與入股：每個關聯附持股、來源與日期（data/relations/links.json，第一次打開個股頁才載入）；沒有關聯就整段不顯示 */
+  let linksP = null;
+  async function loadRelations(code, box) {
+    if (!box) return;
+    const doc = await (linksP || (linksP = getJSON("data/relations/links.json", { stocks: {} })));
+    const rows = doc && doc.stocks && doc.stocks[code];
+    if (!box.isConnected || !rows || !rows.length) return;
+    box.innerHTML = `<h4>集團與入股</h4>
+      <p class="note">依公司向證交所、櫃買中心與公開資訊觀測站申報的持股整理；只有媒體報導、查不到申報的會標明。</p>
+      <ul class="rel-list">${rows.map((x) => `<li>
+        <span class="tag static rel-tag${x.m ? " rel-media" : ""}">${esc(x.t)}</span>
+        <div class="rel-body"><div>${esc(x.d)}</div><div class="rel-src">${x.u && /^https:\/\//.test(x.u)
+          ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.s)}</a>` : esc(x.s)}</div></div></li>`).join("")}</ul>`;
+  }
+
   async function loadHolders(code, box) {
     if (!box) return;
     const doc = await getJSON(`data/tdcc_weekly/${code}.json`, null);
@@ -701,6 +716,7 @@
       ${hasConferences
         ? (confLink ? `<div class="links">${confLink}</div>` : "")
         : `<div class="links" hidden style="display:none"></div>`}
+      <div class="relations"></div>
       <div class="research"></div>
       <h4>營收</h4>
       <p class="note">最新月份 ${rev.ym || "—"}${
@@ -843,6 +859,7 @@
     loadResearch(code, ov.querySelector(".research"));
     // 股權分散：同樣按需載入
     loadHolders(code, ov.querySelector(".holders"));
+    loadRelations(code, ov.querySelector(".relations"));
 
     const opSeries = (field, mode) => opLabels.map(period => {
       const raw = opPeriods[period] && opPeriods[period][field];

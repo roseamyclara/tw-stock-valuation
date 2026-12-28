@@ -1,0 +1,435 @@
+"""由 docs/data/relations/ 的官方持股資料算出集團、入股、共同人物標籤。規則說明見 relations.py 開頭。"""
+from __future__ import annotations
+
+import re
+from collections import defaultdict
+from typing import Any
+
+from relations import (
+    CORP, FUND, GROUPS_PATH, GROUP_MIN, PERSON_MIN, REL_DIR, STAKE_FIN_MIN, STAKE_MIN,
+    STAKE_SEAT_MIN, VC, is_corp, is_fund, key, nfkc, write,
+)
+from util import DATA_DIR, log, read_json
+
+SELF = {"本公司", "母公司", "本集團", "公司", "合併公司", "本行", "本銀行"}
+FIN = re.compile("金融|證券|保險|銀行|金控")
+SEAT = re.compile("[CDS]")
+
+
+class Rel:
+    """讀入資料並把每個股東名稱對到上市櫃公司（或它持股過半的子公司）。"""
+
+    def __init__(self, data: dict[str, Any], groups: dict[str, Any]):
+        self.names, self.ins, self.inv, self.hold = (data[k] for k in ("names", "insiders", "investees", "holders"))
+        self.groups = groups
+        self.short = {c: v[0] for c, v in self.names.items()}
+        self.fin = {c for c, v in self.names.items() if FIN.search(v[3])}
+        self.code: dict[str, str] = {}
+        for c, v in self.names.items():
+            if v[1]:
+                self.code[key(v[1])] = c
+        for alias, c in (groups.get("aliases") or {}).items():
+            self.code[key(alias)] = c
+        self.sub = self._subsidiaries()
+        self.owner = lambda n: self.code.get(key(n)) or self.sub.get(key(n))
+        self.edges = self._edges()
+
+    # -------------------------------------------------- 子公司歸屬
+    def _resolve_self(self, p: str, a: str) -> str | None:
+        k = key(a)
+        if a in SELF or not a or k == key(self.names[p][1]) or k == key(self.names[p][0]):
+            return p
+        return self.code.get(k)
+
+    def _subsidiaries(self) -> dict[str, str]:
+        cand: dict[str, dict[str, float]] = defaultdict(dict)
+        self.chain: dict[str, dict[str, str]] = {}
+        for p, d in self.inv.items():
+            if p not in self.names:
+                continue
+            held: dict[str, float] = defaultdict(float)
+            parent: dict[str, tuple[float, str]] = {}
+            for a, b, pct in d["rows"]:
+                kb = key(b)
+                if not kb or kb in self.code:
+                    continue
+                held[kb] += pct
+                if kb not in parent or pct > parent[kb][0]:
+                    parent[kb] = (pct, a)
+            own: dict[str, str] = {}
+            for kb in parent:
+                cur, seen = kb, set()
+                while cur and cur not in seen:
+                    seen.add(cur)
+                    if held[cur] < 50:
+                        break
+                    a = parent[cur][1]
+                    top = self._resolve_self(p, a)
+                    if top:
+                        own[kb] = top
+                        cand[kb][top] = max(cand[kb].get(top, 0), held[kb])
+                        break
+                    cur = key(a) if key(a) in parent else ""
+            self.chain[p] = own
+        return {k: next(iter(v)) for k, v in cand.items() if len(v) == 1 and len(k) >= 2}
+
+    # -------------------------------------------------- 入股
+    def _edges(self) -> dict[tuple[str, str], dict[str, Any]]:
+        e: dict[tuple[str, str], dict[str, Any]] = defaultdict(lambda: {"ix": 0.0, "ins": 0.0, "top": 0.0, "seat": 0, "chair": False, "via": set()})
+        for p, d in self.inv.items():
+            if p not in self.names:
+                continue
+            for a, b, pct in d["rows"]:
+                t = self.code.get(key(b))
+                if not t:
+                    continue
+                i = self._resolve_self(p, a) or self.chain[p].get(key(a))
+                if i != p or t == p:     # 上層公司的財報也會列子公司的投資；算在真正出手的那家頭上
+                    continue
+                x = e[(i, t)]
+                x["ix"] += pct
+                x["period"] = d["period"]
+                if self._resolve_self(p, a) is None:
+                    x["via"].add(a)
+        for t, rows in self.ins["stocks"].items():
+            for name, role, pct, reps, chair in rows:
+                i = self.owner(name)
+                if not i or i == t:
+                    continue
+                x = e[(i, t)]
+                x["ins"] += pct or 0
+                if SEAT.search(role):
+                    x["seat"] += max(1, len(reps))
+                x["chair"] |= "C" in role
+        for t, d in self.hold["stocks"].items():
+            for name, pct in d["rows"]:
+                i = None if is_fund(name) else self.owner(name)
+                if i and i != t:
+                    e[(i, t)]["top"] += pct
+                    e[(i, t)]["date"] = d["date"]
+        for x in e.values():
+            other = max(x["ins"], x["top"])
+            x["pct"] = round(min(100.0, x["ix"] if x["ix"] >= other * 0.7 else other), 2)
+        return dict(e)
+
+    def is_stake(self, i: str, t: str) -> bool:
+        x = self.edges.get((i, t))
+        if not x:
+            return False
+        if i in self.fin:
+            return x["pct"] >= STAKE_FIN_MIN
+        return x["pct"] >= STAKE_MIN or (x["seat"] > 0 and x["pct"] >= STAKE_SEAT_MIN)
+
+    def source(self, i: str, t: str) -> str:
+        x = self.edges[(i, t)]
+        s = []
+        if x["ix"] and x["pct"] == round(min(100.0, x["ix"]), 2):
+            s.append(f"{self.short[i]} {period_text(x['period'])}財報")
+        elif x["ins"] >= x["top"] and x["ins"]:
+            s.append(f"董監持股申報 {self.ins['asOf']}")
+        elif x["top"]:
+            s.append(f"{self.short[t]} 年報前十大股東" + (f" {x['date']}" if x.get("date") else ""))
+        if x["seat"] and not any("董監" in y for y in s):
+            s.append(f"董監持股申報 {self.ins['asOf']}")
+        return "、".join(s)
+
+    # -------------------------------------------------- 集團
+    def holders_of(self, t: str) -> dict[str, dict[str, Any]]:
+        """t 的股東（以正規化名稱為鍵；上市櫃公司與其子公司合併成一個）。"""
+        out: dict[str, dict[str, Any]] = {}
+        for name, role, pct, reps, chair in self.ins["stocks"].get(t, []):
+            c = self.owner(name)
+            k = c or key(name)
+            if c == t:
+                continue
+            x = out.setdefault(k, {"n": self.short[c] if c else name, "pct": 0.0, "seat": 0, "chair": False, "reps": set(), "code": c, "src": "ins"})
+            if not c:
+                x["pct"] = max(x["pct"], pct or 0)
+            x["seat"] += max(1, len(reps)) if SEAT.search(role) else 0
+            x["chair"] |= "C" in role
+            x["reps"].update(reps)
+        d = self.hold["stocks"].get(t)
+        for name, pct in (d or {}).get("rows", []):
+            c = None if is_fund(name) else self.owner(name)
+            k = c or key(name)
+            if c == t:
+                continue
+            x = out.setdefault(k, {"n": self.short[c] if c else name, "pct": 0.0, "seat": 0, "chair": False, "reps": set(), "code": c, "src": "top"})
+            if not c and pct > x["pct"]:
+                x["pct"], x["src"] = pct, "top"
+        for (i, tt), x in self.by_target.get(t, {}).items():
+            y = out.setdefault(i, {"n": self.short[i], "pct": 0.0, "seat": x["seat"], "chair": x["chair"], "reps": set(), "code": i, "src": "edge"})
+            y["pct"] = x["pct"]
+        return out
+
+    def prepare(self) -> None:
+        self.by_target: dict[str, dict] = defaultdict(dict)
+        for (i, t), x in self.edges.items():
+            self.by_target[t][(i, t)] = x
+        self.holders = {t: self.holders_of(t) for t in self.names}
+        self.chairs = {}
+        for t, rows in self.ins["stocks"].items():
+            for name, role, pct, reps, chair in rows:
+                if "C" in role:
+                    self.chairs[t] = chair or (name if not is_corp(name) else "")
+
+    def group_members(self) -> dict[str, dict[str, dict[str, Any]]]:
+        """{集團名稱: {代號: {pct, parts, seat, why}}}"""
+        out: dict[str, dict[str, dict[str, Any]]] = {}
+        cores = {c: g["name"] for g in self.groups["groups"] for c in g["core"]}
+        for g in self.groups["groups"]:
+            ents = {key(n) for n in g.get("entities") or []}
+            leaders = set(g.get("leaders") or [])
+            mem: dict[str, dict[str, Any]] = {c: {"core": True} for c in g["core"] if c in self.names}
+            skip = set(g.get("exclude") or [])
+            changed = True
+            while changed:
+                changed = False
+                for t in self.names:
+                    if t in mem or t in skip or t in cores:   # 別的集團的核心公司不併進來，只留入股標籤
+                        continue
+                    hit = self._group_hit(t, set(mem), ents, leaders)
+                    if hit:
+                        mem[t] = hit
+                        changed = True
+            for c in list(mem):
+                if mem[c].get("core"):
+                    hit = self._group_hit(c, set(mem) - {c}, ents, leaders)
+                    mem[c] = {**(hit or {"parts": [], "pct": 0, "seat": 0}), "core": True}
+            for m in g.get("media") or []:      # 持股未達門檻，但有報導指明是集團成員：另外標示
+                if m["code"] in self.names and m["code"] not in mem:
+                    mem[m["code"]] = {**(self._group_hit(m["code"], set(mem), ents, leaders, loose=True) or {"parts": [], "pct": 0, "seat": 0}), "media": m}
+            out[g["name"]] = mem
+        return out
+
+    def _group_hit(self, t: str, mem: set[str], ents: set[str], leaders: set[str], loose: bool = False) -> dict[str, Any] | None:
+        parts, srcs, seat, chair = [], set(), 0, False
+        for k, x in self.holders[t].items():
+            if k in ents or x["code"] in mem:
+                if x["code"] in self.fin and x["pct"] < STAKE_FIN_MIN and t not in self.fin:
+                    continue
+                parts.append([x["n"], x["pct"]])
+                srcs.add(x["src"] if not x["code"] or (x["code"], t) not in self.edges else self.source(x["code"], t))
+                seat += x["seat"]
+                chair |= x["chair"]
+        lead = self.chairs.get(t) in leaders if leaders else False
+        tot = round(sum(p for _, p in parts), 2)
+        lead = lead and bool(parts)     # 只憑董事長同名不算，集團至少要有持股或席次
+        if tot >= GROUP_MIN or (tot >= STAKE_MIN and chair) or lead or loose:
+            return {"pct": min(tot, 100.0), "parts": sorted(parts, key=lambda p: -p[1]), "seat": seat, "chair": chair, "srcs": srcs,
+                    "lead": self.chairs.get(t) if lead else ""}
+        return None
+
+    # -------------------------------------------------- 人物
+    def person_roles(self) -> dict[str, dict[str, dict[str, Any]]]:
+        """{姓名: {代號: {role, pct, via}}}：董事長、總經理、直接或透過持股過半的公司持有 5% 以上。"""
+        out: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
+
+        def put(n: str, t: str, **kw: Any) -> None:
+            n = re.sub(r"\s", "", n)
+            if not re.fullmatch(r"[㐀-鿿]{2,4}", n) or is_fund(n):   # 政府機關不是人
+                return
+            x = out[n].setdefault(t, {"roles": [], "pct": 0.0, "via": ""})
+            if kw.get("role") and kw["role"] not in x["roles"]:
+                x["roles"].append(kw["role"])
+            if (kw.get("pct") or 0) > x["pct"]:
+                x["pct"], x["via"], x["src"] = kw["pct"], kw.get("via", ""), kw.get("src", "")
+
+        ctrl: dict[str, list[tuple[str, float, str]]] = defaultdict(list)
+        for corp, (rep, rows) in self.hold["corpOwners"].items():
+            for n, pct in rows:
+                if pct >= 50 and not is_corp(n):
+                    ctrl[key(corp)].append((n, pct, rep))
+        for t, rows in self.ins["stocks"].items():
+            if t in self.chairs and self.chairs[t]:
+                put(self.chairs[t], t, role="董事長")
+            for name, role, pct, reps, chair in rows:
+                if not is_corp(name):
+                    if "G" in role:
+                        put(name, t, role="總經理")
+                    if (pct or 0) >= PERSON_MIN:
+                        put(name, t, pct=pct, src=f"董監持股申報 {self.ins['asOf']}")
+                else:
+                    for n, own, rep in ctrl.get(key(name), []):
+                        if (pct or 0) >= PERSON_MIN:
+                            put(n, t, pct=pct, via=name, src=f"董監持股申報 {self.ins['asOf']}")
+        for t, d in self.hold["stocks"].items():
+            src = f"{self.short[t]} 年報前十大股東" + (f" {d['date']}" if d["date"] else "")
+            for name, pct in d["rows"]:
+                if is_corp(name):
+                    for n, own, rep in ctrl.get(key(name), []):
+                        if pct >= PERSON_MIN:
+                            put(n, t, pct=pct, via=name, src=src)
+                elif pct >= PERSON_MIN:
+                    put(name, t, pct=pct, src=src)
+        return {n: v for n, v in out.items() if len(v) > 1}
+
+    def linked(self, a: str, b: str, group_of: dict[str, set[str]]) -> str:
+        """同名的兩家公司有沒有官方可查的關聯。"""
+        if group_of.get(a, set()) & group_of.get(b, set()):
+            return "同一集團"
+        for i, t in ((a, b), (b, a)):
+            x = self.edges.get((i, t))
+            if x and x["pct"] >= 1:
+                return f"{self.short[i]}持有{self.short[t]} {x['pct']:g}%"
+        ha, hb = self.holders[a], self.holders[b]
+        for k in ha.keys() & hb.keys():
+            n = ha[k]["n"]
+            if not ha[k]["code"] and is_corp(n) and not is_fund(n) and not VC.search(nfkc(n)):
+                return f"共同法人股東 {n}"
+            if ha[k]["code"] and ha[k]["code"] not in self.fin and min(ha[k]["pct"], hb[k]["pct"]) >= 1:
+                return f"共同法人股東 {n}"
+        return ""
+
+
+def period_text(p: str) -> str:
+    m = re.fullmatch(r"(\d{4})Q([1-4])", p)
+    return f"{m[1]} 年第 {m[2]} 季" if m else p
+
+
+def load() -> Rel:
+    data = {k: read_json(REL_DIR / f"{k}.json", {}) for k in ("names", "insiders", "investees", "holders")}
+    r = Rel(data, read_json(GROUPS_PATH, {"groups": []}))
+    r.prepare()
+    return r
+
+
+# ------------------------------------------------------------------ 輸出
+
+def pct_text(p: float) -> str:
+    return f"{p:g}%"
+
+
+def group_rows(r: Rel, members: dict[str, dict[str, dict[str, Any]]]) -> dict[str, list[dict[str, Any]]]:
+    out: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    src_of = {g["name"]: g["source"] for g in r.groups["groups"]}
+    core_names = {g["name"]: "、".join(r.short[c] for c in g["core"]) for g in r.groups["groups"]}
+    for name, mem in members.items():
+        if len(mem) < 2:        # 只有一家上市櫃公司，沒有可以互相對照的成員
+            continue
+        for c, m in mem.items():
+            names = {"ins": f"董監持股申報 {r.ins['asOf']}", "top": f"{r.short[c]} 年報前十大股東" + (f" {(r.hold['stocks'].get(c) or {}).get('date')}" if (r.hold["stocks"].get(c) or {}).get("date") else "")}
+            parts = [p for p in m["parts"] if p[1] > 0]
+            text = "、".join(f"{n} {pct_text(p)}" for n, p in parts[:3])
+            if m.get("core"):
+                d = f"{name}的核心公司，集團內共 {len(mem)} 家上市櫃及興櫃公司"
+            else:
+                d = f"集團持股合計 {pct_text(m['pct'])}（{text}{'等' if len(parts) > 3 else ''}）" if parts else f"集團派任董監事 {m['seat']} 席"
+                if m.get("chair"):
+                    d += "，董事長由集團派任"
+                elif m.get("lead"):
+                    d += f"，董事長 {m['lead']} 也主持集團核心公司（{core_names[name]}）"
+            if m.get("media"):
+                x = m["media"]
+                own = f"；官方申報查得到的集團持股合計 {pct_text(m['pct'])}" if m["pct"] else ""
+                out[c].append({"t": name, "k": "g", "m": 1, "d": f"媒體報導：{x['text']}{own}", "s": x["source"][0], "u": x["source"][1]})
+                continue
+            srcs = sorted({x for s in m.get("srcs", ()) for x in names.get(s, s).split("、")}) if not m.get("core") else []
+            out[c].append({"t": name, "k": "g", "d": d, "s": "；".join(filter(None, ["、".join(srcs[:4]), f"集團名稱：{src_of[name][0]}"])), "u": src_of[name][1]})
+    return out
+
+
+def stake_rows(r: Rel) -> tuple[dict[str, list[dict[str, Any]]], dict[str, list[tuple[float, str]]]]:
+    out: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    down: dict[str, list[tuple[float, str]]] = defaultdict(list)
+    for (i, t), x in sorted(r.edges.items(), key=lambda e: -e[1]["pct"]):
+        if not r.is_stake(i, t):
+            continue
+        d = f"{r.short[i]}持有 {pct_text(x['pct'])}"
+        if x["via"]:
+            d += "（含子公司）"
+        if x["seat"]:
+            d += f"，派任董監事 {x['seat']} 席" + ("，含董事長" if x["chair"] else "")
+        out[t].append({"t": f"{r.short[i]}入股", "k": "s", "d": d, "s": r.source(i, t)})
+        down[i].append((x["pct"], r.short[t]))
+    return out, down
+
+
+def person_rows(r: Rel, group_of: dict[str, set[str]]) -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, Any]]]:
+    out: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    pending: list[dict[str, Any]] = []
+    known = {p["name"]: p for p in r.groups.get("persons") or []}
+    roles = r.person_roles()
+    for n in sorted(set(roles) | set(known)):
+        v = roles.get(n, {})
+        k = known.get(n, {})
+        lead = {t for t, x in v.items() if "董事長" in x["roles"] or x["pct"] >= PERSON_MIN}
+        if not lead and not k:
+            continue
+        # 有官方關聯的公司連成一群；人工查證過同一人的（persons）也連在一起
+        left, comps = set(v), []
+        same = set(k.get("codes") or [])
+        while left:
+            c, q = set(), [left.pop()]
+            while q:
+                a = q.pop()
+                c.add(a)
+                near = {b for b in left if (a in same and b in same) or r.linked(a, b, group_of)}
+                left -= near
+                q += near
+            comps.append(c)
+        diff = set(k.get("different") or [])
+        media = {m["code"]: m for m in k.get("media") or []}
+        for c in comps:
+            codes = (c | (set(media) if c & same else set())) - diff
+            if len(codes) < 2 or not (codes & lead):
+                continue
+            def say(t: str) -> str:
+                if t in media and t not in v:
+                    return f"{r.short[t]}（{media[t]['text']}）"
+                x = v[t]
+                s = x["roles"][:1]
+                if x["pct"]:
+                    s.append((f"透過{x['via']}" if x["via"] else "") + f"持股 {pct_text(x['pct'])}")
+                return f"{r.short[t]}（{'、'.join(s)}）"
+            order = sorted(codes, key=lambda t: (t in media and t not in v, -(1 if t in lead else 0), t))
+            for t in codes:
+                others = [o for o in order if o != t]
+                m = media.get(t) if t not in v else None
+                d = f"{n}：{say(t)}，另有{'、'.join(say(o) for o in others[:6])}" + (f"等 {len(others)} 家" if len(others) > 6 else "")
+                x = v.get(t) or {}
+                s = m["source"][0] if m else "、".join(filter(None, [f"董監持股申報 {r.ins['asOf']}" if x["roles"] else "", x.get("src", "")]))
+                s = "、".join(dict.fromkeys(s.split("、")))
+                row = {"t": n, "k": "p", "d": d, "s": s}
+                if m:
+                    row["m"], row["u"] = 1, m["source"][1]
+                elif k.get("source") and t in same:
+                    row["s"] += f"；同一人佐證：{k['source'][0]}"
+                    row["u"] = k["source"][1]
+                out[t].append(row)
+        rest = [c for c in comps if not c <= diff]
+        if len(rest) > 1:
+            pending.append({"name": n, "groups": [[f"{t} {r.short[t]}" for t in sorted(c)] for c in rest]})
+    return out, pending
+
+
+def main() -> int:
+    r = load()
+    valid = {x["c"] for x in read_json(DATA_DIR / "latest.json", [])}
+    members = r.group_members()
+    group_of: dict[str, set[str]] = defaultdict(set)
+    for name, mem in members.items():
+        for c in mem:
+            group_of[c].add(name)
+    g, (s, down) = group_rows(r, members), stake_rows(r)
+    p, pending = person_rows(r, group_of)
+    tags: dict[str, list[dict[str, Any]]] = {}
+    links: dict[str, list[dict[str, Any]]] = {}
+    for c in sorted(valid):
+        rows = g.get(c, []) + s.get(c, []) + p.get(c, [])
+        if rows:
+            tags[c] = [{k: x[k] for k in ("t", "k", "m", "d") if k in x} for x in rows]
+        extra = []
+        if down.get(c):
+            v = sorted(down[c], key=lambda x: -x[0])
+            extra.append({"t": "轉投資", "k": "d", "d": "入股的上市櫃及興櫃公司：" + "、".join(f"{n} {pct_text(q)}" for q, n in v), "s": "各被投資公司的個股頁列有來源"})
+        if rows or extra:
+            links[c] = rows + extra
+    period = sorted({d["period"] for d in r.inv.values()})
+    as_of = {"insiders": r.ins["asOf"], "reports": period, "holders": "2026 年股東會年報"}
+    write(DATA_DIR / "relation_tags.json", {"asOf": as_of, "stocks": tags})
+    write(REL_DIR / "links.json", {"asOf": as_of, "stocks": links})
+    write(REL_DIR / "unconfirmed.json", pending)
+    n = lambda d: sum(1 for c in d if c in valid)
+    log(f"標籤：{len(tags)} 檔有、{len(valid) - len(tags)} 檔沒有；集團 {n(g)}、入股 {n(s)}、人物 {n(p)}；同名未確認 {len(pending)} 位")
+    return 0

@@ -1091,7 +1091,18 @@ svg.kl-chart:focus-visible { outline: 2px solid var(--color-focus); outline-offs
   border-style: solid;
   background: var(--color-paper-2);
 }
-.tag.is-active {
+/* 集團／入股／共同人物：藍色外框和業務標籤區隔；只有媒體報導的用虛線 */
+.tag.rel-tag {
+  background: var(--color-accent-wash);
+  border-color: var(--color-accent-line);
+  color: var(--color-ink);
+}
+.tag.rel-tag.rel-media {
+  background: transparent;
+  border-style: dashed;
+}
+.tag.is-active,
+.tag.rel-tag.is-active {
   background: var(--color-accent);
   color: var(--color-accent-ink);
   border-color: var(--color-accent);
@@ -2122,6 +2133,18 @@ th[data-k="rev_note"] { cursor: grab; text-align: left; }
   gap: var(--space-2xs);
   margin-top: var(--space-xs);
 }
+
+.rel-list { list-style: none; margin: var(--space-xs) 0 0; padding: 0; }
+.rel-list li {
+  display: grid;
+  grid-template-columns: minmax(96px, max-content) 1fr;
+  gap: var(--space-xs);
+  padding: var(--space-xs) 0;
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+.rel-list .tag { justify-self: start; align-self: start; white-space: normal; }
+.rel-body { min-width: 0; overflow-wrap: anywhere; font-size: var(--text-sm); }
+.rel-src { color: var(--color-muted); font-size: var(--text-xs); }
 
 /* Hairline-divided KPI strip (no card-inside-card) */
 .kv {

@@ -32,7 +32,7 @@
   const mopsUrl = (r) => `https://mopsov.twse.com.tw/mops/web/t05st03?TYPEK=${MOPS_TYPE[r.m] || "sii"}&co_id=${r.c}`;
 
   const state = {
-    rows: [], view: [], meta: null, market: null, tags: {}, movers: null, history: null,
+    rows: [], view: [], meta: null, market: null, tags: {}, relTags: {}, movers: null, history: null,
     tdcc: { date: null, base: null, d: {} },
     performance: { stocks: {} }, returnPeriod: "d1", revenueNotes: {}, profitGrowth: {stocks:{}}, fxGains: {stocks:{}}, operating: {stocks:{}}, insider: {stocks:{}}, selectedColumns: ["p", "cap", "priceReturn", "pe", "ps", "rev_yoy", "rev_cum", "contract_yoy", "customer_receipts_yoy", "net_yoy", "rev_note"],
     // sorts: [{k, dir}]，最多 3 個，陣列順序就是優先序（索引 0 最優先）
@@ -42,6 +42,12 @@
   };
 
   const tagsOf = (code) => state.tags[code] || [];
+  // 集團／入股／共同人物標籤（data/relation_tags.json，由官方持股申報算出）：[{t 文字, k 類別, m 媒體報導, d 說明}]
+  // 另外放，不併進業務標籤，漲跌幅排行的族群才不會被集團打散。搜尋、點標籤篩選與出現次數兩種都算。
+  const relTagsOf = (code) => state.relTags[code] || [];
+  const allTagsOf = (code) => [...tagsOf(code), ...relTagsOf(code).map((x) => x.t)];
+  const relTagHtml = (code) => relTagsOf(code).map((x) =>
+    `<button type="button" class="tag rel-tag${x.m ? " rel-media" : ""}${state.tag === x.t ? " is-active" : ""}" data-tag="${esc(x.t)}" title="${esc(x.d)}">${esc(x.t)}</button>`);
 
   // 搜尋也比對個股面板「法說會重點」的文字：索引檔 data/research/captain_search.json（{代號: 文字}，
   // 由 scripts/import_research.py 產生），第一次輸入搜尋字時才載入；載入完成後再套用篩選。
@@ -375,11 +381,12 @@
       k: "i", t: "業務標籤", cls: "ind",
       // 有業務標籤就顯示業務標籤；沒有的話退回官方產業別（樣式做區隔，一眼看得出來源不同）
       get: (r) => {
-        const ts = tagsOf(r.c);
+        const ts = tagsOf(r.c), rel = relTagHtml(r.c);
         if (ts.length) {
-          return ts.map((t) => `<button type="button" class="tag${state.tag === t ? " is-active" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join(" ");
+          return ts.map((t) => `<button type="button" class="tag${state.tag === t ? " is-active" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).concat(rel).join(" ");
         }
-        return r.i ? `<button type="button" class="tag ind-tag${state.industry === r.i ? " is-active" : ""}" data-ind="${esc(r.i)}">${esc(r.i)}</button>` : '<span class="na">—</span>';
+        const ind = r.i ? [`<button type="button" class="tag ind-tag${state.industry === r.i ? " is-active" : ""}" data-ind="${esc(r.i)}">${esc(r.i)}</button>`] : [];
+        return ind.concat(rel).join(" ") || '<span class="na">—</span>';
       },
     },
     { k: "p", t: "股價", get: (r) => cell(r.p) },
@@ -777,12 +784,12 @@
     let v = state.rows.filter((r) => {
       if (state.filterMarket && r.m !== state.filterMarket) return false;
       if (state.industry && r.i !== state.industry) return false;
-      if (state.tag && !tagsOf(r.c).includes(state.tag)) return false;
+      if (state.tag && !allTagsOf(r.c).includes(state.tag)) return false;
       // 空白分隔的條件依 searchMode 採 OR（任一符合）或 AND（全部符合）；市場、產業與標籤篩選仍同時適用。
       if (terms.length) {
         const code = (r.c || "").toLowerCase();
         const name = (r.n || "").toLowerCase();
-        const tags = tagsOf(r.c).map((t) => t.toLowerCase());
+        const tags = allTagsOf(r.c).map((t) => t.toLowerCase());
         const hitBasic = (q) => code.includes(q) || name.includes(q) || tags.some((t) => t.includes(q));
         const basicMatched = isAnd ? terms.every(hitBasic) : terms.some(hitBasic);
         if (!basicMatched) {
@@ -832,6 +839,7 @@
     const tags = ts.length
       ? ts.map((t) => `<button type="button" class="tag${state.tag === t ? " is-active" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")
       : (r.i ? `<button type="button" class="tag ind-tag${state.industry === r.i ? " is-active" : ""}" data-ind="${esc(r.i)}">${esc(r.i)}</button>` : "");
+    const rel = relTagHtml(r.c).join("");
     const metrics = visibleCols().filter(c => !["pick", "hits", "c", "n", "i", "p", "cap"].includes(c.k))
       .map(c => [c.k === "priceReturn" ? RETURN_PERIODS[state.returnPeriod] + "漲跌幅%" : (c.sel || c.t), c.get(r)]);
     return `<div class="scard" data-c="${r.c}" role="button" tabindex="0">
@@ -846,7 +854,7 @@
           ${state.selectedColumns.includes("cap") ? `<div class="cap">市值 ${human(r.cap) ?? "—"}</div>` : ""}
         </div>
       </div>
-      ${tags ? `<div class="scard-tags">${tags}</div>` : ""}
+      ${tags || rel ? `<div class="scard-tags">${tags}${rel}</div>` : ""}
       <div class="scard-metrics">
         ${metrics.map(([k, v]) => `<div class="m"><div class="mk">${k}</div><div class="mv">${v}</div></div>`).join("")}
       </div>
@@ -1713,7 +1721,7 @@
 
   // ---------------------------------------------------------------- 啟動
   (async function init() {
-    const [meta, market, rows, tags, movers, history, tdcc, performance, revenueNotes, profitGrowth, operating, insider, fxGains] = await Promise.all([
+    const [meta, market, rows, tags, movers, history, tdcc, performance, revenueNotes, profitGrowth, operating, insider, fxGains, relTags] = await Promise.all([
       getJSON("data/meta.json", null),
       getJSON("data/market.json", null),
       getJSON("data/latest.json", []),
@@ -1727,6 +1735,7 @@
       getJSON("data/operating_latest.json", {stocks:{}}),
       getJSON("data/insider_flows.json?v=20261017-irb110", {stocks:{}}),
       getJSON("data/fx_gains.json", {stocks:{}}),
+      getJSON("data/relation_tags.json", {stocks:{}}),
     ]);
     state.meta = meta; state.market = market;
     state.revenueNotes = revenueNotes || {};
@@ -1735,6 +1744,7 @@
     state.operating = operating || {stocks:{}};
     state.insider = insider || {stocks:{}};
     state.rows = rows || []; state.tags = tags || {}; state.movers = movers;
+    state.relTags = (relTags && relTags.stocks) || {};
     state.rowByCode = new Map(state.rows.map((r) => [r.c, r]));
     state.history = history;
     if (performance && performance.stocks) state.performance = performance;
