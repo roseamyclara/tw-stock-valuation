@@ -1,10 +1,10 @@
 {
  "asOf": "2026-12-28",
- "updatedAt": "2026-12-28T22:46:23",
+ "updatedAt": "2026-12-29T00:38:54",
  "counts": {
-  "listed": 1089,
-  "otc": 892,
-  "esb": 403
+  "listed": 1098,
+  "otc": 904,
+  "esb": 382
  },
  "total": 2384,
  "sources": {
@@ -19,7 +19,7 @@
    },
    "currentMonthCount": 1094,
    "olderMonthCount": 2,
-   "checkedAt": "2026-12-28T22:45:03+08:00",
+   "checkedAt": "2026-12-29T00:38:16+08:00",
    "sources": [
     {
      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -52,7 +52,7 @@
    },
    "currentMonthCount": 905,
    "olderMonthCount": 2,
-   "checkedAt": "2026-12-28T22:45:41+08:00",
+   "checkedAt": "2026-12-29T00:38:39+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
@@ -85,7 +85,7 @@
    },
    "currentMonthCount": 382,
    "olderMonthCount": 18,
-   "checkedAt": "2026-12-28T22:46:22+08:00",
+   "checkedAt": "2026-12-29T00:38:54+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/t187ap05_R",
@@ -105,8 +105,8 @@
    ]
   }
  },
- "withPE": 1536,
- "withPS": 2308,
+ "withPE": 1556,
+ "withPS": 2344,
  "withRevenue": 2378,
- "withFinancials": 1972
+ "withFinancials": 1993
 }
