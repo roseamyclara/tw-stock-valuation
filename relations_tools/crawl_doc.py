@@ -29,8 +29,11 @@ def _child(b, annual, q):
 def tables_safe(b, annual):
     """PDF 解析放在子行程：個別檔案會讓解析程式當掉，不能拖垮整輪。"""
     q = mp.Queue(); p = mp.Process(target=_child, args=(b, annual, q)); p.start()
-    try: out = q.get(timeout=150)
-    except Exception: out = None
+    out = None; t = time.monotonic()
+    while out is None and time.monotonic() - t < 120:
+        try: out = q.get(timeout=1)
+        except Exception:
+            if not p.is_alive(): break
     p.join(5)
     if p.is_alive(): p.kill()
     if out is None: raise ValueError(f"PDF 解析失敗 exit={p.exitcode}")
