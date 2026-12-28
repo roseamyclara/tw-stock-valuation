@@ -1,1 +1,1 @@
-bash relations_tools/loop.sh crawl_doc.py 100 3 # 4
+bash relations_tools/loop.sh crawl_doc.py 100 3 # 5
