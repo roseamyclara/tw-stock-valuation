@@ -35,14 +35,14 @@ def parse(doc, y, q):
             for n, c, v in f: d.setdefault(re.sub(r"\d+$", "", n), v)
             if d.get("NameOfRelatedParty"): rel.append([d["NameOfRelatedParty"], d.get("RelatedPartyRelationship", "")])
     return {"asOf": end[4:], "sub": sub, "inv": inv, "rel": rel}
-LOG = []
+LOG = []; GAP = [4.0]
 def fetch(code, y, q, rid):
     err = None
     for a in range(4):
-        if a: time.sleep(10 * 2 ** a)
-        time.sleep(1.0); w = time.monotonic()
+        if a: time.sleep(45 * a)
+        time.sleep(GAP[0]); w = time.monotonic()
         try:
-            r = S.get("https://mopsov.twse.com.tw/server-java/t164sb01", params={"step": 1, "CO_ID": code, "SYEAR": y, "SSEASON": q, "REPORT_ID": rid}, timeout=90)
+            r = S.get("https://mopsov.twse.com.tw/server-java/t164sb01", params={"step": 1, "CO_ID": code, "SYEAR": y, "SSEASON": q, "REPORT_ID": rid}, timeout=30)
             LOG.append(f"{code} {rid} {y}Q{q} {r.status_code} {len(r.content)} {time.monotonic()-w:.1f}s")
             if r.status_code == 200:
                 try: t = r.content.decode("utf-8")
@@ -51,7 +51,7 @@ def fetch(code, y, q, rid):
                 if "<ix:non" in t: return t
                 err = "無 iXBRL " + re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", t))[:80]
             else: err = f"HTTP {r.status_code}"
-        except requests.RequestException as e: err = str(e)[:100]; LOG.append(f"{code} {rid} {err} {time.monotonic()-w:.1f}s")
+        except requests.RequestException as e: GAP[0] = min(12, GAP[0] + 1); err = str(e)[:100]; LOG.append(f"{code} {rid} {err} {time.monotonic()-w:.1f}s")
     raise RuntimeError(err)
 def main():
     rows = json.loads((ROOT / "docs/data/latest.json").read_text())
@@ -72,7 +72,7 @@ def main():
         except RuntimeError as e:
             bad += 1; print(code, e, flush=True)
             if bad >= 8: print("連續失敗，先停"); time.sleep(300); bad = 0
-    (ROOT / 'relations_raw' / 'log-ix.txt').write_text('\n'.join(LOG))
+    (ROOT / 'relations_raw' / 'log-ix.txt').write_text('\n'.join(LOG) + f'\ngap {GAP[0]}')
     left = sum(1 for r in rows if not (OUT / f"{r['c']}.json").exists())
     print("ix 本輪", n, "剩", left, flush=True)
 main()
