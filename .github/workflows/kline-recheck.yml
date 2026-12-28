@@ -1,33 +1,31 @@
-name: K線補漏
+name: 股價預覽
 on:
   push:
     branches: [feat/kline]
-    paths: [scripts/patch_kline.py]
+    paths: [.github/workflows/kline-recheck.yml]
 permissions:
   contents: write
 jobs:
-  walk:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 200
+    timeout-minutes: 40
+    env: {TZ: Asia/Taipei}
     steps:
       - uses: actions/checkout@v4
+        with: {ref: fix/no-trade-price}
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
       - working-directory: scripts
-        run: python patch_kline.py walk
+        run: |
+          python -m unittest test_revenue test_snapshot_price
+          python build_snapshot.py
+          python build_performance.py
+          python build_closes.py
+          python build_records.py
+          python build_screener.py
       - run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add patch_kline.json && git commit -qm "暫時：補漏的上櫃價格" && git pull -q --rebase && git push -q
-  probe:
-    needs: walk
-    runs-on: ubuntu-latest
-    timeout-minutes: 200
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
-      - working-directory: scripts
-        run: python patch_kline.py probe
+          git checkout -q -b preview/no-trade-price
+          git add docs/data && git commit -qm "暫時：預覽用資料" && git push -q -f origin preview/no-trade-price
