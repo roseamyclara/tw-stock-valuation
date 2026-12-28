@@ -72,7 +72,7 @@ def one(code, m, dates):
     return fs[-1], D.pdf(code, fs[-1]), kind
 def main():
     rows = json.loads((ROOT / "docs/data/latest.json").read_text())
-    rows.sort(key=lambda r: ({"esb": 0, "otc": 1}.get(r["m"], 2), -(r.get("cap") or 0)))
+    rows.sort(key=lambda r: (r["m"] != "esb", -(r.get("cap") or 0)))
     dates = agm(); print("AGM", len(dates), flush=True)
     t0 = time.monotonic(); n = 0; streak = 0; ok = 0
     for r in rows:
