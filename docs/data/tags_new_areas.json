@@ -1,8 +1,8 @@
 {
   "themes": {
     "無人機": {
-      "count": 90,
-      "addedCount": 89,
+      "count": 91,
+      "addedCount": 90,
       "members": [
         {
           "code": "1536",
@@ -35,6 +35,14 @@
           "source": "captain.新領域",
           "match": "無人機",
           "snippet": "特殊鋼供應機器手臂大廠、微型馬達可用於機器人手臂/無人機/機器狗；倉儲貨架結合自動倉儲與電動化、朝 AI 控制發展（法說…"
+        },
+        {
+          "code": "2231",
+          "name": "為升",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "…防科技與智慧交通，並跨足半導體設備市場（p6、p13）；持續投入無人機反制系統與國防應用之技術開發、系統整合及市場拓展（p11）"
         },
         {
           "code": "2233",
@@ -1045,8 +1053,8 @@
       ]
     },
     "機器人": {
-      "count": 135,
-      "addedCount": 135,
+      "count": 136,
+      "addedCount": 136,
       "members": [
         {
           "code": "1504",
@@ -1375,6 +1383,14 @@
           "source": "captain.新領域",
           "match": "機器人",
           "snippet": "聚焦 e-bike 與 AMR，AMR 取得北美 AI 倉儲機器人客戶訂單、2025Q4 少量量產；BBU 與國內及北美電源大廠合…"
+        },
+        {
+          "code": "3630",
+          "name": "新鉅科",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "產品內容包含AI應用、液態鏡頭、VR／AR／XR及機器人光學應用（p8、p10、p11）"
         },
         {
           "code": "3652",
@@ -2943,8 +2959,8 @@
           "name": "華新科",
           "added": true,
           "source": "captain.新領域",
-          "match": "低軌衛星",
-          "snippet": "…BMS／充電樁高溫高壓元件，5G/6G 基站 LTCC 濾波器與低軌衛星元件，並開發適應半導體封裝的無包材元件（法說彙整）（p17-25…"
+          "match": "低軌道衛星",
+          "snippet": "成長引擎為AI基礎建設、車用電子及低軌道衛星，帶動高價值被動元件需求（p4、p5、p7、p8）；開發Embe…"
         },
         {
           "code": "2498",
@@ -3213,8 +3229,8 @@
       ]
     },
     "液冷散熱": {
-      "count": 64,
-      "addedCount": 60,
+      "count": 66,
+      "addedCount": 62,
       "members": [
         {
           "code": "1569",
@@ -3407,6 +3423,14 @@
           "source": "captain.新領域",
           "match": "液冷",
           "snippet": "…nice SP7/SP8，DDR5／PCIe 6.0（p17）。液冷快接頭（QD）、HSIO & Cable為伺服器未來產品（p15…"
+        },
+        {
+          "code": "3543",
+          "name": "州巧",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "CDU",
+          "snippet": "伺服器產業產品為伺服器機櫃，2027年規劃多元產品包含電櫃、CDU機櫃，台南廠逐步轉型伺服器高毛利零件（p7）"
         },
         {
           "code": "3564",
@@ -3641,6 +3665,14 @@
           "snippet": "Rubin 世代 HGX 與 NV 機種採液冷，與在地夥伴簽約售後維護（法說彙整）。"
         },
         {
+          "code": "7868",
+          "name": "聖育",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "水冷",
+          "snippet": "2024年起跨足水冷式與浸沒式AI算力領域（p23）；三箭齊發：外籍移工電信預付卡、…"
+        },
+        {
           "code": "7892",
           "name": "元鈦科",
           "added": false,
@@ -3731,8 +3763,8 @@
       ]
     },
     "玻璃基板": {
-      "count": 24,
-      "addedCount": 24,
+      "count": 25,
+      "addedCount": 25,
       "members": [
         {
           "code": "1595",
@@ -3781,6 +3813,14 @@
           "source": "captain.新領域",
           "match": "玻璃基板",
           "snippet": "…chip-first 已量產，RDL-first 與 TGV 玻璃基板（Glass core substrate）與策略夥伴合作開發（…"
+        },
+        {
+          "code": "3485",
+          "name": "敘豐",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "TGV",
+          "snippet": "…C-BGA製程設備並開發新機種（p3）；2026年10月日本大廠TGV設備下單（p4）；持續往玻璃核心層載板發展"
         },
         {
           "code": "3518",
@@ -3959,8 +3999,8 @@
       ]
     },
     "邊緣AI": {
-      "count": 60,
-      "addedCount": 58,
+      "count": 61,
+      "addedCount": 59,
       "members": [
         {
           "code": "2331",
@@ -4057,6 +4097,14 @@
           "source": "captain.新領域",
           "match": "Edge AI",
           "snippet": "…C 方案、台灣成立 KAD 事業群深耕車用與筆電關鍵客戶；佈局 Edge AI（p23）；REMA LED 驅動 IC 取得 BMW 認證（法…"
+        },
+        {
+          "code": "3150",
+          "name": "鈺寶-創",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "Edge AI",
+          "snippet": "…傳輸晶片IA2410／IA5810，拓展Audio SoC合作與Edge AI應用（p7）；布局次世代Bluetooth及AIoT、HEMS家…"
         },
         {
           "code": "3194",
@@ -4445,8 +4493,8 @@
       ]
     },
     "AI伺服器": {
-      "count": 179,
-      "addedCount": 172,
+      "count": 180,
+      "addedCount": 173,
       "members": [
         {
           "code": "1504",
@@ -4809,14 +4857,6 @@
           "snippet": "AI 伺服器機構件 2026/06 量產（NVIDIA 專案）；醫療科技（易…"
         },
         {
-          "code": "2492",
-          "name": "華新科",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "AI 資料中心",
-          "snippet": "資本支出每年 5-10 億元用於擴廠及新產品；重點為 AI 資料中心小型化高容 MLCC（47µF 以上）、高功率電阻，車用 BMS…"
-        },
-        {
           "code": "2495",
           "name": "普安",
           "added": true,
@@ -5031,6 +5071,14 @@
           "source": "captain.新領域",
           "match": "AI 伺服器",
           "snippet": "新一代 AI 伺服器採 AMD SP7 晶片組，應用於小語言模型推論與 HA 儲存，…"
+        },
+        {
+          "code": "3597",
+          "name": "映興",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI資料中心",
+          "snippet": "2026年產品沿革列入AI資料中心伺服器電源機櫃連接器線束模組（p5）"
         },
         {
           "code": "3605",
@@ -5641,6 +5689,14 @@
           "snippet": "AIDC 電力基建：切入海內外 CSP 供應鏈，取得美國亞利桑那州與德州…"
         },
         {
+          "code": "7868",
+          "name": "聖育",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AIDC",
+          "snippet": "…3）；三箭齊發：外籍移工電信預付卡、零信任與AI資安治理、次世代AIDC水冷與浸沒式算力中心（p31）"
+        },
+        {
           "code": "7872",
           "name": "登豐",
           "added": true,
@@ -6137,8 +6193,8 @@
       ]
     },
     "BBU": {
-      "count": 24,
-      "addedCount": 22,
+      "count": 23,
+      "addedCount": 21,
       "members": [
         {
           "code": "2351",
@@ -6187,14 +6243,6 @@
           "source": "captain.新領域",
           "match": "BBU",
           "snippet": "…or與High Speed Cable（p15-p20）。儲能與BBU：儲能產品已開始貢獻、毛利率與車用相當，資料中心儲能（BBU）產…"
-        },
-        {
-          "code": "3597",
-          "name": "映興",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "BBU",
-          "snippet": "…ata Center Turn Key 落地轉移服務；短期擴大 BBU/UPS 經驗（p35）；跟隨台達電泰國與美國擴產（法說彙整）。"
         },
         {
           "code": "3625",
@@ -9079,8 +9127,8 @@
       ]
     },
     "國防軍工": {
-      "count": 45,
-      "addedCount": 45,
+      "count": 46,
+      "addedCount": 46,
       "members": [
         {
           "code": "1460",
@@ -9121,6 +9169,14 @@
           "source": "captain.新領域",
           "match": "國防",
           "snippet": "…開發鍛造、沖壓、鋼棒材加工（p20）；材料：3D 列印粉末擴展至國防航太、模具、生醫，2026 年初完成 QMS 專業醫療器材廠認證…"
+        },
+        {
+          "code": "2231",
+          "name": "為升",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "國防",
+          "snippet": "從車用零件跨足國防科技與智慧交通，並跨足半導體設備市場（p6、p13）；持續投入無…"
         },
         {
           "code": "2233",
