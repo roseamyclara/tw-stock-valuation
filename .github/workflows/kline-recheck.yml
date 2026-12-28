@@ -1,19 +1,33 @@
-name: K線再核對
+name: K線補漏
 on:
   push:
     branches: [feat/kline]
-    paths: [scripts/recheck_kline.py]
+    paths: [scripts/patch_kline.py]
 permissions:
-  contents: read
+  contents: write
 jobs:
-  recheck:
+  walk:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
-      - run: git fetch -q --depth 1 origin main && git checkout FETCH_HEAD -- docs/data/kline docs/data/latest.json
       - working-directory: scripts
-        run: python recheck_kline.py
+        run: python patch_kline.py walk
+      - run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add patch_kline.json && git commit -qm "暫時：補漏的上櫃價格" && git pull -q --rebase && git push -q
+  probe:
+    needs: walk
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - working-directory: scripts
+        run: python patch_kline.py probe
