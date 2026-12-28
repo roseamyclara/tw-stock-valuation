@@ -1,10 +1,10 @@
 """抓集團／入股標籤要用的官方資料。沙盒與本機多半連不到官方站，請在 GitHub Actions 的「集團入股資料更新」手動執行。
 
     python relations_fetch.py insiders               董監持股、一成以上大股東、公司全名（每月；幾分鐘）
-    python relations_fetch.py reports --max-minutes 300   iXBRL 財報的合併子公司與被投資公司（每季；約 4 小時，可分次）
+    python relations_fetch.py reports                iXBRL 財報的合併子公司與被投資公司（每季；下載官方整包檔）
     python relations_fetch.py holders --max-minutes 300   年報前十大股東（每年 6 月股東會後；官方站有流量限制，要分幾次）
 
-抓完直接併進 docs/data/relations/*.json；reports、holders 可以中斷，下次從還沒更新的公司接續。
+抓完直接併進 docs/data/relations/*.json；holders 可以中斷，下次從還沒更新的公司接續。
 全程單線、每次請求有間隔；被官方站限流就停下來等並放慢，不換路徑。
 """
 from __future__ import annotations
@@ -17,6 +17,8 @@ import queue
 import re
 import tempfile
 import time
+import zipfile
+from concurrent.futures import ProcessPoolExecutor
 from datetime import date
 from pathlib import Path
 from urllib.parse import urljoin
@@ -30,7 +32,7 @@ UA = "tw-stock-valuation/relations (+https://roseamyclara.github.io/tw-stock-val
 TWSE, TPEX = "https://openapi.twse.com.tw/v1/opendata/", "https://www.tpex.org.tw/openapi/v1/"
 OPEN = {"L03": TWSE + "t187ap03_L", "O03": TPEX + "mopsfin_t187ap03_O", "R03": TPEX + "mopsfin_t187ap03_R",
         "L11": TWSE + "t187ap11_L", "O11": TPEX + "mopsfin_t187ap11_O", "R11": TPEX + "mopsfin_t187ap11_R"}
-IXBRL = "https://mopsov.twse.com.tw/server-java/t164sb01"
+IXBRL_ZIP = "https://mopsov.twse.com.tw/server-java/FileDownLoad"
 DOC = "https://doc.twse.com.tw/server-java/t57sb01"
 S = requests.Session()
 S.headers.update({"User-Agent": UA, "Accept-Language": "zh-TW,zh;q=0.9"})
@@ -120,40 +122,70 @@ def parse_report(doc: str, year: int, quarter: int) -> dict[str, list[list]]:
     return out
 
 
-def report(pace: Pace, code: str, year: int, quarter: int) -> dict | None:
-    for rid in "CA":
-        t = text_of(pace.call("GET", IXBRL, params={"step": 1, "CO_ID": code, "SYEAR": year, "SSEASON": quarter, "REPORT_ID": rid}).content)
-        if "<ix:non" in t:
-            return parse_report(t, year, quarter)
-    return None
+def report_zip(year: int, quarter: int, path: Path) -> bool:
+    """下載官方「財務報表整包下載」的季檔（全市場 iXBRL），比逐檔連線省官方站的流量。"""
+    params = {"step": 9, "functionName": "show_file2", "fileName": f"tifrs-{year}Q{quarter}.zip", "filePath": f"/ifrs/{year}/"}
+    for a in range(3):
+        time.sleep(5 + 60 * a)
+        try:
+            with S.get(IXBRL_ZIP, params=params, stream=True, timeout=180) as r, path.open("wb") as f:
+                for block in r.iter_content(1 << 20):
+                    f.write(block)
+            if zipfile.is_zipfile(path):
+                return True
+            log(f"  {year}Q{quarter} 不是 zip（{path.stat().st_size} bytes）")
+        except requests.RequestException as exc:
+            log(f"  [待重試] {year}Q{quarter}: {str(exc)[:120]}")
+    return False
 
 
-def reports(minutes: float) -> None:
-    today, pace, t0 = date.today(), Pace(5), time.monotonic()
-    y = today.year
-    md = (today.month, today.day)
-    done = [(y, 3), (y, 2), (y, 1), (y - 1, 4)] if md >= (11, 16) else [(y, 2), (y, 1), (y - 1, 4)] if md >= (8, 16) else [(y, 1), (y - 1, 4)] if md >= (5, 17) else [(y - 1, 4), (y - 1, 3)] if md >= (4, 1) else [(y - 1, 3), (y - 1, 2)]
+def pick_reports(names: list[str], need: set[str]) -> dict[str, str]:
+    """每家公司挑一份財報：合併（cr）優先，沒有合併才用個別（ir）。"""
+    best: dict[str, tuple[int, str]] = {}
+    for n in names:
+        m = re.search(r"-(cr|ir|er)\d*-(\d{4}\w*)-", n)
+        if m and m[2] in need:
+            rank = 0 if m[1] == "cr" else 1
+            if m[2] not in best or rank < best[m[2]][0]:
+                best[m[2]] = (rank, n)
+    return {c: n for c, (_, n) in best.items()}
+
+
+def _zip_rows(job: tuple[str, str, str, int, int]) -> tuple[str, list | None]:
+    path, name, code, year, quarter = job
+    with zipfile.ZipFile(path) as z:
+        t = text_of(z.read(name))
+    return code, R.investee_rows(parse_report(t, year, quarter)) if "<ix:non" in t else None
+
+
+def report_periods(today: date) -> list[tuple[int, int]]:
+    """已過申報期限的最近三季（新到舊）；興櫃只報第 2、4 季，所以要往回找。"""
+    y, md = today.year, (today.month, today.day)
+    n = 3 if md >= (11, 16) else 2 if md >= (8, 16) else 1 if md >= (5, 17) else 0 if md >= (4, 1) else -1
+    q = y * 4 + n - 1
+    return [((q - i) // 4, (q - i) % 4 + 1) for i in range(3)]
+
+
+def reports(_minutes: float) -> None:
     path = R.REL_DIR / "investees.json"
-    data, n = read_json(path, {}) or {}, 0
-    for r in rows_by_cap():
-        if time.monotonic() - t0 > minutes * 60:
-            break
-        want = [p for p in done if r["m"] != "esb" or p[1] in (2, 4)][:2]
-        for yy, q in want:
-            period = f"{yy}Q{q}"
-            if (data.get(r["c"]) or {}).get("period", "") >= period:
-                break
-            try:
-                d = report(pace, r["c"], yy, q)
-            except RuntimeError as exc:
-                log(f"  [待重試] {r['c']} {period}: {exc}")
-                break
-            if d:
-                data[r["c"]] = {"period": period, "rows": R.investee_rows(d)}
-                n += 1
-                break
-        if n and n % 100 == 0:
-            R.write(path, dict(sorted(data.items())))
+    data = read_json(path, {}) or {}
+    codes, n = {r["c"] for r in rows_by_cap()}, 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for y, q in report_periods(date.today()):
+            period = f"{y}Q{q}"
+            need = {c for c in codes if (data.get(c) or {}).get("period", "") < period}
+            file = Path(tmp) / f"{period}.zip"
+            if not need or not report_zip(y, q, file):
+                continue
+            with zipfile.ZipFile(file) as z:
+                jobs = [(str(file), name, c, y, q) for c, name in pick_reports(z.namelist(), need).items()]
+            with ProcessPoolExecutor() as ex:
+                for c, rows in ex.map(_zip_rows, jobs, chunksize=8):
+                    if rows is not None:
+                        data[c] = {"period": period, "rows": rows}
+                        n += 1
+            log(f"  {period}：需要 {len(need)} 家，整包裡有 {len(jobs)} 家")
+            file.unlink()
     R.write(path, dict(sorted(data.items())))
     log(f"財報轉投資：本次更新 {n} 家")
 

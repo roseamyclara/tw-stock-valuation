@@ -1365,6 +1365,37 @@
     "PChome 股市",
     "https://pchome.megatime.com.tw/stock/sid9928.html"
    ]
+  },
+  {
+   "name": "宜進集團",
+   "core": [
+    "1457",
+    "4420",
+    "1413"
+   ],
+   "entities": [],
+   "leaders": [
+    "詹正田"
+   ],
+   "source": [
+    "聯合新聞網 2025-12-12（宜進集團聯合法說會）",
+    "https://udn.com/news/story/7252/9199648"
+   ]
+  },
+  {
+   "name": "和大集團",
+   "core": [
+    "1536",
+    "8935"
+   ],
+   "entities": [],
+   "leaders": [
+    "沈國榮"
+   ],
+   "source": [
+    "工商時報 2026-06-05（和大集團總裁沈國榮續任邦泰董事長）",
+    "https://www.ctee.com.tw/news/20260605702036-430503"
+   ]
   }
  ],
  "persons": [
@@ -1443,6 +1474,17 @@
    "source": [
     "商業周刊 2023-09-07（蔡明忠、蔡明興個人持有鑽石生技股份）",
     "https://www.businessweekly.com.tw/business/blog/3013229"
+   ]
+  },
+  {
+   "name": "許崑泰",
+   "codes": [
+    "2362",
+    "2385"
+   ],
+   "source": [
+    "鏡週刊 2020-01-17（群光電子董事長許崑泰身兼藍天電腦董事長）",
+    "https://www.mirrormedia.mg/story/20200117fin007"
    ]
   }
  ]

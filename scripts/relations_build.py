@@ -227,7 +227,7 @@ class Rel:
 
         def put(n: str, t: str, **kw: Any) -> None:
             n = re.sub(r"\s", "", n)
-            if not re.fullmatch(r"[㐀-鿿]{2,4}", n) or is_fund(n):   # 政府機關不是人
+            if not re.fullmatch(r"[㐀-鿿]{2,4}", n) or is_fund(n) or re.search(r"[院部署局府處會]$", n):   # 政府機關不是人
                 return
             x = out[n].setdefault(t, {"roles": [], "pct": 0.0, "via": ""})
             if kw.get("role") and kw["role"] not in x["roles"]:
@@ -294,6 +294,13 @@ def load() -> Rel:
 
 # ------------------------------------------------------------------ 輸出
 
+def show(n: str) -> str:
+    """說明文字用的公司名：去掉國別與公司型態，英文字之間補空格。"""
+    n = re.sub(r"^(?:英屬)?(?:維京群島|開曼群島|蓋曼群島|百慕達|薩摩亞|新加坡|香港|馬來西亞|塞席爾|模里西斯|安圭拉|美國|日本|荷蘭|澳大利亞|澳洲)商", "", n)
+    n = re.sub(r"股份有限公司|有限公司|\(股\)公司|\(有\)公司", "", n) or n
+    return re.sub(r"(?<=[a-z.,])(?=[A-Z])", " ", n).strip()
+
+
 def pct_text(p: float) -> str:
     return f"{p:g}%"
 
@@ -308,7 +315,7 @@ def group_rows(r: Rel, members: dict[str, dict[str, dict[str, Any]]]) -> dict[st
         for c, m in mem.items():
             names = {"ins": f"董監持股申報 {r.ins['asOf']}", "top": f"{r.short[c]} 年報前十大股東" + (f" {(r.hold['stocks'].get(c) or {}).get('date')}" if (r.hold["stocks"].get(c) or {}).get("date") else "")}
             parts = [p for p in m["parts"] if p[1] > 0]
-            text = "、".join(f"{n} {pct_text(p)}" for n, p in parts[:3])
+            text = "、".join(f"{show(n)} {pct_text(p)}" for n, p in parts[:3])
             if m.get("core"):
                 d = f"{name}的核心公司，集團內共 {len(mem)} 家上市櫃及興櫃公司"
             else:
@@ -375,7 +382,7 @@ def person_rows(r: Rel, group_of: dict[str, set[str]]) -> tuple[dict[str, list[d
                 x = v[t]
                 s = x["roles"][:1]
                 if x["pct"]:
-                    s.append((f"透過{x['via']}" if x["via"] else "") + f"持股 {pct_text(x['pct'])}")
+                    s.append((f"透過{show(x['via'])}" if x["via"] else "") + f"持股 {pct_text(x['pct'])}")
                 return f"{r.short[t]}（{'、'.join(s)}）"
             order = sorted(codes, key=lambda t: (t in media and t not in v, t))
             for t in codes:
