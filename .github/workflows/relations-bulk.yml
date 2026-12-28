@@ -16,4 +16,4 @@ jobs:
       - if: always()
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add relations_raw; git commit -q -m "關聯資料：整包下載檔"; for k in 1 2 3 4 5 6; do git pull -q --rebase origin feat/relations-data && git push -q && break; sleep 5; done
+          git add relations_raw; git commit -q -m "關聯資料：整包下載檔"; for k in 1 2 3 4 5 6; do git pull -q --rebase -X theirs origin feat/relations-data && git push -q && break; sleep 5; done

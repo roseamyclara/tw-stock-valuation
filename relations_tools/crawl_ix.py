@@ -2,7 +2,7 @@
 import json, pathlib, re, sys, time, requests, html
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "relations_raw" / "ix"; OUT.mkdir(parents=True, exist_ok=True)
-MIN = float(sys.argv[1]) if len(sys.argv) > 1 else 30
+MIN = float(sys.argv[1]) if len(sys.argv) > 1 and __name__ == "__main__" else 30
 S = requests.Session(); S.headers.update({"User-Agent": "tw-stock-valuation/relations (+https://roseamyclara.github.io/tw-stock-valuation/)", "Accept-Language": "zh-TW,zh;q=0.9"})
 FACT = re.compile(r'<ix:non(?:Numeric|Fraction) name="([^"]+)" contextRef="([^"]+)"[^>]*?(?:/>|>(.*?)</ix:non(?:Numeric|Fraction)>)', re.S)
 def facts(b): return [(n.split(":")[-1], c, re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", v))).strip()) for n, c, v in FACT.findall(b)]
@@ -75,4 +75,6 @@ def main():
     (ROOT / 'relations_raw' / 'log-ix.txt').write_text('\n'.join(LOG) + f'\ngap {GAP[0]}')
     left = sum(1 for r in rows if not (OUT / f"{r['c']}.json").exists())
     print("ix 本輪", n, "剩", left, flush=True)
-main()
+if __name__ == "__main__":
+    if (ROOT / "relations_tools" / "use-bulk").exists(): print("改用官方整包檔 剩 0")
+    else: main()
