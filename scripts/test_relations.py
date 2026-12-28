@@ -138,6 +138,14 @@ class Funds(unittest.TestCase):
         self.assertEqual([x["t"] for x in out["5"]], ["國發基金"])     # 季報之後新增的董監持股
         self.assertNotIn("4", out)                                     # 季報名單裡沒有，年報比季報舊
 
+    def test_every_buffalo_fund_has_its_own_tag(self):
+        import json
+        funds = json.loads(R.FUNDS_PATH.read_text(encoding="utf-8"))["funds"]
+        self.assertEqual(len({n for f in funds for n in map(R.key, f["match"])}), len({(f["tag"], n) for f in funds for n in map(R.key, f["match"])}))
+        for name, tag in (("台杉水牛投資股份有限公司", "台杉水牛一號"), ("台杉水牛六號科技有限合夥", "台杉水牛六號"), ("TAIAX LIFE SCIENCE FUND, L.P.", "台杉水牛七號")):
+            out = B.fund_rows(rel(stocks={"5": [[name, "B", 11.0, [], ""]]}), funds)
+            self.assertEqual([x["t"] for x in out["5"]], [tag])
+
     def test_other_bodies_are_not_the_fund(self):
         out = self.rows(stocks={"5": [["耀華玻璃股份有限公司管理委員會", "D", 3.0, [], ""], ["水牛三號有限合夥", "B", 11.0, [], ""]]})
         self.assertNotIn("5", out)
