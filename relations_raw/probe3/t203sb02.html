@@ -1,0 +1,1025 @@
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+
+<title>公開資訊觀測站</title>
+
+
+
+<link href="css/css2.css" rel="stylesheet" type="text/css" />
+<link href="css/clickmenu1.css"rel="stylesheet" type="text/css"/>
+
+
+<link href="css/print_css1.css" rel="stylesheet" type="text/css" Media="Print"/>
+
+ 
+ 
+ 
+<!--
+<link href="css/tag.css" rel="stylesheet" type="text/css" />
+<link href="css/tablea.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" language="JavaScript1.2" src="js/menu/stmenu.js"></script>
+-->
+<!-- 2021.09.07 start 拿掉舊插件  -->
+<!-- <script type="text/javascript" src="js/jquery-1.1.4.pack.js"></script>
+<script type="text/javascript" src="js/jquery.clickmenu.js"></script> -->
+<!-- 2021.09.07 end 拿掉舊插件  -->
+<!-- 2021.09.07 start -->
+<script type="text/javascript" src="js/jquery-3.6.0.min.js"></script>
+
+
+<script type="text/javascript" src="js/mops2.js"></script>
+
+<!-- 2021.09.07 end -->
+
+
+
+
+</head>
+<body>
+<center>
+<table border="0"><tr><td align="left">
+
+
+<form name='fh' style='margin:0;' action='/mops/web/ajax_autoComplete' method='post' onsubmit='return false;'><input type='hidden' name='firstin' id='firstin' value = '1'><input type='hidden' name='TYPEK' id='TYPEK' value = 'all'><input type='hidden' name='step' id='step' value = '1'><input type='hidden' name='co_id' value = ''><input type='hidden' name = 'funcName' value = 't203sb02'><input type='hidden' name='searchtype' id='searchtype' value = ''><input type='hidden' name='inpuType' id='inpuType' value = 'keyword'><input type='hidden' name='auto-more' id='auto-more' value = ''><input type = 'hidden' name = 'keycon' value = ''><div id='head'><div id='head_02'><a href='/mops/web/index' alt='回首頁'><img src='images/blank.gif' width='232' height='52' border='0'></a></div><div id='head_03'><div id='search_bar'><div id='nav'><a style='color:yellow;text-decoration:none;'>全站搜尋</a></div><div id='search_b1' align='left'><table><tr><td align='left'><input name='keyword' type='text' class='textbox' id='keyword' size='45' oninput="document.getElementById('auto-more').value='';autoComplete(this.form , 'keyword' , 'auto-complete-data' , event);" onkeydown='chkKeyDown(this.form , this , "auto-complete-data" , event);' onkeyUp="document.getElementById('auto-more').value='';autoComplete(this.form , 'keyword' , 'auto-complete-data' , event);" onblur="setTimeout(function(){hideDiv('auto-complete-data');} , 200);" onClick="this.value='';document.getElementById('oldKeyWord').value='';hideDiv('auto-complete-data');" placeholder='請輸入公司代號、簡稱，或報表關鍵字' autocomplete='off'></td><td><input type='button' name='rulesubmit' id='rulesubmit' value=' 搜尋 ' onclick="document.fh.action='/mops/web/autoAction';document.fh.submit();"></td></tr></table></div><div id='search_txt' class='search_b2' style='z-index:1;'><table border='0'><tr><td><div style='background-image: url(images/map01.jpg) ; height: 19px; width:32px;background-position:-161px 0px;'></div></td><td><a href='javascript:void(0);' onClick='document.fh.keyword.value="營收";goaction("營收" , "0");'>營收</a><a href='javascript:void(0);' onClick='document.fh.keyword.value="除權息";goaction("除權息" , "0");'>除權息</a><a href='javascript:void(0);' onClick='document.fh.keyword.value="電子書";goaction("電子書" , "0");'>電子書</a><a href='javascript:void(0);' onClick='document.fh.keyword.value="法說會";goaction("法說會" , "0");'>法說會</a><a href='javascript:void(0);' onClick='document.fh.keyword.value="庫藏股";goaction("庫藏股" , "0");'>庫藏股</a><a href='javascript:void(0);' onClick='document.fh.keyword.value="董監持股";goaction("董監持股" , "0");'>董監持股</a><a href='javascript:void(0);' onClick='document.fh.keyword.value="獨立董事";goaction("獨立董事" , "0");'>獨立董事</a><a href='javascript:void(0);' onClick='document.fh.keyword.value="董監酬金";goaction("董監酬金" , "0");'>董監酬金</a><a href='javascript:void(0);' onClick='document.fh.keyword.value="ETF";goaction("ETF" , "0");'>ETF</a><a href='javascript:void(0);' onClick='document.fh.keyword.value="TDR";goaction("TDR" , "0");'>TDR</a></td></tr></table></div></div></div><div id='head_04'><a href='http://emops.twse.com.tw/emops_all.htm'><img src='images/blank.gif' width='89' height='32' border='0' /></a><p style='margin-left:11px;'><a href='/mops/web/ezsearch'><img src='images/blank.png' border='0'></a></p></div></div></form><input type='hidden' id='oldKeyWord'><div id='auto-complete-data'></div><div id='auto-complete-data2'></div><form name='fh2' style='margin:0;' action='' method='post' onsubmit='return false;'><input type='hidden' name='usually' id='usually' value = ''></form><script>window.onload=getMsg;    var MAR = document.querySelector("#marquee");     if(MAR){         var MARS = document.querySelectorAll("#marquee a");         for(var i=0;i<MARS.length;i++){             MARS[i].setAttribute("target","_blank");             MARS[i].setAttribute("style","margin-right:20px");         };         if(MARS.length<1){             MAR.parentNode.innerHTML = "<span style='color:#ff0;'>全站搜尋</span>";             MAR.setAttribute("scrollamount","0")         };     };</script><style>    #marquee,#marquee a{color: #ff0!important;}    #marquee a:hover{color: #ff0!important;text-decoration: none!important;}    #marquee a[href]{text-decoration: underline!important;}</style> 
+
+
+
+
+<div id="menu" class="clickMenu">
+	<table width="100%" border="0" cellspacing="0" cellpadding="0">
+		<!-- 2021.09.07 start -->
+		<!-- <script>
+			$(document).ready(function() {
+			
+				$('#list').clickMenu();
+				document.getElementById('list').style.display='block';
+			});
+		</script> -->
+		<!-- 2021.09.07 end  -->
+		<tr>
+			<td id="menu1">
+				<ul id="list" style="display:none;">
+					<li class = "L00_Pop" id="mm0">常用報表
+					</li>
+					<li class = "L00_Pop" id="mm1">基本資料
+					</li>
+					<li class = "L00_Pop" id="mm2">彙總報表
+					</li>
+					<li class = "L00_Pop" id="mm3">股東會及股利
+					</li>
+					<li class = "L00_Pop" id="mm4">公司治理
+					</li>
+					<li class = "L00_Pop" id="mm5">財務報表
+					</li>
+					<li class = "L00_Pop" id="mm6">重大訊息與公告
+					</li>
+					<li class = "L00_Pop" id="mm7">營運概況
+					</li>
+					<li class = "L00_Pop" id="mm8">投資專區
+					</li>
+					<li class = "L00_Pop" id="mm9">認購（售）權證
+					</li>
+					<li class = "L00_Pop" id="mm10">債券
+					</li>
+					<li class = "L00_Pop" id="mm11">資產證券化
+					</li>
+
+				</ul>
+			</td>
+		</tr>
+	</table>
+</div>
+
+
+
+
+
+
+<div id="maincontent_in">
+<table width="100%" border="0" cellspacing="0" cellpadding="0">
+  <tr>
+    <td >
+<div id="PageBody">
+<table><tr><td valign="top" style="height:400px">
+<div id="main" >
+
+
+
+<!--
+*	程式設計師:???
+*	程式名稱:submenu-5.htm
+*	程式功能:T88G 新版mops所需之javascript
+*	修改紀錄:(格式=>西元日期+版次+程式設計師)
+	2023120822thomas:(T88K)MOPS功能刪除整併調整
+	2023063023thomas:(T88G)MOPS功能刪除整併調整
+	2018092822vensan:(T88G)增加證券商財務資料動態查詢系統
+	2018073021vensan:(T88G)修改 財務比較e點通 連結 ,調整文字及排版
+	2018070920vensan:(T88G)XBRL改版增加項目
+						[xbrl資訊平台-單一公司案例文件查詢及下載]	t203sb01
+						[xbrl資訊平台-案例文件整批下載]		t203sb02
+						[xbrl資訊平台-分類標準下載]			t203sb03
+	2017032119thomas:(T88G)修改t163sb11_q1標題文字
+	2017011118thomas:(T88G)增加 t66sb02_q1 , t66sb03_q1 , t66sb04_q1 , t163sb11_q1 , t163sb12_q1
+	2013081517kevin:(T88G)新增t163sb15 t163sb16 t163sb17 t163sb18
+	2013040316leo:(T88G)修改文字
+	2013032015leo:(T88G)拆為IFRS前後
+	2012122614tobey:(T88G)將財務報告更(補)正查詢作業分為IFRSs前後
+	2012122513tobey:(T88G)修改階層
+	2012121712tobey:(T88G)將選單拆為IFRSs前
+	2011091411tobey:(T88G)修正不使用10版的位置對調
+	2011091310tobey:(T88G)財務報告更(補)正查詢作業 和 則務預測簡明財測資料 位置對調 及修改財務預測報表標題
+-->
+<table width="176" border="0" cellpadding="0" cellspacing="0">
+<tr>
+	<td width="176"><span style="cursor: pointer; font-weight: bold; font-size: 13px;" onclick="showhide('level5','img-5')" id="menu1"> <img src="images/minus4.gif" id="img-5"/><a href="#">財務報表</a> </span> </td>
+</tr>
+<tr style="display: inline;" id="level5">
+	<td style="padding-left: 10px;">
+	<!--20230628 thomas 雅琪 begin 選項大調整-->
+		<img src="images/pointer.gif"/><a href="t163sb01">財務報告公告</a><br/>
+		<img src="images/pointer.gif"/><a href="t56sb31_q1">財務報告更(補)正查詢</a><br/>
+		<img src="images/minus3.gif" id="img-5003"/>
+			<a onclick="showhide('level-5003','img-5003')" target="_self" href="#">財務預測公告</a><br/>
+			<span style="display: none;" id="level-5003">
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t163sb10">財務預測公告</a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t66sb04_q1">年度終了預計損益表達成情形公告</a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t66sb02_q1">實際數與自結數差異公告</a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t66sb03_q1">實際數與預測數差異公告</a><br/>
+				</span>
+			</span>
+		<img src="images/minus3.gif" id="img-5004"/>
+			<a onclick="showhide('level-5004','img-5004')" target="_self" href="#">財務報表</a><br/>
+			<span style="display: none;" id="level-5004">
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t164sb03">資產負債表</a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t164sb04">綜合損益表</a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t164sb06">權益變動表</a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t164sb05">現金流量表</a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t163sb03">會計師查核(核閱)報告</a><br/>
+				</span>
+			</span>
+		<img src="images/minus3.gif" id="img-5005"/>
+			<a onclick="showhide('level-5005','img-5005')" target="_self" href="#">簡明報表</a><br/>
+			<span style="display: none;" id="level-5005">
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t163sb15">簡明綜合損益表(四季)</a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t163sb16">簡明資產負債表(四季)</a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t163sb17">簡明綜合損益表(三年)</a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t163sb18">簡明資產負債表(三年)</a><br/>
+				</span>
+			</span>
+		<img src="images/minus3.gif" id="img-5006"/>
+			<a onclick="showhide('level-5006','img-5006')" target="_self" href="#">財務預測報表(完整式)</a><br/>
+			<span style="display: none;" id="level-5006">
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t163sb13b">財務預測-綜合損益表</a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t163sb13c">財務預測-簡明財測資料</a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t163sb13a">財務預測-資產負債表</a><br/>
+				</span>
+			</span>
+		<img src="images/minus3.gif" id="img-5007"/>
+			<a onclick="showhide('level-5007','img-5007')" target="_self" href="#">XBRL資訊平台</a><br/>
+			<span style="display: none;" id="level-5007">
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t203sb01">單一公司案例文件<br/><span style="padding-left: 30px;">查詢及下載</span></a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t203sb02">案例文件整批下載</a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t203sb03">分類標準下載</a><br/>
+				</span>
+			</span>
+		<img src="images/pointer.gif" id="img-5008"/>
+			<a onclick="showhide('level-5008','img-5008')" target="_MOPS_COURSE" href="http://mopsfin.twse.com.tw/">財務比較e點通</a><br/>
+		<img src="images/pointer.gif" id="img-5009"/>
+			<a onclick="showhide('level-5009','img-5009')" target="_MOPS_COURSE" href="http://mopsfin.twse.com.tw/brkfin/">證券商財務資料動態查詢
+			<span style="padding-left: 15px;">系統</span></a><br/>
+	<!--20230628 thomas 雅琪 begin 選項大調整-->
+
+<!--20130320 leo sabrina begin: 拆為IFRS前後-->
+<!--
+		<img src="images/minus3.gif" id="img-5001"/>
+			<a onclick="showhide('level-5001','img-5001')" target="_self" href="#">採IFRSs後</a><br/>
+			<span style="display: none;" id="level-5001">
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t163sb01">財務報告公告</a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t56sb31_q1">財務報告更(補)正查詢</a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/minus3.gif" id="img-5001003"/>
+					<a onclick="showhide('level-5001003','img-5001003')" target="_self" href="#">財務預測公告</a><br/>
+					<span style="display: none;" id="level-5001003">
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t163sb10">財務預測公告</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t66sb04_q1">年度終了預計綜合<br/><span style="padding-left: 50px;">損益表達成情形及</span><br/><span style="padding-left: 50px;">差異原因公告</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t66sb02_q1">實際數與自結數差<br/><span style="padding-left: 50px;">異公告</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t66sb03_q1">實際數與預測數差<br/><span style="padding-left: 50px;">異公告</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t163sb11_q1">年度自結綜合損益<br/><span style="padding-left: 50px;">達成情形(完整式)</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t163sb12_q1">年度實際綜合損益<br/><span style="padding-left: 50px;">(經會計師查核)</span><span style="padding-left: 50px;">達成情形(完整式)</span></a><br/>
+						</span>
+					</span>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/minus3.gif" id="img-5001004"/>
+					<a onclick="showhide('level-5001004','img-5001004')" target="_self" href="#">合併/個別報表</a><br/>
+					<span style="display: none;" id="level-5001004">
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t164sb03">資產負債表</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t164sb04">綜合損益表</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t164sb05">現金流量表</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t164sb06">權益變動表</a><br/>
+						</span>
+					</span>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/minus3.gif" id="img-5001005"/>
+					<a onclick="showhide('level-5001005','img-5001005')" target="_self" href="#">簡明報表</a><br/>
+					<span style="display: none;" id="level-5001005">
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t163sb15">簡明綜合損益表(四<br/><span style="padding-left: 50px;">季)</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t163sb16">簡明資產負債表(四<br/><span style="padding-left: 50px;">季)</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t163sb17">簡明綜合損益表(三<br/><span style="padding-left: 50px;">年)</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t163sb18">簡明資產負債表(三<br/><span style="padding-left: 50px;">年)</span></a><br/>
+						</span>
+					</span>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t163sb03">會計師查核(核閱)報告</a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/minus3.gif" id="img-5001005"/>
+					<a onclick="showhide('level-5001005','img-5001005')" target="_self" href="#">財務預測報表(完整式)</a><br/>
+					<span style="display: none;" id="level-5001005">
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t163sb13a">財務預測-資產負債<br/><span style="padding-left: 50px;">表</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t163sb13b">財務預測-綜合損益<br/><span style="padding-left: 50px;">表</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t163sb13c">財務預測-簡明財測<br/><span style="padding-left: 50px;">資料</span></a><br/>
+						</span>
+					</span>
+				</span>
+			</span>
+		<img src="images/minus3.gif" id="img-5002"/>
+			<a onclick="showhide('level-5002','img-5002')" target="_self" href="#">採IFRSs前</a><br/>
+			<span style="display: none;" id="level-5002">
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t56sb01n_1">財務報告公告</a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t56sb31">財務報告更(補)正查詢<br/><span style="padding-left: 30px;">作業</span></a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/minus3.gif" id="img-5002003"/>
+					<a onclick="showhide('level-5002003','img-5002003')" target="_self" href="#">財務預測公告</a><br/>
+					<span style="display: none;" id="level-5002003">
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1_q1">原編公告</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1_q2">更新/更正/重編公告</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1_q3">仍屬有效公告</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1_q4">不適用之公告</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1_q5">簡式財務預測公告</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1c_q1">合併財務預測公告<br/><span style="padding-left: 50px;">原編</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1c_q2">合併財務預測公告<br/><span style="padding-left: 50px;">更新/更正/重編)</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t66sb04">年度終了預計損益<br/><span style="padding-left: 50px;">表達成情形及差異</span><br/><span style="padding-left: 50px;">原因公告</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t66sb02">實際數與自結數差<br/><span style="padding-left: 50px;">異公告</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t66sb03">實際數與預測數差<br/><span style="padding-left: 50px;">異公告</span></a><br/>
+						</span>
+					</span>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/minus3.gif" id="img-5002004"/>
+					<a onclick="showhide('level-5002004','img-5002004')" target="_self" href="#">個別報表</a><br/>
+					<span style="display: none;" id="level-5002004">
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st32">損益表</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st31">資產負債表</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st35">股東權益變動表</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st36">現金流量表</a><br/>
+						</span>
+					</span>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/minus3.gif" id="img-5002005"/>
+					<a onclick="showhide('level-5002005','img-5002005')" target="_self" href="#">合併報表</a><br/>
+					<span style="display: none;" id="level-5002005">
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st34">損益表</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st33">資產負債表</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st38">股東權益變動表</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st39">現金流量表</a><br/>
+						</span>
+					</span>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/minus3.gif" id="img-5002006"/>
+					<a onclick="showhide('level-5002006','img-5002006')" target="_self" href="#">簡明報表</a><br/>
+					<span style="display: none;" id="level-5002006">
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st21">簡明損益表(三年)</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st20">簡明資產負債表<br/><span style="padding-left: 50px;">(三年)</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st30">簡明損益表(四季)</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st29">簡明資產負債表<br/><span style="padding-left: 50px;">(四季)</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st30_c">簡明合併損益表<br/><span style="padding-left: 50px;">(四季)</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st29_c">簡明合併資產負債<br/><span style="padding-left: 50px;">表(四季)</span></a><br/>
+						</span>
+					</span>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/minus3.gif" id="img-5002007"/>
+					<a onclick="showhide('level-5002007','img-5002007')" target="_self" href="#">會計師查核(核閱)報告</a><br/>
+					<span style="display: none;" id="level-5002007">
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st37">個別</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st40">合併</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t20sb01c">合併關係企業</a><br/>
+						</span>
+					</span>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/minus3.gif" id="img-5002008"/>
+					<a onclick="showhide('level-5002008','img-5002008')" target="_self" href="#">財務預測報表(完整式)</a><br/>
+					<span style="display: none;" id="level-5002008">
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st23e_q1">財務預測-資產負債<br/><span style="padding-left: 50px;">表</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st23e_q2">財務預測-綜合損益<br/><span style="padding-left: 50px;">表</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st23e_q3">財務預測-簡明財測<br/><span style="padding-left: 50px;">資料</span></a><br/>
+						</span>
+					</span>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/minus3.gif" id="img-5002009"/>
+					<a onclick="showhide('level-5002009','img-5002009')" target="_self" href="#">合併關係企業財務報表</a><br/>
+					<span style="display: none;" id="level-5002009">
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t20sb01a">資產負債表</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t20sb01b">損益表</a><br/>
+						</span>
+					</span>
+				</span>
+			</span>
+		<img src="images/minus3.gif" id="img-5003"/>
+			<a onclick="showhide('level-5003','img-5003')" target="_self" href="#">XBRL資訊平台</a><br/>
+			<span style="display: none;" id="level-5003">
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t203sb01">單一公司案例文件<br/><span style="padding-left: 30px;">查詢及下載</span></a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t203sb02">案例文件整批下載</a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t203sb03">分類標準下載</a><br/>
+				</span>
+			</span>
+		<img src="images/pointer.gif" id="img-5004"/>
+			<a onclick="showhide('level-5004','img-5004')" target="_MOPS_COURSE" href="http://mopsfin.twse.com.tw/">財務比較e點通</a><br/>
+		<img src="images/pointer.gif" id="img-5004"/>
+			<a onclick="showhide('level-5004','img-5004')" target="_MOPS_COURSE" href="http://mopsfin.twse.com.tw/brkfin/">證券商財務資料動態查詢
+			<span style="padding-left: 15px;">系統</span></a><br/>
+-->
+<!--20130320 leo sabrina end 拆為IFRS前後-->
+<!--
+		<img src="images/pointer.gif"/><a href="t56sb01n_1">財務報告公告</a><br/>	
+<!--20121226 tobey sabrina begin: 拆為IFRS前後-->
+<!--		<img src="images/pointer.gif"/><a href="t56sb31">財務報告更(補)正查詢作業</a><br/>-->
+<!--		<img src="images/minus3.gif" id="img-5002"/><a onclick="showhide('level-5002','img-5002')" target="_self" href="#">財務報告更(補)正查詢作<br/><span style="padding-left: 15px;">業</span></a><br/>
+		<span style="display: none;" id="level-5002">
+			<span style="padding-left: 15px;">
+				<img src="images/minus3.gif" id="img-5002001"/>
+				<a onclick="showhide('level-5002001','img-5002001')" target="_self" href="#">採IFRSs後</a><br/>
+				<span style="display: none;" id="level-5002001">
+					<span style="padding-left: 35px;">
+						<img src="images/pointer.gif"/><a target="_self" href="t56sb31_q1">財務報告更(補)正查<br/><span style="padding-left: 50px;">詢</span></a><br/>
+					</span>
+				</span>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/minus3.gif" id="img-5002002"/>
+				<a onclick="showhide('level-5002002','img-5002002')" target="_self" href="#">採IFRSs前</a><br/>
+				<span style="display: none;" id="level-5002002">
+					<span style="padding-left: 35px;">
+						<img src="images/pointer.gif"/><a target="_self" href="t56sb31">財務報告更(補)正查<br/><span style="padding-left: 50px;">詢</span></a><br/>
+					</span>
+				</span>
+			</span>
+		</span>
+-->
+<!--20121226 tobey sabrina end: 拆為IFRS前後-->
+
+<!--20121225 tobey sabrina begin:拆為IFRS前後-->
+<!--
+		<img src="images/minus3.gif" id="img-5003"/><a onclick="showhide('level-5003','img-5003')" target="_self" href="#">財務預測公告</a><br/>
+		<span style="display: none;" id="level-5003">
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1_q1">原編公告</a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1_q2">更新/更正/重編公告</a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1_q3">仍屬有效公告</a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1_q4">不適用之公告</a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1_q5">簡式財務預測公告</a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1c_q1">合併財務預測公告(<br/><span style="padding-left: 30px;">原編)</span></a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1c_q2">合併財務預測公告(<br/><span style="padding-left: 30px;">更新/更正/重編)</span></a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t66sb04">年度終了預計損益表<br/><span style="padding-left: 30px;">達成情形及差異原因</span><br/><span style="padding-left: 30px;">公告</span></a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t66sb02">實際數與自結數差異<br/><span style="padding-left: 30px;">公告</span></a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t66sb03">實際數與預測數差異<br/><span style="padding-left: 30px;">公告</span></a><br/>
+			</span>
+		</span>
+-->
+<!--
+		<img src="images/minus3.gif" id="img-5003"/><a onclick="showhide('level-5003','img-5003')" target="_self" href="#">財務預測公告</a><br/>
+		<span style="display: none;" id="level-5003">
+				<span style="padding-left: 15px;">
+					<img src="images/minus3.gif" id="img-5003001"/>
+					<a onclick="showhide('level-5003001','img-5003001')" target="_self" href="#">採IFRSs後</a><br/>
+					<span style="display: none;" id="level-5003001">
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t163sb10">財務預測公告</a><br/>
+						</span>
+					</span>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/minus3.gif" id="img-5003002"/>
+					<a onclick="showhide('level-5003002','img-5003002')" target="_self" href="#">採IFRSs前</a><br/>
+					<span style="display: none;" id="level-5003002">
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1_q1">原編公告</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1_q2">更新/更正/重編公告</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1_q3">仍屬有效公告</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1_q4">不適用之公告</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1_q5">簡式財務預測公告</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1c_q1">合併財務預測公告<br/><span style="padding-left: 50px;">(原編)</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1c_q2">合併財務預測公告<br/><span style="padding-left: 50px;">(更新/更正/重編)</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t66sb04">年度終了預計損益<br/><span style="padding-left: 50px;">表達成情形及差異</span><br/><span style="padding-left: 50px;">原因公告</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t66sb02">實際數與自結數差<br/><span style="padding-left: 50px;">異公告</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t66sb03">實際數與預測數差<br/><span style="padding-left: 50px;">異公告</span></a><br/>
+						</span>
+					</span>
+				</span>
+		</span>
+-->
+<!--20121225 tobey sabrina end:拆為IFRS前後-->
+ <!--
+		<img src="images/minus3.gif" id="img-5004"/> <a onclick="showhide('level-5004','img-5004')" target="_self" href="#">個別報表</a><br/>
+		<span style="display: none;" id="level-5004">
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t05st32">損益表</a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t05st31">資產負債表</a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t05st35">股東權益變動表</a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t05st36">現金流量表</a><br/>
+			</span>
+		</span>
+
+
+		<img src="images/minus3.gif" id="img-5005"/> <a onclick="showhide('level-5005','img-5005')" target="_self" href="#">合併報表</a><br/>
+		<span style="display: none;" id="level-5005">
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t05st34">損益表</a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t05st33">資產負債表</a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t05st38">股東權益變動表</a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t05st39">現金流量表</a><br/>
+			</span>
+		</span>
+
+		<img src="images/minus3.gif" id="img-5006"/> <a onclick="showhide('level-5006','img-5006')" target="_self" href="#">簡明報表</a><br/>
+		<span style="display: none;" id="level-5006">
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t05st21">簡明損益表(三年)</a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t05st20">簡明資產負債表(三<br/><span style="padding-left: 30px;">年)</span></a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t05st30">簡明損益表(四季)</a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t05st29">簡明資產負債表(四<br/><span style="padding-left: 30px;">季)</span></a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t05st30_c">簡明合併損益表(四<br/><span style="padding-left: 30px;">季)</span></a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t05st29_c">簡明合併資產負債表<br/><span style="padding-left: 30px;">(四季)</span></a><br/>
+			</span>
+
+		</span>
+
+		<img src="images/minus3.gif" id="img-5007"/> <a onclick="showhide('level-5007','img-5007')" target="_self" href="#">會計師查核(核閱)報告</a><br/>
+		<span style="display: none;" id="level-5007">
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t05st37">個別</a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t05st40">合併</a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t20sb01c">合併關係企業</a><br/>
+			</span>
+		</span>
+-->
+ <!--20110913:tobey:begin:修改標題-->
+ <!--		<img src="images/minus3.gif" id="img-5008"/> <a onclick="showhide('level-5008','img-5008')" target="_self" href="#">財務預測報表</a><br/>-->
+<!--
+		<img src="images/minus3.gif" id="img-5008"/> <a onclick="showhide('level-5008','img-5008')" target="_self" href="#">財務預測報表(完整式)</a><br/>
+ <!--20110913:tobey:end:修改標題-->
+<!--
+
+		<span style="display: none;" id="level-5008">
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t05st23e_q2">財務預測-損益表</a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t05st23e_q3">財務預測-簡明財測資料</a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t05st23e_q1">財務預測-資產負債表</a><br/>
+			</span>
+		</span>
+		<img src="images/minus3.gif" id="img-5009"/> <a onclick="showhide('level-5009','img-5009')" target="_self" href="#">合併關係企業財務報表</a><br/>
+		<span style="display: none;" id="level-5009">
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t20sb01a">資產負債表</a><br/>
+			</span>
+			<span style="padding-left: 15px;">
+				<img src="images/pointer.gif"/><a target="_self" href="t20sb01b">損益表</a><br/>
+			</span>
+		</span>
+
+		<img src="images/pointer.gif"/><a href="t147sb01">xbrl資訊平台</a><br/>	
+		<img src="images/pointer.gif"/><a href="t147sb04_q1">財務比較專區</a><br/>	
+
+-->
+
+<!--20121225 tobey sabrina begin 先不要用拆開為IFRS前後的-->
+<!--
+		<img src="images/minus3.gif" id="img-5001"/>
+			<a onclick="showhide('level-5001','img-5001')" target="_self" href="#">採用IFRSs前</a><br/>
+			<span style="display: none;" id="level-5001">
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t56sb01n_1">財務報告公告</a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t56sb31">財務報告更(補)正查詢<br/><span style="padding-left: 30px;">作業</span></a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/minus3.gif" id="img-5001001"/>
+					<a onclick="showhide('level-5001001','img-5001001')" target="_self" href="#">財務預測公告</a><br/>
+					<span style="display: none;" id="level-5001001">
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1_q1">原編公告</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1_q2">更新/更正/重編公告</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1_q3">仍屬有效公告</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1_q4">不適用之公告</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1_q5">簡式財務預測公告</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1c_q1">合併財務預測公告<br/><span style="padding-left: 50px;">原編</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t56sb02n_1c_q2">合併財務預測公告<br/><span style="padding-left: 50px;">更新/更正/重編)</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t66sb04">年度終了預計損益<br/><span style="padding-left: 50px;">表達成情形及差異</span><br/><span style="padding-left: 50px;">原因公告</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t66sb02">實際數與自結數差<br/><span style="padding-left: 50px;">異公告</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t66sb03">實際數與預測數差<br/><span style="padding-left: 50px;">異公告</span></a><br/>
+						</span>
+					</span>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/minus3.gif" id="img-5001002"/>
+					<a onclick="showhide('level-5001002','img-5001002')" target="_self" href="#">個別報表</a><br/>
+					<span style="display: none;" id="level-5001002">
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st32">損益表</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st31">資產負債表</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st35">股東權益變動表</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st36">現金流量表</a><br/>
+						</span>
+					</span>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/minus3.gif" id="img-5001003"/>
+					<a onclick="showhide('level-5001003','img-5001003')" target="_self" href="#">合併報表</a><br/>
+					<span style="display: none;" id="level-5001003">
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st34">損益表</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st33">資產負債表</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st38">股東權益變動表</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st39">現金流量表</a><br/>
+						</span>
+					</span>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/minus3.gif" id="img-5001004"/>
+					<a onclick="showhide('level-5001004','img-5001004')" target="_self" href="#">簡明報表</a><br/>
+					<span style="display: none;" id="level-5001004">
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st21">簡明損益表(三年)</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st20">簡明資產負債表<br/><span style="padding-left: 50px;">(三年)</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st30">簡明損益表(四季)</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st29">簡明資產負債表<br/><span style="padding-left: 50px;">(四年)</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st30_c">簡明合併損益表<br/><span style="padding-left: 50px;">(四年)</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st29_c">簡明合併資產負債<br/><span style="padding-left: 50px;">表(四季)</span></a><br/>
+						</span>
+					</span>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/minus3.gif" id="img-5001005"/>
+					<a onclick="showhide('level-5001005','img-5001005')" target="_self" href="#">會計師查核(核閱)報告</a><br/>
+					<span style="display: none;" id="level-5001005">
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st37">個別</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st40">合併</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t20sb01c">合併關係企業</a><br/>
+						</span>
+					</span>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/minus3.gif" id="img-5001006"/>
+					<a onclick="showhide('level-5001006','img-5001006')" target="_self" href="#">財務預測報表(完整式)</a><br/>
+					<span style="display: none;" id="level-5001006">
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st23e_q2">財務預測-損益表</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st23e_q3">財務預測-簡明財測<br/><span style="padding-left: 50px;">資料</span></a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t05st23e_q1">財務預測-資產負債<br/><span style="padding-left: 50px;">表</span></a><br/>
+						</span>
+					</span>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/minus3.gif" id="img-5001007"/>
+					<a onclick="showhide('level-5001007','img-5001007')" target="_self" href="#">合併關係企業財務報表</a><br/>
+					<span style="display: none;" id="level-5001007">
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t20sb01a">資產負債表</a><br/>
+						</span>
+						<span style="padding-left: 35px;">
+							<img src="images/pointer.gif"/><a target="_self" href="t20sb01b">損益表</a><br/>
+						</span>
+					</span>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t147sb01">xbrl資訊平台</a><br/>
+				</span>
+				<span style="padding-left: 15px;">
+					<img src="images/pointer.gif"/><a target="_self" href="t147sb04_q1">財務比較專區</a><br/>
+				</span>
+			</span>
+-->
+<!--20121225 tobey sabrina end 先不要用拆開為IFRS前後的-->
+	</td>
+</tr>
+</table>
+
+
+
+</div>
+</td><td valign="top">
+
+<div id='sw'><div id='pic' style="cursor: hand; background: url(images/map2.gif) no-repeat scroll 0% 0%; -moz-background-clip: border; -moz-background-origin: padding; -moz-background-inline-policy: continuous; height: 324px; width:14px;background-position:-542px 0px;" onclick="closex();"></div></div>
+</td><td valign="top">
+<div id="nav02">
+
+
+
+<input type="hidden" id="subMenuID" value="[5,5003]">
+
+
+
+<div class="t0"></div>
+
+
+<div class="t01" id='caption'><br>&nbsp;&nbsp;&nbsp;案例文件整批下載</div>
+
+<div id="zoom"><div id="table02" style='overflow:auto;'></div>
+
+<div id="table_ess">
+  <table border="0" cellspacing="0" cellpadding="2">
+    <tr>
+      
+	  
+	  <th align="left" width="80px"><a href="javascript:print();"><img src="images/bu_01.gif" alt="列印網頁" border=0></img></a></th><th width="80px"><a href="javascript:outputNewWindow();"><img src="images/bu_02.gif" alt="開新視窗" border=0></img></a></th><th width="80px"><a href="javascript:reportError();"><img src="images/bu_04.gif" alt="問題回報" border=0></img></a></th><th width="80px"><a id='ajax_back_button' href="javascript:void(0)" onclick="ajax_back();" style="visibility:hidden;"></a></th>
+      <th><table border="0" cellspacing="0" cellpadding="0">
+        <tr>
+           
+		  <td width="900px"></td>
+        </tr>
+      </table></th>
+    </tr>
+  </table>
+  </div>
+  
+
+
+<div id="zoom01"><div id="table01"><form action='/mops/web/ajax_t203sb02' method='post' id='fm1' name='fm1'/>
+<input type='hidden' name="TYPEK" id="TYPEK" value="">
+<input type='hidden' name="step" id="step" value="1">
+<input type='hidden' name="CO_ID" id="CO_ID" value="">
+<input type='hidden' name="SYEAR" id="SYEAR" value="">
+<input type='hidden' name="SSEASON" id="SSEASON" value="">
+<input type='hidden' name="REPORT_ID" id="REPORT_ID" value="">
+<input type='hidden' name="fileName" id="fileName" value="">
+<input type='hidden' name="filePath" id="filePath" value="">
+<table class='hasBorder' width='70%' align='center'>
+<tr><td class='tblHead' colspan='5' align='left'><b>IFRSs後</b></td></tr>
+<tr class='tblHead'><th>年度＼季別</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th></tr>
+<tr class='odd'><td>116</td><td></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2027Q2.zip&filePath=/ifrs/2027/','new1');"></td><td></td><td></td></tr><tr class='even'><td>115</td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2026Q1.zip&filePath=/ifrs/2026/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2026Q2.zip&filePath=/ifrs/2026/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2026Q3.zip&filePath=/ifrs/2026/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2026Q4.zip&filePath=/ifrs/2026/','new1');"></td></tr><tr class='odd'><td>114</td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2025Q1.zip&filePath=/ifrs/2025/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2025Q2.zip&filePath=/ifrs/2025/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2025Q3.zip&filePath=/ifrs/2025/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2025Q4.zip&filePath=/ifrs/2025/','new1');"></td></tr><tr class='even'><td>113</td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2024Q1.zip&filePath=/ifrs/2024/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2024Q2.zip&filePath=/ifrs/2024/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2024Q3.zip&filePath=/ifrs/2024/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2024Q4.zip&filePath=/ifrs/2024/','new1');"></td></tr><tr class='odd'><td>112</td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2023Q1.zip&filePath=/ifrs/2023/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2023Q2.zip&filePath=/ifrs/2023/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2023Q3.zip&filePath=/ifrs/2023/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2023Q4.zip&filePath=/ifrs/2023/','new1');"></td></tr><tr class='even'><td>111</td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2022Q1.zip&filePath=/ifrs/2022/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2022Q2.zip&filePath=/ifrs/2022/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2022Q3.zip&filePath=/ifrs/2022/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2022Q4.zip&filePath=/ifrs/2022/','new1');"></td></tr><tr class='odd'><td>110</td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2021Q1.zip&filePath=/ifrs/2021/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2021Q2.zip&filePath=/ifrs/2021/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2021Q3.zip&filePath=/ifrs/2021/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2021Q4.zip&filePath=/ifrs/2021/','new1');"></td></tr><tr class='even'><td>109</td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2020Q1.zip&filePath=/ifrs/2020/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2020Q2.zip&filePath=/ifrs/2020/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2020Q3.zip&filePath=/ifrs/2020/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2020Q4.zip&filePath=/ifrs/2020/','new1');"></td></tr><tr class='odd'><td>108</td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2019Q1.zip&filePath=/ifrs/2019/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2019Q2.zip&filePath=/ifrs/2019/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2019Q3.zip&filePath=/ifrs/2019/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2019Q4.zip&filePath=/ifrs/2019/','new1');"></td></tr><tr class='even'><td>107</td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2018Q1.zip&filePath=/ifrs/2018/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2018Q2.zip&filePath=/ifrs/2018/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2018Q3.zip&filePath=/ifrs/2018/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2018Q4.zip&filePath=/ifrs/2018/','new1');"></td></tr><tr class='odd'><td>106</td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2017Q1.zip&filePath=/ifrs/2017/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2017Q2.zip&filePath=/ifrs/2017/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2017Q3.zip&filePath=/ifrs/2017/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2017Q4.zip&filePath=/ifrs/2017/','new1');"></td></tr><tr class='even'><td>105</td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2016Q1.zip&filePath=/ifrs/2016/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2016Q2.zip&filePath=/ifrs/2016/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2016Q3.zip&filePath=/ifrs/2016/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2016Q4.zip&filePath=/ifrs/2016/','new1');"></td></tr><tr class='odd'><td>104</td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2015Q1.zip&filePath=/ifrs/2015/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2015Q2.zip&filePath=/ifrs/2015/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2015Q3.zip&filePath=/ifrs/2015/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2015Q4.zip&filePath=/ifrs/2015/','new1');"></td></tr><tr class='even'><td>103</td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2014Q1.zip&filePath=/ifrs/2014/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2014Q2.zip&filePath=/ifrs/2014/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2014Q3.zip&filePath=/ifrs/2014/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2014Q4.zip&filePath=/ifrs/2014/','new1');"></td></tr><tr class='odd'><td>102</td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2013Q1.zip&filePath=/ifrs/2013/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2013Q2.zip&filePath=/ifrs/2013/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2013Q3.zip&filePath=/ifrs/2013/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2013Q4.zip&filePath=/ifrs/2013/','new1');"></td></tr>
+<tr><td class='tblHead' colspan='5' align='left'><b>IFRSs前</b></td></tr>
+<tr class='tblHead'><th>年度＼季別</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th></tr>
+<tr class='even'><td>103</td><td></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2014Q2.zip&filePath=/xbrl/2014/','new1');"></td><td></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2014Q4.zip&filePath=/xbrl/2014/','new1');"></td></tr><tr class='odd'><td>102</td><td></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2013Q2.zip&filePath=/xbrl/2013/','new1');"></td><td></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2013Q4.zip&filePath=/xbrl/2013/','new1');"></td></tr><tr class='even'><td>101</td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2012Q1.zip&filePath=/xbrl/2012/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2012Q2.zip&filePath=/xbrl/2012/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2012Q3.zip&filePath=/xbrl/2012/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2012Q4.zip&filePath=/xbrl/2012/','new1');"></td></tr><tr class='odd'><td>100</td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2011Q1.zip&filePath=/xbrl/2011/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2011Q2.zip&filePath=/xbrl/2011/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2011Q3.zip&filePath=/xbrl/2011/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2011Q4.zip&filePath=/xbrl/2011/','new1');"></td></tr><tr class='even'><td>99</td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2010Q1.zip&filePath=/xbrl/2010/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2010Q2.zip&filePath=/xbrl/2010/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2010Q3.zip&filePath=/xbrl/2010/','new1');"></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2010Q4.zip&filePath=/xbrl/2010/','new1');"></td></tr><tr class='odd'><td>98</td><td></td><td></td><td></td><td><input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2009Q4.zip&filePath=/xbrl/2009/','new1');"></td></tr><tr class='even'><td>97</td><td></td><td></td><td></td><td></td></tr><tr class='odd'><td>96</td><td></td><td></td><td></td><td></td></tr><tr class='even'><td>95</td><td></td><td></td><td></td><td></td></tr><tr class='odd'><td>94</td><td></td><td></td><td></td><td></td></tr><tr class='even'><td>93</td><td></td><td></td><td></td><td></td></tr>
+</table>
+</div>
+
+  <br></div>
+</td></tr></table>
+</DIV></tr>
+</table>
+</div>
+
+
+<div id="footer">
+   <table width="100%" border="0" cellspacing="0" cellpadding="0">
+  <tr>
+    <th>
+		<div class="text1" id="text1" align="center">
+			<a href='https://www.stockvote.com.tw/' target='_blank'>電子投票</a>│
+			<a href='http://www.sfb.gov.tw/Layout/main_ch/index.aspx?frame=5' target='_blank'>不繼續公開發行</a>│
+			<a href='/server-java/t39sb01' target='_blank'>市場公告</a>│
+			
+			
+			
+			<a href='https://webline.sfi.org.tw/CGE/' target='_blank'>公司治理評鑑</a>│
+
+
+			
+			
+			
+			<a href='/mops/web/t146sb08'>網站地圖</a>│
+			<a href='/nas/MOPS_HandBook.doc' target='_MOPS_handbook'>網站使用說明</a>
+			<div class="text1" id="text1" align="center" height="80">
+			<a href=#>投資人服務中心(02)2792-8188</a> <u><a href='http://Suggestionbox.twse.com.tw' target='_blank'>聯絡我們</a></u>
+			</div>
+
+			
+			
+			
+			
+			
+			
+			
+			
+		</div>
+	</th>
+  </tr>
+</table>
+</div>
+</td></tr></table></center>
+</body>
+
+
+
+<script>
+	function checkAutoRunScript(){
+		if (document.autoForm!=null && document.autoForm!=undefined && document.autoForm.run.value==''){
+			ajax1(document.autoForm,'table01');
+			document.querySelector('form[name=autoForm]').remove();
+		}
+
+		// if (document.autoRunScript!=null && document.autoRunScript!=undefined && document.autoRunScript.run.value!=''){
+		// 	var s = document.autoRunScript.run.value;
+		// 	document.autoRunScript.run.value = '';
+		// 	new function(){
+		// 		eval(s);
+		// 	};
+		// }
+		if (document.autoRunScript!=null && document.autoRunScript!=undefined && document.autoRunScript.run!=null && document.autoRunScript.run.value!=''){
+			let s = document.autoRunScript.run.value;
+			s = htmlEncode(s);
+
+			let script = document.createElement("script");
+			script.innerText = s;
+			document.body.appendChild(script);
+
+			document.querySelector('form[name=autoRunScript] > input[name=run]').remove()
+		}
+	}
+
+	setInterval("checkAutoRunScript()",100);
+</script>
+<!-- 2021.09.07 start -->
+<script>
+	function htmlEncode(value){
+		return value;
+	}
+	function listinnerli(){
+		if(document.querySelector('#mm0'))document.querySelector('#mm0').innerHTML = menu0;
+		if(document.querySelector('#mm1'))document.querySelector('#mm1').innerHTML = menu1;
+		if(document.querySelector('#mm2'))document.querySelector('#mm2').innerHTML = menu2;
+		if(document.querySelector('#mm3'))document.querySelector('#mm3').innerHTML = menu3;
+		if(document.querySelector('#mm4'))document.querySelector('#mm4').innerHTML = menu4;
+		if(document.querySelector('#mm5'))document.querySelector('#mm5').innerHTML = menu5;
+		if(document.querySelector('#mm6'))document.querySelector('#mm6').innerHTML = menu6;
+		if(document.querySelector('#mm7'))document.querySelector('#mm7').innerHTML = menu7;
+		if(document.querySelector('#mm8'))document.querySelector('#mm8').innerHTML = menu8;
+		if(document.querySelector('#mm9'))document.querySelector('#mm9').innerHTML = menu9;
+		if(document.querySelector('#mm10'))document.querySelector('#mm10').innerHTML = menu10;
+		if(document.querySelector('#mm11'))document.querySelector('#mm11').innerHTML = menu11;
+		if(document.querySelector('#mm12'))document.querySelector('#mm12').innerHTML = menu12;
+	}
+	window.onload = listinnerli;
+</script> 
+<!-- 2021.09.07 end -->
+</html>

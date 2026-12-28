@@ -1,0 +1,83 @@
+t203sb02 200 70224 text/html; charset=utf-8
+form /mops/web/ajax_t203sb02
+ajax 200 18054 text/html; charset=UTF-8
+<input type='hidden' name="TYPEK" id="TYPEK" value="sii">
+<input type='hidden' name="step" id="step" value="1">
+<input type='hidden' name="CO_ID" id="CO_ID" value="">
+<input type='hidden' name="SYEAR" id="SYEAR" value="">
+<input type='hidden' name="SSEASON" id="SSEASON" value="">
+<input type='hidden' name="REPORT_ID" id="REPORT_ID" value="">
+<input type='hidden' name="fileName" id="fileName" value="">
+<input type='hidden' name="filePath" id="filePath" value="">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2027Q2.zip&filePath=/ifrs/2027/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2026Q1.zip&filePath=/ifrs/2026/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2026Q2.zip&filePath=/ifrs/2026/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2026Q3.zip&filePath=/ifrs/2026/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2026Q4.zip&filePath=/ifrs/2026/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2025Q1.zip&filePath=/ifrs/2025/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2025Q2.zip&filePath=/ifrs/2025/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2025Q3.zip&filePath=/ifrs/2025/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2025Q4.zip&filePath=/ifrs/2025/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2024Q1.zip&filePath=/ifrs/2024/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2024Q2.zip&filePath=/ifrs/2024/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2024Q3.zip&filePath=/ifrs/2024/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2024Q4.zip&filePath=/ifrs/2024/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2023Q1.zip&filePath=/ifrs/2023/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2023Q2.zip&filePath=/ifrs/2023/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2023Q3.zip&filePath=/ifrs/2023/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2023Q4.zip&filePath=/ifrs/2023/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2022Q1.zip&filePath=/ifrs/2022/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2022Q2.zip&filePath=/ifrs/2022/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2022Q3.zip&filePath=/ifrs/2022/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2022Q4.zip&filePath=/ifrs/2022/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2021Q1.zip&filePath=/ifrs/2021/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2021Q2.zip&filePath=/ifrs/2021/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2021Q3.zip&filePath=/ifrs/2021/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2021Q4.zip&filePath=/ifrs/2021/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2020Q1.zip&filePath=/ifrs/2020/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2020Q2.zip&filePath=/ifrs/2020/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2020Q3.zip&filePath=/ifrs/2020/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2020Q4.zip&filePath=/ifrs/2020/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2019Q1.zip&filePath=/ifrs/2019/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2019Q2.zip&filePath=/ifrs/2019/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2019Q3.zip&filePath=/ifrs/2019/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2019Q4.zip&filePath=/ifrs/2019/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2018Q1.zip&filePath=/ifrs/2018/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2018Q2.zip&filePath=/ifrs/2018/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2018Q3.zip&filePath=/ifrs/2018/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2018Q4.zip&filePath=/ifrs/2018/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2017Q1.zip&filePath=/ifrs/2017/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2017Q2.zip&filePath=/ifrs/2017/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2017Q3.zip&filePath=/ifrs/2017/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2017Q4.zip&filePath=/ifrs/2017/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2016Q1.zip&filePath=/ifrs/2016/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2016Q2.zip&filePath=/ifrs/2016/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2016Q3.zip&filePath=/ifrs/2016/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2016Q4.zip&filePath=/ifrs/2016/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2015Q1.zip&filePath=/ifrs/2015/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2015Q2.zip&filePath=/ifrs/2015/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2015Q3.zip&filePath=/ifrs/2015/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2015Q4.zip&filePath=/ifrs/2015/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2014Q1.zip&filePath=/ifrs/2014/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2014Q2.zip&filePath=/ifrs/2014/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2014Q3.zip&filePath=/ifrs/2014/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2014Q4.zip&filePath=/ifrs/2014/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2013Q1.zip&filePath=/ifrs/2013/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2013Q2.zip&filePath=/ifrs/2013/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2013Q3.zip&filePath=/ifrs/2013/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tifrs-2013Q4.zip&filePath=/ifrs/2013/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2014Q2.zip&filePath=/xbrl/2014/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2014Q4.zip&filePath=/xbrl/2014/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2013Q2.zip&filePath=/xbrl/2013/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2013Q4.zip&filePath=/xbrl/2013/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2012Q1.zip&filePath=/xbrl/2012/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2012Q2.zip&filePath=/xbrl/2012/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2012Q3.zip&filePath=/xbrl/2012/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2012Q4.zip&filePath=/xbrl/2012/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2011Q1.zip&filePath=/xbrl/2011/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2011Q2.zip&filePath=/xbrl/2011/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2011Q3.zip&filePath=/xbrl/2011/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2011Q4.zip&filePath=/xbrl/2011/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2010Q1.zip&filePath=/xbrl/2010/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2010Q2.zip&filePath=/xbrl/2010/','new1');">
+<input type='button' value='下載' onclick="window.open('/server-java/FileDownLoad?step=9&functionName=show_file2&fileName=tw-gaap-2010Q3.zip&filePath=/xbrl/2010/','new1');">
