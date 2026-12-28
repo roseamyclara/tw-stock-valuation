@@ -112,5 +112,36 @@ class Persons(unittest.TestCase):
         self.assertNotIn("m", rows["1"][0])
 
 
+class Funds(unittest.TestCase):
+    F = [{"tag": "國發基金", "name": "行政院國家發展基金", "match": ["行政院國家發展基金管理會"], "asOf": "2026-09-30", "source": ["季報", "https://x"], "list": {"1": 0.02, "9": 5}},
+         {"tag": "水牛二號", "name": "水牛二號有限合夥", "match": ["水牛二號有限合夥"], "held": [{"code": "2", "pct": 2.2, "asOf": "2025-04-29", "source": ["年報", "https://y"]}],
+          "past": [{"code": "3", "text": "2020 年私募", "source": ["報導", "https://z"]}, {"code": "2", "text": "", "source": ["", ""]}]}]
+
+    def rows(self, **kw):
+        return B.fund_rows(rel(**kw), self.F)
+
+    def test_small_stake_and_unknown_code(self):
+        out = self.rows()
+        self.assertEqual([x["t"] for x in out["1"]], ["國發基金"])     # 0.02% 也標
+        self.assertNotIn("9", out)                                     # 不在網站上的公司略過
+
+    def test_past_kept_apart(self):
+        out = self.rows()
+        self.assertEqual([(x["t"], x.get("m")) for x in out["3"]], [("水牛二號（曾投資）", 1)])
+        self.assertEqual([x["t"] for x in out["2"]], ["水牛二號"])     # 查得到持股就不列曾投資
+        out = self.rows(stocks={"3": [["水牛二號有限合夥", "D", 8.0, ["王一"], ""]]})
+        self.assertEqual([x["t"] for x in out["3"]], ["水牛二號"])
+
+    def test_new_filing_is_tagged_but_old_report_is_not(self):
+        nd = "行政院國家發展基金管理會"
+        out = self.rows(stocks={"5": [[nd, "D", 3.0, ["王一"], ""]]}, hold={"4": {"date": "2026-04-01", "rows": [[nd, 1.0]]}, "5": {"date": "", "rows": []}})
+        self.assertEqual([x["t"] for x in out["5"]], ["國發基金"])     # 季報之後新增的董監持股
+        self.assertNotIn("4", out)                                     # 季報名單裡沒有，年報比季報舊
+
+    def test_other_bodies_are_not_the_fund(self):
+        out = self.rows(stocks={"5": [["耀華玻璃股份有限公司管理委員會", "D", 3.0, [], ""], ["水牛三號有限合夥", "B", 11.0, [], ""]]})
+        self.assertNotIn("5", out)
+
+
 if __name__ == "__main__":
     unittest.main()

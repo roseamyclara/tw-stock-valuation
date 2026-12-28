@@ -6,7 +6,7 @@ from collections import defaultdict
 from typing import Any
 
 from relations import (
-    CORP, FUND, GROUPS_PATH, GROUP_MIN, PERSON_MIN, REL_DIR, STAKE_FIN_MIN, STAKE_MIN,
+    CORP, FUND, FUNDS_PATH, GROUPS_PATH, GROUP_MIN, PERSON_MIN, REL_DIR, STAKE_FIN_MIN, STAKE_MIN,
     STAKE_SEAT_MIN, VC, is_corp, is_fund, key, nfkc, write,
 )
 from util import DATA_DIR, log, read_json
@@ -403,12 +403,46 @@ def shared_rows(r: Rel, group_of: dict[str, set[str]]) -> dict[str, list[dict[st
         if len(v) < 2 or set.intersection(*(group_of.get(t, set()) for t in v)):    # 同一集團的已經有集團標籤
             continue
         order = sorted(v, key=lambda t: -v[t]["pct"])
+        n = show(min((x["n"] for x in v.values()), key=lambda n: (nfkc(n).upper() == nfkc(n), n)))   # 各家申報的大小寫不同時，用同一種寫法
         for t, x in v.items():
             others = "、".join(f"{r.short[o]} {pct_text(v[o]['pct'])}" for o in order if o != t)
             seat = f"，派任董監事 {x['seat']} 席" + ("，含董事長" if x["chair"] else "") if x["seat"] else ""
             date = (r.hold["stocks"].get(t) or {}).get("date")
             src = f"董監持股申報 {r.ins['asOf']}" if x["src"] == "ins" else f"{r.short[t]} 年報前十大股東" + (f" {date}" if date else "")
-            out[t].append({"t": f"{show(x['n'])}入股", "k": "s", "d": f"{show(x['n'])}（未上市）持有 {pct_text(x['pct'])}{seat}，也持有{others}", "s": src})
+            out[t].append({"t": f"{n}入股", "k": "s", "d": f"{n}（未上市）持有 {pct_text(x['pct'])}{seat}，也持有{others}", "s": src})
+    return out
+
+
+def fund_rows(r: Rel, funds: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    """國發基金、台杉水牛二號：直接投資的公司都標，沒有持股門檻。
+    list 是基金自己公布的完整名單；董監持股申報比名單新，出現就標。沒有完整名單的基金才另外看年報前十大股東。"""
+    out: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for f in funds:
+        ks, got = {key(n) for n in f["match"]}, {}
+        if "list" not in f:
+            for t, d in r.hold["stocks"].items():
+                for n, pct in d["rows"]:
+                    if key(n) in ks:
+                        got[t] = (pct, d.get("date") or "2026 年", [f"{r.short[t]} 年報前十大股東"])
+            for h in f.get("held") or []:
+                if h["code"] not in got:
+                    got[h["code"]] = (h["pct"], h["asOf"], h["source"])
+        seats: dict[str, int] = {}
+        for t, rows in r.ins["stocks"].items():
+            for n, role, pct, reps, chair in rows:
+                if key(n) in ks:
+                    seats[t] = max(1, len(reps)) if SEAT.search(role) else 0
+                    got[t] = (pct, r.ins["asOf"], [f"董監持股申報 {r.ins['asOf']}"])
+        for t, pct in (f.get("list") or {}).items():
+            got[t] = (pct, f["asOf"], f["source"])
+        for t, (pct, date, src) in got.items():
+            if t not in r.names:
+                continue
+            d = f"{f['name']}直接持有 {pct_text(pct)}（{date}）" + (f"，派任董監事 {seats[t]} 席" if seats.get(t) else "")
+            out[t].append({"t": f["tag"], "k": "f", "d": d, "s": src[0], **({"u": src[1]} if len(src) > 1 else {})})
+        for h in f.get("past") or []:
+            if h["code"] not in got and h["code"] in r.names:
+                out[h["code"]].append({"t": f"{f['tag']}（曾投資）", "k": "f", "m": 1, "d": f"{f['name']}：{h['text']}。現在是否還持有查不到", "s": h["source"][0], "u": h["source"][1]})
     return out
 
 
@@ -463,7 +497,7 @@ def person_rows(r: Rel, group_of: dict[str, set[str]]) -> tuple[dict[str, list[d
                 out[t].append(row)
         rest = [c for c in comps if not c <= diff]
         if len(rest) > 1:
-            pending.append({"name": n, "groups": [[f"{t} {r.short[t]}" for t in sorted(c)] for c in rest]})
+            pending.append({"name": n, "groups": sorted([f"{t} {r.short[t]}" for t in sorted(c)] for c in rest)})
     return out, pending
 
 
@@ -479,10 +513,11 @@ def main() -> int:
     for c, rows in shared_rows(r, group_of).items():
         s[c].extend(rows)
     p, pending = person_rows(r, group_of)
+    fd = fund_rows(r, read_json(FUNDS_PATH, {"funds": []})["funds"])
     tags: dict[str, list[dict[str, Any]]] = {}
     links: dict[str, list[dict[str, Any]]] = {}
     for c in sorted(valid):
-        rows = g.get(c, []) + s.get(c, []) + p.get(c, [])
+        rows = g.get(c, []) + fd.get(c, []) + s.get(c, []) + p.get(c, [])
         if rows:
             tags[c] = [{k: x[k] for k in ("t", "k", "m", "d") if k in x} for x in rows]
         extra = []
@@ -497,5 +532,5 @@ def main() -> int:
     write(REL_DIR / "links.json", {"asOf": as_of, "stocks": links})
     write(REL_DIR / "unconfirmed.json", pending)
     n = lambda d: sum(1 for c in d if c in valid)
-    log(f"標籤：{len(tags)} 檔有、{len(valid) - len(tags)} 檔沒有；集團 {n(g)}、入股 {n(s)}、人物 {n(p)}；同名未確認 {len(pending)} 位")
+    log(f"標籤：{len(tags)} 檔有、{len(valid) - len(tags)} 檔沒有；集團 {n(g)}、入股 {n(s)}、人物 {n(p)}、基金 {n(fd)}；同名未確認 {len(pending)} 位")
     return 0

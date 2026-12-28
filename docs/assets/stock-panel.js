@@ -524,7 +524,7 @@
     const own = rows.filter((x) => x.k !== "d"), head = box.closest(".panel")?.querySelector(".rel-head");
     if (head && own.length) { head.innerHTML = own.map(tag).join(""); head.hidden = false; }
     box.innerHTML = `<h4>集團與入股</h4>
-      <p class="note">依公司向證交所、櫃買中心與公開資訊觀測站申報的持股整理；只有媒體報導、查不到申報的會標明。</p>
+      <p class="note">依公司向證交所、櫃買中心與公開資訊觀測站申報的持股，以及國發基金公布的投資名單整理；只有媒體報導，或現在是否還持有查不到的，會標明。</p>
       <ul class="rel-list">${rows.map((x) => `<li>
         ${tag(x)}
         <div class="rel-body"><div>${esc(x.d)}</div><div class="rel-src">${x.u && /^https:\/\//.test(x.u)
