@@ -98,7 +98,7 @@
 
   // ---------------------------------------------------------------- 工具（與個股面板 stock-panel.js 共用）
   const SP = window.StockPanel;
-  const { fmt, human, esc, cell, getJSON } = SP.util;
+  const { fmt, human, esc, cell, getJSON, priceDay } = SP.util;
 
   const insiderTransferCell = (code) => {
     const v = insiderTransferValue(code), d = insiderTransferDate(code);
@@ -389,7 +389,7 @@
         return ind.concat(rel).join(" ") || '<span class="na">—</span>';
       },
     },
-    { k: "p", t: "股價", get: (r) => cell(r.p) },
+    { k: "p", t: "股價", get: (r) => cell(r.p) + priceDay(r) },
     { k: "priceReturn", t: "漲跌幅%", get: (r) => cell(returnOf(r.c), 2, true), val: (r) => returnOf(r.c) },
     { k: "insider_transfer", t: "最新轉讓申報", sel: "內部人最新轉讓申報", get: (r) => insiderTransferCell(r.c), val: (r) => insiderTransferValue(r.c) },
     { k: "insider_holding", t: "最新持股增減", sel: "內部人最新持股增減", get: (r) => insiderHoldingCell(r.c), val: (r) => insiderHoldingChange(r.c) },
@@ -850,7 +850,7 @@
           <div class="scard-code">${hitTotal(r) == null ? "" : `<span class="scard-hits" title="${esc(hitDetail(r))}">出現 ${hitTotal(r)} 次${hitTerms.length > 1 ? `（${hitCounts.get(r.c).each.join("＋")}）` : ""}</span>`}${r.c}</div>
         </div>
         <div class="scard-price">
-          ${state.selectedColumns.includes("p") ? `<div class="p">${fmt(r.p) ?? "—"}</div>` : ""}
+          ${state.selectedColumns.includes("p") ? `<div class="p">${fmt(r.p) ?? "—"}${priceDay(r)}</div>` : ""}
           ${state.selectedColumns.includes("cap") ? `<div class="cap">市值 ${human(r.cap) ?? "—"}</div>` : ""}
         </div>
       </div>

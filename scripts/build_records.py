@@ -63,7 +63,8 @@ def price_records(rows, month_end, stock_hist, daily_dates, daily, today: str):
     highs, lows = [], []
     for code, r in rows.items():
         p = r.get("p")
-        if not finite(p) or p <= 0:
+        # pd：當天沒有成交，p 是之前的價格，不能算今天創新高或新低
+        if not finite(p) or p <= 0 or r.get("pd"):
             continue
         series = sorted(month_end.get(code, []))
         # 發行股數跳動：只保留最後一次跳動之後的月份
