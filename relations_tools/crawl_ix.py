@@ -10,9 +10,8 @@ def tup(doc, name): return [facts(m) for m in re.findall(r'<ix:tuple name="tifrs
 def num(s):
     try: return float(s.replace(",", ""))
     except ValueError: return None
-def parse(doc):
-    ends = [c for c in re.findall(r'contextRef="(AsOf\d{8})"', doc)]
-    end = max(ends) if ends else ""
+def parse(doc, y, q):
+    end = f"AsOf{y}" + {1: "0331", 2: "0630", 3: "0930", 4: "1231"}[q]
     sub, inv, rel = [], [], []
     def carry(v, prev): return prev if v in ('"', "〃", "''", "″", "”") else v
     p = ["", ""]
@@ -64,7 +63,7 @@ def main():
             for y, q in (((2026, 2), (2025, 4)) if r["m"] == "esb" else ((2026, 3), (2026, 2))):
                 for rid in "CA":
                     t = fetch(code, y, q, rid)
-                    if t: res = {"period": f"{y}Q{q}", "report": rid, **parse(t)}; break
+                    if t: res = {"period": f"{y}Q{q}", "report": rid, **parse(t, y, q)}; break
                 if res: break
             p.write_text(json.dumps(res or {"none": True}, ensure_ascii=False, separators=(",", ":"))); n += 1; bad = 0
         except RuntimeError as e:
