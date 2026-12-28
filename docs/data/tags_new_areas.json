@@ -1,8 +1,8 @@
 {
   "themes": {
     "無人機": {
-      "count": 88,
-      "addedCount": 87,
+      "count": 89,
+      "addedCount": 88,
       "members": [
         {
           "code": "1536",
@@ -507,6 +507,14 @@
           "source": "captain.新領域摘要",
           "match": "無人機",
           "snippet": "非紅無人機電芯（p10、p15）"
+        },
+        {
+          "code": "6988",
+          "name": "威力暘-創",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "…電控切入資料中心散熱電控（p9）；無人載具電控跨入低軌衛星與商用無人機（p9）；AI散熱BMC模組（p7）；AI散熱BMC模組已進入量…"
         },
         {
           "code": "6992",
@@ -1029,8 +1037,8 @@
       ]
     },
     "機器人": {
-      "count": 131,
-      "addedCount": 131,
+      "count": 135,
+      "addedCount": 135,
       "members": [
         {
           "code": "1504",
@@ -1273,6 +1281,14 @@
           "snippet": "機器人與無人機視覺（stereo、iToF 3D 相機）（p.5-8）…"
         },
         {
+          "code": "3135",
+          "name": "凌航",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "推出記憶體加儲存全方位解決方案，深化AI、網通、Edge、機器人、車載、代理式AI與醫療市場（p4）；DDR5 Server D…"
+        },
+        {
           "code": "3228",
           "name": "金麗科",
           "added": true,
@@ -1362,7 +1378,7 @@
         },
         {
           "code": "3708",
-          "name": "上緯投控",
+          "name": "上緯控股",
           "added": true,
           "source": "captain.新領域",
           "match": "機器人",
@@ -1447,6 +1463,14 @@
           "source": "ryza.expansion",
           "match": "機器人",
           "snippet": "…潭三廠已動土興建，計劃導入高階五軸加工設備，布局航太、低軌衛星及機器人關節等精密零組件應用領域（中央社 2026/11/16）"
+        },
+        {
+          "code": "4558",
+          "name": "寶緯",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AMR",
+          "snippet": "…產品轉向半導體軌道與高精密結構件（p15）；導入MES與AGV/AMR智慧工廠（p13、p14）"
         },
         {
           "code": "4562",
@@ -1583,6 +1607,14 @@
           "source": "captain.新領域",
           "match": "機器人",
           "snippet": "…）。高階電池應用：佐茂電池模組切入BBU、低軌衛星、無人機、人形機器人（p16、p20），低軌衛星產品已開始交貨（法說彙整）。電動載具…"
+        },
+        {
+          "code": "6146",
+          "name": "耕興",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "AI檢測新商機涵蓋智慧運算與機器人、次世代科技與未來移動（p30、p31）；D2D/NTN衛星通訊…"
         },
         {
           "code": "6153",
@@ -1895,6 +1927,14 @@
           "source": "captain.新領域",
           "match": "機器人",
           "snippet": "…20）；特殊異氰酸酯用於軌道運輸轉向架、NVH 減震（p21）；機器人驅動關鍵材料（p22）；崇舜集團台灣、山東、嘉興佈局（p5）。"
+        },
+        {
+          "code": "7777",
+          "name": "能率亞洲",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "深化半導體、AI與機器人投資，包括大易橙、鑫蘊林科與Agility Robotics（p…"
         },
         {
           "code": "7803",
@@ -2791,8 +2831,8 @@
       ]
     },
     "低軌衛星": {
-      "count": 42,
-      "addedCount": 41,
+      "count": 44,
+      "addedCount": 43,
       "members": [
         {
           "code": "1536",
@@ -2873,6 +2913,14 @@
           "source": "captain.新領域",
           "match": "低軌衛星",
           "snippet": "…sensing、AR/VR、車用光達、無人機、AI glass、低軌衛星、HAMR（p11）。"
+        },
+        {
+          "code": "2457",
+          "name": "飛宏",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "低軌衛星",
+          "snippet": "電源業務由低毛利手機充電器轉向網通、低軌衛星、AI及高階消費性電源；切入資料中心散熱模組與800G/1.6T…"
         },
         {
           "code": "2492",
@@ -3083,6 +3131,14 @@
           "snippet": "…IBN、AI RAN，可從現有客戶產生新營收（p8）。NTN 低軌衛星：中東與日本客戶正在延伸 CovMo 到 NTN 低軌衛星網路（…"
         },
         {
+          "code": "6988",
+          "name": "威力暘-創",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "低軌衛星",
+          "snippet": "AI液冷電控切入資料中心散熱電控（p9）；無人載具電控跨入低軌衛星與商用無人機（p9）；AI散熱BMC模組（p7）；AI散熱BMC…"
+        },
+        {
           "code": "7717",
           "name": "萊德光電-KY",
           "added": true,
@@ -3133,8 +3189,8 @@
       ]
     },
     "液冷散熱": {
-      "count": 62,
-      "addedCount": 58,
+      "count": 64,
+      "addedCount": 60,
       "members": [
         {
           "code": "1569",
@@ -3497,6 +3553,14 @@
           "snippet": "桃園龜山特規實驗室：高功率 AI 伺服器 Power Rack/CDU/PSU/BBU、交直流充電樁、電廠、軌道交通、船舶航海設備檢測…"
         },
         {
+          "code": "6843",
+          "name": "進典",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "液冷",
+          "snippet": "…成立氣動控制元件廠，邁向整體控制解決方案（p28）；AI算力中心液冷、半導體氣體與燃氣電廠HRSG閥門（p27、p30）；北美休士頓…"
+        },
+        {
           "code": "6861",
           "name": "睿生光電",
           "added": true,
@@ -3535,6 +3599,14 @@
           "source": "captain.新領域",
           "match": "液冷",
           "snippet": "AI液冷／科技水泵：切入 AI 液冷、半導體、電動車、AIoT 智慧聯網…"
+        },
+        {
+          "code": "6988",
+          "name": "威力暘-創",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "液冷",
+          "snippet": "AI液冷電控切入資料中心散熱電控（p9）；無人載具電控跨入低軌衛星與商用…"
         },
         {
           "code": "7711",
@@ -4341,8 +4413,8 @@
       ]
     },
     "AI伺服器": {
-      "count": 176,
-      "addedCount": 169,
+      "count": 178,
+      "addedCount": 171,
       "members": [
         {
           "code": "1504",
@@ -4665,6 +4737,14 @@
           "snippet": "AI 伺服器散熱（GPU/ASIC/通用伺服器平台）與液冷水泵方案（p.8、…"
         },
         {
+          "code": "2457",
+          "name": "飛宏",
+          "added": true,
+          "source": "captain.新領域摘要",
+          "match": "AI資料中心",
+          "snippet": "低軌衛星、AI資料中心電源、越南擴產"
+        },
+        {
           "code": "2459",
           "name": "敦吉",
           "added": true,
@@ -4887,6 +4967,14 @@
           "source": "captain.新領域",
           "match": "AI 伺服器",
           "snippet": "…護（p9-10）；Ultra Low Loss PTFE 用於 AI 伺服器 800G/1.6T/3.2T 背板、CPO／光通訊、5G mm…"
+        },
+        {
+          "code": "3357",
+          "name": "臺慶科",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI伺服器",
+          "snippet": "…測低頻天線（p18）；分離式網路變壓器一體化與模組化（p18）；AI伺服器高效能功率電感（p18）；馬來西亞廠2025年量產（p5）"
         },
         {
           "code": "3491",
@@ -5755,8 +5843,8 @@
       ]
     },
     "HVDC": {
-      "count": 29,
-      "addedCount": 29,
+      "count": 30,
+      "addedCount": 30,
       "members": [
         {
           "code": "1623",
@@ -5837,6 +5925,14 @@
           "source": "captain.新領域",
           "match": "HVDC",
           "snippet": "…（p53）；高功率PSU模組預計下半年進入客戶評估，固態變壓器、HVDC測試裝置正與重點客戶開發中（法說彙整）。新產品：上半年發表第三代…"
+        },
+        {
+          "code": "2457",
+          "name": "飛宏",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "高壓直流",
+          "snippet": "…源；切入資料中心散熱模組與800G/1.6T交換器電源，800V高壓直流產品預計2026年底至2027年初推出；擴充越南廠產能"
         },
         {
           "code": "3003",
@@ -6191,8 +6287,8 @@
       ]
     },
     "800G/1.6T光通訊": {
-      "count": 43,
-      "addedCount": 43,
+      "count": 44,
+      "addedCount": 44,
       "members": [
         {
           "code": "2241",
@@ -6257,6 +6353,14 @@
           "source": "captain.新領域",
           "match": "800G",
           "snippet": "資料中心 800G PD、400G/800G VCSEL；3D sensing、A…"
+        },
+        {
+          "code": "2457",
+          "name": "飛宏",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "800G",
+          "snippet": "…轉向網通、低軌衛星、AI及高階消費性電源；切入資料中心散熱模組與800G/1.6T交換器電源，800V高壓直流產品預計2026年底至20…"
         },
         {
           "code": "3016",
@@ -6541,8 +6645,8 @@
       ]
     },
     "先進封裝": {
-      "count": 86,
-      "addedCount": 85,
+      "count": 87,
+      "addedCount": 86,
       "members": [
         {
           "code": "1560",
@@ -6807,6 +6911,14 @@
           "source": "captain.新領域",
           "match": "先進封裝",
           "snippet": "新應用：CoWoS 先進封裝 TIM1（Testing）、CoPoS 先進封裝 TGV/FO…"
+        },
+        {
+          "code": "4933",
+          "name": "友輝",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "先進封裝",
+          "snippet": "…聲學開發平面喇叭用壓電材料，正與日本車廠洽談智慧座艙整合；半導體先進封裝用光學膜已送交終端客戶驗證"
         },
         {
           "code": "4960",
@@ -8091,8 +8203,8 @@
       ]
     },
     "儲能": {
-      "count": 73,
-      "addedCount": 65,
+      "count": 74,
+      "addedCount": 66,
       "members": [
         {
           "code": "1504",
@@ -8157,6 +8269,14 @@
           "source": "captain.新領域",
           "match": "儲能",
           "snippet": "…p14）。銅合金電鍍材：車用電鍍材、消費性電子連接器、電動工具、儲能（p14）。兵工銅盂沖型品：持續開發供應各機種銅盂並增加產量，已…"
+        },
+        {
+          "code": "2017",
+          "name": "官田鋼",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "跨足E-dReg儲能事業，建置容量80MW，未來營收模式為參與台電輔助服務市場（p1…"
         },
         {
           "code": "2221",
@@ -8871,8 +8991,8 @@
       ]
     },
     "國防軍工": {
-      "count": 43,
-      "addedCount": 43,
+      "count": 44,
+      "addedCount": 44,
       "members": [
         {
           "code": "1460",
@@ -8977,6 +9097,14 @@
           "source": "captain.新領域",
           "match": "國防",
           "snippet": "…、Bio-MFA、智慧卡）（p29、p30）；NeoPUF 保障國防供應鏈，硬體信任根用於無人機、無線電、衛星（p31、p32）。A…"
+        },
+        {
+          "code": "4433",
+          "name": "興采",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "軍工",
+          "snippet": "…AI配方與無人搬運，稼動率爬坡中（p11）；高階戶外防護技術導入軍工與公共安全戰鬥個裝（p9）；RePUra紡織品化學回收與SING…"
         },
         {
           "code": "4729",
@@ -9221,8 +9349,8 @@
       ]
     },
     "太空": {
-      "count": 11,
-      "addedCount": 11,
+      "count": 12,
+      "addedCount": 12,
       "members": [
         {
           "code": "1536",
@@ -9247,6 +9375,14 @@
           "source": "captain.新領域",
           "match": "太空",
           "snippet": "…公司聚焦高可靠、高品質、高價NOR，比重將大幅增加（法說彙整）。太空Flash：太空業務獲歐洲太空總署認證為唯一貨架可用Flash，…"
+        },
+        {
+          "code": "3135",
+          "name": "凌航",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "太空",
+          "snippet": "…DIMM與PCIe Gen5 eSSD（p9）；與客戶合作開發太空資料中心等極端環境所需的客製化記憶體解決方案"
         },
         {
           "code": "3491",
