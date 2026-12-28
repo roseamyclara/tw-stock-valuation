@@ -101,6 +101,8 @@ def main():
     for r in rows:   # 興櫃 1 檔、上市櫃 4 檔交錯，各自市值大的先
         e = "e" if r["m"] == "esb" else "x"; k[e] += 1; r["_o"] = k[e] * (4 if e == "e" else 1)
     rows.sort(key=lambda r: r["_o"])
+    f = ROOT / "relations_tools/first.txt"; first = f.read_text().split() if f.exists() else []
+    rows.sort(key=lambda r: r["c"] not in first)   # 指定的先抓
     dates = agm(); print("AGM", len(dates), flush=True)
     t0 = time.monotonic(); n = 0; streak = 0; ok = 0
     for r in rows:
