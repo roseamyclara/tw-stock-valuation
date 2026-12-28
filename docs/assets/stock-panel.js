@@ -15,7 +15,7 @@
     v === null || v === undefined || Number.isNaN(v) ? null : Number(v).toFixed(d);
 
   /** 當天沒有成交時 pd 是最後成交日，在價格旁標出來。 */
-  const priceDay = (r) => (r.pd ? `<span class="px-day">${r.pd.slice(0, 4) === new Date().getFullYear().toString() ? "" : r.pd.slice(0, 4) + "/"}${r.pd.slice(5).replace("-", "/")} 成交</span>` : "");
+  const priceDay = (r) => (r.pd ? `<small class="profit-period">${r.pd.slice(0, 4) === new Date().getFullYear().toString() ? "" : r.pd.slice(0, 4) + "/"}${r.pd.slice(5).replace("-", "/")} 成交</small>` : "");
 
   const human = (n) => {
     if (n === null || n === undefined) return null;

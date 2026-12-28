@@ -1587,15 +1587,6 @@ td.ind {
   margin-left: var(--space-2xs);
 }
 
-/* 當天沒有成交：價格下面標最後成交日 */
-.px-day {
-  display: block;
-  color: var(--color-muted);
-  font-family: var(--font-body);
-  font-size: var(--text-xs);
-  font-weight: 400;
-}
-
 /* Sticky code & name columns on horizontal scroll; compact desktop proportions */
 #tbl {
   --tbl-col1-w: 56px;
