@@ -104,7 +104,7 @@ jobs:
       - name: 營收與歷史估值回歸測試
         if: steps.evening.outputs.skip != 'true'
         working-directory: scripts
-        run: python -m unittest test_revenue test_ps_history test_pe_history test_pe_evidence test_pe_periods
+        run: python -m unittest test_revenue test_snapshot_price test_ps_history test_pe_history test_pe_evidence test_pe_periods
 
       - name: 抓取並計算最新快照
         if: steps.evening.outputs.skip != 'true'

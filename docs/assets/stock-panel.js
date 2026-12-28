@@ -14,6 +14,9 @@
   const fmt = (v, d = 2) =>
     v === null || v === undefined || Number.isNaN(v) ? null : Number(v).toFixed(d);
 
+  /** 當天沒有成交時 pd 是最後成交日，在價格旁標出來。 */
+  const priceDay = (r) => (r.pd ? `<small class="profit-period">${r.pd.slice(0, 4) === new Date().getFullYear().toString() ? "" : r.pd.slice(0, 4) + "/"}${r.pd.slice(5).replace("-", "/")} 成交</small>` : "");
+
   const human = (n) => {
     if (n === null || n === undefined) return null;
     const a = Math.abs(n);
@@ -709,7 +712,7 @@
         : ""}
       <div class="panel-tags rel-head" hidden></div>
       <div class="kv">
-        <div><div class="k">股價</div><div class="v">${fmt(base.p) ?? "—"}</div></div>
+        <div><div class="k">股價</div><div class="v">${fmt(base.p) ?? "—"}${priceDay(base)}</div></div>
         <div><div class="k">本益比</div><div class="v">${fmt(base.pe) ?? "—"}</div></div>
         <div><div class="k">股價營收比</div><div class="v">${fmt(base.ps) ?? "—"}</div></div>
         <div><div class="k">淨值比</div><div class="v">${fmt(base.pb) ?? "—"}</div></div>
@@ -990,6 +993,6 @@
     prefetchStock,
     ensureRecords,
     fxRecord, fxValue, RECORD_KINDS,
-    util: { fmt, human, esc, cell, getJSON },
+    util: { fmt, human, esc, cell, getJSON, priceDay },
   };
 })();
