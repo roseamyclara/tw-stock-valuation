@@ -99,12 +99,18 @@ def main():
     for r in rows:
         if time.monotonic() - t0 > MIN * 60: break
         code = r["c"]; p = OUT / f"{code}.json"
+        if p.exists() and (lambda d: d.get("kind") == "F17" and d.get("chars", 999) < 120 and not d.get("scan"))(json.loads(p.read_text())): p.unlink()
         if p.exists() and ("exit=-11" not in p.read_text()[:200] or "兩種方法" in p.read_text()[:200]) and "Connection aborted" not in p.read_text()[:200]: continue
         while True:
             if time.monotonic() - t0 > MIN * 60: break
             try:
                 w = time.monotonic(); fn, b, kind = one(code, r["m"], dates); w2 = time.monotonic()
                 rec = {"none": True} if not b else {"file": fn, "kind": kind, **tables_safe(b, kind == "F04")}
+                if b and kind == "F17" and rec["chars"] < 120:   # 掃描圖檔：改讀同一場股東會的年報
+                    fs = [x[0] for x in D.listing(code, 115) if re.search(r"F04\.pdf$", x[0], re.I)]
+                    if fs:
+                        b = D.pdf(code, fs[-1]); rec = {"file": fs[-1], "kind": "F04", "scan": True, **tables_safe(b, True)}
+                    else: rec["scan"] = True
                 p.write_text(json.dumps(rec, ensure_ascii=False, separators=(",", ":"))); n += 1; ok += 1; streak = 0
                 LOG.append(f"{code} {kind} {len(b or b'')} 抓 {w2-w:.1f}s 解析 {time.monotonic()-w2:.1f}s")
                 break
