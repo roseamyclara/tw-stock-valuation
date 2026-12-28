@@ -74,6 +74,9 @@ def agm():
     if len(out) > 1900: cache.write_text(json.dumps(out))
     return out
 LOG = []
+def unread(d):
+    """掃描圖檔，或字型沒有對照表、讀出來是亂碼。"""
+    return d.get("chars", 999) < 120 or not re.search("持有|股份|股東", sq("".join(x["x"] for x in d.get("d", []))))
 def one(code, m, dates):
     kind = "F04" if m == "esb" else "F17"
     if m != "esb":
@@ -103,14 +106,14 @@ def main():
     for r in rows:
         if time.monotonic() - t0 > MIN * 60: break
         code = r["c"]; p = OUT / f"{code}.json"
-        if p.exists() and (lambda d: d.get("kind") == "F17" and d.get("chars", 999) < 120 and not d.get("scan"))(json.loads(p.read_text())): p.unlink()
+        if p.exists() and (lambda d: d.get("kind") == "F17" and unread(d) and not d.get("scan"))(json.loads(p.read_text())): p.unlink()
         if p.exists() and ("exit=-11" not in p.read_text()[:200] or "兩種方法" in p.read_text()[:200]) and "Connection aborted" not in p.read_text()[:200]: continue
         while True:
             if time.monotonic() - t0 > MIN * 60: break
             try:
                 w = time.monotonic(); fn, b, kind = one(code, r["m"], dates); w2 = time.monotonic()
                 rec = {"none": True} if not b else {"file": fn, "kind": kind, **tables_safe(b, kind == "F04")}
-                if b and kind == "F17" and rec["chars"] < 120:   # 掃描圖檔：改讀同一場股東會的年報
+                if b and kind == "F17" and unread(rec):   # 掃描圖檔：改讀同一場股東會的年報
                     fs = [x[0] for x in D.listing(code, 115) if re.search(r"F04\.pdf$", x[0], re.I)]
                     if fs:
                         b = D.pdf(code, fs[-1]); rec = {"file": fs[-1], "kind": "F04", "scan": True, **tables_safe(b, True)}
