@@ -1,17 +1,17 @@
-"""暫時用：把公司基本資料與資產負債表整份抓下來，核對股本。不合併進主線。"""
-import json, sys, pathlib
+"""暫時用：單查幾家公司的公司基本資料（公開資訊觀測站）。不合併進主線。"""
+import pathlib, sys, time, re, html
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "scripts"))
-from util import get_json
-T = "https://openapi.twse.com.tw/v1/opendata/"; O = "https://www.tpex.org.tw/openapi/v1/"
-U = {f"p_{m}": u for m, u in {"L": T + "t187ap03_L", "P": T + "t187ap03_P", "O": O + "mopsfin_t187ap03_O", "R": O + "mopsfin_t187ap03_R"}.items()}
-for k in ("ci", "basi", "bd", "fh", "ins", "mim"):
-    U[f"b_L_{k}"] = f"{T}t187ap07_L_{k}"
-    U[f"b_O_{k}"] = f"{O}mopsfin_t187ap07_O_{k}"
-out = pathlib.Path("capital_raw"); out.mkdir(exist_ok=True)
-for n, u in U.items():
+from util import session
+out = pathlib.Path("capital_raw/mops"); out.mkdir(parents=True, exist_ok=True)
+for c in "1101 4804 1589 2314 3659 6599 7752 8183 6533 9110".split():
     try:
-        d = get_json(u, tries=4)
-        (out / f"{n}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
-        print(n, len(d), json.dumps(d[0], ensure_ascii=False)[:700] if isinstance(d, list) and d else str(d)[:300])
+        r = session().post("https://mopsov.twse.com.tw/mops/web/ajax_t05st03", timeout=30, data={
+            "encodeURIComponent": "1", "step": "1", "firstin": "1", "off": "1", "queryName": "co_id",
+            "inpuType": "co_id", "TYPEK": "all", "co_id": c})
+        r.encoding = "utf-8"
+        t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", r.text))))
+        (out / f"{c}.txt").write_text(t)
+        print(c, r.status_code, len(t), t[:200])
     except Exception as e:
-        print(n, "FAIL", e)
+        print(c, "FAIL", e)
+    time.sleep(6)
