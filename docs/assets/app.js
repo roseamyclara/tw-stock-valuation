@@ -34,7 +34,8 @@
   const state = {
     rows: [], view: [], meta: null, market: null, tags: {}, relTags: {}, movers: null, history: null,
     tdcc: { date: null, base: null, d: {} },
-    performance: { stocks: {} }, returnPeriod: "d1", revenueNotes: {}, profitGrowth: {stocks:{}}, fxGains: {stocks:{}}, operating: {stocks:{}}, insider: {stocks:{}}, selectedColumns: ["p", "cap", "priceReturn", "pe", "ps", "rev_yoy", "rev_cum", "contract_yoy", "customer_receipts_yoy", "net_yoy", "rev_note"],
+    capital: { d: {} },
+    performance: { stocks: {} }, returnPeriod: "d1", revenueNotes: {}, profitGrowth: {stocks:{}}, fxGains: {stocks:{}}, operating: {stocks:{}}, insider: {stocks:{}}, selectedColumns: ["p", "cap", "capital", "priceReturn", "pe", "ps", "rev_yoy", "rev_cum", "contract_yoy", "customer_receipts_yoy", "net_yoy", "rev_note"],
     // sorts: [{k, dir}]，最多 3 個，陣列順序就是優先序（索引 0 最優先）
     // 空陣列代表沒設任何條件，套用 DEFAULT_SORTS
     sorts: [], filterMarket: "", industry: "", tag: "", q: "", searchMode: "or",
@@ -372,6 +373,14 @@
 
   const pickBox = (r) => `<input type="checkbox" data-pick="${r.c}" aria-label="勾選 ${esc(r.n)}（${r.c}）"${picked.has(r.c) ? " checked" : ""}>`;
 
+  // 股本：官方公司基本資料的實收資本額（data/capital.json，scripts/capital.py 每日更新），單位元
+  const capitalOf = (code) => state.capital.d[code] ?? null;
+  function capitalCell(r) {
+    const v = capitalOf(r.c);
+    if (v != null) return `<span title="實收資本額 ${v.toLocaleString("en-US")} 元">${human(v)}</span>`;
+    return `<span class="na" title="${state.capital.gone?.includes(r.c) ? "已不繼續公開發行，官方不再提供" : "查不到官方資料"}">—</span>`;
+  }
+
   const COLS = [
     { k: "pick", t: "全選", cls: "pick", get: pickBox },
     { k: "hits", t: "出現次數", sel: "關鍵字出現次數", cls: "hits", get: hitCell, val: hitTotal },
@@ -396,6 +405,7 @@
     { k: "fromLow52", t: "距52週低點%", get: (r) => cell(performanceOf(r.c).fromLow52, 2, true), val: (r) => performanceOf(r.c).fromLow52 },
     { k: "fromHigh52", t: "距52週高點%", get: (r) => cell(performanceOf(r.c).fromHigh52, 2, true), val: (r) => performanceOf(r.c).fromHigh52 },
     { k: "cap", t: "市值", get: (r) => human(r.cap) ?? '<span class="na">—</span>' },
+    { k: "capital", t: "股本", tip: "公司登記的實收資本額，含特別股與私募股", get: capitalCell, val: (r) => capitalOf(r.c) },
     { k: "pe", t: "本益比", get: (r) => cell(r.pe) },
     { k: "ps", t: "股價營收比", get: (r) => (r.ps == null ? '<span class="na">—</span>' : cell(r.ps) + (r.ps_basis === "估算" ? '<span class="est">估</span>' : "")) },
     { k: "pb", t: "淨值比", get: (r) => cell(r.pb) },
@@ -507,7 +517,7 @@
   }
 
   // 手機排序選單只放有意義的數值欄位
-  const SORTABLE = ["priceReturn", "insider_transfer", "insider_holding", "fromLow52", "fromHigh52", "cap", "p", "pe", "ps", "pb", "dy", "rev_yoy", "rev_cum",
+  const SORTABLE = ["priceReturn", "insider_transfer", "insider_holding", "fromLow52", "fromHigh52", "cap", "capital", "p", "pe", "ps", "pb", "dy", "rev_yoy", "rev_cum",
                     "contract", "contract_qoq", "contract_yoy",
                     "customer_receipts", "customer_receipts_qoq", "customer_receipts_yoy",
                     "inventory", "inventory_qoq", "inventory_yoy",
@@ -548,7 +558,7 @@
 
     if (c.k === "pick") return `<th class="pick" data-letter="${String.fromCharCode(65 + columnIndex)}" data-k="pick" title="勾選或取消全部搜尋結果"><label><input type="checkbox" data-pick-all>${c.t}</label></th>`;
     if (c.k === "rev_note") return `<th draggable="true" data-letter="${String.fromCharCode(65 + columnIndex)}" data-k="rev_note" title="公司申報原文；拖曳可移動或移出表格">${c.t}</th>`;
-    const tip = c.k === "hits" ? HITS_HINT : c.sel ? `${c.sel}｜${HEAD_HINT}` : HEAD_HINT;
+    const tip = c.k === "hits" ? HITS_HINT : c.sel || c.tip ? `${c.sel || c.tip}｜${HEAD_HINT}` : HEAD_HINT;
     if (c.k === "priceReturn") return `<th draggable="${!FIXED_COLUMNS.includes(c.k)}" data-letter="${String.fromCharCode(65 + columnIndex)}" data-k="${c.k}" aria-sort="${aria}" title="${HEAD_HINT}">
       <button type="button" class="return-sort" aria-label="排序漲跌幅">${c.t}${ind}</button>
       <select class="return-period" aria-label="選擇漲跌幅期間">${periodOptions()}</select></th>`;
@@ -1721,7 +1731,7 @@
 
   // ---------------------------------------------------------------- 啟動
   (async function init() {
-    const [meta, market, rows, tags, movers, history, tdcc, performance, revenueNotes, profitGrowth, operating, insider, fxGains, relTags] = await Promise.all([
+    const [meta, market, rows, tags, movers, history, tdcc, performance, revenueNotes, profitGrowth, operating, insider, fxGains, relTags, capital] = await Promise.all([
       getJSON("data/meta.json", null),
       getJSON("data/market.json", null),
       getJSON("data/latest.json", []),
@@ -1736,6 +1746,7 @@
       getJSON("data/insider_flows.json?v=20261017-irb110", {stocks:{}}),
       getJSON("data/fx_gains.json", {stocks:{}}),
       getJSON("data/relation_tags.json", {stocks:{}}),
+      getJSON("data/capital.json", null),
     ]);
     state.meta = meta; state.market = market;
     state.revenueNotes = revenueNotes || {};
@@ -1745,6 +1756,7 @@
     state.insider = insider || {stocks:{}};
     state.rows = rows || []; state.tags = tags || {}; state.movers = movers;
     state.relTags = (relTags && relTags.stocks) || {};
+    if (capital && capital.d) state.capital = capital;
     state.rowByCode = new Map(state.rows.map((r) => [r.c, r]));
     state.history = history;
     if (performance && performance.stocks) state.performance = performance;
@@ -1786,6 +1798,11 @@
     if (revenueCoverage) {
       const months = [...new Set(state.rows.map(r => r.rev?.ym).filter(Boolean))].sort();
       revenueCoverage.textContent = `營收資料月份：${months.join("、") || "尚無資料"}。各公司依申報進度更新；快照更新時間不代表最新營收已公告。`;
+    }
+
+    const capitalNote = $("capitalNote");
+    if (capitalNote && state.capital.asOf) {
+      capitalNote.textContent = `股本是公司登記的實收資本額，含特別股與私募股，資料日 ${state.capital.asOf}；增資、減資要等公司更新基本資料後才會反映。`;
     }
 
     const cov = $("tagCoverage");
