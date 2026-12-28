@@ -1,6 +1,6 @@
 """逐檔讀年報「前十大股東」（上市櫃：獨立申報的關係表 F17；興櫃：股東會年報 F04）。只留相關表格的儲存格。
 官方站台有下載量限制：全程單線、每次請求間隔 GAP 秒，被擋就停下來等並放慢，不換路徑。可接續。"""
-import json, pathlib, re, sys, time, requests, pymupdf
+import json, multiprocessing as mp, pathlib, re, sys, time, requests, pymupdf
 from doc import Doc
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "relations_raw" / "top10"; OUT.mkdir(parents=True, exist_ok=True)
@@ -24,7 +24,20 @@ def tables(b, annual):
         tb = [[[sq(c) for c in r] for r in x.extract()] for x in p.find_tables().tables]
         out.append({"p": i + 1, "t": tb, "x": p.get_text("text", sort=True)[:6000]})
     return {"pages": len(d), "chars": txt, "d": out}
+def _child(b, annual, q):
+    q.put(tables(b, annual))
+def tables_safe(b, annual):
+    """PDF 解析放在子行程：個別檔案會讓解析程式當掉，不能拖垮整輪。"""
+    q = mp.Queue(); p = mp.Process(target=_child, args=(b, annual, q)); p.start()
+    try: out = q.get(timeout=150)
+    except Exception: out = None
+    p.join(5)
+    if p.is_alive(): p.kill()
+    if out is None: raise ValueError(f"PDF 解析失敗 exit={p.exitcode}")
+    return out
 def agm():
+    cache = ROOT / "relations_raw" / "agm.json"
+    if cache.exists(): return json.loads(cache.read_text())
     out = {}
     for u in ("https://openapi.twse.com.tw/v1/opendata/t187ap41_L", "https://www.tpex.org.tw/openapi/v1/t187ap41_O"):
         try:
@@ -36,6 +49,7 @@ def agm():
                 if len(v) == 7: out.setdefault(c, []).append(str(int(v[:3]) + 1911) + v[3:])
         except Exception as e: print("AGM", e)
         time.sleep(4)
+    if len(out) > 1900: cache.write_text(json.dumps(out))
     return out
 def one(code, m, dates):
     kind = "F04" if m == "esb" else "F17"
@@ -58,13 +72,14 @@ def main():
     dates = agm(); print("AGM", len(dates), flush=True)
     t0 = time.monotonic(); n = 0; streak = 0; ok = 0
     for r in rows:
+        if time.monotonic() - t0 > MIN * 60: break
         code = r["c"]; p = OUT / f"{code}.json"
         if p.exists(): continue
         while True:
             if time.monotonic() - t0 > MIN * 60: break
             try:
                 fn, b, kind = one(code, r["m"], dates)
-                rec = {"none": True} if not b else {"file": fn, "kind": kind, **tables(b, kind == "F04")}
+                rec = {"none": True} if not b else {"file": fn, "kind": kind, **tables_safe(b, kind == "F04")}
                 p.write_text(json.dumps(rec, ensure_ascii=False, separators=(",", ":"))); n += 1; ok += 1; streak = 0
                 break
             except RuntimeError as e:

@@ -43,7 +43,8 @@ def fetch(code, y, q, rid):
         try:
             r = S.get("https://mopsov.twse.com.tw/server-java/t164sb01", params={"step": 1, "CO_ID": code, "SYEAR": y, "SSEASON": q, "REPORT_ID": rid}, timeout=90)
             if r.status_code == 200:
-                t = r.content.decode("big5hkscs", "replace") if b"charset=big5" in r.content[:400].lower() else r.content.decode("utf-8", "replace")
+                try: t = r.content.decode("utf-8")
+                except UnicodeDecodeError: t = r.content.decode("big5hkscs", "replace")
                 if "檔案不存在" in t or "查無" in t[:3000]: return None
                 if "<ix:non" in t: return t
                 err = "無 iXBRL " + re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", t))[:80]

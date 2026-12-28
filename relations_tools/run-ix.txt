@@ -1,2 +1,1 @@
-bash relations_tools/loop.sh crawl_ix.py 14 20
-# 2
+bash relations_tools/loop.sh crawl_ix.py 40 8 # 3
