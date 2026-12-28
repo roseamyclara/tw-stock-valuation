@@ -24,11 +24,30 @@ def tables(b, annual):
         tb = [[[sq(c) for c in r] for r in x.extract()] for x in p.find_tables().tables]
         out.append({"p": i + 1, "t": tb, "x": p.get_text("text", sort=True)[:6000]})
     return {"pages": len(d), "chars": txt, "d": out}
-def _child(b, annual, q):
-    q.put(tables(b, annual))
+def tables2(b, annual):
+    """備用解析：pymupdf 當掉的檔案改用 pdfplumber。"""
+    import io, pdfplumber
+    out = []; txt = 0
+    with pdfplumber.open(io.BytesIO(b)) as d:
+        n = len(d.pages); ks = set(range(n)); T = {}
+        if annual:
+            ks = set(); m = pymupdf.open(stream=b, filetype="pdf")
+            for i in range(n):
+                t = sq(m[i].get_text()); txt += len(t)
+                if t.count("...") > 5 or t.count("…") > 5: continue
+                if re.search("前十名之股東|前十大股東|法人股東之主要股東|主要股東為法人", t): ks |= {i, min(i + 1, n - 1)}
+        for i in sorted(ks)[:16]:
+            p = d.pages[i]; t = p.extract_text() or ""; txt += 0 if annual else len(sq(t))
+            out.append({"p": i + 1, "t": [[[sq(c) for c in r] for r in x] for x in p.extract_tables()], "x": t[:6000]})
+    return {"pages": n, "chars": txt, "d": out, "by": "pdfplumber"}
+def _child(b, annual, q, alt):
+    q.put((tables2 if alt else tables)(b, annual))
 def tables_safe(b, annual):
+    try: return tables_run(b, annual, False)
+    except ValueError: return tables_run(b, annual, True)
+def tables_run(b, annual, alt):
     """PDF 解析放在子行程：個別檔案會讓解析程式當掉，不能拖垮整輪。"""
-    q = mp.Queue(); p = mp.Process(target=_child, args=(b, annual, q)); p.start()
+    q = mp.Queue(); p = mp.Process(target=_child, args=(b, annual, q, alt)); p.start()
     out = None; t = time.monotonic()
     while out is None and time.monotonic() - t < 120:
         try: out = q.get(timeout=1)
@@ -36,7 +55,7 @@ def tables_safe(b, annual):
             if not p.is_alive(): break
     p.join(5)
     if p.is_alive(): p.kill()
-    if out is None: raise ValueError(f"PDF 解析失敗 exit={p.exitcode}")
+    if out is None: raise ValueError(f"PDF 解析失敗 exit={p.exitcode}{' 兩種方法' if alt else ''}")
     return out
 def agm():
     cache = ROOT / "relations_raw" / "agm.json"
@@ -71,6 +90,8 @@ def one(code, m, dates):
     if not fs: return None, None, kind
     return fs[-1], D.pdf(code, fs[-1]), kind
 def main():
+    try: import pdfplumber
+    except ImportError: import subprocess; subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=False)
     rows = json.loads((ROOT / "docs/data/latest.json").read_text())
     rows.sort(key=lambda r: (r["m"] != "esb", -(r.get("cap") or 0)))
     dates = agm(); print("AGM", len(dates), flush=True)
@@ -78,7 +99,7 @@ def main():
     for r in rows:
         if time.monotonic() - t0 > MIN * 60: break
         code = r["c"]; p = OUT / f"{code}.json"
-        if p.exists(): continue
+        if p.exists() and ("exit=-11" not in p.read_text()[:200] or "兩種方法" in p.read_text()[:200]) and "Connection aborted" not in p.read_text()[:200]: continue
         while True:
             if time.monotonic() - t0 > MIN * 60: break
             try:
@@ -96,9 +117,9 @@ def main():
                     print(code, s, flush=True)
                     if streak >= 2: p.write_text(json.dumps({"error": s[:120]}, ensure_ascii=False)); streak = 0; break
             except Exception as e:
-                print(code, "parse", repr(e)[:150], flush=True); p.write_text(json.dumps({"error": repr(e)[:120]}, ensure_ascii=False)); break
+                print(code, "parse", repr(e)[:150], flush=True); p.write_text(json.dumps({"error": repr(e)[:160] if "Connection" not in repr(e) else "conn"}, ensure_ascii=False)); break
         if time.monotonic() - t0 > MIN * 60: break
     (ROOT / 'relations_raw' / 'log-doc.txt').write_text('\n'.join(LOG))
     STATE.write_text(json.dumps({"gap": D.gap}))
     print("doc 本輪", n, "剩", sum(1 for r in rows if not (OUT / f"{r['c']}.json").exists()), "gap", round(D.gap, 1), flush=True)
-main()
+if __name__ == "__main__": main()
