@@ -2,27 +2,23 @@ name: 關聯資料抓取（暫時）
 on:
   push:
     branches: [feat/relations-data]
-    paths: ["relations_tools/run.txt"]
+    paths: ["relations_tools/run-ix.txt", "relations_tools/run-doc.txt"]
 permissions:
   contents: write
-concurrency:
-  group: relations-data
-  cancel-in-progress: false
 jobs:
-  run:
+  crawl:
+    strategy:
+      fail-fast: false
+      matrix: { what: [ix, doc] }
+    concurrency:
+      group: relations-${{ matrix.what }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
+        with: { ref: feat/relations-data }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
-      - run: bash relations_tools/run.txt
-      - name: commit
-        if: always()
-        run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add relations_raw
-          git diff --staged --quiet || git commit -q -m "關聯資料抓取 $(date -u +%FT%TZ)"
-          for i in 1 2 3; do git pull --rebase origin feat/relations-data && git push && exit 0; sleep 10; done; exit 1
+      - run: bash relations_tools/run-${{ matrix.what }}.txt

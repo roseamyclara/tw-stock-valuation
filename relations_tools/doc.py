@@ -25,7 +25,7 @@ class Doc:
     def listing(self, code, roc):
         r = self._do("GET", URL, params={"step": 1, "colorchg": 1, "co_id": code, "year": roc, "mtype": "F"})
         t = r.content.decode("big5", "replace")
-        if "請稍後" in t or "查詢過量" in t or "下載過量" in t: raise RuntimeError("throttled")
+        if re.search("稍後|過量|頻繁", t[:3000]) and ".pdf" not in t: raise RuntimeError("throttled " + re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", t))[-120:])
         out = []
         for row in re.findall(r"<tr.*?</tr>", t, re.S | re.I):
             f = re.search(r"([\w]+\.pdf)", row)
