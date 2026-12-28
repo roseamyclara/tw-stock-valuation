@@ -1802,7 +1802,7 @@
 
     const capitalNote = $("capitalNote");
     if (capitalNote && state.capital.asOf) {
-      capitalNote.textContent = `股本是公司登記的實收資本額，含特別股與私募股，資料日 ${state.capital.asOf}；增資、減資要等公司辦完變更登記才會更新。`;
+      capitalNote.textContent = `股本是公司登記的實收資本額，含特別股與私募股，資料日 ${state.capital.asOf}；增資、減資要等公司更新基本資料後才會反映。`;
     }
 
     const cov = $("tagCoverage");
