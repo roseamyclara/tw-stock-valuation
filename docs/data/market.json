@@ -3,29 +3,29 @@
  "markets": {
   "listed": {
    "label": "上市",
-   "count": 1089,
-   "cap": 123972592831051,
-   "pe": 14.91,
+   "count": 1098,
+   "cap": 124091903691313,
+   "pe": 14.93,
    "ps": 1.45,
-   "peWeighted": 18.15,
+   "peWeighted": 18.16,
    "psWeighted": 1.94,
-   "withPE": 874,
-   "withPS": 1069
+   "withPE": 881,
+   "withPS": 1092
   },
   "otc": {
    "label": "上櫃",
-   "count": 892,
-   "cap": 8143277101376,
-   "pe": 16.55,
+   "count": 904,
+   "cap": 8222959631873,
+   "pe": 16.47,
    "ps": 1.81,
-   "peWeighted": 16.32,
-   "psWeighted": 2.09,
-   "withPE": 662,
-   "withPS": 886
+   "peWeighted": 16.37,
+   "psWeighted": 2.1,
+   "withPE": 675,
+   "withPS": 899
   },
   "esb": {
    "label": "興櫃",
-   "count": 403,
+   "count": 382,
    "cap": 1273634148464,
    "pe": null,
    "ps": 2.35,
