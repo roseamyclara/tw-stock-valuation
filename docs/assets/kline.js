@@ -333,7 +333,7 @@
     function chipGap(bar, margin) {
       if (bar.m === "e") return margin ? "興櫃不能融資融券" : "興櫃沒有官方的法人買賣超資料";
       const key = margin ? "m" : "f", from = chips.info.start[bar.m][key];
-      if (toISO(bar.t) < from) return (chips.info.pending || []).includes(bar.m + key) ? "更早的資料還在補" : `${MARKET[bar.m]}的官方資料從 ${from} 開始`;
+      if (toISO(bar.t) < from) return (chips.info.pending || []).includes(bar.m + key) ? `${from} 起才有資料，更早的還在補` : `${MARKET[bar.m]}的官方資料從 ${from} 開始`;
       // done 記最近二十天各市場查到了哪些表；有一邊逾時沒抓到時，不能說成官方沒有
       const iso = toISO(bar.t), done = chips.info.done || {}, days = Object.keys(done);
       if (iso > chips.info.asOf[key]) return LATE;
@@ -355,6 +355,9 @@
           return;
         }
         note.textContent += "買賣超和餘額都以張計（1,000 股），零股四捨五入；外資不含外資自營商。週線、月線的買賣超是區間合計，融資融券是區間最後一天的餘額。";
+        const all = bars(), { m: mk } = all[all.length - 1], start = chips.info.start[mk], first = toISO(all[0].t);
+        const short = start && [["買賣超", "f"], ["融資融券", "m"]].filter(([, k]) => (chips.info.pending || []).includes(mk + k) && first < start[k]);
+        if (short && short.length) note.textContent += `目前${short.map(([name, k]) => `${name}從 ${start[k]}`).join("、")}開始，更早的還在補，底色區段不是沒有買賣。`;
         render();
       }).catch((err) => {
         console.error("法人與融資融券載入失敗", err);
@@ -412,8 +415,10 @@
         while (j + 1 < to && !has(rows[j + 1]) && chipGap(b[j + 1], margin) === why) j++;
         const x0 = Math.max(M.l, X(i) - step / 2), x1 = Math.min(W - M.r, X(j) + step / 2);
         frag.append(el("rect", { class: "kl-none", x: x0, y: top, width: Math.max(0, x1 - x0), height: bottom - top }));
-        const w = [...why].reduce((n, c) => n + (c > "\u2fff" ? 12 : 7), 0);
-        if (x1 - x0 > w + 8) frag.append(el("text", { class: "tick", x: (x0 + x1) / 2, y: (top + bottom) / 2 + 4, "text-anchor": "middle" }, why));
+        // 放得下整句就寫整句，窄的地方退成短句；完整的起始日期在圖下說明裡也有
+        const wide = (t) => [...t].reduce((n, c) => n + (c > "\u2fff" ? 12 : 7), 0) + 8;
+        const text = [why, why.endsWith("還在補") ? "更早的還在補" : ""].find((t) => t && x1 - x0 > wide(t));
+        if (text) frag.append(el("text", { class: "tick", x: (x0 + x1) / 2, y: (top + bottom) / 2 + 4, "text-anchor": "middle" }, text));
         i = j;
       }
 
