@@ -9,6 +9,10 @@ STATE = RAW / "pdf-state.json"
 st = json.loads(STATE.read_text()) if STATE.exists() else {"gap": 4.0}
 S = requests.Session()
 S.headers.update({"User-Agent": "tw-stock-valuation/note-disclosures (+https://roseamyclara.github.io/tw-stock-valuation/)", "Accept-Language": "zh-TW,zh;q=0.9"})
+LOGF = RAW / "log-pdf.txt"
+_print = print
+def print(*a, **k):
+    _print(*a, **k); f = LOGF.open("a"); f.write(time.strftime("%H:%M:%S ") + " ".join(map(str, a)) + "\n"); f.close()
 class Throttled(RuntimeError): pass
 last = [0.0]
 def call(m, u, **k):
@@ -24,6 +28,7 @@ def call(m, u, **k):
             err = f"HTTP {r.status_code}"
             if r.status_code in (403, 429): raise Throttled(err)
         except requests.RequestException as e: err = str(e)[:140]
+        print("  重試", a, u[-40:], err)
     raise RuntimeError(err)
 TXT = lambda s: re.sub(r"\s+", " ", re.sub(r"<[^>]+>|&nbsp;", " ", s)).strip()
 def listing(code, y):
