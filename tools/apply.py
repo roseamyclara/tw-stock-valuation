@@ -70,4 +70,4 @@ if "--dry" not in sys.argv:
     write_json(LATEST_OUT, build_latest(meta, docs), compact=True)
 print(C); print(collections.Counter((a, k) for a, c, p, k, _ in log)); print({a: sorted({c for b, c, *_ in log if a == b}) for a in ("清除", "主表補")})
 S = build_latest(meta, docs)["stocks"]
-print("仍空白（流動）", sum(1 for s in S.values() if s["contractCurrent"] is None), "流動與總額都空白", sum(1 for s in S.values() if s["contractCurrent"] is None and s["contractTotal"] is None))
+print("仍空白（流動）", sum(1 for s in S.values() if s["contractCurrent"] is None), "三種都空白", sum(1 for s in S.values() if all(s.get(k) is None for k in B.CONTRACT_FIELDS)))
