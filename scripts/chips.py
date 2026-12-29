@@ -5,7 +5,10 @@
               TWT38U、TWT44U、TWT43U（外資、投信、自營商買賣超彙總表，一天三次請求）2004-12-17 起
     上市信用  www.twse.com.tw  MI_MARGN（融資融券彙總）                         2001-01-01 起
     上櫃法人  www.tpex.org.tw  insti/dailyTrade（三大法人買賣明細資訊）          2014-12-01 起
+              www.tpex.org.tw  insti/dailyTradeHis（同一份報表的舊格式）         2007-04-23 起
+              hist.tpex.org.tw 歷史資料查詢頁的每日網頁檔                        2004-06-01 起
     上櫃信用  www.tpex.org.tw  margin/balance（融資融券餘額）                    2007-01-02 起
+              hist.tpex.org.tw 歷史資料查詢頁的每日網頁檔                        2003-08-01 起
     外資用「不含外資自營商」那一欄（外資自營商已算在自營商裡），三者相加就是官方的三大法人合計；
     解析時逐列核對這個加總，融資融券逐列核對「前日餘額＋買賣－償還＝今日餘額」。
 
@@ -31,6 +34,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import html
 import json
 import re
 import sys
@@ -44,14 +48,21 @@ from util import DATA_DIR, ROOT, log, now_taipei, num, read_json, write_json
 OUT = DATA_DIR / "chips"
 RAW = ROOT / "chips_raw"
 KINDS = {"f": "法人買賣超", "m": "融資融券"}
-START = {"lf": "2004-12-17", "lm": "2004-02-11", "of": "2014-12-01", "om": "2007-01-02"}   # 上市信用更早的對不到 K 線
+START = {"lf": "2004-12-17", "lm": "2004-02-11", "of": "2004-06-01", "om": "2003-08-01"}   # 上市信用更早的對不到 K 線
 T86_FROM = "2012-05-02"
+# 上櫃換了好幾次查詢頁：從哪天起用哪個網址
+OTC_PAGES = {
+    "of": [("2014-12-01", "of"), ("2007-04-21", "of_his"), ("2007-01-01", "of_2007"), ("2004-06-01", "of_2004")],
+    "om": [("2007-01-01", "om"), ("2003-08-01", "om_2003")],
+}
 FINAL_HOUR = {"f": 18, "m": 22}     # 當天這個時間以後查到的才算定案
 LOOKBACK = 10
 COLS = "tfidms"
 
 TWSE = "https://www.twse.com.tw/rwd/zh/"
 TPEX = "https://www.tpex.org.tw/www/zh-tw/"
+HIST = "https://hist.tpex.org.tw/Hist/STOCK/"
+K.DELAY.setdefault("hist.tpex.org.tw", 2.0)
 URLS = {
     "T86": TWSE + "fund/T86?date={d:%Y%m%d}&selectType=ALLBUT0999&response=json",
     "TWT38U": TWSE + "fund/TWT38U?date={d:%Y%m%d}&response=json",
@@ -60,6 +71,10 @@ URLS = {
     "lm": TWSE + "marginTrading/MI_MARGN?date={d:%Y%m%d}&selectType=ALL&response=json",
     "of": TPEX + "insti/dailyTrade?type=Daily&sect=EW&date={d:%Y/%m/%d}&response=json",
     "om": TPEX + "margin/balance?date={d:%Y/%m/%d}&response=json",
+    "of_his": TPEX + "insti/dailyTradeHis?type=Daily&cate=EW&date={d:%Y/%m/%d}&response=json",
+    "of_2007": HIST + "3INSTI/DAILY_TRADE/BIGD_{roc}S_N.html",
+    "of_2004": HIST + "3INSTI/DAILY_TRADE/BIGD{roc}S_N.html",
+    "om_2003": HIST + "MARGIN_TRADING/MARGIN_BALANCE/RSTA3106_{roc}.html",
 }
 
 
@@ -127,8 +142,51 @@ def parse_otc_flow(text: str, day: date) -> dict | None:
     if names[-1] == "三大法人買賣超股數合計" and len(names) == 24 and all(names[i] == "買賣超股數" for i in range(4, 23, 3)):
         at = (4, 13, 22, 23)
     else:
-        at = tuple(names.index(n) for n in ("外資及陸資淨買股數", "投信淨買股數", "自營淨買股數", "三大法人買賣超股數"))
+        dealer = "自營淨買股數" if "自營淨買股數" in names else "自營商淨買股數"
+        at = tuple(names.index(n) for n in ("外資及陸資淨買股數", "投信淨買股數", dealer, "三大法人買賣超股數"))
     return _flows(day, "上櫃法人", data, at)
+
+
+def page_rows(text: str) -> list[list[str]]:
+    """櫃買歷史網頁檔的表格 → 每列非空白的儲存格文字。"""
+    out = []
+    for tr in re.split(r"(?i)<tr\b", text)[1:]:
+        cells = [html.unescape(re.sub(r"<[^>]*>", "", td.partition(">")[2])).replace("\xa0", " ").strip()
+                 for td in re.split(r"(?i)<td\b", tr)[1:]]
+        out.append([c for c in cells if c])
+    return out
+
+
+def _page(text: str, day: date, name: str) -> list[list[str]] | None:
+    """先確認是那一天的檔案；沒有這個檔案（站台回查無資料的頁面）回 None。"""
+    roc = f"{day.year - 1911}{day:%m%d}"
+    said = f"{day.year - 1911}年{day:%m}月{day:%d}日"
+    if roc not in text and said not in text:
+        if len(text) < 6000:
+            return None
+        raise K.Unexpected(f"{name} {day}：網頁檔裡找不到日期")
+    return page_rows(text)
+
+
+def parse_otc_flow_page(text: str, day: date) -> dict | None:
+    rows = _page(text, day, "上櫃法人")
+    if rows is None:
+        return None
+    head = [re.sub(r"\s", "", c) for c in next((r for r in rows if r and r[0] == "代號"), [])]
+    if len(head) != 12 or [head[i][-4:] for i in (4, 7, 10)] != ["淨買股數"] * 3 or "外資" not in head[4] or "投信" not in head[7] or "自營" not in head[10]:
+        raise K.Unexpected(f"上櫃法人 {day}：欄位不符 {head}")
+    return _flows(day, "上櫃法人", [r for r in rows if len(r) == 12], (4, 7, 10, 11)) or None
+
+
+def parse_otc_margin_page(text: str, day: date) -> dict | None:
+    """欄位：代號 名稱｜前日 買 賣 償還 今日 (屬證金) 限額｜前日 賣 買 償還 今日 (屬證金) …；靠加總核對欄位沒讀錯。"""
+    rows = _page(text, day, "上櫃融資融券")
+    if rows is None:
+        return None
+    data = [r for r in rows if len(r) >= 14 and K.is_stock(r[0])]
+    if not data:
+        raise K.Unexpected(f"上櫃融資融券 {day}：網頁檔裡讀不到個股")
+    return _balances(day, "上櫃融資融券", data, (2, 3, 4, 5, 6), (9, 10, 11, 12, 13))
 
 
 def _flows(day: date, name: str, data: list, at: tuple) -> dict:
@@ -191,13 +249,13 @@ def _balances(day: date, name: str, data: list, long: tuple, short: tuple) -> di
 
 def fetch_day(c: K.Client, key: str, d: date) -> dict | None:
     """key 是市場加種類（lf、lm、of、om）；那天官方沒有資料回 None。"""
-    get = lambda url, parse: c.get(URLS[url].format(d=d), lambda t: parse(t, d))  # noqa: E731
+    get = lambda url, parse: c.get(URLS[url].format(d=d, roc=f"{d.year - 1911}{d:%m%d}"), lambda t: parse(t, d))  # noqa: E731
     if key == "lm":
         return get("lm", parse_listed_margin)
-    if key == "om":
-        return get("om", parse_otc_margin)
-    if key == "of":
-        return get("of", parse_otc_flow)
+    if key in OTC_PAGES:
+        page = next(p for since, p in OTC_PAGES[key] if d.isoformat() >= since)
+        return get(page, {"of": parse_otc_flow, "of_his": parse_otc_flow, "om": parse_otc_margin,
+                          "of_2007": parse_otc_flow_page, "of_2004": parse_otc_flow_page, "om_2003": parse_otc_margin_page}[page])
     if d.isoformat() >= T86_FROM:
         return get("T86", parse_t86)
     parts = [get(u, parse_one) for u in ("TWT38U", "TWT44U", "TWT43U")]
@@ -334,8 +392,8 @@ def _year_doc(p: Path) -> dict:
 
 
 def trading_days() -> list[str]:
-    """交易日：幾檔天天有成交的大型股的 K 線日期聯集（上市與上櫃的交易日相同）。"""
-    return sorted(set().union(*(market_days(c) for c in ("2330", "2317", "2303", "2002"))))
+    """交易日：幾檔天天有成交的大型股的 K 線日期聯集（上市與上櫃的交易日相同；上市的 K 線從 2004-02 起，更早靠上櫃的）。"""
+    return sorted(set().union(*(market_days(c) for c in ("2330", "2317", "2303", "2002", "5347", "5483", "8069"))))
 
 
 # ---------------------------------------------------------------- 補歷史
@@ -370,6 +428,7 @@ def cmd_fetch(args) -> int:
     end = args.end or (now_taipei().date() - timedelta(days=1)).isoformat()
     todo = [(d, k) for d in reversed(trading_days()) if d <= end for k in keys
             if d >= START[k] and d not in raw[k].year(d[:4])]
+    todo = todo[:args.limit or None]
     log(f"{K.MARKETS[args.market]}：還有 {len(todo)} 份日報要查")
     deadline = time.monotonic() + args.max_minutes * 60
     c = K.Client()
@@ -559,6 +618,7 @@ def main() -> int:
     f.add_argument("--market", choices=("l", "o"), required=True)
     f.add_argument("--end", default="", help="只查這天以前（預設昨天）")
     f.add_argument("--max-minutes", type=float, default=330)
+    f.add_argument("--limit", type=int, default=0, help="最多查幾份（試跑用）")
     f.set_defaults(run=cmd_fetch)
     sub.add_parser("build").set_defaults(run=cmd_build)
     sub.add_parser("daily").set_defaults(run=cmd_daily)

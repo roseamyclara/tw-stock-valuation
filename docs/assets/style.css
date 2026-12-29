@@ -602,6 +602,13 @@ svg.kl-chart:focus-visible { outline: 2px solid var(--color-focus); outline-offs
 .kl-tag { fill: var(--color-ink); }
 .kl-tag-text { fill: var(--color-paper); font-size: 12px; font-variant-numeric: tabular-nums; }
 .kl-retry { margin-left: var(--space-xs); }
+/* 成交量下面的法人買賣超與融資融券圖（資料由 chips.js 提供） */
+.kl-sub { margin-top: var(--space-sm); }
+.kl-flow { fill: var(--kl); fill-opacity: 0.8; }
+.kl-none { fill: var(--cell-empty); }
+.kl-line { fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.kl-line-m { stroke: var(--color-accent); }
+.kl-line-s { stroke: var(--color-ink-2); }
 @media (max-width: 700px) {
   .kl-read { min-height: 3em; }
   .kl-bar .op-controls { width: auto; flex: 1 1 0; }
