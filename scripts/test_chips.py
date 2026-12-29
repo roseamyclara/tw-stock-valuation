@@ -90,6 +90,8 @@ class Parse(unittest.TestCase):
         text = (cell("單位：張 ", " 951229  ")
                 + cell("5347", "世界", "9,312", "2,545", "2,752", "10", "9,095", "(1,305)", "412,116", "587", "123", "10", "0", "700", "(100)", "1,169", "&nbsp;"))
         self.assertEqual(chips.parse_otc_margin_page(text, d), {"5347": [9095, 700]})
+        text = cell("920801") + cell("4106", "雃博", "254", "53", "21", "5", "281", "10,150", "3", "0", "3", "0", "0")
+        self.assertEqual(chips.parse_otc_margin_page(text, date(2003, 8, 1)), {"4106": [281, 0]})
 
     def test_margin(self):
         d = date(2004, 2, 11)

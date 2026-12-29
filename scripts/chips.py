@@ -173,10 +173,13 @@ def parse_otc_flow_page(text: str, day: date) -> dict | None:
     rows = _page(text, day, "上櫃法人")
     if rows is None:
         return None
-    head = [re.sub(r"\s", "", c) for c in next((r for r in rows if r and r[0] == "代號"), [])]
-    if len(head) != 12 or [head[i][-4:] for i in (4, 7, 10)] != ["淨買股數"] * 3 or "外資" not in head[4] or "投信" not in head[7] or "自營" not in head[10]:
-        raise K.Unexpected(f"上櫃法人 {day}：欄位不符 {head}")
-    return _flows(day, "上櫃法人", [r for r in rows if len(r) == 12], (4, 7, 10, 11)) or None
+    # 早年的網頁檔中文會變亂碼，不能靠欄名：每一列都要符合「買－賣＝淨買」三組，再加上三者相加等於合計
+    data = [r for r in rows if len(r) == 12 and K.is_stock(r[0])]
+    if not data:
+        raise K.Unexpected(f"上櫃法人 {day}：網頁檔裡讀不到個股")
+    bad = [r[0] for r in data if any(_int(r[i]) - _int(r[i + 1]) != _int(r[i + 2]) for i in (2, 5, 8))]
+    _checked(day, "上櫃法人買賣", len(data), bad)
+    return _flows(day, "上櫃法人", data, (4, 7, 10, 11))
 
 
 def parse_otc_margin_page(text: str, day: date) -> dict | None:
@@ -184,10 +187,11 @@ def parse_otc_margin_page(text: str, day: date) -> dict | None:
     rows = _page(text, day, "上櫃融資融券")
     if rows is None:
         return None
-    data = [r for r in rows if len(r) >= 14 and K.is_stock(r[0])]
+    data = [r for r in rows if len(r) >= 13 and K.is_stock(r[0])]
     if not data:
         raise K.Unexpected(f"上櫃融資融券 {day}：網頁檔裡讀不到個股")
-    return _balances(day, "上櫃融資融券", data, (2, 3, 4, 5, 6), (9, 10, 11, 12, 13))
+    short = 8 if len(data[0]) == 13 else 9      # 2004 年以前沒有「屬證金」欄
+    return _balances(day, "上櫃融資融券", data, (2, 3, 4, 5, 6), tuple(range(short, short + 5)))
 
 
 def _flows(day: date, name: str, data: list, at: tuple) -> dict:
