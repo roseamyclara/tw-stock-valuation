@@ -11,11 +11,11 @@
     scripts/relation_funds.json   國發基金季報的直接投資名單、台杉各號水牛基金查得到的投資（人工整理，每筆附出處與日期）
 
 規則
-    入股：投資方必須是上市、上櫃或興櫃公司（含它持股過半的子公司），持股 5% 以上，或持股 1% 以上且有董監席次。
+    入股：投資方必須是上市、上櫃或興櫃公司（含它持股過半或列入合併報表的子公司），持股 5% 以上，或持股 1% 以上且有董監席次。
           銀行、保險、證券等金融業的持股多半是理財或承銷，要 20% 以上才算；基金、保管專戶、政府基金、創投都不算。
           同一家未上市公司在兩檔以上各持有 5% 以上，這幾檔也標（只出現在一檔的多半是經營者自己的投資公司，不標）。
     基金：國發基金和台杉各號水牛基金直接投資的公司都標，沒有持股門檻，每檔基金各一個標籤。國發基金透過創投間接投資的不標；
-          查得到投資紀錄、查不到現在是否還持有的，標成「○○（曾投資）」。
+          查得到投資紀錄、查不到現在是否還持有的，標成「○○（曾投資）」；公司自己說有投資、基金名單沒有的，標成「○○（公司自述）」。
     集團：名稱與核心公司列在 relation_groups.json；成員由官方持股算出來——集團內公司與集團投資公司合計持股
           20% 以上，或 5% 以上且由集團派任董事長；本身是另一個集團核心的公司不併入。
     人物：同一人在兩家以上是董事長或持股 5% 以上（只當總經理的不算）；同名不算數，兩家公司之間要另有
@@ -67,6 +67,7 @@ def tidy(s: str) -> str:
     s = re.sub(r"[((]?(?:法定|法人)?代表人[))]?$", "", s)
     s = re.sub(r"(公司){2,}$", "公司", s)
     s = s.replace("又又", "双").replace("(南犬)", "献")   # 官方檔案把罕用字拆開寫
+    s = re.sub(r"[((]\s*$", "", s)       # 「○○股份有限公司(」：括號註記被切到下一格
     return s.strip(" -－*,、")
 
 
@@ -164,8 +165,8 @@ def pack_insiders(raw: Path, valid: set[str], issued: dict[str, float]) -> dict:
 
 
 def investee_rows(d: dict) -> list[list]:
-    """財報兩張表合併成 [投資方, 被投資公司, 持股%]；同一對只留一次。"""
-    rows, seen = [], set()
+    """財報兩張表合併成 [投資方, 被投資公司, 持股%]；同一對只留一次。列在「合併子公司」表的多一個 1，代表有控制力。"""
+    rows, seen = [], {}
     for src in ("inv", "sub"):
         for a, b, pct in d.get(src) or []:
             a, b = tidy(a), tidy(b)
@@ -173,8 +174,10 @@ def investee_rows(d: dict) -> list[list]:
                 continue
             k = (key(a), key(b))
             if k not in seen:
-                seen.add(k)
-                rows.append([a, b, pct])
+                seen[k] = [a, b, pct]
+                rows.append(seen[k])
+            if src == "sub" and len(seen[k]) == 3:
+                seen[k].append(1)
     return rows
 
 
@@ -229,7 +232,7 @@ def holder_rows(rec: dict, issued: float | None) -> tuple[list[list], str]:
                 if not sh:
                     continue
                 nm = tidy(name)
-                if len(nm) >= 2:
+                if len(key(nm)) >= 2:           # 只剩「股份有限公司」的是跨行切斷的名稱，認不出是誰
                     got.append([nm, sh, pct])
     totals = sorted(sh / pct for _, sh, pct in got if pct and pct >= 0.5)
     base = totals[len(totals) // 2] * 100 if len(totals) >= 3 else issued

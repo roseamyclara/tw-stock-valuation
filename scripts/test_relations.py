@@ -39,6 +39,10 @@ class Holders(unittest.TestCase):
         self.assertEqual(got, [["甲投資股份有限公司", 10.0], ["李二", 5.0], ["張三", 2.0]])
         self.assertEqual(date, "2026-04-28")
 
+    def test_cut_off_names(self):
+        got, _ = self.rows([["甲乙公司(", "1,000", "10.00", "", ""], ["股份有限公司", "500", "5.00", "", ""], ["張三", "200", "2.00", "", ""]])
+        self.assertEqual([n for n, _ in got], ["甲乙公司", "張三"])
+
     def test_misread_cell_is_dropped(self):
         got, _ = self.rows([["甲公司", "1,000", "10.00", "", ""], ["李二", "500", "5.00", "", ""], ["張三", "200", "2.00", "", ""], ["錯欄", "9,000", "1.00", "", ""]])
         self.assertNotIn("錯欄", [n for n, _ in got])
@@ -59,6 +63,25 @@ class Stakes(unittest.TestCase):
         r = rel({"2": [["甲投資有限公司", "D", 3.0, ["王一"], ""]]}, inv)
         self.assertEqual(r.edges[("1", "2")]["pct"], 7.0)
         self.assertNotIn(("1", "3"), r.edges)      # 乙出手的投資不算在甲頭上
+
+    def test_same_stake_listed_in_two_tables(self):
+        """合併子公司表和被投資公司表各列一次，寫法不同，持股只能算一次。"""
+        inv = {"1": {"period": "2026Q3", "rows": [["甲股份有限公司", "乙科技股份有限公司", 50.7], ["本公司", "乙科技(股)公司(乙科)", 50.7, 1],
+                                                 ["甲股份有限公司", "丙生技股份有限公司", 42.25], ["本公司", "丙生技股份有限公司", 13.92, 1], ["甲投資有限公司", "丙生技股份有限公司", 28.33, 1],
+                                                 ["本公司", "甲投資有限公司", 40.0, 1]]}}
+        r = rel(inv=inv)
+        self.assertEqual(r.edges[("1", "2")]["pct"], 50.7)
+        self.assertEqual(r.edges[("1", "3")]["pct"], 42.25)     # 一張表寫合計、另一張分開列
+
+    def test_branch_company_is_not_the_listed_one(self):
+        inv = {"1": {"period": "2026Q3", "rows": [["甲股份有限公司", "乙科技(深圳)有限公司", 100.0]]}}
+        self.assertNotIn(("1", "2"), rel(inv=inv).edges)
+
+    def test_listed_subsidiary_keeps_its_own_stakes(self):
+        inv = {"1": {"period": "2026Q3", "rows": [["本公司", "乙科技股份有限公司(乙科技)", 60.0, 1], ["本公司", "乙科", 60.0, 1], ["乙科", "丙生技股份有限公司", 30.0, 1]]}}
+        r = rel(inv=inv)
+        self.assertEqual(r.edges[("1", "2")]["pct"], 60.0)
+        self.assertNotIn(("1", "3"), r.edges)
 
     def test_joint_and_nickname_investors(self):
         inv = {"1": {"period": "2026Q3", "rows": [["本公司", "雲川興業股份有限公司 (雲川,台灣)", 100.0], ["本公司、雲川", "乙科技股份有限公司(乙科,台灣)", 29.2], ["雲川", "丙生技股份有限公司", 8.0],
@@ -145,6 +168,16 @@ class Funds(unittest.TestCase):
         for name, tag in (("台杉水牛投資股份有限公司", "台杉水牛一號"), ("台杉水牛六號科技有限合夥", "台杉水牛六號"), ("TAIAX LIFE SCIENCE FUND, L.P.", "台杉水牛七號")):
             out = B.fund_rows(rel(stocks={"5": [[name, "B", 11.0, [], ""]]}), funds)
             self.assertEqual([x["t"] for x in out["5"]], [tag])
+
+    def test_newer_source_wins_and_company_claim_is_marked(self):
+        f = [{"tag": "水牛一號", "name": "水牛一號", "match": ["水牛一號有限合夥"], "held": [{"code": "2", "pct": 3.9, "asOf": "2026-06-03", "source": ["乙公司網站"]}]},
+             {"tag": "國發基金", "name": "國發基金", "match": ["國發基金"], "asOf": "2026-09-30", "source": ["季報"], "list": {"1": 1.0},
+              "claimed": [{"code": "1", "text": "甲說有", "source": ["簡報"]}, {"code": "3", "text": "丙說有", "source": ["簡報"]}]}]
+        for date, pct in (("2026-04-01", "3.9%"), ("2026-07-01", "4.9%")):
+            out = B.fund_rows(rel(hold={"2": {"date": date, "rows": [["水牛一號有限合夥", 4.9]]}}), f)
+            self.assertIn(pct, out["2"][0]["d"])
+        self.assertEqual([(x["t"], x.get("m")) for x in out["3"]], [("國發基金（公司自述）", 1)])
+        self.assertEqual([x["t"] for x in out["1"]], ["國發基金"])
 
     def test_other_bodies_are_not_the_fund(self):
         out = self.rows(stocks={"5": [["耀華玻璃股份有限公司管理委員會", "D", 3.0, [], ""], ["水牛三號有限合夥", "B", 11.0, [], ""]]})
