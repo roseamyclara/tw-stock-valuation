@@ -49,7 +49,7 @@ for f in files:
     if "d" not in d:
         C["沒有檔案" if d.get("none") else "抓取失敗"] += 1; continue
     v = B.empty_note_values(); key = f"{c}-{p}"
-    if d["chars"] < 3000: v.why = "unreadable"
+    if d["chars"] < 3000 and key not in over: v.why = "unreadable"
     else:
         pages = [tidy(x) for _, x in d["d"]]
         con = [x for x in pages if B.is_contract_text(x)]
@@ -62,7 +62,7 @@ for f in files:
             v.why = "stated_none" if r["none"] else "unreadable" if m else "not_mentioned"
     for k in ("notesPdfError", "notesIxbrlError", "notesError"): row.pop(k, None)
     row["notesPdfFilename"] = d["file"]
-    B.apply_disclosures(row, v, "C", "mops_pdf_notes", complete=True)
+    B.apply_disclosures(row, v, "C", "mops_pdf_image" if key in over else "mops_pdf_notes", complete=True)
     also = B.apply_history(docs[c]["periods"], v, d["file"])
     C[v.why or "有金額"] += 1; C["一起補的期別"] += len(also)
 if "--dry" not in sys.argv:
