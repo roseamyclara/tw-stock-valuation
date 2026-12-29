@@ -2,7 +2,7 @@ name: 合約負債附註資料（暫時）
 on:
   push:
     branches: [data/contract-notes]
-    paths: ["tools/run-bulk.txt", "tools/run-pdf.txt"]
+    paths: ["tools/run-bulk.txt", "tools/run-pdf.txt", "tools/run-probe.txt"]
 permissions:
   contents: write
 jobs:
@@ -35,3 +35,19 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -q requests pymupdf
       - run: bash tools/loop.sh $(tail -1 tools/run-pdf.txt)
+  probe:
+    if: contains(github.event.head_commit.message, '[probe]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: data/contract-notes }
+      - uses: actions/checkout@v4
+        with: { ref: feat/contract-review, path: src }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q requests beautifulsoup4
+      - run: python tools/probe.py
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add raw/probe.json; git commit -q -m "E 點通科目確認"; git pull -q --rebase origin data/contract-notes && git push -q origin HEAD:data/contract-notes
