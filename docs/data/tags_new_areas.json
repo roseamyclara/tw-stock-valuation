@@ -1,8 +1,8 @@
 {
   "themes": {
     "無人機": {
-      "count": 94,
-      "addedCount": 93,
+      "count": 96,
+      "addedCount": 95,
       "members": [
         {
           "code": "1536",
@@ -147,6 +147,14 @@
           "source": "captain.新領域",
           "match": "無人機",
           "snippet": "獲海巡署艦載無人機案（預算 12 億元，p.6）；台英無人機產業首度合作（p.9）…"
+        },
+        {
+          "code": "2645",
+          "name": "長榮航太",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人載具",
+          "snippet": "…；取得多項半導體設備零組件製造訂單、新廠建置自動產線，並投入商用無人載具與次世代產品開發（p14）"
         },
         {
           "code": "3023",
@@ -437,6 +445,14 @@
           "snippet": "…螢光檢測、低軌衛星雷射通訊濾光片；中長期半導體晶圓鍍膜、機器人與無人機光學鍍膜、LiDAR（p.8）。"
         },
         {
+          "code": "6498",
+          "name": "久禾光",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "非筆電應用開發：機器視覺、無人機、膠囊內視鏡及醫療鏡頭、生物辨識、掃地機器人與智慧家居、工業電腦…"
+        },
+        {
           "code": "6546",
           "name": "正基",
           "added": true,
@@ -648,9 +664,9 @@
           "code": "7915",
           "name": "廌家",
           "added": true,
-          "source": "ryza.expansion",
+          "source": "captain.新領域",
           "match": "無人機",
-          "snippet": "…視鏡）（p30–31）；人形機器人電源控制 PCBA（p33）；無人機 5G 天線模組（p35）。"
+          "snippet": "…視鏡）（p30、p31）；人形機器人電源控制PCBA（p33）；無人機天線功能模組與機構工件（p35）"
         },
         {
           "code": "7935",
@@ -1038,9 +1054,9 @@
           "code": "7915",
           "name": "廌家",
           "added": true,
-          "source": "ryza.expansion",
+          "source": "captain.新領域",
           "match": "人形機器人",
-          "snippet": "…6–28）；醫療（脂肪萃取裝置、拋棄式內視鏡）（p30–31）；人形機器人電源控制 PCBA（p33）；無人機 5G 天線模組（p35）。"
+          "snippet": "…8）；醫療器械（脂肪萃取裝置、拋棄式內視鏡）（p30、p31）；人形機器人電源控制PCBA（p33）；無人機天線功能模組與機構工件（p35…"
         },
         {
           "code": "7942",
@@ -2036,9 +2052,9 @@
           "code": "7915",
           "name": "廌家",
           "added": true,
-          "source": "ryza.expansion",
+          "source": "captain.新領域",
           "match": "機器人",
-          "snippet": "…28）；醫療（脂肪萃取裝置、拋棄式內視鏡）（p30–31）；人形機器人電源控制 PCBA（p33）；無人機 5G 天線模組（p35）。"
+          "snippet": "…；醫療器械（脂肪萃取裝置、拋棄式內視鏡）（p30、p31）；人形機器人電源控制PCBA（p33）；無人機天線功能模組與機構工件（p35…"
         },
         {
           "code": "7935",
@@ -4589,8 +4605,8 @@
       ]
     },
     "AI伺服器": {
-      "count": 185,
-      "addedCount": 178,
+      "count": 187,
+      "addedCount": 180,
       "members": [
         {
           "code": "1504",
@@ -5385,6 +5401,14 @@
           "snippet": "AI 機櫃/液冷、航太 A350 認證（p.9-15）"
         },
         {
+          "code": "5285",
+          "name": "界霖",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI伺服器",
+          "snippet": "…p等技術（p16）；整合沖壓與蝕刻技術之雙面冷卻Clip產品切入AI伺服器電源散熱，國際IDM及大陸客戶已有需求（法說會說明）"
+        },
+        {
           "code": "5291",
           "name": "邑昇",
           "added": true,
@@ -5719,6 +5743,14 @@
           "source": "captain.新領域",
           "match": "AI伺服器",
           "snippet": "AI伺服器／BBU磁性元件：應用占比由PC類產品為主轉向AI/伺服器與BB…"
+        },
+        {
+          "code": "6869",
+          "name": "雲豹能源",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI資料中心",
+          "snippet": "成立子公司「雲豹超算」切入AI資料中心（AIDC），瞄準AIDC供電、營運及算力租賃海內外商機，台灣、…"
         },
         {
           "code": "6913",
@@ -8333,8 +8365,8 @@
       ]
     },
     "氫能": {
-      "count": 24,
-      "addedCount": 23,
+      "count": 25,
+      "addedCount": 24,
       "members": [
         {
           "code": "1229",
@@ -8489,6 +8521,14 @@
           "snippet": "…料設計（半導體材料散熱與電學性能）、Flownex熱流系統模擬（氫能、AI伺服器水冷、儲能櫃散熱）、RecurDyn多體系統動力學（…"
         },
         {
+          "code": "6869",
+          "name": "雲豹能源",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "燃料電池",
+          "snippet": "…下一家掛牌子公司（法說會說明）；取得台灣中油SOFC（固態氧化物燃料電池）建置標案，採Bloom Energy設備，評估導入資料中心及高…"
+        },
+        {
           "code": "7911",
           "name": "阿波羅電力",
           "added": true,
@@ -8531,8 +8571,8 @@
       ]
     },
     "儲能": {
-      "count": 78,
-      "addedCount": 70,
+      "count": 82,
+      "addedCount": 73,
       "members": [
         {
           "code": "1504",
@@ -8605,6 +8645,14 @@
           "source": "captain.新領域",
           "match": "儲能",
           "snippet": "跨足E-dReg儲能事業，建置容量80MW，未來營收模式為參與台電輔助服務市場（p1…"
+        },
+        {
+          "code": "2201",
+          "name": "裕隆",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "能源發展：穩定電池代工服務、拓展表後儲能業務並建立工程維運能力、整合集團策盟資源佈局電池檢修技術（p11…"
         },
         {
           "code": "2211",
@@ -8759,6 +8807,14 @@
           "snippet": "…灣廠與昆山廠出租，江西廠評估處分（法說彙整）；評估轉型 AI 及儲能產業（法說彙整）。"
         },
         {
+          "code": "3646",
+          "name": "艾恩特",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "…26年第三季試模、第四季導入量產、2027年全面量產（p16）；儲能大電流新產品預計2026年第三季送樣；工業領域兩款新產品自動機與…"
+        },
+        {
           "code": "3712",
           "name": "永崴投控",
           "added": true,
@@ -8911,6 +8967,14 @@
           "snippet": "…片／捲繞電芯、無人機動力電池、半固態／固態電池、XNO及5KWh儲能／BMS／BBU系統開發（p10）；與台灣策略合作廠商簽訂電芯代…"
         },
         {
+          "code": "6592",
+          "name": "和潤企業",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "和潤電能：創能（太陽能）、儲能（AFC）、用能（充電樁）與售能（綠電）（p6）；和潤興業企業融…"
+        },
+        {
           "code": "6666",
           "name": "羅麗芬-KY",
           "added": true,
@@ -8941,6 +9005,14 @@
           "source": "captain.新領域",
           "match": "儲能",
           "snippet": "…與電學性能）、Flownex熱流系統模擬（氫能、AI伺服器水冷、儲能櫃散熱）、RecurDyn多體系統動力學（精密高速運動控制、機器…"
+        },
+        {
+          "code": "6869",
+          "name": "雲豹能源",
+          "added": false,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "…評估導入資料中心及高用電產業（p18）；台普威2026年進軍澳洲儲能、瞄準日本AIDC儲能需求，東南亞光電（菲律賓、越南、泰國）推進…"
         },
         {
           "code": "6873",
@@ -9351,8 +9423,8 @@
       ]
     },
     "國防軍工": {
-      "count": 47,
-      "addedCount": 47,
+      "count": 48,
+      "addedCount": 48,
       "members": [
         {
           "code": "1460",
@@ -9497,6 +9569,14 @@
           "source": "captain.新領域",
           "match": "軍工",
           "snippet": "…伸、VAR二次精煉擴充；新營廠連鑄線串連下游生產棒材及盤元；發展軍工半成品、AI伺服器液冷模組用高清淨不鏽鋼（簡報 p22-25、p…"
+        },
+        {
+          "code": "5548",
+          "name": "安倉",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "國防",
+          "snippet": "…道快速公路改善）、水利（淡化廠工程、系統性防洪治水、親水空間）及國防標案（國防部開發、資安及科學產業園區）（p21）；營建管理數位轉…"
         },
         {
           "code": "6134",
@@ -9914,9 +9994,9 @@
           "code": "7915",
           "name": "廌家",
           "added": true,
-          "source": "ryza.expansion",
+          "source": "captain.新領域",
           "match": "量子電腦",
-          "snippet": "量子電腦低溫傳輸介面模組化（p26–28）；醫療（脂肪萃取裝置、拋棄式內…"
+          "snippet": "量子電腦線材：模組化傳輸介面，減少線材數量並整合更多功能，深耕常溫到低溫…"
         }
       ]
     }
