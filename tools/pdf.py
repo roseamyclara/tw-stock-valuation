@@ -87,6 +87,15 @@ def main():
     jobs = ext[:10] + ctl + jobs + ext[10:]
     jobs = [(c, per, RAW / k / per / f"{c}.json") for c, per, k in jobs]
     t0 = time.monotonic(); n = 0; hits = 0; bad = 0
+    f = ROOT / "tools/shots.txt"      # 附註表在 PDF 裡是圖片、沒有文字：存那一頁的畫面，人工讀
+    for x in (f.read_text().split() if f.exists() else []):
+        c, per, pg = x.split(":"); o = RAW / "shots" / f"{c}-{per}-{pg}.png"; o.parent.mkdir(exist_ok=True)
+        if o.exists() or time.monotonic() - t0 > MIN * 60: continue
+        try:
+            import pymupdf
+            fn = json.loads((RAW / "pdf" / per / f"{c}.json").read_text())["file"]; listing(c, int(per[:4]))
+            pymupdf.open(stream=pdf(c, fn), filetype="pdf")[int(pg) - 1].get_pixmap(dpi=100, colorspace=pymupdf.csGRAY).save(o); print("畫面", x, flush=True)
+        except (RuntimeError, Throttled) as e: print("畫面失敗", x, str(e)[:100], flush=True); break
     for c, per, p in jobs:
         y, q = int(per[:4]), int(per[5]); p.parent.mkdir(parents=True, exist_ok=True)
         if done(p): continue
