@@ -157,6 +157,15 @@ jobs:
         timeout-minutes: 15
         continue-on-error: true
 
+      # K 線下面的法人買賣超與融資融券：要排在 K 線後面（用 K 線的交易日與市場）。
+      # 法人約 16:30 後、融資融券約 21:30 後才公布，晚上那次由 chips.yml 補。
+      - name: 法人買賣超與融資融券
+        if: steps.evening.outputs.skip != 'true'
+        working-directory: scripts
+        run: python -m unittest test_chips && python chips.py daily
+        timeout-minutes: 8
+        continue-on-error: true
+
       # 模擬投資與策略回測用：每檔最近收盤價（由 K 線整理，不連網），以及今年的股利與減資（一天查一次）
       - name: 最近收盤價與股利
         if: steps.evening.outputs.skip != 'true'
