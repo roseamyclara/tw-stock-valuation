@@ -361,6 +361,32 @@
     return cell(operatingChangeValue(r, changeField, kind), 1, true);
   }
 
+  // 合約負債：預設流動部分；財報沒有分流動與非流動時改用總額，只有非流動時顯示非流動，都會標明
+  // 空白的原因：[格子裡的小字, 說明]
+  const CONTRACT_WHY = {
+    not_mentioned: ["未揭露", "財報沒有揭露合約負債餘額"], stated_none: ["沒有", "公司在財報寫明沒有合約負債"],
+    nil: ["沒有", "財報上這一期的餘額是「-」"], unreadable: ["讀不到", "財報有提到，但讀不出金額"], unchecked: ["還沒查", "還沒查到財報附註，不代表沒有"],
+  };
+  function contractOf(r) {
+    const d = operatingOf(r.c);
+    if (d.contractWhy) return { v: null, change: {}, why: CONTRACT_WHY[d.contractWhy], whyPeriod: d.contractWhyPeriod };   // 最近一份財報沒有餘額，不拿舊的數字頂替
+    const k = ["contractCurrent", "contractTotal", "contractNoncurrent"].find((x) => d[x] != null) || "contractCurrent";
+    return { v: d[k] ?? null, period: d[`${k}Period`] || "", change: d[`${k}Change`] || {}, basis: { contractTotal: "總額", contractNoncurrent: "非流動" }[k] || "", why: CONTRACT_WHY.unchecked };
+  }
+  const blankCell = (small, why) => `<span class="na" title="${esc(why)}">—</span><small class="profit-period">${esc(small)}</small>`;
+  const contractBlank = (x) => blankCell(x.why[0], `${x.whyPeriod ? `${x.whyPeriod} ` : ""}${x.why[1]}`);
+  function contractChangeCell(r, kind) {
+    const x = contractOf(r), v = x.change[kind];
+    if (v != null) return cell(v, 1, true);
+    if (x.v == null) return contractBlank(x);
+    return blankCell("無法比較", `${x.period} 有金額，但${kind === "yoy" ? "去年同期" : "上一季"}沒有金額或是 0`);
+  }
+  function contractCell(r) {
+    const x = contractOf(r);
+    if (x.v == null) return contractBlank(x);
+    return `<span title="${esc(x.period)}；${{ 總額: "總額，財報沒有分流動與非流動", 非流動: "只有非流動部分" }[x.basis] || "流動部分"}">${human(x.v)}</span><small class="profit-period">${esc(x.period)}${x.basis && ` ${x.basis}`}</small>`;
+  }
+
   /** 關鍵字出現次數；兩個以上關鍵字時，下方小字列出各自的次數（順序同輸入順序） */
   const hitTotal = (r) => hitCounts?.get(r.c)?.total ?? null;
   const hitDetail = (r) => hitTerms.map((q, i) => `「${q}」${hitCounts.get(r.c).each[i]} 次`).join("、");
@@ -413,9 +439,9 @@
     { k: "rev_yoy", t: "月營收年增%", get: (r) => revenueCell(r, "yoy"), val: (r) => r.rev && r.rev.yoy },
     { k: "rev_note", t: "營收變動說明", cls: "revenue-note-cell", get: revenueNote },
     { k: "rev_cum", t: "累計年增%", get: (r) => revenueCell(r, "cum_yoy"), val: (r) => r.rev && r.rev.cum_yoy },
-    { k: "contract", t: "合約負債", sel: "合約負債－流動", get: (r) => operatingAmountCell(r, "contractCurrent", "contractCurrentPeriod"), val: (r) => operatingOf(r.c).contractCurrent ?? null },
-    { k: "contract_qoq", t: "合約負債QoQ%", get: (r) => operatingChangeCell(r, "contractCurrentChange", "qoq"), val: (r) => operatingChangeValue(r, "contractCurrentChange", "qoq") },
-    { k: "contract_yoy", t: "合約負債YoY%", get: (r) => operatingChangeCell(r, "contractCurrentChange", "yoy"), val: (r) => operatingChangeValue(r, "contractCurrentChange", "yoy") },
+    { k: "contract", t: "合約負債", sel: "合約負債－流動", get: contractCell, val: (r) => contractOf(r).v },
+    { k: "contract_qoq", t: "合約負債QoQ%", get: (r) => contractChangeCell(r, "qoq"), val: (r) => contractOf(r).change.qoq ?? null },
+    { k: "contract_yoy", t: "合約負債YoY%", get: (r) => contractChangeCell(r, "yoy"), val: (r) => contractOf(r).change.yoy ?? null },
     { k: "customer_receipts", t: "客戶暫收款", sel: "客戶暫收款", get: (r) => operatingAmountCell(r, "customerReceiptsTotal", "customerReceiptsPeriod"), val: (r) => operatingOf(r.c).customerReceiptsTotal ?? null },
     { k: "customer_receipts_qoq", t: "客戶暫收款QoQ%", get: (r) => operatingChangeCell(r, "customerReceiptsChange", "qoq"), val: (r) => operatingChangeValue(r, "customerReceiptsChange", "qoq") },
     { k: "customer_receipts_yoy", t: "客戶暫收款YoY%", get: (r) => operatingChangeCell(r, "customerReceiptsChange", "yoy"), val: (r) => operatingChangeValue(r, "customerReceiptsChange", "yoy") },

@@ -16,7 +16,7 @@ def validate_tsmc(doc, *, require_yoy=False):
             raise ValueError(f"2330 2026Q2 {key}: {actual}, expected {value}")
     if row.get("data_source") != "notes" or row.get("contractCurrentSource") != "notes":
         raise ValueError("2330 2026Q2 合約負債必須來自 notes")
-    if not row.get("notesChecked") or row.get("notesParserVersion") != 2:
+    if not row.get("notesChecked") or (row.get("notesParserVersion") or 0) < 2:
         raise ValueError("2330 2026Q2 必須完成新版附註解析")
 
     if require_yoy:
