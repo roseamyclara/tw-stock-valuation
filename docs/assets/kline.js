@@ -258,7 +258,7 @@
       <div class="kl-sub" hidden>
         <div class="kl-bar"><div class="op-controls" role="group" aria-label="法人買賣超與融資融券">${CHIPS.map(([k, n]) => button("chip", k, n)).join("")}</div></div>
         <div class="kl-read" aria-live="off"></div>
-        <svg class="chart kl-chart kl-chips" role="img"></svg>
+        <svg class="chart kl-chart kl-chips" role="img" height="132"></svg>
       </div>
       <p class="note kl-note"></p>`;
     const sub = box.querySelector(".kl-sub"), subRead = sub.querySelector(".kl-read"), subSvg = sub.querySelector("svg");

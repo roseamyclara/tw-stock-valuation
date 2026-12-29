@@ -559,7 +559,7 @@ svg.chart .crosshair { stroke: var(--color-axis); stroke-width: 1; stroke-dashar
 svg.chart circle.pt { stroke: var(--color-paper); stroke-width: 2; }
 
 /* 個股 K 線圖（kline.js）：紅漲綠跌，夠寬時漲為空心、跌為實心，不只靠顏色分辨 */
-.kline.kl-loading { min-height: 480px; }
+.kline.kl-loading { min-height: 680px; }
 .kline + .links, .kline + .research > h4:first-child { margin-top: var(--space-lg); }
 .kline + .links { padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
 .kl-bar { display: flex; flex-wrap: wrap; gap: 0 var(--space-xs); }
