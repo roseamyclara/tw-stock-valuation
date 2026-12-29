@@ -80,11 +80,16 @@ def main():
     f = ROOT / "tools" / "only.txt"
     if f.exists(): only = f.read_text().split(); rows = [r for r in rows if r["c"] in only] + [r for r in json.loads((ROOT / "codes.json").read_text()) if not r["blank"] and r["c"] in only]
     rows.sort(key=lambda r: (any(h in str(r["i"]) for h in FIN), r["c"] != "2317", -(r["cap"] or 0) * (0.2 if r["m"] == "esb" else 1)))
+    done = lambda p: p.exists() and '"retry"' not in p.read_text()[:200]
+    jobs = [(r["c"], ESB if r["m"] == "esb" else PER, "pdf") for r in rows]
+    ctl = [(c, PER, "pdf-control") for c in (ROOT / "tools/control.txt").read_text().split()]   # 主表已有數字的公司，用來驗證讀法
+    ext = [(*x.split(":"), "pdf") for x in (ROOT / "tools/extra.txt").read_text().split()]
+    jobs = ext[:10] + ctl + jobs + ext[10:]
+    jobs = [(c, per, RAW / k / per / f"{c}.json") for c, per, k in jobs]
     t0 = time.monotonic(); n = 0; hits = 0; bad = 0
-    for r in rows:
-        per = ESB if r["m"] == "esb" else PER; y, q = int(per[:4]), int(per[5]); c = r["c"]
-        out = RAW / "pdf" / per; out.mkdir(parents=True, exist_ok=True); p = out / f"{c}.json"
-        if p.exists() and '"retry"' not in p.read_text()[:200]: continue
+    for c, per, p in jobs:
+        y, q = int(per[:4]), int(per[5]); p.parent.mkdir(parents=True, exist_ok=True)
+        if done(p): continue
         tries = 0
         while time.monotonic() - t0 < MIN * 60:
             w = time.monotonic()
@@ -103,6 +108,6 @@ def main():
         if bad >= 6: print("連續失敗，這一輪先停"); time.sleep(300); break
         if time.monotonic() - t0 >= MIN * 60: break
     STATE.write_text(json.dumps(st))
-    left = sum(1 for r in rows if not (RAW / "pdf" / (ESB if r["m"] == "esb" else PER) / f"{r['c']}.json").exists())
+    left = sum(1 for _, _, p in jobs if not p.exists())
     print(f"本輪 {n} 剩 {left} gap {st['gap']:.1f}", flush=True)
 if __name__ == "__main__": main()
