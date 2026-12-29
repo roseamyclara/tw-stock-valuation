@@ -1,22 +1,29 @@
-"""暫時：上櫃較早的法人與融資融券官方頁面（查詢表單與資料網址）。"""
+"""暫時：上櫃較早資料的實際內容。"""
 import re
 import kline
 from kline import Client, Unexpected, Blocked
 kline.DELAY["hist.tpex.org.tw"] = 2.0
-c = Client(tries=3, backoff=8)
-def get(u, enc=None):
+c = Client(tries=4, backoff=8)
+def get(u):
     try: return c.get(u, lambda t: t)
     except (Unexpected, Blocked) as e: print("@@", u, "ERR", str(e)[:120]); return ""
-strip = lambda t: re.sub(r"<script>\(function\(\)\{function c.*?</script>|<script type=.module.*?</script>", "", t, flags=re.S)
-B = "https://www.tpex.org.tw"; H = "https://hist.tpex.org.tw"
-t = get(B + "/zh-tw/mainboard/trading/major-institutional/3itrade/day.html")
-for s in re.findall(r"<script[^>]*>(.*?)</script>", t, re.S): print("SCRIPT", s[:2500])
-for u in (B + "/storage/zh-tw/web/stock/3insti/daily_trade/3INSTITRAQRY.HTML?d=20230313",
-          H + "/hist/stock/3insti/daily_trade/BIGD_960102S_N.html",
-          H + "/Hist/STOCK/3INSTI/3INSTITRA.HTML",
-          H + "/Hist/STOCK/MARGIN_TRADING/MARGIN_BALANCE/RSTA3106QRY.HTML", H + "/Hist/STOCK/MARGIN_TRADING/MARGIN_BALANCE/RSTA3106RES.HTML"):
-    t = strip(get(u)); print("@@@", u, len(t)); print(t[:4500]); print("....."); print(t[-700:])
-t = get(B + "/rsrc/js/main.js"); 
-for m in re.finditer(r"3itrade|attr\(.action|/www/|tables-form", t): print("JS", t[max(0, m.start() - 200): m.start() + 300].replace("\n", " "))
-for p in ("insti/3itrade?type=Daily&cate=EW&date=2012/05/02&response=json", "insti/3Itrade?type=Daily&cate=EW&date=2012/05/02&response=json"):
-    pass
+B = "https://www.tpex.org.tw/www/zh-tw/"; H = "https://hist.tpex.org.tw/Hist/STOCK/"
+for d in ("2014/11/28", "2012/05/02", "2008/01/02", "2007/04/23", "2007/04/20"):
+    t = get(B + f"insti/dailyTradeHis?type=Daily&cate=EW&date={d}&response=json"); print("@@@", d, len(t), t[:1100]); 
+    i = t.find('"5347"'); print("   *", t[i-2:i+250])
+t = get(H + "3INSTI/3INSTITRAQRY.HTML"); i = t.find("function ChkInput"); print(t[i:i + 2200]); print(t[-900:])
+def cells(t, code):
+    for r in re.split(r"(?i)<tr", t):
+        x = [re.sub(r"<[^>]*>|&nbsp;", "", v).strip() for v in re.split(r"(?i)<td", r)[1:]]
+        if x and x[0].split(">")[-1].strip() == code or (x and code in x[0]): return x
+def cl(t):
+    rows = []
+    for r in re.split(r"(?i)<tr", t)[1:]:
+        rows.append([re.sub(r"<[^>]*>|&nbsp;", "", ">" .join(v.split(">")[1:]) if ">" in v else v).strip() for v in re.split(r"(?i)<td", r)[1:]])
+    return rows
+for u in ("3INSTI/DAILY_TRADE/BIGD_930601S_N.html", "3INSTI/DAILY_TRADE/BIGD_940103S_N.html", "3INSTI/DAILY_TRADE/BIGD_951229S_N.html", "3INSTI/DAILY_TRADE/BIGD_960102S_N.html", "3INSTI/DAILY_TRADE/BIGD_960420S_N.html", "3INSTI/DAILY_TRADE/BIGD_930601.html", "3INSTI/DAILY_TRADE/BIGD_940103.html", "3INSTI/DAILY_TRADE/BIGD_950101S_N.html",
+          "MARGIN_TRADING/MARGIN_BALANCE/RSTA3106_920801.html", "MARGIN_TRADING/MARGIN_BALANCE/RSTA3106_940103.html", "MARGIN_TRADING/MARGIN_BALANCE/RSTA3106_951229.html"):
+    t = get(H + u); print("@@@", u, len(t)); 
+    if not t: continue
+    rows = cl(t)
+    for r in rows[:7] + [x for x in rows if x and x[0] == "5347"]: print("   ", r)
