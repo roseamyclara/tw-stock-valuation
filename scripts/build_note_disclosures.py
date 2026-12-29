@@ -45,6 +45,7 @@ from build_operating_leads import (
     write_json,
 )
 from contract_notes import about_balance, mentions, read_contract, squeeze, tidy, unit_factor, unit_mismatch
+from contract_review import review_docs
 from util import log
 
 MOPSOV = "https://mopsov.twse.com.tw"
@@ -1090,6 +1091,8 @@ def apply_disclosures(
 ) -> None:
     """Merge note values while distinguishing 'not disclosed' from 'not scanned yet'."""
     status = row.setdefault("status", {})
+    if row.pop("contractHold", None):       # 重新讀過了，用新的結果重新檢查
+        row.pop("contractWhy", None)
 
     contract_keys = CONTRACT_FIELDS
     listed = [row[k] for k in ("contractCurrent", "contractNoncurrent")
@@ -1148,7 +1151,8 @@ def apply_history(
     filled = []
     for period, values in getattr(parsed, "history", {}).items():
         row = periods.get(period)
-        if row is None or row.get("contractCurrent") is not None or row.get("contractTotal") is not None:
+        if row is None or row.get("contractCurrent") is not None or row.get("contractTotal") is not None \
+                or row.get("contractHold"):
             continue
         listed, noted = row.get("contractNoncurrent"), values.get("contractNoncurrent")
         if None not in (listed, noted) and listed != noted:
@@ -1337,6 +1341,7 @@ def main() -> int:
         from validate_operating import validate_tsmc
         validate_tsmc(docs.get("2330", {}), require_yoy=True)
 
+    review_docs(docs)
     save_docs(codes, meta, docs)
     # Rebuild latest summary from the entire universe, not only touched codes.
     write_json(LATEST_OUT, build_latest(meta, load_docs(sorted(meta))), compact=True)

@@ -685,6 +685,12 @@
       return `<div class="op-kpi"><div class="k">${title}</div><div class="v">${value == null ? "—" : human(value)}</div><div class="op-sub"><span>${period || "尚無資料"}</span><span>YoY ${period ? (cell(opDelta(period, field, "yoy"), 1, true)) : "—"}</span></div></div>`;
     };
 
+    // 最近一期的附註金額沒通過自動檢查：說明原因，不拿舊的數字冒充最新
+    const heldPeriod = [...opLabels].reverse().find((p) => opPeriods[p]?.contractHold);
+    const hold = heldPeriod && heldPeriod >= (latestOpValue("contractObserved")[0] || "") ? opPeriods[heldPeriod].contractHold : null;
+    const holdNote = hold ? `<p class="note">${heldPeriod} 的合約負債待確認：附註讀到 ${human(hold.value)}，${hold.why === "over"
+      ? `超過${hold.refName} ${human(hold.ref)}` : `和 ${hold.refPeriod} 的 ${human(hold.ref)} 差太多`}，對過財報原文前先不列入。</p>` : "";
+
     const psHistory = d.psHist || [];
     const psAvailable = psHistory.filter(p => p.v != null);
     const psHasEstimates = psAvailable.some(p => p.basis === "估算");
@@ -749,7 +755,7 @@
         <div><div class="k">外匯損益占淨利%</div><div class="v">${cell(fxValue(base), 1, true)}</div></div>
       </div>
       <h4>營運先行指標</h4>
-      <p class="note">客戶暫收款獨立儲存。合計圖非會計科目，只供營運觀察；合約負債使用已揭露總額，未揭露總額時使用流動部分。缺值維持空白，不以 0 代替。</p>
+      <p class="note">客戶暫收款獨立儲存。合計圖非會計科目，只供營運觀察；合約負債使用已揭露總額，未揭露總額時使用流動部分。缺值維持空白，不以 0 代替。</p>${holdNote}
       <div class="op-summary">
         ${opSummaryBox("合約負債（總額／流動）", "contractObserved")}
         ${opSummaryBox("客戶暫收款", "customerReceiptsTotal")}

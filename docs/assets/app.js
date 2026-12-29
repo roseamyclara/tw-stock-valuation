@@ -366,7 +366,11 @@
   const CONTRACT_WHY = {
     not_mentioned: ["未揭露", "財報沒有揭露合約負債餘額"], stated_none: ["沒有", "公司在財報寫明沒有合約負債"],
     nil: ["沒有", "財報上這一期的餘額是「-」"], unreadable: ["讀不到", "財報有提到，但讀不出金額"], unchecked: ["還沒查", "還沒查到財報附註，不代表沒有"],
+    review: ["待確認", "附註讀到的金額沒通過自動檢查，對過財報原文前先不顯示"],
   };
+  const holdText = (h, period) => h.why === "same" ? `${period} 附註讀到 ${human(h.value)}，和待確認的 ${h.refPeriod} 出自同一份財報` : h.why === "over"
+    ? `${period} 附註讀到 ${human(h.value)}，超過${h.refName} ${human(h.ref)}`
+    : `${period} 附註讀到 ${human(h.value)}，和 ${h.refPeriod} 的 ${human(h.ref)} 差太多`;
   function contractOf(r) {
     const d = operatingOf(r.c);
     if (d.contractWhy) return { v: null, change: {}, why: CONTRACT_WHY[d.contractWhy], whyPeriod: d.contractWhyPeriod };   // 最近一份財報沒有餘額，不拿舊的數字頂替
@@ -1829,6 +1833,17 @@
     const capitalNote = $("capitalNote");
     if (capitalNote && state.capital.asOf) {
       capitalNote.textContent = `股本是公司登記的實收資本額，含特別股與私募股，資料日 ${state.capital.asOf}；增資、減資要等公司更新基本資料後才會反映。`;
+    }
+
+    const review = $("contractReview");
+    if (review) {
+      const held = state.rows.filter((r) => operatingOf(r.c).contractHold);
+      review.hidden = !held.length;
+      review.innerHTML = held.length ? `合約負債待確認 ${held.length} 檔，對過財報原文前先不顯示金額：` + held.map((r) => {
+        const d = operatingOf(r.c);
+        return `<a href="?stock=${r.c}" data-c="${r.c}">${r.c} ${esc(r.n)}</a>（${esc(holdText(d.contractHold, d.contractWhyPeriod))}）`;
+      }).join("、") + "。" : "";
+      review.querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openStock(a.dataset.c); }));
     }
 
     const cov = $("tagCoverage");
