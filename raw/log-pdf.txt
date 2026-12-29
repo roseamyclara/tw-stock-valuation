@@ -23,3 +23,17 @@
 15:01:10 6104 202603_6104_AI1.pdf 1145855 28771 4 11s
 15:01:22 2706 202603_2706_AI2.pdf 1306249 22422 0 12s
 15:01:22 本輪 23 剩 373 gap 4.0
+15:02:09   重試 0 ps://doc.twse.com.tw/server-java/t57sb01 HTTPSConnectionPool(host='doc.twse.com.tw', port=443): Max retries exceeded with url: /server-java/t57sb01 (Caused by NewConnectionError("HT
+15:02:35 6732 202603_6732_AI2.pdf 1373804 34341 5 71s
+15:02:47 2008 202603_2008_AI2.pdf 1444775 39193 4 12s
+15:02:59 9924 202603_9924_AI1.pdf 1204225 31594 0 12s
+15:03:12 1447 202603_1447_AI1.pdf 1817495 59008 0 13s
+15:03:39 6235 202603_6235_AI1.pdf 1420629 31735 3 27s
+15:03:46   重試 0 ps://doc.twse.com.tw/server-java/t57sb01 ('Connection aborted.', BadStatusLine('<TITLE> Forbidden</TITLE></HEAD><BODY> <H1>Forbidden</H1> The requested URL is not allowed. </BODY></
+15:04:06   重試 1 ps://doc.twse.com.tw/server-java/t57sb01 ('Connection aborted.', BadStatusLine('<TITLE> Forbidden</TITLE></HEAD><BODY> <H1>Forbidden</H1> The requested URL is not allowed. </BODY></
+15:04:47   重試 2 ps://doc.twse.com.tw/server-java/t57sb01 ('Connection aborted.', BadStatusLine('<TITLE> Forbidden</TITLE></HEAD><BODY> <H1>Forbidden</H1> The requested URL is not allowed. </BODY></
+15:05:48   重試 3 ps://doc.twse.com.tw/server-java/t57sb01 ('Connection aborted.', BadStatusLine('<TITLE> Forbidden</TITLE></HEAD><BODY> <H1>Forbidden</H1> The requested URL is not allowed. </BODY></
+15:05:48 5328 錯誤 ('Connection aborted.', BadStatusLine('<TITLE> Forbidden</TITLE></HEAD><BODY> <H1>Forbidden</H1> The requested URL is not allowed. </BODY></
+15:06:19 5328 202603_5328_AI1.pdf 2328157 50136 0 11s
+15:06:30 2433 202603_2433_AI1.pdf 1422949 35783 0 11s
+15:06:30 本輪 7 剩 366 gap 4.0
