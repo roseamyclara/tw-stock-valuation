@@ -325,6 +325,7 @@
     // ---- 法人買賣超與融資融券
     let chips = null;          // {rows, info}；還沒載入是 null
     let chipError = false;
+    const LATE = "還沒公布";
     const aligned = {};
     const chipBars = () => aligned[st.period] || (aligned[st.period] = window.Chips.align(chips.rows, bars(),
       st.period === "d" ? (t) => t : st.period === "w" ? weekOf : monthOf));
@@ -333,7 +334,7 @@
       if (bar.m === "e") return margin ? "興櫃不能融資融券" : "興櫃沒有官方的法人買賣超資料";
       const key = margin ? "m" : "f", from = chips.info.start[bar.m][key];
       if (toISO(bar.t) < from) return `${MARKET[bar.m]}的官方資料從 ${from} 開始`;
-      if (toISO(bar.t) > chips.info.asOf[key]) return "還沒公布";
+      if (toISO(bar.t) > chips.info.asOf[key]) return LATE;
       return margin ? "不在官方的融資融券名單上" : "官方沒有這天的資料";
     }
     function loadChips() {
@@ -344,6 +345,12 @@
       window.Chips.load(code).then((got) => {
         if (!box.isConnected) return;
         chips = { ...got, rows: window.Chips.applySplits(got.rows, splits.map(([d, n]) => [toDay(d), n])) };
+        if (!chips.rows.length) {   // 從頭到尾都在興櫃的個股：留一句話就好，不放空圖
+          sub.querySelector(".kl-bar").hidden = subSvg.hidden = true;
+          subRead.textContent = bars().every((r) => r.m === "e") ? "興櫃沒有官方的三大法人買賣超資料，也不能融資融券。" : "還沒有這檔的法人買賣超與融資融券資料。";
+          chips = null;
+          return;
+        }
         note.textContent += "買賣超和餘額都以張計（1,000 股），零股四捨五入；外資不含外資自營商。週線、月線的買賣超是區間合計，融資融券是區間最後一天的餘額。";
         render();
       }).catch((err) => {
@@ -357,18 +364,27 @@
     const span = { d: "", w: "（整週）", m: "（整月）" };
     function showChips(i) {
       if (!chips || chipError) return;
+      const margin = chipKind === "margin";
+      const has = (x) => x && (margin ? x.m != null : x.f != null);
+      // 沒有指著哪一根時看最新的；當天還沒公布就退回最近有公布的那天，並標日期
+      let day = "";
+      if (st.cursor < 0 && !has(chipBars()[i]) && chipGap(bars()[i], margin) === LATE) {
+        let k = i;
+        while (k > 0 && !has(chipBars()[k])) k--;
+        if (has(chipBars()[k])) { i = k; day = `（${toISO(bars()[k].t).slice(5).replace("-", "/")}）`; }
+      }
       const bar = bars()[i], r = chipBars()[i];
       const cls = (v) => (v > 0 ? "pos" : v < 0 ? "neg" : "");
       const item = (name, v) => `<span>${name} <b class="${cls(v)}">${signed(v)}</b></span>`;
-      if (chipKind === "margin") {
-        if (!r || r.m == null) { subRead.innerHTML = `<strong>融資融券</strong><span>${chipGap(bar, true)}</span>`; return; }
+      if (margin) {
+        if (!has(r)) { subRead.innerHTML = `<strong>融資融券</strong><span>${chipGap(bar, true)}</span>`; return; }
         const level = (name, v, dv) => `<span>${name} <b>${Math.round(v).toLocaleString("en-US")} 張</b>${dv == null ? "" : `（<b class="${cls(dv)}">${signed(dv)}</b>）`}</span>`;
-        subRead.innerHTML = `<strong>融資融券</strong>${level("融資餘額", r.m, r.dm)}${level("融券餘額", r.s, r.ds)}`
+        subRead.innerHTML = `<strong>融資融券${day}</strong>${level("融資餘額", r.m, r.dm)}${level("融券餘額", r.s, r.ds)}`
           + (r.m > 0 ? `<span>券資比 <b>${(r.s / r.m * 100).toFixed(2)}%</b></span>` : "");
         return;
       }
-      if (!r || r.f == null) { subRead.innerHTML = `<strong>買賣超${span[st.period]}</strong><span>${chipGap(bar, false)}</span>`; return; }
-      subRead.innerHTML = `<strong>${CHIP_NAME[chipKind]}${r[chipKind] < 0 ? "賣超" : "買超"}${span[st.period]}</strong><span><b class="${cls(r[chipKind])}">${signed(r[chipKind])}</b></span>`
+      if (!has(r)) { subRead.innerHTML = `<strong>買賣超${span[st.period]}</strong><span>${chipGap(bar, false)}</span>`; return; }
+      subRead.innerHTML = `<strong>${CHIP_NAME[chipKind]}${r[chipKind] < 0 ? "賣超" : "買超"}${day || span[st.period]}</strong><span><b class="${cls(r[chipKind])}">${signed(r[chipKind])}</b></span>`
         + (chipKind === "sum" ? item("外資", r.f) + item("投信", r.i) + item("自營商", r.d) : "");
     }
 
