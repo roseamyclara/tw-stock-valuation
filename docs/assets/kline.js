@@ -325,7 +325,7 @@
     // ---- 法人買賣超與融資融券
     let chips = null;          // {rows, info}；還沒載入是 null
     let chipError = false;
-    const LATE = "還沒公布";
+    const LATE = "這天的資料還沒更新";
     const aligned = {};
     const chipBars = () => aligned[st.period] || (aligned[st.period] = window.Chips.align(chips.rows, bars(),
       st.period === "d" ? (t) => t : st.period === "w" ? weekOf : monthOf));
@@ -334,7 +334,10 @@
       if (bar.m === "e") return margin ? "興櫃不能融資融券" : "興櫃沒有官方的法人買賣超資料";
       const key = margin ? "m" : "f", from = chips.info.start[bar.m][key];
       if (toISO(bar.t) < from) return (chips.info.pending || []).includes(bar.m + key) ? "更早的資料還在補" : `${MARKET[bar.m]}的官方資料從 ${from} 開始`;
-      if (toISO(bar.t) > chips.info.asOf[key]) return LATE;
+      // done 記最近二十天各市場查到了哪些表；有一邊逾時沒抓到時，不能說成官方沒有
+      const iso = toISO(bar.t), done = chips.info.done || {}, days = Object.keys(done);
+      if (iso > chips.info.asOf[key]) return LATE;
+      if (days.length && iso >= days[0] && !(done[iso] || "").split(",").includes(bar.m + key)) return LATE;
       return margin ? "不在官方的融資融券名單上" : "官方沒有這天的資料";
     }
     function loadChips() {
