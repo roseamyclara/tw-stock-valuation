@@ -4,7 +4,7 @@ REPO = sys.argv[1]; HERE = os.path.dirname(os.path.dirname(os.path.abspath(__fil
 sys.path.insert(0, REPO + "/scripts")
 import build_note_disclosures as B
 from build_operating_leads import load_docs, save_docs, build_latest, read_json, write_json, DATA_DIR, LATEST_OUT, drop_partial_total
-from contract_notes import read_contract, tidy, unit_factor
+from contract_notes import read_contract, tidy, unit_factor, unit_mismatch
 meta = {str(r["c"]): r for r in read_json(DATA_DIR / "latest.json", []) if len(str(r.get("c") or "")) == 4 and str(r["c"]).isdigit()}
 docs = load_docs(sorted(meta)); C = collections.Counter(); log = []
 FIN = [r["c"] for r in meta.values() if any(h in str(r.get("i")) for h in ("金融", "保險"))]
@@ -54,7 +54,8 @@ for f in files:
         pages = [tidy(x) for _, x in d["d"]]
         con = [x for x in pages if B.is_contract_text(x)]
         r = read_contract(con, unit_factor([u for _, u in d["units"]] + pages)) if con else {"dates": {}, "none": False}
-        if key in over: r["dates"] = {k: x for k, x in over[key].get("dates", {}).items()}; r["none"] = over[key].get("none", r["none"])
+        if unit_mismatch(pages) and key not in over: print("單位不同，要人工看", key); r = {"dates": {}, "none": False}; over[key] = {"why": "unreadable"}
+        if key in over: r["dates"] = dict(over[key].get("dates", {})); r["none"] = over[key].get("none", r["none"])
         v.update(B.contract_row(r["dates"].get(B.quarter_end(p))))
         v.history = {f"{k[:4]}Q{int(k[5:7]) // 3}": B.contract_row(x) for k, x in r["dates"].items() if k != B.quarter_end(p)}
         if all(v[k] is None for k in B.CONTRACT_FIELDS):
