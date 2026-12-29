@@ -27,8 +27,7 @@ from typing import Any
 
 import requests
 from bs4 import BeautifulSoup
-import pymupdf
-from urllib.parse import urlencode, urljoin
+from urllib.parse import urljoin
 
 from build_operating_leads import (
     DATA_DIR,
@@ -45,6 +44,7 @@ from build_operating_leads import (
     save_docs,
     write_json,
 )
+from contract_notes import about_balance, mentions, read_contract, squeeze, tidy, unit_factor, unit_mismatch
 from util import log
 
 MOPSOV = "https://mopsov.twse.com.tw"
@@ -57,6 +57,8 @@ DOWNLOAD_URL = (
     + "&co_id={code}&year={year}&season={quarter}&report_id={report_id}"
 )
 REQUEST_GAP = 1.0
+DOC_GAP = 5.0          # doc.twse.com.tw 會擋太密的連線（4 秒一次連抓兩小時被拒絕過一次）
+PARSER_VERSION = 3     # 3：合約負債改用 contract_notes 讀表，舊版沒讀到的要重查
 UA = "tw-stock-valuation/note-disclosures (+https://roseamyclara.github.io/tw-stock-valuation/)"
 BOOK_QUERY = MOPSOV + "/mops/web/ajax_t57sb01_q1"
 BOOK_PAGE = MOPSOV + "/mops/web/t57sb01_q1"
@@ -65,10 +67,13 @@ DOC_DOWNLOAD = "https://doc.twse.com.tw/server-java/t57sb01"
 _PDF_HREF_RE = re.compile(r"""href=["'](/pdf/[^"']+\.pdf)["']""", re.I)
 _DOC_FILENAME_RE = re.compile(
     r"(?P<filename>(?P<year>\d{4})(?P<quarter>0[1-4])_"
-    r"(?P<code>\d{4,6})_(?P<type>AI1|AIA|AE1)\.pdf)",
+    r"(?P<code>\d{4,6})_(?P<type>AI[123]|AIA|AE1)\.pdf)",
     re.I,
 )
 
+_BUSY_RE = re.compile("稍後|過量|頻繁")
+
+CONTRACT_FIELDS = ("contractCurrent", "contractNoncurrent", "contractTotal")
 CUSTOMER_RECEIPT_FIELDS = (
     "customerReceiptsCurrent",
     "customerReceiptsNoncurrent",
@@ -198,8 +203,8 @@ def previous_context(table) -> str:
 
 
 def is_contract_text(text: str) -> bool:
-    c = canon(text)
-    return "合約負債" in c or "contractliabilit" in c
+    """客戶合約的合約負債。IFRS 17 的「保險合約負債」是另一回事（金控可達數兆元），要先排除。"""
+    return mentions(text) or "contractliabilit" in re.sub(r"(?:re)?insurancecontracts?liabilit", "", canon(text))
 
 
 def is_customer_receipt_text(text: str) -> bool:
@@ -248,11 +253,21 @@ def unique_target_value(row, instants: dict[str, str], target_date: str) -> int 
     return None
 
 
+class UnreadableReport(ValueError):
+    """掃描圖檔之類，再抓一次也讀不到。"""
+
+
+class Throttled(RuntimeError):
+    """官方站說下載過量：要停下來等，不換路徑。"""
+
+
 class NoteValues(dict):
     """Keep ambiguity sticky even if a third duplicate repeats an earlier value."""
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.conflicts = set()
+        self.history: dict[str, dict[str, int | None]] = {}
+        self.why: str | None = None
 
 
 def merge_value(out: dict[str, int | None], key: str, value: int | None) -> None:
@@ -350,7 +365,7 @@ def parse_ixbrl_facts_regex(document: str, period: str) -> dict[str, int | None]
         around = document[max(0, match.start() - 500): match.start()]
         around_text = canon(_RAW_TAG_RE.sub(" ", around))
 
-        if "contractliabilit" in local:
+        if is_contract_text(local):
             is_noncurrent = (
                 "noncurrent" in local
                 or "非流動負債" in around_text
@@ -698,15 +713,19 @@ def report_filename_from_book_html(html: str, code: str, period: str) -> str | N
 
 
 def pdf_amount_multiplier(text: str) -> int:
+    """以「單位：…」為準。附註內文提到的「百萬元」不是整份財報的單位（鴻海曾因此多乘 1,000）。"""
     compact = canon(text)
+    stated = re.findall(r"單位[:：][^。;；]{0,20}?(百萬元|仟元|千元)", compact)
+    if stated:
+        return 1_000_000 if stated.count("百萬元") * 2 > len(stated) else 1_000
     if "millionsofnewtaiwandollars" in compact:
         return 1_000_000
     if "thousandsofnewtaiwandollars" in compact:
         return 1_000
-    if "百萬元" in compact:
-        return 1_000_000
     if "仟元" in compact or "千元" in compact:
         return 1_000
+    if "百萬元" in compact:
+        return 1_000_000
     raise ValueError("財報 PDF 找不到明確的仟元／千元金額單位")
 
 
@@ -812,56 +831,80 @@ def parse_pdf_note_text(text: str, period: str) -> dict[str, int | None]:
     return out
 
 
-def parse_pdf_report(content: bytes, period: str) -> dict[str, int | None]:
+def pdf_pages(content: bytes) -> list[str]:
+    import pymupdf
+
     if not content.startswith(b"%PDF"):
         raise ValueError("官方電子書下載內容不是 PDF")
-
     document = pymupdf.open(stream=content, filetype="pdf")
-    unit_pages: list[str] = []
-    note_pages: list[str] = []
-    for page in document:
-        try:
-            value = page.get_text("text", sort=True) or ""
-        except Exception:  # noqa: BLE001
-            value = ""
-        if not value:
-            continue
-        if (
-            len(unit_pages) < 3
-            and ("仟元" in value or "千元" in value or "百萬元" in value or "thousands of new taiwan dollars" in value.lower())
-        ):
-            unit_pages.append(value)
-        if is_contract_text(value) or is_customer_receipt_text(value):
-            note_pages.append(value)
+    try:
+        return [page.get_text("text", sort=True) or "" for page in document]
+    finally:
+        document.close()
 
-    document.close()
-    if not note_pages:
-        raise ValueError("財報 PDF 文字層找不到合約負債或客戶暫收／預收附註")
 
-    return parse_pdf_note_text(
-        "單位：新台幣元\n" + "\n".join(note_pages) + "\n" + ("單位：新台幣仟元" if pdf_amount_multiplier("\n".join(unit_pages)) == 1000 else "單位：新台幣百萬元"),
-        period,
-    )
+def parse_report_pages(pages: list[str], period: str) -> NoteValues:
+    """財報全文 → 這一期的附註金額；同一份財報裡其他日期的合約負債放在 .history。"""
+    pages = [tidy(page) for page in pages]
+    if sum(len(squeeze(page)) for page in pages) < 3000 or not any("會計" in squeeze(page) for page in pages):
+        raise UnreadableReport("財報 PDF 是掃描圖檔或亂碼，沒有文字可讀")
+    out = empty_note_values()
+    contracts = [page for page in pages if is_contract_text(page)]
+    receipts = [page for page in pages if is_customer_receipt_text(page)]
+    if not contracts and not receipts:
+        out.why = "not_mentioned"
+        return out
+    factor = unit_factor(pages)
+    if unit_mismatch(pages):
+        log(f"  {period} 附註金額的單位和主表不同，不採用，需要人工看")
+        out.why = "unreadable"
+        return out
+    contract = read_contract(contracts, factor)
+    if receipts:
+        head = "單位：新台幣" + ("百萬元" if factor == 1_000_000 else "仟元")
+        old = parse_pdf_note_text(head + "\n" + "\n".join(receipts), period)
+        for key in CUSTOMER_RECEIPT_FIELDS:
+            out[key] = old[key]
+    for key, value in contract_row(contract["dates"].get(quarter_end(period))).items():
+        out[key] = value
+    out.history = {
+        f"{day[:4]}Q{int(day[5:7]) // 3}": contract_row(row)
+        for day, row in contract["dates"].items() if day != quarter_end(period)
+    }
+    if all(out[key] is None for key in CONTRACT_FIELDS):
+        out.why = blank_reason(contract, pages, period)
+    return out
+
+
+def blank_reason(contract: dict[str, Any], pages: list[str], period: str) -> str:
+    """寫明沒有／表上這一期是「-」／財報沒有揭露餘額／有提到但讀不出金額"""
+    if contract["none"]:
+        return "stated_none"
+    if quarter_end(period) in contract["nil"]:
+        return "nil"
+    return "unreadable" if any(about_balance(page) for page in pages) else "not_mentioned"
+
+
+def contract_row(row: dict[str, int | None] | None) -> dict[str, int | None]:
+    row = row or {}
+    return {"contractCurrent": row.get("current"), "contractNoncurrent": row.get("noncurrent"), "contractTotal": row.get("total")}
+
+
+def parse_pdf_report(content: bytes, period: str) -> NoteValues:
+    return parse_report_pages(pdf_pages(content), period)
 
 
 def select_quarter_pdf_filename(html: str, code: str, period: str) -> str | None:
+    """合併財報（AI1）優先；沒有子公司的公司只有個別／個體財報（AI3、AI2）。英文版不用。"""
     year, quarter = split_period_for_pdf(period)
-    candidates: list[tuple[int, str]] = []
-    rank = {"AI1": 0}
-    for match in _DOC_FILENAME_RE.finditer(html):
-        if (
-            match.group("year") != str(year)
-            or int(match.group("quarter")) != quarter
-            or match.group("code") != code
-        ):
-            continue
-        typecode = match.group("type").upper()
-        if typecode in rank:
-            candidates.append((rank[typecode], match.group("filename")))
-    if not candidates:
-        return None
-    candidates.sort()
-    return candidates[0][1]
+    found = {
+        match.group("type").upper(): match.group("filename")
+        for match in _DOC_FILENAME_RE.finditer(html)
+        if match.group("year") == str(year)
+        and int(match.group("quarter")) == quarter
+        and match.group("code") == code
+    }
+    return next((found[kind] for kind in ("AI1", "AI3", "AI2") if kind in found), None)
 
 
 class NoteClient:
@@ -874,112 +917,68 @@ class NoteClient:
             }
         )
         self.last_hit = 0.0
+        self.doc_gap = DOC_GAP
+        self.throttled = 0
 
-    def wait(self) -> None:
+    def wait(self, gap: float = REQUEST_GAP) -> None:
         elapsed = time.monotonic() - self.last_hit
-        if elapsed < REQUEST_GAP:
-            time.sleep(REQUEST_GAP - elapsed)
+        if elapsed < gap:
+            time.sleep(gap - elapsed)
         self.last_hit = time.monotonic()
+
+    def doc(self, method: str, url: str, **kwargs) -> requests.Response:
+        """doc.twse.com.tw：單線、每次請求至少隔 doc_gap 秒；連線失敗才重試。"""
+        last_error: Exception | None = None
+        for attempt in range(3):
+            if attempt:
+                time.sleep(20 * attempt)
+            self.wait(self.doc_gap)
+            try:
+                response = self.session.request(method, url, timeout=120, **kwargs)
+                if response.status_code in (403, 429):
+                    raise Throttled(f"HTTP {response.status_code}")
+                response.raise_for_status()
+                return response
+            except requests.RequestException as exc:
+                if re.search("Forbidden|not allowed", str(exc)):
+                    raise Throttled("官方站暫時拒絕連線") from exc
+                last_error = exc
+        raise RuntimeError(f"doc.twse.com.tw 連線失敗：{last_error}")
+
+    def slow_down(self) -> None:
+        """被限流：放慢並停一段時間（連續被擋就停更久）。"""
+        self.throttled += 1
+        self.doc_gap = min(20.0, self.doc_gap * 1.3)
+        time.sleep(min(900, 90 * self.throttled))
 
     def financial_report_pdf(self, code: str, period: str) -> tuple[bytes, str]:
         """Download the official quarterly PDF through doc.twse.com.tw."""
         year, _quarter = split_period_for_pdf(period)
-        listing_params = {
-            "step": "1",
-            "colorchg": "1",
-            "co_id": code,
-            "year": str(year - 1911),
-            "mtype": "A",
-        }
-
-        last_error: Exception | None = None
-        listing_html = ""
-        listing_url = DOC_DOWNLOAD
-        for attempt in range(3):
-            if attempt:
-                time.sleep(1.5 ** attempt)
-            self.wait()
-            try:
-                response = self.session.get(
-                    DOC_DOWNLOAD,
-                    params=listing_params,
-                    timeout=60,
-                    headers={
-                        "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
-                        "Referer": "https://doc.twse.com.tw/",
-                    },
-                )
-                response.raise_for_status()
-                listing_url = response.url
-                listing_html = response.content.decode("big5", errors="replace")
-                filename = select_quarter_pdf_filename(listing_html, code, period)
-                if filename:
-                    break
-                last_error = ValueError(
-                    f"{code} {period} 官方文件索引找不到季度財報"
-                )
-            except (requests.RequestException, ValueError) as exc:
-                last_error = exc
-        else:
-            raise RuntimeError(
-                f"{code} {period} 財報索引失敗：{last_error}"
-            )
-
-        filename = select_quarter_pdf_filename(listing_html, code, period)
+        listing = self.doc("GET", DOC_DOWNLOAD, params={
+            "step": "1", "colorchg": "1", "co_id": code, "year": str(year - 1911), "mtype": "A",
+        }).content.decode("big5", errors="replace")
+        filename = select_quarter_pdf_filename(listing, code, period)
         if not filename:
-            raise ValueError(f"{code} {period} 找不到 AI1/AIA/AE1 財報 PDF")
+            if ".pdf" not in listing and _BUSY_RE.search(listing):
+                raise Throttled("財報索引：下載過量")
+            raise FileNotFoundError(f"{code} {period} 官方文件索引找不到季度財報")
 
         # Official endpoint returns a short HTML launcher first. The actual
         # session-bound PDF lives at the /pdf/ URL inside that response.
-        form = {
-            "step": "9",
-            "kind": "A",
-            "co_id": code,
-            "filename": filename,
-            "colorchg": "1",
-            "DEBUG": "",
-            "SKEY1": "",
-            "SKEY2": "",
-            "YEAR": "",
-            "MDATE": "",
-            "TYPE": "",
-        }
-        self.wait()
-        launch = self.session.post(
-            DOC_DOWNLOAD,
-            data=form,
-            timeout=60,
-            headers={
-                "Accept": "text/html,*/*;q=0.8",
-                "Content-Type": "application/x-www-form-urlencoded",
-                "Origin": "https://doc.twse.com.tw",
-                "Referer": listing_url,
-            },
-        )
-        launch.raise_for_status()
-        launch_html = launch.content.decode("big5", errors="replace")
-        href = _PDF_HREF_RE.search(launch_html)
+        launch = self.doc("POST", DOC_DOWNLOAD, data={
+            "step": "9", "kind": "A", "co_id": code, "filename": filename, "colorchg": "1",
+            "DEBUG": "", "SKEY1": "", "SKEY2": "", "YEAR": "", "MDATE": "", "TYPE": "",
+        }).content.decode("big5", errors="replace")
+        href = _PDF_HREF_RE.search(launch)
         if not href:
-            raise ValueError(
-                f"{code} {period} step=9 沒有回傳暫時 PDF 連結"
-            )
-
-        pdf_url = urljoin("https://doc.twse.com.tw", href.group(1))
-        self.wait()
-        pdf = self.session.get(
-            pdf_url,
-            timeout=120,
-            allow_redirects=True,
-            headers={
-                "Accept": "application/pdf,*/*;q=0.8",
-                "Referer": listing_url,
-            },
-        )
-        pdf.raise_for_status()
-        if not pdf.content.startswith(b"%PDF"):
+            if _BUSY_RE.search(launch):
+                raise Throttled("財報下載：下載過量")
+            raise ValueError(f"{code} {period} step=9 沒有回傳暫時 PDF 連結")
+        pdf = self.doc("GET", urljoin("https://doc.twse.com.tw", href.group(1))).content
+        if not pdf.startswith(b"%PDF"):
             raise ValueError(f"{code} {period} 官方下載結果不是 PDF")
-        return pdf.content, filename
-
+        self.throttled = 0
+        return pdf, filename
 
     def download(self, code: str, period: str) -> tuple[bytes, str]:
         """Fetch the complete official inline-XBRL filing, consolidated first."""
@@ -1092,9 +1091,14 @@ def apply_disclosures(
     """Merge note values while distinguishing 'not disclosed' from 'not scanned yet'."""
     status = row.setdefault("status", {})
 
-    contract_keys = ("contractCurrent", "contractNoncurrent", "contractTotal")
+    contract_keys = CONTRACT_FIELDS
+    listed = [row[k] for k in ("contractCurrent", "contractNoncurrent")
+              if row.get(k) is not None and row.get(f"{k}Source") in (None, "balance_sheet")]
     for key in contract_keys:
         note_value = parsed.get(key)
+        # 附註「總額」不可能比主表列出的部分還小；那是只涵蓋一部分的數字（例如關係人）
+        if key == "contractTotal" and note_value is not None and note_value < sum(listed):
+            note_value = None
         row[f"{key}Note"] = note_value
         existing_source = row.get(f"{key}Source")
         is_main = row.get(key) is not None and existing_source in (None, "balance_sheet")
@@ -1126,11 +1130,40 @@ def apply_disclosures(
     row["notesReportType"] = "consolidated" if report_id == "C" else "standalone"
     row["notesSource"] = source
     row["notesChecked"] = bool(complete)
-    row["notesParserVersion"] = 2
+    row["notesParserVersion"] = PARSER_VERSION
+    why = getattr(parsed, "why", None)
+    if any(row.get(key) is not None for key in contract_keys):
+        row.pop("contractWhy", None)
+    elif why:
+        row["contractWhy"] = why
     if complete:
         row.pop("notesStatus", None)
     else:
         row["notesStatus"] = "pdf_pending"
+
+def apply_history(
+    periods: dict[str, dict[str, Any]], parsed: dict[str, int | None], filename: str,
+) -> list[str]:
+    """一份財報同時列去年底與去年同期：那兩期還沒有合約負債時一起補上。"""
+    filled = []
+    for period, values in getattr(parsed, "history", {}).items():
+        row = periods.get(period)
+        if row is None or row.get("contractCurrent") is not None or row.get("contractTotal") is not None:
+            continue
+        listed, noted = row.get("contractNoncurrent"), values.get("contractNoncurrent")
+        if None not in (listed, noted) and listed != noted:
+            continue        # 和主表的非流動部分對不上（可能重編過），不混在一起
+        for key, value in values.items():
+            if value is not None and row.get(key) is None:
+                row[key] = row[f"{key}Note"] = value
+                row[f"{key}Source"] = "notes"
+                row.setdefault("status", {})[key] = "reported_in_notes"
+        row["data_source"] = "notes"
+        row["contractFrom"] = filename
+        row.pop("contractWhy", None)
+        filled.append(period)
+    return filled
+
 
 def refresh_operating_latest(
     meta: dict[str, dict[str, Any]],
@@ -1152,193 +1185,161 @@ def period_candidates(args, latest_period: tuple[int, int]) -> list[str]:
     return sorted({latest, previous_quarter(latest), previous_year(latest)})
 
 
+def files_report(meta_row: dict[str, Any], period: str) -> bool:
+    """興櫃公司只要申報半年報與年報，沒有第一、三季財報。"""
+    return meta_row.get("m") != "esb" or period[-1] in "24"
+
+
+def listed_on_face(row: dict[str, Any]) -> bool:
+    """資產負債表主表已經列出合約負債，不必再查附註；只列非流動的（例如友達）還是要查流動部分。"""
+    return any(row.get(k) is not None and row.get(f"{k}Source") in (None, "balance_sheet") for k in ("contractCurrent", "contractTotal"))
+
+
+def plan_jobs(
+    docs: dict[str, dict[str, Any]],
+    meta: dict[str, dict[str, Any]],
+    latest: str,
+    *,
+    refresh: bool = False,
+    max_listed: int = 20,
+) -> list[tuple[str, str]]:
+    """要讀哪些財報、先後順序。
+
+    1. 合約負債空白的公司：最近一份財報（一份就有本期、去年底、去年同期）
+    2. 附註查到數字的公司：上一季財報（算季增率用）
+    3. 主表已列出合約負債的公司：只為了找客戶暫收款，每次最多 max_listed 份
+    同一組裡市值大的先。
+    """
+    first, second, third = [], [], []
+    for code, stock in meta.items():
+        periods = (docs.get(code) or {}).get("periods") or {}
+        period = latest if files_report(stock, latest) else previous_quarter(latest)
+        row = periods.get(period) or {}
+        fresh = row.get("notesChecked") and not refresh
+        rank = (-(stock.get("cap") or 0), code)
+        if listed_on_face(row):
+            if not fresh or (row.get("notesParserVersion") or 0) < 2:
+                third.append((rank, period))
+        elif not fresh or row.get("notesParserVersion") != PARSER_VERSION:
+            first.append((rank, period))
+        elif any(row.get(k) is not None for k in CONTRACT_FIELDS):
+            before = previous_quarter(period)
+            old = periods.get(before) or {}
+            if files_report(stock, before) and not any(old.get(k) is not None for k in CONTRACT_FIELDS) \
+                    and old.get("notesParserVersion") != PARSER_VERSION:
+                second.append((rank, before))
+    return [(rank[1], period) for group in (first, second, sorted(third)[:max(0, max_listed)])
+            for rank, period in sorted(group)]
+
+
+def read_one(client: NoteClient, code: str, period: str) -> tuple[NoteValues, str, str | None, bool]:
+    """讀一份財報。回傳 (金額, 來源, PDF 檔名, 是否查完)。PDF 讀不到才用 iXBRL。"""
+    why: str | None = None
+    filename: str | None = None
+    try:
+        content, filename = client.financial_report_pdf(code, period)
+        return parse_pdf_report(content, period), "mops_pdf_notes", filename, True
+    except UnreadableReport:
+        why = "unreadable"
+    except FileNotFoundError:
+        why = None
+    content, _ = client.download(code, period)
+    parsed = parse_report(content, period)
+    if not any(parsed.get(key) is not None for key in CONTRACT_FIELDS):
+        parsed.why = why
+    return parsed, "mops_ixbrl", filename, why is not None or parsed.why is None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--codes",
-        default="",
-        help="只處理指定股票，逗號分隔；留空表示全市場漸進處理",
-    )
-    parser.add_argument(
-        "--years",
-        type=int,
-        default=0,
-        help="回補附註歷史年數；0 表示檢查最新季、上季及去年同期",
-    )
-    parser.add_argument(
-        "--max-requests",
-        type=int,
-        default=150,
-        help="本次最多下載幾份 iXBRL 財報，避免對官方站台過度請求",
-    )
-    parser.add_argument(
-        "--max-pdf",
-        type=int,
-        default=12,
-        help="本次最多下載幾份大型 PDF 附註；0 表示不限",
-    )
-    parser.add_argument(
-        "--refresh",
-        action="store_true",
-        help="即使 notesChecked 已存在仍重新檢查",
-    )
-    parser.add_argument(
-        "--require-tsmc",
-        action="store_true",
-        help="若包含 2330，要求 2026Q2 台積電附註基準資料必須抓到",
-    )
+    parser.add_argument("--codes", default="", help="只處理指定股票，逗號分隔；留空表示全市場漸進處理")
+    parser.add_argument("--years", type=int, default=0, help="指定股票要回補幾年；0 表示最新季、上季及去年同期")
+    parser.add_argument("--max-pdf", type=int, default=150, help="本次最多讀幾份財報")
+    parser.add_argument("--max-minutes", type=float, default=90, help="本次最多跑幾分鐘")
+    parser.add_argument("--max-listed", type=int, default=20, help="主表已有合約負債的公司，本次最多讀幾份（找客戶暫收款）")
+    parser.add_argument("--refresh", action="store_true", help="查過的也重新檢查")
+    parser.add_argument("--require-tsmc", action="store_true", help="要求 2330 的 2026Q2 附註基準資料必須抓到")
     args = parser.parse_args()
 
     latest_rows = read_json(DATA_DIR / "latest.json", []) or []
     meta = {
         str(row.get("c")): row
         for row in latest_rows
-        if len(str(row.get("c") or "")) == 4
-        and str(row.get("c") or "").isdigit()
+        if len(str(row.get("c") or "")) == 4 and str(row.get("c") or "").isdigit()
     }
     if not meta:
         raise SystemExit("latest.json 沒有股票母體")
-
-    if args.codes:
-        selected = {x.strip() for x in args.codes.split(",") if x.strip()}
-        codes = [code for code in sorted(meta) if code in selected]
-    else:
-        codes = sorted(meta)
+    selected = {x.strip() for x in args.codes.split(",") if x.strip()}
+    codes = [code for code in sorted(meta) if not selected or code in selected]
 
     latest_period = latest_completed_period(now_taipei().date())
-    periods = period_candidates(args, latest_period)
-    if args.require_tsmc:
-        periods = sorted(set(periods) | {"2026Q2", "2025Q2"})
     docs = load_docs(codes)
+    if selected:
+        periods = period_candidates(args, latest_period)
+        if args.require_tsmc:
+            periods = sorted(set(periods) | {"2026Q2", "2025Q2"})
+        jobs = [
+            (code, period) for code in codes for period in sorted(periods, reverse=True)
+            if files_report(meta[code], period)
+            and (args.refresh or not (docs[code].get("periods", {}).get(period) or {}).get("notesChecked"))
+        ]
+    else:
+        jobs = plan_jobs(docs, meta, period_key(*latest_period), refresh=args.refresh, max_listed=args.max_listed)
+    waiting = len(jobs)
+    if args.max_pdf > 0:
+        jobs = jobs[: args.max_pdf]
+    log(f"財報附註：排隊 {waiting} 份，本次最多 {len(jobs)} 份")
+
     client = NoteClient()
-
-    jobs: list[tuple[str, str]] = []
-    for code in codes:
-        doc = docs.setdefault(code, {})
-        pmap = doc.setdefault("periods", {})
-        for period in periods:
-            row = pmap.setdefault(period, {})
-            if row.get("notesChecked") and row.get("notesParserVersion") == 2 and not args.refresh:
-                continue
-            jobs.append((code, period))
-
-    # TSMC first so the known "contract liability only in notes" case is always
-    # validated before the general market queue.
-    jobs.sort(
-        key=lambda item: (
-            item != ("2330", "2026Q2"),
-            item[0] != "2330",
-            (
-                docs.get(item[0], {})
-                .get("periods", {})
-                .get(item[1], {})
-                .get("contractCurrent")
-                is not None
-            ),
-            -(meta.get(item[0], {}).get("cap") or 0),
-            item[0],
-            item[1],
-        )
-    )
-
-    if args.max_requests > 0:
-        jobs = jobs[: args.max_requests]
-
-    log(f"財報附註：本次 {len(jobs)} 份（期間 {periods[0]}～{periods[-1]}）")
-
-    processed = 0
-    pdf_attempts = 0
+    started = time.monotonic()
+    done = failed_in_a_row = 0
+    found: list[str] = []
     for code, period in jobs:
-        row = docs[code].setdefault("periods", {}).setdefault(period, {})
+        if time.monotonic() - started > args.max_minutes * 60:
+            log("時間到，其餘下次接著查")
+            break
+        if failed_in_a_row >= 5 or client.throttled >= 4:
+            log("官方站連續失敗或限流，這次先停，下次接著查")
+            break
+        periods_map = docs[code].setdefault("periods", {})
+        row = periods_map.setdefault(period, {})
         try:
-            report_id = "C"
             try:
-                content, report_id = client.download(code, period)
-                parsed = parse_report(content, period)
-            except Exception as ix_exc:
-                row["notesIxbrlError"] = str(ix_exc)[:240]
-                parsed = empty_note_values()
-            source = "mops_ixbrl"
-
-            needs_pdf = (
-                parsed.get("contractCurrent") is None
-                or parsed.get("customerReceiptsTotal") is None
-            )
-            complete = not needs_pdf
-
-            if needs_pdf and (args.max_pdf <= 0 or pdf_attempts < args.max_pdf):
-                pdf_attempts += 1
-                try:
-                    pdf_content, pdf_filename = client.financial_report_pdf(
-                        code, period
-                    )
-                    pdf_values = parse_pdf_report(pdf_content, period)
-                    for key, value in pdf_values.items():
-                        if parsed.get(key) is None and value is not None:
-                            parsed[key] = value
-                    source = (
-                        "mops_pdf_notes"
-                        if note_values_present(pdf_values)
-                        else "mops_ixbrl"
-                    )
-                    row["notesPdfFilename"] = pdf_filename
-                    row.pop("notesPdfError", None)
-                    complete = True
-                except Exception as pdf_exc:  # noqa: BLE001
-                    row["notesPdfError"] = str(pdf_exc)[:240]
-                    row["notesStatus"] = "pdf_retry"
-                    complete = False
-
-            elif needs_pdf:
-                # This filing stays in the queue for the next scheduled run.
-                row["notesStatus"] = "pdf_pending"
-                complete = False
-
-            apply_disclosures(
-                row,
-                parsed,
-                report_id,
-                source,
-                complete=complete,
-            )
-            processed += 1
-            if code == "2330":
-                log(
-                    f"2330 {period}: 合約負債="
-                    f"{parsed.get('contractCurrent') or parsed.get('contractTotal')} "
-                    f"暫收客戶款={parsed.get('customerReceiptsTotal')} "
-                    f"source={source} pdf={row.get('notesPdfFilename')} "
-                    f"pdfError={row.get('notesPdfError')}"
-                )
+                parsed, source, filename, complete = read_one(client, code, period)
+            except Throttled as exc:
+                log(f"[限流] {code} {period}：{exc}，停一下再試一次")
+                client.slow_down()
+                parsed, source, filename, complete = read_one(client, code, period)
+            if filename:
+                row["notesPdfFilename"] = filename
+            for key in ("notesPdfError", "notesIxbrlError", "notesError"):
+                row.pop(key, None)
+            apply_disclosures(row, parsed, "C", source, complete=complete)
+            also = apply_history(periods_map, parsed, filename or "") if complete else []
+            done += 1
+            failed_in_a_row = 0
+            if any(row.get(f"{key}Source") == "notes" for key in CONTRACT_FIELDS):
+                found.append(f"{code} {period}" + (f"（連同 {'、'.join(also)}）" if also else ""))
         except Exception as exc:  # noqa: BLE001
-            # Network / upstream failures must be retried later, not frozen as
-            # a permanent 'unavailable' disclosure.
+            # 連線或官方站的問題下次再試，不會被當成「沒有揭露」
+            failed_in_a_row += 1
+            if isinstance(exc, Throttled):
+                client.slow_down()
             row["notesChecked"] = False
             row["notesCheckedAt"] = now_taipei().isoformat(timespec="seconds")
             row["notesStatus"] = "retry"
             row["notesError"] = str(exc)[:240]
             log(f"[附註待重試] {code} {period}: {exc}")
 
-    log(
-        f"附註批次：iXBRL {processed}/{len(jobs)}，"
-        f"PDF {pdf_attempts}/{args.max_pdf if args.max_pdf > 0 else '不限'}"
-    )
+    log(f"附註查了 {done} 份，還有 {waiting - done} 份；這次有合約負債的：{'；'.join(found) or '沒有'}")
 
     if args.require_tsmc:
         from validate_operating import validate_tsmc
         validate_tsmc(docs.get("2330", {}), require_yoy=True)
 
     save_docs(codes, meta, docs)
-
     # Rebuild latest summary from the entire universe, not only touched codes.
-    all_docs = load_docs(sorted(meta))
-    write_json(
-        LATEST_OUT,
-        build_latest(meta, all_docs),
-        compact=True,
-    )
-
-    log(f"財報附註完成：{processed}/{len(jobs)}")
+    write_json(LATEST_OUT, build_latest(meta, load_docs(sorted(meta))), compact=True)
     return 0
 
 

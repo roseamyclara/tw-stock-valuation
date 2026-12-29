@@ -4,7 +4,8 @@ import unittest
 
 from build_note_disclosures import (
     parse_ixbrl_html, parse_pdf_note_text, apply_disclosures,
-    empty_note_values, merge_value,
+    empty_note_values, merge_value, apply_history, is_contract_text, parse_report_pages, pdf_amount_multiplier,
+    plan_jobs, select_quarter_pdf_filename, UnreadableReport,
 )
 from build_operating_leads import merge_balance_sheet
 from validate_operating import validate_tsmc
@@ -197,6 +198,97 @@ class NoteDisclosureParserTests(unittest.TestCase):
         self.assertIsNone(build_latest(meta, docs)["stocks"]["2330"]["contractCurrentChange"]["yoy"])
         periods["2025Q2"] = {"contractCurrent": 56_799_375_000}
         self.assertEqual(build_latest(meta, docs)["stocks"]["2330"]["contractCurrentChange"]["yoy"], -1.67)
+
+    def test_insurance_contract_liabilities_are_not_customer_contracts(self):
+        # IFRS 17：金控的保險合約負債曾被當成合約負債（富邦金 4.65 兆）
+        html = """<xbrli:context id="A"><xbrli:period><xbrli:instant>2026-09-30</xbrli:instant></xbrli:period></xbrli:context>
+        <table><tr><td>保險合約負債</td><td><ix:nonFraction name="ifrs-full:InsuranceContractLiabilities" contextRef="A" scale="3">4,653,827,849</ix:nonFraction></td></tr>
+        <tr><td>再保險合約負債</td><td><ix:nonFraction name="t:ReinsuranceContractLiabilities" contextRef="A" scale="3">99</ix:nonFraction></td></tr></table>"""
+        self.assertTrue(all(v is None for v in parse_ixbrl_html(html, "2026Q3").values()))
+        self.assertFalse(is_contract_text("保險合約負債 InsuranceContractsLiabilities"))
+        # 富邦金 2026Q3 iXBRL 的實際科目與標題
+        self.assertFalse(is_contract_text("tifrs-bsci-fh:InsuranceContractAndReinsuranceContractLiabilities"))
+        self.assertFalse(is_contract_text("保險合約負債及再保險合約負債"))
+        self.assertTrue(is_contract_text("保險合約負債與合約負債"))
+
+    def test_statement_unit_wins_over_millions_in_prose(self):
+        self.assertEqual(pdf_amount_multiplier("單位：新台幣仟元 …… 授信額度 500 百萬元"), 1_000)
+        self.assertEqual(pdf_amount_multiplier("單位：新台幣百萬元"), 1_000_000)
+
+    def report(self, *notes):
+        return ["單位：新台幣仟元\n" + "合併資產負債表會計師" * 400, "授信額度為 500 百萬元", *notes]
+
+    def test_one_report_fills_year_end_and_last_year_only_when_blank(self):
+        note = "115年9月30日  114年12月31日  114年9月30日\n合約負債（帳列其他流動負債）  $ 45,575,808  $ 43,885,740  $ 40,546,296"
+        parsed = parse_report_pages(self.report(note), "2026Q3")
+        self.assertEqual(parsed["contractCurrent"], 45_575_808_000)
+        periods = {"2025Q4": {}, "2025Q3": {"contractCurrent": 7, "contractCurrentSource": "balance_sheet"}, "2026Q3": {}}
+        self.assertEqual(apply_history(periods, parsed, "202603_2317_AI1.pdf"), ["2025Q4"])
+        self.assertEqual(periods["2025Q4"]["contractCurrent"], 43_885_740_000)
+        self.assertEqual(periods["2025Q3"]["contractCurrent"], 7)
+
+    def test_face_lists_only_noncurrent_part(self):
+        # 友達：主表只列非流動，流動部分在附註
+        note = ("115年9月30日  114年12月31日  114年9月30日\n合約負債－流動  $ 7,190,460  $ 6,071,316  $ 6,596,289\n"
+                "合約負債－非流動  2,265,306  2,447,827  1,957,697")
+        parsed = parse_report_pages(self.report(note), "2026Q3")
+        face = lambda v: {"contractNoncurrent": v, "contractNoncurrentSource": "balance_sheet"}
+        periods = {"2025Q3": face(1_957_697_000), "2025Q4": face(1)}
+        self.assertEqual(apply_history(periods, parsed, "x.pdf"), ["2025Q3"])
+        self.assertEqual((periods["2025Q3"]["contractCurrent"], periods["2025Q3"]["contractTotal"]), (6_596_289_000, 8_553_986_000))
+        self.assertEqual(periods["2025Q3"]["contractNoncurrentSource"], "balance_sheet")
+        meta = {"2409": {"cap": 1, "m": "listed"}}
+        self.assertEqual(plan_jobs({"2409": {"periods": {"2026Q3": face(2_265_306_000)}}}, meta, "2026Q3"), [("2409", "2026Q3")])
+
+    def test_reason_for_blank(self):
+        self.assertEqual(parse_report_pages(self.report(), "2026Q3").why, "not_mentioned")
+        self.assertEqual(parse_report_pages(self.report("本集團無合約負債。"), "2026Q3").why, "stated_none")
+        self.assertEqual(parse_report_pages(self.report("合約負債請詳附註。"), "2026Q3").why, "unreadable")
+        with self.assertRaises(UnreadableReport):
+            parse_report_pages(["單位：新台幣仟元"], "2026Q3")
+
+    def test_partial_total_never_overrides_balance_sheet(self):
+        # 智邦 2026Q3：主表流動 78.98 億，附註的 1.06 億只是其中一部分
+        row = {"contractCurrent": 7_897_504_000, "contractCurrentSource": "balance_sheet"}
+        apply_disclosures(row, {"contractTotal": 105_982_000}, "C")
+        self.assertIsNone(row["contractTotal"])
+        docs = {"2345": {"periods": {"2026Q3": {"contractTotal": 105_982_000, "contractTotalSource": "notes"}}}}
+        merge_balance_sheet(docs, {"2345": {}}, "2026Q3", {"2345": {
+            "companyReturned": True, "contractCurrent": 7_897_504_000, "status": {}}})
+        self.assertIsNone(docs["2345"]["periods"]["2026Q3"]["contractTotal"])
+
+    def test_queue_reads_blank_companies_first_then_previous_quarter(self):
+        face = {"contractCurrent": 1, "contractCurrentSource": "balance_sheet"}
+        note = {"contractCurrent": 1, "contractCurrentSource": "notes", "notesChecked": True, "notesParserVersion": 3}
+        nothing = {"contractCurrent": None, "notesChecked": True, "notesParserVersion": 3}
+        meta = {"1111": {"cap": 1, "m": "listed"}, "2222": {"cap": 9, "m": "listed"}, "3333": {"cap": 5, "m": "listed"},
+                "4444": {"cap": 7, "m": "esb"}, "5555": {"cap": 99, "m": "listed"}, "6666": {"cap": 3, "m": "otc"}}
+        docs = {"1111": {"periods": {"2026Q3": {}}}, "2222": {"periods": {"2026Q3": dict(face)}},
+                "3333": {"periods": {"2026Q3": dict(note), "2026Q2": {}}}, "4444": {"periods": {"2026Q2": {}}},
+                "5555": {"periods": {"2026Q3": dict(nothing)}}, "6666": {"periods": {"2026Q3": {**nothing, "notesParserVersion": 2}}}}
+        self.assertEqual(plan_jobs(docs, meta, "2026Q3"),
+                         [("4444", "2026Q2"), ("6666", "2026Q3"), ("1111", "2026Q3"), ("3333", "2026Q2"), ("2222", "2026Q3")])
+        self.assertNotIn(("2222", "2026Q3"), plan_jobs(docs, meta, "2026Q3", max_listed=0))
+
+    def test_consolidated_report_first_then_standalone(self):
+        names = "202603_1234_AI3.pdf 202603_1234_AIA.pdf 202602_1234_AI1.pdf"
+        self.assertEqual(select_quarter_pdf_filename(names, "1234", "2026Q3"), "202603_1234_AI3.pdf")
+        self.assertEqual(select_quarter_pdf_filename(names + " 202603_1234_AI1.pdf", "1234", "2026Q3"), "202603_1234_AI1.pdf")
+        self.assertIsNone(select_quarter_pdf_filename("202603_1234_AIA.pdf", "1234", "2026Q3"))
+
+    def test_latest_says_why_a_company_is_blank(self):
+        from build_operating_leads import build_latest
+        docs = {"1303": {"periods": {"2026Q3": {"notesChecked": True, "contractWhy": "not_mentioned"}}}, "1304": {"periods": {}}}
+        out = build_latest({"1303": {}, "1304": {}}, docs)["stocks"]
+        self.assertEqual((out["1303"]["contractWhy"], out["1303"]["contractWhyPeriod"]), ("not_mentioned", "2026Q3"))
+        self.assertNotIn("contractWhy", out["1304"])
+
+    def test_latest_shows_noncurrent_only_company(self):
+        from build_operating_leads import build_latest
+        docs = {"4743": {"periods": {"2026Q3": {"contractNoncurrent": 170_082_000}, "2025Q3": {"contractNoncurrent": 169_248_000}}}}
+        out = build_latest({"4743": {}}, docs)["stocks"]["4743"]
+        self.assertEqual((out["contractNoncurrentPeriod"], out["contractNoncurrent"]), ("2026Q3", 170_082_000))
+        self.assertEqual(out["contractNoncurrentChange"]["yoy"], 0.49)
 
 
 if __name__ == "__main__":

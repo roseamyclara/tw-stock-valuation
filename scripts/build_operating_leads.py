@@ -657,6 +657,7 @@ def merge_balance_sheet(
             row[key] = value
             if key.startswith("contract"):
                 row[f"{key}Source"] = "balance_sheet" if value is not None else None
+        drop_partial_total(row)
         row["data_source"] = next(
             (row.get(f"{key}Source") for key in ("contractCurrent", "contractTotal", "contractNoncurrent")
              if row.get(key) is not None), None)
@@ -676,6 +677,17 @@ def merge_balance_sheet(
             and status.get("inventory") == "not_separately_disclosed"
         ):
             status["inventory"] = "not_applicable"
+
+
+def drop_partial_total(row: dict[str, Any]) -> None:
+    """主表列出的金額比附註「總額」還大時，那個總額只涵蓋一部分，拿掉，不讓它蓋過主表。"""
+    if row.get("contractTotal") is None or row.get("contractTotalSource") != "notes":
+        return
+    listed = [row[k] for k in ("contractCurrent", "contractNoncurrent")
+              if row.get(k) is not None and row.get(f"{k}Source") == "balance_sheet"]
+    if listed and row["contractTotal"] < sum(listed):
+        row["contractTotal"] = row["contractTotalSource"] = None
+        row.setdefault("status", {})["contractTotal"] = "not_separately_disclosed"
 
 
 def merge_revenue(
@@ -724,6 +736,24 @@ def change(
     }
 
 
+def only_noncurrent(periods: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """只有非流動合約負債的公司（例如合一的授權金）"""
+    period = newest(periods, "contractNoncurrent")
+    return {} if period is None else {
+        "contractNoncurrentPeriod": period,
+        "contractNoncurrent": periods[period]["contractNoncurrent"],
+        "contractNoncurrentChange": change(periods, period, "contractNoncurrent"),
+    }
+
+
+def contract_blank_reason(periods: dict[str, dict[str, Any]]) -> dict[str, str]:
+    """最近一份財報沒有合約負債餘額的原因；之後的財報有數字、或還沒查過，就回傳空的。"""
+    checked = [p for p, row in periods.items() if row.get("contractWhy") and row.get("notesChecked")]
+    if not checked or any((newest(periods, key) or "") >= max(checked) for key in ("contractCurrent", "contractTotal", "contractNoncurrent")):
+        return {}
+    return {"contractWhy": periods[max(checked)]["contractWhy"], "contractWhyPeriod": max(checked)}
+
+
 def build_latest(
     meta: dict[str, dict[str, Any]], docs: dict[str, dict[str, Any]]
 ) -> dict[str, Any]:
@@ -749,6 +779,8 @@ def build_latest(
             "contractCurrentChange": change(
                 periods, contract_period, "contractCurrent"
             ),
+            **(only_noncurrent(periods) if contract_period is None and total_period is None else {}),
+            **contract_blank_reason(periods),
             "contractTotalPeriod": total_period,
             "contractTotal": (
                 (periods.get(total_period) or {}).get("contractTotal")
@@ -815,7 +847,7 @@ def build_latest(
         "notes": {
             "contract": (
                 "預設使用合約負債－流動。若資產負債表主表未單獨列示，"
-                "會再以官方 iXBRL 財報附註補充；主表與附註來源會分開標記。"
+                "會再以官方財報附註補充；主表與附註來源會分開標記。"
             ),
             "customerReceipts": (
                 "客戶暫收款為獨立先行指標，與合約負債分開保存，"
