@@ -416,7 +416,8 @@
 
       const g = el("g", { "clip-path": "url(#klSubClip)" });
       const grid = (Y, lo, hi, n) => {
-        for (const v of niceTicks(lo, hi, n)) {
+        const few = niceTicks(lo, hi, n);
+        for (const v of few.length > 1 ? few : niceTicks(lo, hi, n + 1)) {
           const y = Y(v);
           if (v !== 0 && !margin && Math.abs(y - Y(0)) < 12) continue;
           frag.append(el("line", { class: v === 0 && !margin ? "axis" : "gridline", x1: M.l, x2: W - M.r, y1: y, y2: y }),
@@ -425,7 +426,7 @@
       };
       if (margin) {
         const mid = (top + bottom) / 2;
-        [["m", "融資餘額", top, mid - 7], ["s", "融券餘額", mid + 7, bottom]].forEach(([k, name, a, z]) => {
+        [["m", "融資餘額（張）", top, mid - 7], ["s", "融券餘額（張）", mid + 7, bottom]].forEach(([k, name, a, z]) => {
           let lo = Infinity, hi = -Infinity;
           for (let i = from; i < to; i++) if (has(rows[i])) { lo = Math.min(lo, rows[i][k]); hi = Math.max(hi, rows[i][k]); }
           if (hi < lo) return;
@@ -477,6 +478,7 @@
             flush();
           }
           for (const k of ["up", "down"]) if (path[k]) g.append(el("path", { class: `kl-flow kl-${k}`, d: path[k] }));
+          g.append(el("text", { class: "kl-mark", x: M.l + 4, y: top + 11 }, `${CHIP_NAME[chipKind]}買賣超（張）`));
         }
       }
       frag.append(g);
