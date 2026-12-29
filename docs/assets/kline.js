@@ -206,7 +206,7 @@
   const CHIPS = [["sum", "三大法人"], ["f", "外資"], ["i", "投信"], ["d", "自營商"], ["margin", "融資融券"]];
   const CHIP_NAME = { sum: "三大法人合計", f: "外資", i: "投信", d: "自營商" };
   let chipKind = "sum";
-  const MIN_BARS = 15, MAX_STEP = 18;
+  const MIN_BARS = 15, MAX_STEP = 18, SUB_H = 148;
   const NS = "http://www.w3.org/2000/svg";
   const el = (n, a, text) => {
     const e = document.createElementNS(NS, n);
@@ -258,7 +258,7 @@
       <div class="kl-sub" hidden>
         <div class="kl-bar"><div class="op-controls" role="group" aria-label="法人買賣超與融資融券">${CHIPS.map(([k, n]) => button("chip", k, n)).join("")}</div></div>
         <div class="kl-read" aria-live="off"></div>
-        <svg class="chart kl-chart kl-chips" role="img" height="132"></svg>
+        <svg class="chart kl-chart kl-chips" role="img" height="${SUB_H}"></svg>
       </div>
       <p class="note kl-note"></p>`;
     const sub = box.querySelector(".kl-sub"), subRead = sub.querySelector(".kl-read"), subSvg = sub.querySelector("svg");
@@ -392,7 +392,7 @@
     function renderChips(W, M, step, X, from, to, dates) {
       box.querySelectorAll("[data-kl-chip]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.klChip === chipKind)));
       if (!chips) return;
-      const H = 132, top = 8, bottom = H - 6, plotW = W - M.l - M.r;
+      const H = SUB_H, top = 20, bottom = H - 6, plotW = W - M.l - M.r;   // 上面留一行放名稱，不壓到圖
       const margin = chipKind === "margin", b = bars(), rows = chipBars();
       subSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       subSvg.setAttribute("height", H);
@@ -426,7 +426,7 @@
       };
       if (margin) {
         const mid = (top + bottom) / 2;
-        [["m", "融資餘額（張）", top, mid - 7], ["s", "融券餘額（張）", mid + 7, bottom]].forEach(([k, name, a, z]) => {
+        [["m", "融資餘額（張）", top, mid - 9], ["s", "融券餘額（張）", mid + 11, bottom]].forEach(([k, name, a, z]) => {
           let lo = Infinity, hi = -Infinity;
           for (let i = from; i < to; i++) if (has(rows[i])) { lo = Math.min(lo, rows[i][k]); hi = Math.max(hi, rows[i][k]); }
           if (hi < lo) return;
@@ -443,9 +443,8 @@
             pen = true;
           }
           g.append(el("path", { class: `kl-line kl-line-${k}`, d }));
-          g.append(el("text", { class: "kl-mark", x: M.l + 4, y: a + 11 }, name));
+          g.append(el("text", { class: "kl-mark", x: M.l + 4, y: a - 6 }, name));
         });
-        frag.append(el("line", { class: "gridline", x1: M.l, x2: W - M.r, y1: mid, y2: mid }));
       } else {
         let lo = 0, hi = 0;
         for (let i = from; i < to; i++) if (has(rows[i])) { lo = Math.min(lo, rows[i][chipKind]); hi = Math.max(hi, rows[i][chipKind]); }
@@ -456,7 +455,7 @@
           if (hi > 0) hi += pad;
           if (lo < 0) lo -= pad;
           const Y = (v) => bottom - (v - lo) / (hi - lo) * (bottom - top), zero = Y(0);
-          grid(Y, lo, hi, 4);
+          grid(Y, lo, hi, 5);
           if (still) frag.append(el("text", { class: "tick", x: M.l + plotW / 2, y: zero - 8, "text-anchor": "middle" }, "這段期間沒有買賣超"));
           const path = { up: "", down: "" };
           const w = step >= 4 ? Math.min(step - Math.max(1, step * 0.25), 13) : step >= 1 ? Math.max(0.8, step * 0.8) : 1;
@@ -480,7 +479,7 @@
             flush();
           }
           for (const k of ["up", "down"]) if (path[k]) g.append(el("path", { class: `kl-flow kl-${k}`, d: path[k] }));
-          g.append(el("text", { class: "kl-mark", x: M.l + 4, y: top + 11 }, `${CHIP_NAME[chipKind]}買賣超（張）`));
+          g.append(el("text", { class: "kl-mark", x: M.l + 4, y: top - 6 }, `${CHIP_NAME[chipKind]}買賣超（張）`));
         }
       }
       frag.append(g);
@@ -666,7 +665,7 @@
         el("line", { class: "crosshair", x1: geo.M.l, x2: geo.W - geo.M.r, y1: y, y2: y }),
         el("rect", { class: "kl-tag", x: geo.W - geo.M.r + 1, y: y - 9, width: geo.M.r - 1, height: 18, rx: 3 }),
         el("text", { class: "kl-tag-text", x: geo.W - geo.M.r + 6, y: y + 4 }, price(r.c)));
-      subCross.append(el("line", { class: "crosshair", x1: x, x2: x, y1: 0, y2: 132 }));
+      subCross.append(el("line", { class: "crosshair", x1: x, x2: x, y1: 0, y2: SUB_H }));
     }
     const barAt = (clientX) => {
       const x = clientX - svg.getBoundingClientRect().left;
