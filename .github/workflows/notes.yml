@@ -1,0 +1,33 @@
+name: 合約負債附註資料（暫時）
+on:
+  push:
+    branches: [data/contract-notes]
+    paths: ["tools/run-bulk.txt", "tools/run-pdf.txt"]
+permissions:
+  contents: write
+jobs:
+  bulk:
+    concurrency: { group: contract-notes-bulk, cancel-in-progress: false }
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: data/contract-notes }
+      - run: pip install -q requests
+      - run: python -I tools/bulk.py $(tail -1 tools/run-bulk.txt)
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add raw; git diff --staged --quiet || git commit -q -m "合約負債 iXBRL 整包"
+          for k in 1 2 3 4 5 6; do git pull -q --rebase origin data/contract-notes && git push -q origin HEAD:data/contract-notes && break; sleep 5; done
+  pdf:
+    concurrency: { group: contract-notes-pdf, cancel-in-progress: false }
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: data/contract-notes }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q requests pymupdf
+      - run: bash tools/loop.sh $(tail -1 tools/run-pdf.txt)
