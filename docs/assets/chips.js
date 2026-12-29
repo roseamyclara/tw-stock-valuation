@@ -2,7 +2,7 @@
  * window.Chips.load(code) → {rows, info}；沒有這檔時 rows 是空的
  *
  * 資料由 scripts/chips.py 產生（docs/data/chips/）：
- *   index.json          {asOf: {f: 法人到哪天, m: 融資融券到哪天}, start: {市場: {f, m}}, years, ver, noBase, missing}
+ *   index.json          {asOf: {f: 法人到哪天, m: 融資融券到哪天}, start: {市場: {f, m}}, years, ver, noBase, pending: [還在補更早歷史的]}
  *   d/<代號>.json        分年檔以前的全部日子
  *   y/<年>/<前兩碼>.json  {s: {代號: 同一種格式}}；每日更新只改寫這一層
  * 一檔的欄位都是壓縮字串（見 unpack），每個元素是一個交易日：

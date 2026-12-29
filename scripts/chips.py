@@ -13,7 +13,8 @@
     解析時逐列核對這個加總，融資融券逐列核對「前日餘額＋買賣－償還＝今日餘額」。
 
 輸出 docs/data/chips/（前端 docs/assets/chips.js 讀取）
-    index.json          {asOf: {f, m}, start: {市場: {f, m}}, years, ver, noBase, done}
+    index.json          {asOf: {f, m}, start: {市場: {f, m}}, years, ver, noBase, done, pending}
+                         pending：還沒補到官方起點的市場種類（lf、lm、of、om），前端說「還在補」而不是「官方沒有」
     d/<代號>.json        今年以前的全部日子；只有補歷史時才寫，每日更新不動它
     y/<年>/<前兩碼>.json  {s: {代號: 同一種格式}}；每日更新只改寫當年這一層
     一檔 = {t, f, i, d, m, s}，每欄一個壓縮字串（pack），每個元素是一個交易日：
@@ -495,6 +496,11 @@ def stock_rows(days: dict[str, str], flow: dict[str, dict], margin: dict[str, di
     return out
 
 
+def _late(first: str, start: str) -> bool:
+    """最早的資料離官方起點超過十天，就是還沒補完。"""
+    return not first or (date.fromisoformat(first) - date.fromisoformat(start)).days > 10
+
+
 def cmd_build(args) -> int:
     codes = K.site_codes()
     data = {k: {} for k in START}       # {市場種類: {代號: {日期: 數字}}}
@@ -537,6 +543,7 @@ def cmd_build(args) -> int:
     done = {d: ",".join(k for k in START if d in covered[k]) for d in trading_days()[-LOOKBACK:]}
     write_index({"asOf": {k: last(k) for k in KINDS},
                  "start": {m: {k: min(covered[m + k], default="") for k in KINDS} for m in "lo"},
+                 "pending": [k for k in START if _late(min(covered[k], default=""), START[k])],
                  "ver": ver, "done": {d: v for d, v in done.items() if v}}, codes)
     for k in START:
         gaps = [d for d in trading_days() if covered[k] and min(covered[k]) <= d <= max(covered[k]) and d not in covered[k]]

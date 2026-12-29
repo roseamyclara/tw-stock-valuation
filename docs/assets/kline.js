@@ -333,7 +333,7 @@
     function chipGap(bar, margin) {
       if (bar.m === "e") return margin ? "興櫃不能融資融券" : "興櫃沒有官方的法人買賣超資料";
       const key = margin ? "m" : "f", from = chips.info.start[bar.m][key];
-      if (toISO(bar.t) < from) return `${MARKET[bar.m]}的官方資料從 ${from} 開始`;
+      if (toISO(bar.t) < from) return (chips.info.pending || []).includes(bar.m + key) ? "更早的資料還在補" : `${MARKET[bar.m]}的官方資料從 ${from} 開始`;
       if (toISO(bar.t) > chips.info.asOf[key]) return LATE;
       return margin ? "不在官方的融資融券名單上" : "官方沒有這天的資料";
     }

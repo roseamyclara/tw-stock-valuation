@@ -168,6 +168,12 @@ class Build(unittest.TestCase):
         self.assertEqual(got["2020-01-03"], [0, 0, 0, 6, 0])
 
 
+    def test_unfinished_history_is_flagged(self):
+        self.assertTrue(chips._late("2026-01-16", "2004-12-17"))
+        self.assertTrue(chips._late("", "2004-12-17"))
+        self.assertFalse(chips._late("2004-06-01", "2004-06-01"))
+
+
 class Daily(unittest.TestCase):
     MARKETS = {"2330": "l", "5347": "o", "6696": "e"}
 
