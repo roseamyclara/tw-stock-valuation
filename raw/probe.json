@@ -1,0 +1,170 @@
+{
+ "2317+2345+6121+2606+1101": {
+  "labels": [
+   "透過損益按公允價值衡量之金融負債－流動",
+   "避險之金融負債－流動",
+   "合約負債－流動",
+   "本期所得稅負債",
+   "負債準備－流動",
+   "租賃負債－流動",
+   "其他流動負債",
+   "流動負債合計",
+   "透過損益按公允價值衡量之金融負債－非流動",
+   "負債準備－非流動",
+   "遞延所得稅負債",
+   "租賃負債－非流動",
+   "其他非流動負債",
+   "非流動負債合計",
+   "負債總額",
+   "負債及權益總計"
+  ],
+  "parsed": {
+   "1101": {
+    "contractCurrent": 3553547000,
+    "contractNoncurrent": null,
+    "contractTotal": null,
+    "inventory": 20972478000,
+    "otherCurrentLiabilities": 50491902000,
+    "otherNoncurrentLiabilities": 4283080000,
+    "otherLiabilities": null,
+    "status": {
+     "contractCurrent": "reported",
+     "contractNoncurrent": "not_separately_disclosed",
+     "contractTotal": "not_separately_disclosed",
+     "inventory": "reported"
+    },
+    "companyReturned": true
+   },
+   "2317": {
+    "contractCurrent": null,
+    "contractNoncurrent": null,
+    "contractTotal": null,
+    "inventory": 1507485125000,
+    "otherCurrentLiabilities": 145133188000,
+    "otherNoncurrentLiabilities": 27741228000,
+    "otherLiabilities": null,
+    "status": {
+     "contractCurrent": "missing",
+     "contractNoncurrent": "not_separately_disclosed",
+     "contractTotal": "not_separately_disclosed",
+     "inventory": "reported"
+    },
+    "companyReturned": true
+   },
+   "2606": {
+    "contractCurrent": null,
+    "contractNoncurrent": null,
+    "contractTotal": null,
+    "inventory": 642612000,
+    "otherCurrentLiabilities": 5249878000,
+    "otherNoncurrentLiabilities": 72937000,
+    "otherLiabilities": null,
+    "status": {
+     "contractCurrent": "missing",
+     "contractNoncurrent": "not_separately_disclosed",
+     "contractTotal": "not_separately_disclosed",
+     "inventory": "reported"
+    },
+    "companyReturned": true
+   },
+   "2345": {
+    "contractCurrent": 7897504000,
+    "contractNoncurrent": null,
+    "contractTotal": null,
+    "inventory": 89692805000,
+    "otherCurrentLiabilities": 602363000,
+    "otherNoncurrentLiabilities": 69179000,
+    "otherLiabilities": null,
+    "status": {
+     "contractCurrent": "reported",
+     "contractNoncurrent": "not_separately_disclosed",
+     "contractTotal": "not_separately_disclosed",
+     "inventory": "reported"
+    },
+    "companyReturned": true
+   },
+   "6121": {
+    "contractCurrent": null,
+    "contractNoncurrent": null,
+    "contractTotal": null,
+    "inventory": 18748805000,
+    "otherCurrentLiabilities": 4471689000,
+    "otherNoncurrentLiabilities": 14055000,
+    "otherLiabilities": null,
+    "status": {
+     "contractCurrent": "missing",
+     "contractNoncurrent": "not_separately_disclosed",
+     "contractTotal": "not_separately_disclosed",
+     "inventory": "reported"
+    },
+    "companyReturned": true
+   }
+  }
+ },
+ "2881+2801+2850": {
+  "labels": [
+   "透過損益按公允價值衡量之金融負債",
+   "附買回票券及債券負債",
+   "本期所得稅負債",
+   "其他金融負債",
+   "負債準備",
+   "租賃負債",
+   "遞延所得稅負債",
+   "其他負債",
+   "負債總計",
+   "負債及權益總計",
+   "避險之金融負債",
+   "與待出售資產直接相關之負債"
+  ],
+  "parsed": {
+   "2881": {
+    "contractCurrent": null,
+    "contractNoncurrent": null,
+    "contractTotal": null,
+    "inventory": null,
+    "otherCurrentLiabilities": null,
+    "otherNoncurrentLiabilities": null,
+    "otherLiabilities": 423522426000,
+    "status": {
+     "contractCurrent": "not_separately_disclosed",
+     "contractNoncurrent": "not_separately_disclosed",
+     "contractTotal": "not_separately_disclosed",
+     "inventory": "not_separately_disclosed"
+    },
+    "companyReturned": true
+   },
+   "2801": {
+    "contractCurrent": null,
+    "contractNoncurrent": null,
+    "contractTotal": null,
+    "inventory": null,
+    "otherCurrentLiabilities": null,
+    "otherNoncurrentLiabilities": null,
+    "otherLiabilities": 3354476000,
+    "status": {
+     "contractCurrent": "not_separately_disclosed",
+     "contractNoncurrent": "not_separately_disclosed",
+     "contractTotal": "not_separately_disclosed",
+     "inventory": "not_separately_disclosed"
+    },
+    "companyReturned": true
+   },
+   "2850": {
+    "contractCurrent": null,
+    "contractNoncurrent": null,
+    "contractTotal": null,
+    "inventory": null,
+    "otherCurrentLiabilities": null,
+    "otherNoncurrentLiabilities": null,
+    "otherLiabilities": 5387419000,
+    "status": {
+     "contractCurrent": "not_separately_disclosed",
+     "contractNoncurrent": "not_separately_disclosed",
+     "contractTotal": "not_separately_disclosed",
+     "inventory": "not_separately_disclosed"
+    },
+    "companyReturned": true
+   }
+  }
+ }
+}
