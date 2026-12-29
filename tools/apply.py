@@ -22,6 +22,24 @@ for c, d in docs.items():
         if c != "2330":
             for k in B.CONTRACT_FIELDS:
                 if r.get(k) is None: r.pop(k + "Note", None)
+# 2. 官方整包 iXBRL 主表有「合約負債」、網站（E 點通）沒有的：多半是剛公開發行的興櫃公司
+NAMES = {"CurrentContractLiabilities": "contractCurrent", "NoncurrentContractLiabilities": "contractNoncurrent"}
+for f in sorted(glob.glob(HERE + "/raw/ix-*.json")):
+    p = f[-11:-5]
+    for c, v in json.load(open(f)).items():
+        r = (docs.get(c, {}).get("periods") or {}).get(p)
+        if not v or r is None or r.get("contractCurrent") is not None: continue
+        got = {}
+        for x in v["facts"]:
+            k = NAMES.get(x[0].split(":")[-1])
+            if k and x[1] == B.quarter_end(p) and not x[2] and any(ch.isdigit() for ch in x[3]):
+                got[k] = int(x[3].replace(",", "")) * 10 ** int(x[4] or 0)
+        if "contractCurrent" not in got: continue
+        for k, n in got.items():
+            r[k] = n; r[k + "Source"] = "balance_sheet"; r.setdefault("status", {})[k] = "reported"
+        r["data_source"] = "balance_sheet"; r["balanceSheetBasis"] = "financial_statement"
+        if len(got) == 2: r["contractTotal"] = sum(got.values()); r["contractTotalSource"] = "balance_sheet"; r["status"]["contractTotal"] = "calculated"
+        C["主表補上"] += 1; log.append(("主表補", c, p, "contractCurrent", n))
 over = json.load(open(HERE + "/tools/manual.json")) if os.path.exists(HERE + "/tools/manual.json") else {}
 files = sorted(glob.glob(HERE + "/raw/pdf/*/*.json"), key=lambda f: f.split("/")[-2], reverse=True)   # 新的期別先
 for f in files:
@@ -50,6 +68,6 @@ for f in files:
 if "--dry" not in sys.argv:
     save_docs(sorted(meta), meta, docs)
     write_json(LATEST_OUT, build_latest(meta, docs), compact=True)
-print(C); print(collections.Counter((a, k) for a, c, p, k, _ in log)); print(sorted({c for _, c, *_ in log}))
+print(C); print(collections.Counter((a, k) for a, c, p, k, _ in log)); print({a: sorted({c for b, c, *_ in log if a == b}) for a in ("清除", "主表補")})
 S = build_latest(meta, docs)["stocks"]
 print("仍空白（流動）", sum(1 for s in S.values() if s["contractCurrent"] is None), "流動與總額都空白", sum(1 for s in S.values() if s["contractCurrent"] is None and s["contractTotal"] is None))
