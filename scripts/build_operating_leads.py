@@ -32,6 +32,7 @@ from typing import Any, Iterable
 import requests
 from bs4 import BeautifulSoup
 
+from contract_review import needs_account, review_docs
 from util import DATA_DIR, log, now_taipei, read_json, write_json
 
 BASE = "https://mopsfin.twse.com.tw"
@@ -39,6 +40,7 @@ OUT_DIR = DATA_DIR / "operating"
 LATEST_OUT = DATA_DIR / "operating_latest.json"
 BATCH_SIZE = 10
 REQUEST_GAP = 0.65
+MAX_ACCOUNT_BATCHES = 60
 UA = "tw-stock-valuation/operating-leads (+https://roseamyclara.github.io/tw-stock-valuation/)"
 
 MISSING = {"", "-", "--", "---", "—", "–", "N/A", "NA", "null", "None", "不適用", "無"}
@@ -47,6 +49,9 @@ FINANCIAL_HINTS = ("金融", "銀行", "保險", "證券", "金控", "票券")
 CURRENT_NAMES = {"合約負債-流動", "合約負債流動"}
 NONCURRENT_NAMES = {"合約負債-非流動", "合約負債非流動"}
 TOTAL_NAMES = {"合約負債", "合約負債合計"}
+OTHER_CURRENT_NAMES = {"其他流動負債", "其他流動負債合計"}
+OTHER_NONCURRENT_NAMES = {"其他非流動負債", "其他非流動負債合計"}
+OTHER_LIABILITY_NAMES = {"其他負債", "其他負債合計"}      # 金融業的資產負債表不分流動與非流動
 INVENTORY_NAMES = {"存貨", "存貨合計", "存貨淨額", "存貨-淨額"}
 
 
@@ -365,6 +370,9 @@ def parse_balance_sheet(
             "contractNoncurrent": None,
             "contractTotal": None,
             "inventory": None,
+            "otherCurrentLiabilities": None,      # 只用來檢查附註的合約負債，不顯示
+            "otherNoncurrentLiabilities": None,
+            "otherLiabilities": None,
             "status": {
                 "contractCurrent": "not_separately_disclosed",
                 "contractNoncurrent": "not_separately_disclosed",
@@ -378,6 +386,10 @@ def parse_balance_sheet(
 
     def assign(code: str, key: str, raw: str) -> None:
         value = parse_number(raw)
+        if key.startswith("other"):
+            if value is not None:       # 同名的小標與細項可能都有金額，取大的才是整個科目
+                out[code][key] = max(out[code][key] or 0, int(round(value * multiplier)))
+            return
         if value is None:
             out[code]["status"][key] = "missing"
             return
@@ -395,6 +407,12 @@ def parse_balance_sheet(
                 return "contractTotal"
             if label in INVENTORY_NAMES:
                 return "inventory"
+            if label in OTHER_CURRENT_NAMES:
+                return "otherCurrentLiabilities"
+            if label in OTHER_NONCURRENT_NAMES:
+                return "otherNoncurrentLiabilities"
+            if label in OTHER_LIABILITY_NAMES:
+                return "otherLiabilities"
         return None
 
     # The live E-Point balance sheet uses two synchronized HTML tables:
@@ -657,6 +675,12 @@ def merge_balance_sheet(
             row[key] = value
             if key.startswith("contract"):
                 row[f"{key}Source"] = "balance_sheet" if value is not None else None
+        for key in ("otherCurrentLiabilities", "otherNoncurrentLiabilities", "otherLiabilities"):
+            if item.get(key) is not None:
+                row[key] = item[key]
+        if row.get("contractHold") and any(item.get(k) is not None for k in ("contractCurrent", "contractTotal")):
+            del row["contractHold"]         # 主表列出來了，附註那個可疑的金額就不用了
+            row.pop("contractWhy", None)
         drop_partial_total(row)
         row["data_source"] = next(
             (row.get(f"{key}Source") for key in ("contractCurrent", "contractTotal", "contractNoncurrent")
@@ -751,7 +775,12 @@ def contract_blank_reason(periods: dict[str, dict[str, Any]]) -> dict[str, str]:
     checked = [p for p, row in periods.items() if row.get("contractWhy") and row.get("notesChecked")]
     if not checked or any((newest(periods, key) or "") >= max(checked) for key in ("contractCurrent", "contractTotal", "contractNoncurrent")):
         return {}
-    return {"contractWhy": periods[max(checked)]["contractWhy"], "contractWhyPeriod": max(checked)}
+    period = max(checked)
+    out = {"contractWhy": periods[period]["contractWhy"], "contractWhyPeriod": period}
+    hold = periods[period].get("contractHold")
+    if out["contractWhy"] == "review" and hold:
+        out["contractHold"] = {k: v for k, v in hold.items() if k != "values"}
+    return out
 
 
 def build_latest(
@@ -998,6 +1027,28 @@ def main() -> int:
                 )
         save_docs(codes, meta, docs)
 
+    # 附註一次補三期，去年底與去年同期的資產負債表要另外拿科目金額來檢查；拿過就不再問
+    wanted: dict[str, list[str]] = {}
+    for code in codes:
+        for period, row in (docs[code].get("periods") or {}).items():
+            if needs_account(row):
+                wanted.setdefault(period, []).append(code)
+    batches = [(p, b) for p in sorted(wanted, reverse=True) for b in chunks(wanted[p], BATCH_SIZE)]
+    if batches:
+        log(f"補查附註公司的其他負債科目：{len(batches)} 批，本次最多 {MAX_ACCOUNT_BATCHES} 批")
+    for period, batch in batches[:MAX_ACCOUNT_BATCHES]:
+        try:
+            for code, item in fetch_balance_sheet(http, period, batch, meta, metric_codes["balance_sheet"]).items():
+                if not item["companyReturned"]:
+                    continue
+                row = docs[code]["periods"][period]
+                row["otherLiabilitiesChecked"] = True
+                for key in ("otherCurrentLiabilities", "otherNoncurrentLiabilities", "otherLiabilities"):
+                    if item[key] is not None:
+                        row[key] = item[key]
+        except Exception as exc:  # noqa: BLE001
+            log(f"[科目批次略過] {period} {batch}: {exc}")
+
     validate_4563(
         docs,
         require_benchmark=(
@@ -1006,6 +1057,7 @@ def main() -> int:
             and "2026Q2" in allowed_periods
         ),
     )
+    review_docs(docs)
     save_docs(codes, meta, docs)
     write_json(
         LATEST_OUT,
