@@ -1,1 +1,74 @@
-{"5340-2026Q3":{"dates":{"2026-09-30":{"current":31000,"noncurrent":null,"total":31000},"2025-12-31":{"current":31000,"noncurrent":null,"total":31000},"2025-09-30":{"current":31000,"noncurrent":null,"total":31000},"2024-12-31":{"current":32000,"noncurrent":null,"total":32000}}}}
+{
+ "5340-2026Q3": {
+  "dates": {
+   "2026-09-30": {
+    "current": 31000,
+    "noncurrent": null,
+    "total": 31000
+   },
+   "2025-12-31": {
+    "current": 31000,
+    "noncurrent": null,
+    "total": 31000
+   },
+   "2025-09-30": {
+    "current": 31000,
+    "noncurrent": null,
+    "total": 31000
+   },
+   "2024-12-31": {
+    "current": 32000,
+    "noncurrent": null,
+    "total": 32000
+   }
+  }
+ },
+ "1537-2026Q3": {
+  "dates": {
+   "2026-09-30": {
+    "current": 44806000,
+    "noncurrent": null,
+    "total": 44806000
+   },
+   "2025-12-31": {
+    "current": 30044000,
+    "noncurrent": null,
+    "total": 30044000
+   },
+   "2025-09-30": {
+    "current": 30813000,
+    "noncurrent": null,
+    "total": 30813000
+   },
+   "2024-12-31": {
+    "current": 46243000,
+    "noncurrent": null,
+    "total": 46243000
+   }
+  }
+ },
+ "9942-2026Q3": {
+  "dates": {
+   "2026-09-30": {
+    "current": 11733000,
+    "noncurrent": null,
+    "total": 11733000
+   },
+   "2025-12-31": {
+    "current": 14103000,
+    "noncurrent": null,
+    "total": 14103000
+   },
+   "2025-09-30": {
+    "current": 11255000,
+    "noncurrent": null,
+    "total": 11255000
+   },
+   "2024-12-31": {
+    "current": 6112000,
+    "noncurrent": null,
+    "total": 6112000
+   }
+  }
+ }
+}

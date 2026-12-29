@@ -6,7 +6,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "raw"; MIN = float(sys.argv[1]); PER, ESB = sys.argv[2].split(",")
 URL = "https://doc.twse.com.tw/server-java/t57sb01"
 STATE = RAW / "pdf-state.json"
-st = json.loads(STATE.read_text()) if STATE.exists() else {"gap": 4.0}
+st = json.loads(STATE.read_text()) if STATE.exists() else {"gap": 5.0}
+st["gap"] = max(5.0, st["gap"])
 S = requests.Session()
 S.headers.update({"User-Agent": "tw-stock-valuation/note-disclosures (+https://roseamyclara.github.io/tw-stock-valuation/)", "Accept-Language": "zh-TW,zh;q=0.9"})
 LOGF = RAW / "log-pdf.txt"
@@ -27,7 +28,9 @@ def call(m, u, **k):
             if r.status_code == 200: return r
             err = f"HTTP {r.status_code}"
             if r.status_code in (403, 429): raise Throttled(err)
-        except requests.RequestException as e: err = str(e)[:140]
+        except requests.RequestException as e:
+            err = str(e)[:140]
+            if re.search("Forbidden|not allowed", str(e)): raise Throttled("Forbidden")   # 官方站拒絕：停下來並放慢
         print("  重試", a, u[-40:], err)
     raise RuntimeError(err)
 TXT = lambda s: re.sub(r"\s+", " ", re.sub(r"<[^>]+>|&nbsp;", " ", s)).strip()
