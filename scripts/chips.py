@@ -56,6 +56,7 @@ OTC_PAGES = {
     "om": [("2007-01-01", "om"), ("2003-08-01", "om_2003")],
 }
 FINAL_HOUR = {"f": 18, "m": 22}     # 當天這個時間以後查到的才算定案
+FIRST_HOUR = 15                     # 當天這個時間以前還不會公布，不必查
 LOOKBACK = 10
 COLS = "tfidms"
 
@@ -566,6 +567,8 @@ def update_days(idx: dict, data: dict[str, dict[str, Rows]], markets_on, now, fe
         iso = d.isoformat()
         markets = markets_on(iso)
         if not markets:         # 休市，或 K 線還沒有這天
+            continue
+        if d == today and now.hour < FIRST_HOUR:
             continue
         for key in START:
             have = set(filter(None, done.get(iso, "").split(",")))
