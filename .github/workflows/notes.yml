@@ -7,12 +7,15 @@ permissions:
   contents: write
 jobs:
   bulk:
+    if: contains(github.event.head_commit.message, '[bulk]')
     concurrency: { group: contract-notes-bulk, cancel-in-progress: false }
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with: { ref: data/contract-notes }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
       - run: pip install -q requests
       - run: python -I tools/bulk.py $(tail -1 tools/run-bulk.txt)
       - if: always()
@@ -21,6 +24,7 @@ jobs:
           git add raw; git diff --staged --quiet || git commit -q -m "合約負債 iXBRL 整包"
           for k in 1 2 3 4 5 6; do git pull -q --rebase origin data/contract-notes && git push -q origin HEAD:data/contract-notes && break; sleep 5; done
   pdf:
+    if: contains(github.event.head_commit.message, '[pdf]')
     concurrency: { group: contract-notes-pdf, cancel-in-progress: false }
     runs-on: ubuntu-latest
     timeout-minutes: 355

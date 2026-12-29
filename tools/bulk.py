@@ -52,7 +52,7 @@ def work(a):
     return code, {"file": name.split("/")[-1], "kind": kind, "unit": unit, "facts": facts, "rows": rows, "n": t.count("合約負債"), "len": len(t)}
 def main():
     codes = {r["c"] for r in json.loads((ROOT / "codes.json").read_text())}
-    for per in sys.argv[1:]:
+    for per in [a for a in sys.argv[1:] if re.fullmatch(r"\d{4}Q\d", a)]:
         y, q = int(per[:4]), int(per[5]); out = RAW / f"ix-{per}.json"
         if out.exists(): continue
         p = get(y, q)
@@ -69,4 +69,4 @@ def main():
         out.write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")))
         log(per, "寫出", len(res), "缺", len(codes - set(res)))
         pathlib.Path(p).unlink()
-main()
+if __name__ == "__main__": main()

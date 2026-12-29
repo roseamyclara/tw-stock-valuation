@@ -105,4 +105,4 @@ def main():
     STATE.write_text(json.dumps(st))
     left = sum(1 for r in rows if not (RAW / "pdf" / (ESB if r["m"] == "esb" else PER) / f"{r['c']}.json").exists())
     print(f"本輪 {n} 剩 {left} gap {st['gap']:.1f}", flush=True)
-main()
+if __name__ == "__main__": main()
