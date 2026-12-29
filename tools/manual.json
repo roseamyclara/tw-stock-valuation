@@ -117,5 +117,73 @@
     "total": 2779117
    }
   }
+ },
+ "3051-2026Q3": {
+  "dates": {
+   "2026-09-30": {
+    "current": 1541000,
+    "noncurrent": null,
+    "total": 1541000
+   },
+   "2025-12-31": {
+    "current": 1101000,
+    "noncurrent": null,
+    "total": 1101000
+   },
+   "2025-09-30": {
+    "current": 4134000,
+    "noncurrent": null,
+    "total": 4134000
+   },
+   "2024-12-31": {
+    "current": 2791000,
+    "noncurrent": null,
+    "total": 2791000
+   }
+  }
+ },
+ "3356-2026Q3": {
+  "dates": {
+   "2026-09-30": {
+    "current": 3487000,
+    "noncurrent": null,
+    "total": 3487000
+   },
+   "2025-12-31": {
+    "current": 3378000,
+    "noncurrent": null,
+    "total": 3378000
+   },
+   "2025-09-30": {
+    "current": 3970000,
+    "noncurrent": null,
+    "total": 3970000
+   },
+   "2024-12-31": {
+    "current": 4740000,
+    "noncurrent": null,
+    "total": 4740000
+   }
+  }
+ },
+ "5520-2026Q3": {
+  "dates": {
+   "2025-12-31": {
+    "current": 571000,
+    "noncurrent": null,
+    "total": 571000
+   },
+   "2025-09-30": {
+    "current": 571000,
+    "noncurrent": null,
+    "total": 571000
+   },
+   "2024-12-31": {
+    "current": 476000,
+    "noncurrent": null,
+    "total": 476000
+   }
+  },
+  "why": "nil"
  }
 }

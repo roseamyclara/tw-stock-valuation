@@ -9,5 +9,6 @@ git reset -q --hard origin/main
 git apply --3way --index /tmp/code.patch
 python3 -W ignore /home/claude/notes/tools/apply.py . 
 [ -f /home/claude/notes/tools/after.sh ] && bash /home/claude/notes/tools/after.sh "$1"
+(cd scripts && python3 build_records.py)
 git add -A; git commit -q -m "$2" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 git diff --stat origin/main HEAD | tail -1
