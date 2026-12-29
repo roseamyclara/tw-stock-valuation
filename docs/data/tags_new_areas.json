@@ -1,8 +1,8 @@
 {
   "themes": {
     "無人機": {
-      "count": 96,
-      "addedCount": 95,
+      "count": 98,
+      "addedCount": 97,
       "members": [
         {
           "code": "1536",
@@ -51,14 +51,6 @@
           "source": "captain.新領域",
           "match": "無人機",
           "snippet": "…防科技與智慧交通，並跨足半導體設備市場（p6、p13）；持續投入無人機反制系統與國防應用之技術開發、系統整合及市場拓展（p11）"
-        },
-        {
-          "code": "2233",
-          "name": "宇隆",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "無人機",
-          "snippet": "…、智慧倉儲（倉儲物流機器人、智慧協作手臂）、工業／國防巡檢（物流無人機、機器狗巡檢）、eVTOL（空中計程車）（p13）；機器人應用由…"
         },
         {
           "code": "2352",
@@ -157,6 +149,14 @@
           "snippet": "…；取得多項半導體設備零組件製造訂單、新廠建置自動產線，並投入商用無人載具與次世代產品開發（p14）"
         },
         {
+          "code": "3011",
+          "name": "今皓",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人載具",
+          "snippet": "…光收發模組及迴路測試模組（p4）；子公司勤天科技延伸至工業質檢與無人載具，湧現智庫提供企業導入AI的Agatha平台，晧飛思科技經營AI…"
+        },
+        {
           "code": "3023",
           "name": "信邦",
           "added": true,
@@ -218,7 +218,15 @@
           "added": true,
           "source": "captain.新領域",
           "match": "無人機",
-          "snippet": "…璃產品）預計 2026/06 量產；佈局輕薄短小、戶外型產品（如無人機）；檳城廠轉型開發非車用產品；與 FDK 合作聚焦電力能源 to…"
+          "snippet": "…裝飾型玻璃蓋板已於2026年量產，2027年其他新機種陸續導入；無人機產品已於2026年進入量產"
+        },
+        {
+          "code": "3323",
+          "name": "加百裕",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "聚焦E-Bike、BBU、無人機等高附加價值產品線；新應用布局AGV及機器人電池（p16）；台灣…"
         },
         {
           "code": "3332",
@@ -315,6 +323,14 @@
           "source": "captain.新領域",
           "match": "無人機",
           "snippet": "…域、開發新客戶（p16），工業類新領域包含散熱、半導體、光通訊、無人機（p17）。產能提升：產能擴充與新產線建置（p16）；泰國北柳府…"
+        },
+        {
+          "code": "4806",
+          "name": "桂田文創",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "…樂事業合作，節目製作加強AI協作能力以提升製作效率，活動籌辦發展無人機協作表演（p13）；節目製作從新媒體平台出發，目標催生自製原創I…"
         },
         {
           "code": "4908",
@@ -775,8 +791,8 @@
       ]
     },
     "人形機器人": {
-      "count": 39,
-      "addedCount": 39,
+      "count": 38,
+      "addedCount": 38,
       "members": [
         {
           "code": "1536",
@@ -801,14 +817,6 @@
           "source": "captain.新領域",
           "match": "人形機器人",
           "snippet": "美系人形機器人大廠線性滑軌取得小批次訂單，行星式滾珠螺桿預計 2026 年底量…"
-        },
-        {
-          "code": "2233",
-          "name": "宇隆",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "人形機器人",
-          "snippet": "…速機（諧波、行星、擺線）、滾柱／滾珠／梯形螺桿與馬達（p15）；人形機器人2026年小批量生產、關鍵零組件逐步成熟且配置可客製化（p16）…"
         },
         {
           "code": "2313",
@@ -1093,8 +1101,8 @@
       ]
     },
     "機器人": {
-      "count": 138,
-      "addedCount": 138,
+      "count": 140,
+      "addedCount": 140,
       "members": [
         {
           "code": "1104",
@@ -1119,6 +1127,14 @@
           "source": "captain.新領域",
           "match": "機器人",
           "snippet": "人形機器人：承製諧波減速器與行星減速器，應用於脖子、肩膀、腰、髖關節（p1…"
+        },
+        {
+          "code": "1583",
+          "name": "程泰",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器手臂",
+          "snippet": "…齒（p36、p37）；與新代科技簽署MOU，整合工具機、控制器、機器手臂與自動化系統，2027年TIMTOS實機展演，2028年自動化台…"
         },
         {
           "code": "1597",
@@ -1166,7 +1182,7 @@
           "added": true,
           "source": "captain.新領域",
           "match": "機器人",
-          "snippet": "…6件，新產品開發諧波式26件，並推動減速機新產業應用（p12）。機器人與五大目標市場：鎖定智慧醫療（醫療照護、醫材藥品運送）、半導體設…"
+          "snippet": "聚焦機器人執行機構，包括線性執行器、精密減速機、末端執行器與馬達（p16）…"
         },
         {
           "code": "2236",
@@ -1383,6 +1399,14 @@
           "source": "captain.新領域",
           "match": "機器人",
           "snippet": "…度市場（電信運營商、智慧家庭、車載、安防）（p23；法說彙整）；機器人（工業、人型、服務）（p24-p25）；AI 算力（p26）。"
+        },
+        {
+          "code": "3323",
+          "name": "加百裕",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…-Bike、BBU、無人機等高附加價值產品線；新應用布局AGV及機器人電池（p16）；台灣自動線已完成，並尋求新廠地擴產，擴充BBU、…"
         },
         {
           "code": "3332",
@@ -2449,8 +2473,8 @@
       ]
     },
     "CPO": {
-      "count": 60,
-      "addedCount": 60,
+      "count": 61,
+      "addedCount": 61,
       "members": [
         {
           "code": "1597",
@@ -2635,6 +2659,14 @@
           "source": "captain.新領域",
           "match": "CPO",
           "snippet": "ELSFP 外部雷射光源模組進入試產，為 CPO/NPO 核心光源（p14）；結合源傑矽光推動 800G 收發模…"
+        },
+        {
+          "code": "3455",
+          "name": "由田",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "CPO",
+          "snippet": "…it AOI及In-Situ檢測，應用於CoWoS、FOPLP、CPO等（p14）"
         },
         {
           "code": "3504",
@@ -3301,8 +3333,8 @@
       ]
     },
     "液冷散熱": {
-      "count": 69,
-      "addedCount": 65,
+      "count": 68,
+      "addedCount": 64,
       "members": [
         {
           "code": "1569",
@@ -3383,14 +3415,6 @@
           "source": "captain.新領域",
           "match": "液冷",
           "snippet": "…8）氣冷方案，單台伺服器配置15-20顆風扇（簡報 p.10）；液冷產品線：機櫃級CDU、櫃內RPU/CDU、水冷板、水泵（簡報 p…"
-        },
-        {
-          "code": "2423",
-          "name": "固緯",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "液冷",
-          "snippet": "…電子、電動車、電源與工業4.0（p22）。AI伺服器產業鏈：聚焦液冷驗證、高功率電源與電子負載需求，持續深化AI資料中心客戶合作（p…"
         },
         {
           "code": "2436",
@@ -4111,8 +4135,8 @@
       ]
     },
     "邊緣AI": {
-      "count": 61,
-      "addedCount": 59,
+      "count": 62,
+      "addedCount": 60,
       "members": [
         {
           "code": "2331",
@@ -4393,6 +4417,14 @@
           "source": "captain.新領域摘要",
           "match": "邊緣運算AI",
           "snippet": "…I影像分析、高速對焦AI追蹤、多鏡頭熱影像（p8）；工業高光譜與邊緣運算AI相機（p8、p9）；手持式與內視鏡醫療成像（p8）"
+        },
+        {
+          "code": "6152",
+          "name": "百一",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "邊緣AI",
+          "snippet": "…ve認證；規劃採用Realtek 6nm SoC，整合NPU發展邊緣AI與AV2影像壓縮；配合微型高軌衛星終端計畫開發Ka頻段收發模組；…"
         },
         {
           "code": "6202",
@@ -4902,7 +4934,7 @@
           "added": true,
           "source": "captain.新領域",
           "match": "AI伺服器",
-          "snippet": "…方向涵蓋電池產業、汽車電子、電動車、電源與工業4.0（p22）。AI伺服器產業鏈：聚焦液冷驗證、高功率電源與電子負載需求，持續深化AI資料…"
+          "snippet": "…8340（p36、p39、p40）；攜手日本COSMOPIA發布AI伺服器專屬熱負載對應高階環境測試方案（p46）"
         },
         {
           "code": "2425",
@@ -6107,8 +6139,8 @@
       ]
     },
     "HVDC": {
-      "count": 32,
-      "addedCount": 32,
+      "count": 31,
+      "addedCount": 31,
       "members": [
         {
           "code": "1623",
@@ -6181,14 +6213,6 @@
           "source": "captain.新領域",
           "match": "HVDC",
           "snippet": "…0G以上高速交換機市場年複合成長率28.5%（簡報 p.12）；HVDC電源機櫃散熱（簡報 p.13）；人形機器人散熱，2035年全球人…"
-        },
-        {
-          "code": "2423",
-          "name": "固緯",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "HVDC",
-          "snippet": "…（p53）；高功率PSU模組預計下半年進入客戶評估，固態變壓器、HVDC測試裝置正與重點客戶開發中（法說彙整）。新產品：上半年發表第三代…"
         },
         {
           "code": "2457",
@@ -6369,8 +6393,8 @@
       ]
     },
     "BBU": {
-      "count": 26,
-      "addedCount": 24,
+      "count": 27,
+      "addedCount": 25,
       "members": [
         {
           "code": "1723",
@@ -6427,6 +6451,14 @@
           "source": "captain.新領域",
           "match": "BBU",
           "snippet": "BBU 下半年 8kW 與 12kW 開始量產出貨，高壓直流（HVDC…"
+        },
+        {
+          "code": "3323",
+          "name": "加百裕",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "BBU",
+          "snippet": "聚焦E-Bike、BBU、無人機等高附加價值產品線；新應用布局AGV及機器人電池（p16…"
         },
         {
           "code": "3526",
@@ -7118,7 +7150,7 @@
           "added": true,
           "source": "captain.新領域",
           "match": "CoWoS",
-          "snippet": "…→ 大尺寸 FOPLP）、製程涵蓋率與服務區域（p9-12）；CoWoS RDL AOI、Multi-Spectrum OM（p13）。"
+          "snippet": "…Panel AOI、Unit AOI及In-Situ檢測，應用於CoWoS、FOPLP、CPO等（p14）"
         },
         {
           "code": "3467",
@@ -7716,7 +7748,7 @@
           "added": true,
           "source": "captain.新領域",
           "match": "FOPLP",
-          "snippet": "…半導體客群（OSAT → Fab）、產品線（RDL → 大尺寸 FOPLP）、製程涵蓋率與服務區域（p9-12）；CoWoS RDL AO…"
+          "snippet": "…導體產品線：全台第一家RDL量產設備供應商，並為全台第一家大尺寸FOPLP量產設備供應商；檢測能力涵蓋300x300至600x600mm；…"
         },
         {
           "code": "3467",
@@ -8365,8 +8397,8 @@
       ]
     },
     "氫能": {
-      "count": 25,
-      "addedCount": 24,
+      "count": 24,
+      "addedCount": 23,
       "members": [
         {
           "code": "1229",
@@ -8391,14 +8423,6 @@
           "source": "captain.新領域",
           "match": "氫能",
           "snippet": "氫能基礎建設特殊規格管件，115 年取得訂單（p20）；儲能消防安全…"
-        },
-        {
-          "code": "2233",
-          "name": "宇隆",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "氫燃料",
-          "snippet": "…ontrol、GDI高壓泵浦、VCT、空氣懸吊、ADAS感測器、氫燃料電池與新能源車產品、煞車系統、熱管理系統，採Last Man S…"
         },
         {
           "code": "2237",
@@ -8571,8 +8595,8 @@
       ]
     },
     "儲能": {
-      "count": 82,
-      "addedCount": 73,
+      "count": 83,
+      "addedCount": 74,
       "members": [
         {
           "code": "1504",
@@ -8757,6 +8781,14 @@
           "source": "captain.新領域",
           "match": "儲能",
           "snippet": "新能源：電動車充電槍、充電樁及儲能系統（p7、p10-11）；泰國廠 2025/04、台中大肚廠…"
+        },
+        {
+          "code": "3311",
+          "name": "閎暉",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "…長動能；結合電子、感測、通訊能量，將FDK從電芯轉型為智慧型電池儲能整合方案；汽車零組件轉向更複雜製程、更高單價產品；汽車裝飾型玻璃…"
         },
         {
           "code": "3388",
@@ -9423,8 +9455,8 @@
       ]
     },
     "國防軍工": {
-      "count": 48,
-      "addedCount": 48,
+      "count": 47,
+      "addedCount": 47,
       "members": [
         {
           "code": "1460",
@@ -9467,14 +9499,6 @@
           "snippet": "…電鍍材：車用電鍍材、消費性電子連接器、電動工具、儲能（p14）。兵工銅盂沖型品：持續開發供應各機種銅盂並增加產量，已增加沖盂設備一台…"
         },
         {
-          "code": "2067",
-          "name": "嘉鋼",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "國防",
-          "snippet": "…開發鍛造、沖壓、鋼棒材加工（p20）；材料：3D 列印粉末擴展至國防航太、模具、生醫，2026 年初完成 QMS 專業醫療器材廠認證…"
-        },
-        {
           "code": "2231",
           "name": "為升",
           "added": true,
@@ -9488,7 +9512,7 @@
           "added": true,
           "source": "captain.新領域",
           "match": "國防",
-          "snippet": "…OI晶圓檢測）、智慧倉儲（倉儲物流機器人、智慧協作手臂）、工業／國防巡檢（物流無人機、機器狗巡檢）、eVTOL（空中計程車）（p13…"
+          "snippet": "…（p16）；五大目標市場為智慧醫療、半導體設備、智慧倉儲、工業／國防巡檢與eVTOL（p14）；宇鑽浙江廠預計2028年底完成擴廠，…"
         },
         {
           "code": "2897",
