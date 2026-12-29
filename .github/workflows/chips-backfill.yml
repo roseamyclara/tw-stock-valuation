@@ -1,0 +1,86 @@
+name: 法人與融資融券補歷史（暫時）
+
+# 一次一個請求、固定間隔、由新到舊；每段跑滿時間就把進度存進 cache，下一段接著補。來源見 scripts/chips.py。
+on:
+  push:
+    branches: [feat/chips]
+    paths: [.github/chips-fetch]
+permissions:
+  contents: read
+concurrency:
+  group: chips-backfill
+  cancel-in-progress: false
+jobs:
+  twse:
+    name: 上市 ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - { part: 0, minutes: 50 }
+          - { part: 1, minutes: 330 }
+          - { part: 2, minutes: 330 }
+          - { part: 3, minutes: 330 }
+          - { part: 4, minutes: 330 }
+          - { part: 5, minutes: 330 }
+          - { part: 6, minutes: 330 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/chips
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - uses: actions/cache/restore@v4
+        with:
+          path: chips_raw
+          key: chips1-l-${{ github.run_id }}-${{ matrix.part }}
+          restore-keys: chips1-l-
+      - name: 查詢
+        working-directory: scripts
+        run: python chips.py fetch --market l --max-minutes ${{ matrix.minutes }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: chips_raw
+          key: chips1-l-${{ github.run_id }}-${{ matrix.part }}
+  tpex:
+    name: 上櫃 ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - { part: 0, minutes: 45 }
+          - { part: 1, minutes: 330 }
+          - { part: 2, minutes: 330 }
+          - { part: 3, minutes: 330 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/chips
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+      - uses: actions/cache/restore@v4
+        with:
+          path: chips_raw
+          key: chips1-o-${{ github.run_id }}-${{ matrix.part }}
+          restore-keys: chips1-o-
+      - name: 查詢
+        working-directory: scripts
+        run: python chips.py fetch --market o --max-minutes ${{ matrix.minutes }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: chips_raw
+          key: chips1-o-${{ github.run_id }}-${{ matrix.part }}
