@@ -58,7 +58,7 @@ for f in files:
         v.update(B.contract_row(r["dates"].get(B.quarter_end(p))))
         v.history = {f"{k[:4]}Q{int(k[5:7]) // 3}": B.contract_row(x) for k, x in r["dates"].items() if k != B.quarter_end(p)}
         if all(v[k] is None for k in B.CONTRACT_FIELDS):
-            m = any(B.is_contract_text(x) and not B.is_cash_flow(x) for x in pages)
+            m = any(B.is_contract_text(x) and not B.no_balance(x) for x in pages)
             v.why = "stated_none" if r["none"] else "unreadable" if m else "not_mentioned"
     for k in ("notesPdfError", "notesIxbrlError", "notesError"): row.pop(k, None)
     row["notesPdfFilename"] = d["file"]
