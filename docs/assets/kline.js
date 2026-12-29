@@ -384,7 +384,7 @@
         return;
       }
       if (!has(r)) { subRead.innerHTML = `<strong>買賣超${span[st.period]}</strong><span>${chipGap(bar, false)}</span>`; return; }
-      subRead.innerHTML = `<strong>${CHIP_NAME[chipKind]}${r[chipKind] < 0 ? "賣超" : "買超"}${day || span[st.period]}</strong><span><b class="${cls(r[chipKind])}">${signed(r[chipKind])}</b></span>`
+      subRead.innerHTML = `<strong>${CHIP_NAME[chipKind]}${r[chipKind] < 0 ? "賣超" : r[chipKind] > 0 ? "買超" : "買賣超"}${day || span[st.period]}</strong><span><b class="${cls(r[chipKind])}">${signed(r[chipKind])}</b></span>`
         + (chipKind === "sum" ? item("外資", r.f) + item("投信", r.i) + item("自營商", r.d) : "");
     }
 
@@ -419,7 +419,7 @@
         const few = niceTicks(lo, hi, n);
         for (const v of few.length > 1 ? few : niceTicks(lo, hi, n + 1)) {
           const y = Y(v);
-          if (v !== 0 && !margin && Math.abs(y - Y(0)) < 12) continue;
+          if (!Number.isInteger(v) || (v !== 0 && !margin && Math.abs(y - Y(0)) < 12)) continue;
           frag.append(el("line", { class: v === 0 && !margin ? "axis" : "gridline", x1: M.l, x2: W - M.r, y1: y, y2: y }),
             el("text", { class: "tick", x: W - M.r + 6, y: y + 4 }, axisLots(v)));
         }
@@ -450,12 +450,14 @@
         let lo = 0, hi = 0;
         for (let i = from; i < to; i++) if (has(rows[i])) { lo = Math.min(lo, rows[i][chipKind]); hi = Math.max(hi, rows[i][chipKind]); }
         if (from < to && rows.slice(from, to).some(has)) {
-          if (hi === lo) hi = 1;
+          const still = hi === lo;    // 整段都是 0：0 線放中間，寫一句話，免得像沒載入
+          if (still) { hi = 0.9; lo = -0.9; }
           const pad = (hi - lo) * 0.05;
           if (hi > 0) hi += pad;
           if (lo < 0) lo -= pad;
           const Y = (v) => bottom - (v - lo) / (hi - lo) * (bottom - top), zero = Y(0);
-          grid(Y, lo, hi, 3);
+          grid(Y, lo, hi, 4);
+          if (still) frag.append(el("text", { class: "tick", x: M.l + plotW / 2, y: zero - 8, "text-anchor": "middle" }, "這段期間沒有買賣超"));
           const path = { up: "", down: "" };
           const w = step >= 4 ? Math.min(step - Math.max(1, step * 0.25), 13) : step >= 1 ? Math.max(0.8, step * 0.8) : 1;
           const put = (x, v) => {
