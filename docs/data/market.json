@@ -14,25 +14,25 @@
   },
   "otc": {
    "label": "上櫃",
-   "count": 904,
-   "cap": 8222959631873,
+   "count": 907,
+   "cap": 8569008545687,
    "pe": 16.47,
-   "ps": 1.81,
-   "peWeighted": 16.37,
-   "psWeighted": 2.1,
+   "ps": 1.82,
+   "peWeighted": 16.48,
+   "psWeighted": 2.19,
    "withPE": 675,
    "withPS": 899
   },
   "esb": {
    "label": "興櫃",
-   "count": 383,
-   "cap": 1288940068261,
+   "count": 380,
+   "cap": 1285607439836,
    "pe": null,
    "ps": 2.35,
    "peWeighted": null,
    "psWeighted": 2.59,
    "withPE": 0,
-   "withPS": 353
+   "withPS": 351
   }
  }
 }
