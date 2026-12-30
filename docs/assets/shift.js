@@ -15,6 +15,7 @@
     confirmed: "毛利率已經站上新的水準，是最後的確認，通常也最慢。",
     faded: "毛利率曾經站上新的水準，但最新一季明顯掉下來，或本業虧損。",
   };
+  const FADED = { gm: "毛利率下降", op: "本業虧損" };
   const state = { data: null, list: "all", stage: "proof", price: "", mark: "", sort: { k: "proof", dir: -1 }, shown: PAGE };
   let loading = null;
 
@@ -41,7 +42,7 @@
       { k: "con", t: "合約負債年增", v: (s) => s.conYoy, get: (s) => s.conYoy == null ? NA
         : tick(s, "con") + signed(s.conYoy, 0) + small(`占營收 ${s.conShare.toFixed(1)}%`) },
       ...wide([{ k: "rise", t: "毛利率：以前到現在", v: (s) => s.done.now - s.done.old,
-        get: (s) => `${s.done.old.toFixed(1)}% → ${s.done.now.toFixed(1)}%${small(`以前＝${esc(s.done.from)} 到 ${esc(s.done.to)}`)}` }]),
+        get: (s) => `${s.done.old.toFixed(1)}% → ${s.done.now.toFixed(1)}%${small(`以前＝${esc(s.done.from)} 到 ${esc(s.done.to)}${s.done.faded.length ? `<br>轉弱：${s.done.faded.map((f) => FADED[f]).join("、")}` : ""}`)}` }]),
       ret(6), ret(12), ret(24),
     ];
   }
