@@ -24,6 +24,11 @@ class SaidTests(unittest.TestCase):
             self.assertFalse(B.said(t, [], True), t)
 
 
+    def test_tidy_keeps_the_word_inferred(self):
+        self.assertEqual(B.tidy("液冷機種（法說彙整）；載板（p9、p13，推論）；無人機（p.6、p.20-21）"), "液冷機種；載板（推論）；無人機")
+        self.assertEqual(B.tidy("DRAM 1P（p13；法說彙整）、PWF（美光）"), "DRAM 1P、PWF（美光）")
+
+
 class ProofTests(unittest.TestCase):
     def test_two_of_three(self):
         s = lambda **k: B.stage_of(**{**dict(bio=False, rev=None, gm=(None, None), con=None, done=None), **k})

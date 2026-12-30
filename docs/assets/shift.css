@@ -12,6 +12,7 @@
   font: inherit;
 }
 .sh-sort { display: none !important; }
+#shiftStage { min-width: 600px; }
 #shiftSection .table-scroll { --c1: 56px; --c2: 104px; scroll-padding-left: calc(var(--c1) + var(--c2) + 4px); }
 #shiftSection .rec-table { width: 100%; min-width: 1040px; font-size: var(--text-xs); line-height: 1.4; }
 #shiftSection .rec-table thead th { padding: 8px 6px; white-space: normal; line-height: 1.3; vertical-align: bottom; }
@@ -41,7 +42,7 @@
 @media (max-width: 860px) {
   #shiftSection .table-shell { display: none; }
   #shiftSection .seg-scroll { flex-wrap: wrap; overflow: visible; }
-  #shiftSection .seg-scroll .seg { width: 100%; }
+  #shiftSection .seg-scroll .seg { width: 100%; min-width: 0; }
   #shiftSection .seg-scroll .seg button { white-space: normal; min-height: 44px; padding-inline: 2px; }
   .sh-filters { display: grid; grid-template-columns: 1fr 1fr; }
   .sh-filters label { display: block; font-size: 13px; }

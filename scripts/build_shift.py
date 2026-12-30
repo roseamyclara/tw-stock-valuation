@@ -46,6 +46,7 @@ UNJUDGED, PEERS = "待判斷", "同業齊漲"
 BIO = "生技醫療業"
 SKIP = ("金融", "保險", "證券")
 WORDS = re.compile("轉型|跨足|跨入|跨界|切入|踏入|進軍|新事業|新業務|第二成長|第二曲線|新產品線|併購|收購|試產|試量產|送樣")
+CITE = re.compile(r"（(?:p\.?\s*\d[^（）]*|法說彙整)）")   # 簡報頁碼與出處
 EMPTY = re.compile(r"^\s*(?:未提及|無資料|簡報未提|（簡報未揭露）|無明確|雲端無法說簡報|未揭露|$)")
 
 REV_YOY, REV_YOY_BIO = 20.0, 25.0
@@ -132,6 +133,11 @@ def contract(row: dict | None, periods: dict) -> tuple[float, float, str] | None
         if all(map(finite, rev)) and sum(rev) > 0:
             return yoy, amount / sum(rev) * 100, q
     return None
+
+
+def tidy(text: str) -> str:
+    """拿掉簡報頁碼與出處；註明是推論的要留著"""
+    return CITE.sub(lambda m: "（推論）" if "推論" in m[0] else "", text).strip()
 
 
 def said(text: str, themes: list[str], bio: bool) -> bool:
@@ -273,7 +279,7 @@ def main() -> int:
         stage, proof = stage_of(bio, rev and rev[0], (now, prev), con, done)
         ret = returns(shares.closes(c), events.get(c, []), asof)
         item = {"c": c, "n": r.get("n"), "m": r.get("m"), "i": r.get("i"), "cap": r.get("cap"), "bio": bio,
-                "stage": stage, "proof": proof, "themes": themes, "text": short[:160],
+                "stage": stage, "proof": proof, "themes": themes, "text": tidy(short)[:160],
                 "q": q_label(last) if last is not None else None,
                 "gm": round(gm[last], 2) if last is not None else None,
                 "gmYoy": round(now, 2) if now is not None else None,

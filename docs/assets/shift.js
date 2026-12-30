@@ -6,7 +6,7 @@
   if (!root || !App) return;
   const { esc } = window.StockPanel.util;
   const $ = (id) => document.getElementById(id);
-  const PAGE = 100;
+  const PAGE = 50;
   const NA = '<span class="na">—</span>';
   const MARKET = { listed: "上市", otc: "上櫃", esb: "興櫃" };
   const RULE = {
@@ -18,8 +18,11 @@
   const state = { data: null, list: "all", stage: "proof", price: "", mark: "", sort: { k: "proof", dir: -1 }, shown: PAGE };
   let loading = null;
 
-  const signed = (v, d = 1, unit = "%") => v == null ? NA
-    : `<span class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${v.toFixed(d)}${unit}</span>`;
+  const signed = (v, d = 1, unit = "%") => {
+    if (v == null) return NA;
+    const x = Number(v.toFixed(d)); // 先四捨五入再看正負，免得出現 -0%
+    return `<span class="${x > 0 ? "pos" : x < 0 ? "neg" : ""}">${x > 0 ? "+" : ""}${(x || 0).toFixed(d)}${unit}</span>`;
+  };
   const small = (html) => `<small class="profit-period">${html}</small>`;
   const tick = (s, k) => (s.proof.includes(k) ? '<b class="sh-ok" title="符合條件">✓</b> ' : "");
   const wide = (s) => state.stage === "confirmed" || state.stage === "faded" ? s : [];
@@ -34,7 +37,7 @@
       { k: "mark", t: "判斷", cls: "sh-mark", v: (s) => s.mark, get: markCell, text: true },
       { k: "rev", t: "近 3 個月營收年增", v: (s) => s.revYoy, get: (s) => tick(s, "rev") + signed(s.revYoy) },
       { k: "gm", t: "最新一季毛利率", v: (s) => s.gmYoy, get: (s) => s.gm == null ? NA
-        : `${tick(s, "gm")}${s.gm.toFixed(1)}%${small(s.stale ? `${esc(s.q)}，財報太舊` : `${s.gmYoy == null ? "去年同季無資料" : `年增減 ${signed(s.gmYoy, 1, "")}`}${s.q === state.data.asOf.quarter ? "" : `<br>${esc(s.q)}`}`)}` },
+        : `${tick(s, "gm")}${s.gm.toFixed(1)}%${small(s.stale ? `${esc(s.q)}，財報太舊` : `${s.gmYoy == null ? "去年同季無資料" : `比去年同季 ${signed(s.gmYoy, 1, "")}`}${s.q === state.data.asOf.quarter ? "" : `<br>${esc(s.q)}`}`)}` },
       { k: "con", t: "合約負債年增", v: (s) => s.conYoy, get: (s) => s.conYoy == null ? NA
         : tick(s, "con") + signed(s.conYoy, 0) + small(`占營收 ${s.conShare.toFixed(1)}%`) },
       ...wide([{ k: "rise", t: "毛利率：以前到現在", v: (s) => s.done.now - s.done.old,
