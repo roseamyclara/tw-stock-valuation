@@ -24,6 +24,17 @@ class SaidTests(unittest.TestCase):
             self.assertFalse(B.said(t, [], True), t)
 
 
+    def test_plain_words_about_new_business_count(self):
+        for t in ("移工生態系：機票平台、電商（起步階段）、導入 AI 功能", "短劇內容、德州撲克（線下場館與線上平台）；直播+電商",
+                  "光電事業在觀音廠生產監視器，並拓展電子紙與工控應用", "自製 EPF 膠膜（台灣基地）、智能氛圍燈與電裝"):
+            self.assertTrue(B.said(t, [], False), t)
+
+    def test_other_topics_do_not_count(self):
+        for t in ("內容較少：簡報僅含財務報表，未介紹產品線與新領域布局", "簡報僅列廠區：無錫、越南；未提新領域。",
+                  "原料分批鎖價與價格轉嫁機制：原鋁價格波動時逐步反映於售價。原料價格趨勢：鋁價具支撐", "泰國鑽孔產能；鑽針與鑽孔產能大幅擴充。",
+                  "資產活化：竹北廠、蘆竹廠分別出租，年租金近 3 億元"):
+            self.assertFalse(B.said(t, [], False), t)
+
     def test_tidy_keeps_the_word_inferred(self):
         self.assertEqual(B.tidy("液冷機種（法說彙整）；載板（p9、p13，推論）；無人機（p.6、p.20-21）"), "液冷機種；載板（推論）；無人機")
         self.assertEqual(B.tidy("DRAM 1P（p13；法說彙整）、PWF（美光）"), "DRAM 1P、PWF（美光）")
@@ -75,27 +86,79 @@ class WeakBaseTests(unittest.TestCase):
 
 
 class ConfirmTests(unittest.TestCase):
-    def test_new_level_held_six_quarters(self):
-        gm = quarters([10.0] * 14 + [22.0] * 6)
-        got = B.confirm(gm, {END: 5.0}, END)
-        self.assertEqual((got["old"], got["now"], got["faded"]), (10.0, 22.0, []))
-        self.assertIsNone(B.confirm(quarters([10.0] * 15 + [22.0] * 5), {}, END))
-        self.assertIsNone(B.confirm(quarters([10.0] * 14 + [19.9] * 6), {}, END))
-        self.assertIsNone(B.confirm(quarters([10.0] * 13 + [22.0] * 6), {}, END))   # 不到 20 季
+    SALES = {i: 100.0 for i in range(END - 40, END + 5)}
 
-    def test_fading(self):
-        gm = quarters([10.0] * 14 + [30.0] * 5 + [24.0])
-        self.assertEqual(B.confirm(gm, {END: 5.0}, END)["faded"], ["gm"])
-        gm[END] = 25.0
-        self.assertEqual(B.confirm(gm, {END: -1.0}, END)["faded"], ["op"])
+    def run_rule(self, values, last=END):
+        gm = quarters(values, last)
+        return B.confirm(gm, B.old_margin(gm, last), B.recent_margin(gm, self.SALES, last), last)
+
+    def test_six_of_eight_quarters(self):
+        got = self.run_rule([10.0] * 14 + [22.0] * 6)
+        self.assertEqual((got["old"], got["now"]), (10.0, 22.0))
+        self.assertIsNotNone(self.run_rule([10.0] * 12 + [22.0, 22.0, 9.0, 9.0] + [22.0] * 4))    # 中間掉下來兩季還算
+        self.assertIsNone(self.run_rule([10.0] * 12 + [22.0, 9.0, 9.0, 9.0] + [22.0] * 4))
+        self.assertIsNone(self.run_rule([10.0] * 14 + [19.9] * 6))
+
+    def test_base_is_before_the_last_eight_quarters(self):
+        self.assertIsNone(self.run_rule([10.0] * 9 + [22.0] * 8))                                 # 以前不到 10 季
+        self.assertIsNotNone(self.run_rule([10.0] * 10 + [22.0] * 8))
+        old = B.old_margin(quarters([10.0] * 10 + [22.0] * 8), END)
+        self.assertEqual(old, (10.0, END - 17, END - 8))                                          # 標示真的有資料的季
+
+    def test_recent_margin_is_weighted_by_sales(self):
+        gm = quarters([10.0, 10.0, 10.0, 50.0])
+        self.assertEqual(B.recent_margin(gm, {**self.SALES, END: 300.0}, END), 30.0)
+        self.assertIsNone(B.recent_margin(gm, {}, END))
+
+    def test_weaker(self):
+        self.assertEqual(B.weaker(quarters([30.0] * 4 + [24.0]), {END: 5.0}, END), ["gm"])
+        self.assertEqual(B.weaker(quarters([30.0] * 4 + [25.0]), {END: -1.0}, END), ["op"])
         self.assertEqual(B.stage_of(False, None, (None, None), None, {"faded": ["op"]})[0], "faded")
+        self.assertEqual(B.stage_of(False, None, (None, None), None, {"faded": []})[0], "confirmed")
 
     def test_next_quarter_moves_the_window(self):
-        gm = quarters([10.0] * 14 + [30.0] * 6)
-        self.assertEqual(B.confirm(gm, {}, END)["now"], 30.0)
-        gm[END + 1] = 14.0
-        self.assertIsNone(B.confirm(gm, {}, END + 1))
+        self.assertIsNotNone(self.run_rule([10.0] * 14 + [30.0] * 6))
+        self.assertIsNone(self.run_rule([10.0] * 14 + [30.0] * 6 + [-60.0], END + 1))
 
+    def test_quarter_needs_three_months(self):
+        got = B.quarter_revenue({"2026-07": 1, "2026-08": 2, "2026-09": 3, "2026-10": 4, "2026-11": 5})
+        self.assertEqual(got, {END: 6})
+
+
+class CoreTests(unittest.TestCase):
+    def test_limits(self):
+        core = lambda **k: B.in_core(**{**dict(bio=False, industry="半導體業", sold=5e5, old=(30.0, 0, 0), now=44.9), **k})
+        self.assertTrue(core())
+        for bad in (dict(sold=4.9e5), dict(sold=None), dict(old=(30.1, 0, 0)), dict(old=None), dict(now=45.0), dict(industry="建材營造"), dict(industry="航運業")):
+            self.assertFalse(core(**bad), bad)
+        self.assertTrue(core(bio=True, sold=1e5, old=None, now=90.0))
+        self.assertFalse(core(bio=True, sold=9e4))
+
+
+class BioTests(unittest.TestCase):
+    """半年：最近 4 個半年 8 季，之前至少 4 個半年"""
+    def run_rule(self, early, late, sales=60_000.0):
+        gm = quarters([v for v in early + late for _ in (0, 1)], END + 1)      # 2026Q4 是下半年的第二季
+        return B.confirm_bio(gm, {i: sales for i in gm}, END + 1)
+
+    def test_new_level_by_halves(self):
+        got = self.run_rule([20.0] * 5, [50.0] * 4)
+        self.assertEqual((got["old"], got["now"], got["from"], got["to"]), (20.0, 50.0, "2022下半年", "2024上半年"))
+        self.assertIsNone(self.run_rule([20.0] * 5, [50.0, 28.0, 50.0, 50.0]))     # 有一個半年沒站穩
+        self.assertIsNone(self.run_rule([41.0] * 5, [70.0] * 4))                   # 以前就不低
+        self.assertIsNone(self.run_rule([20.0] * 5, [39.0] * 4))
+        self.assertIsNone(self.run_rule([20.0] * 2, [50.0] * 4))                   # 歷史太短
+        self.assertIsNone(self.run_rule([20.0] * 5, [50.0] * 4, 24_000.0))         # 一年不到 1 億
+        self.assertIsNone(self.run_rule([60.0] + [20.0] * 5, [50.0] * 4))          # 沒有高過更早的最高點
+
+    def test_half_year_reports_and_first_quarter_only(self):
+        g, r = B.halves({END - 1: 30.0, END: 40.0}, {END - 2: 10.0, END - 1: 10.0, END: 10.0}, END)
+        self.assertEqual(g, {(END - 1) // 2: 30.0, END // 2: 40.0})
+        self.assertEqual(r, {(END - 1) // 2: 20.0, END // 2: 10.0})
+        self.assertEqual((B.half_label(END // 2), B.half_label(END // 2 - 1)), ("2026下半年", "2026上半年"))
+
+
+class NewestTests(unittest.TestCase):
     def test_newest_waits_for_the_majority(self):
         self.assertEqual(B.newest(["2026Q3"] * 5 + ["2026Q4"] * 4 + [None]), "2026Q3")
         self.assertEqual(B.newest(["2026Q3"] * 4 + ["2026Q4"] * 5), "2026Q4")

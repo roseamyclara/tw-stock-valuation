@@ -16,7 +16,7 @@
     faded: "毛利率曾經站上新的水準，但最新一季明顯掉下來，或本業虧損。",
   };
   const FADED = { gm: "毛利率下降", op: "本業虧損" };
-  const state = { data: null, list: "all", stage: "proof", price: "", mark: "", sort: { k: "proof", dir: -1 }, shown: PAGE };
+  const state = { data: null, list: "all", scope: "core", stage: "proof", price: "", mark: "", sort: { k: "proof", dir: -1 }, shown: PAGE };
   let loading = null;
 
   const signed = (v, d = 1, unit = "%") => {
@@ -82,7 +82,7 @@
   function render() {
     const d = state.data;
     if (!d) return;
-    const list = d.stocks.filter((s) => s.bio === (state.list === "bio"));
+    const list = d.stocks.filter((s) => s.bio === (state.list === "bio") && (s.core || state.scope === "all"));
     const counts = {};
     for (const s of list) counts[s.stage] = (counts[s.stage] || 0) + 1;
     press("shiftList", state.list);
@@ -140,6 +140,7 @@
   for (const [id, key] of [["shiftList", "list"], ["shiftStage", "stage"]]) {
     $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) change({ [key]: b.dataset.v }); });
   }
+  $("shiftScope").addEventListener("change", (e) => change({ scope: e.target.value }));
   $("shiftPrice").addEventListener("change", (e) => change({ price: e.target.value }));
   $("shiftMark").addEventListener("change", (e) => change({ mark: e.target.value }));
   $("shiftSort").addEventListener("change", (e) => { const [k, dir] = e.target.value.split(":"); change({ sort: { k, dir: Number(dir) } }); });
