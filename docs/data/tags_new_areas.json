@@ -1,8 +1,8 @@
 {
   "themes": {
     "無人機": {
-      "count": 99,
-      "addedCount": 98,
+      "count": 100,
+      "addedCount": 99,
       "members": [
         {
           "code": "1536",
@@ -403,6 +403,14 @@
           "source": "captain.新領域",
           "match": "無人機",
           "snippet": "…：臉部辨識安防/門禁、人體存在偵測、AI/AIoT、無線圖傳系統無人機、高拍儀、金融支付，以及外掛網路攝影機（視訊會議/居家工作/遠距…"
+        },
+        {
+          "code": "5483",
+          "name": "中美晶",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "…清洗服務（p9）；朋程布局AI伺服器與高壓直流電應用，宏捷科拓展無人機、低軌衛星及光學雷達應用（p9）"
         },
         {
           "code": "5543",
@@ -1117,8 +1125,8 @@
       ]
     },
     "機器人": {
-      "count": 142,
-      "addedCount": 142,
+      "count": 144,
+      "addedCount": 144,
       "members": [
         {
           "code": "1104",
@@ -1401,6 +1409,14 @@
           "snippet": "…手敏實集團、盟立集團設立「奧威科技」，切入B2B/B2C自主品牌機器人整機、以租代買模式及關節結構件（p22）"
         },
         {
+          "code": "3227",
+          "name": "原相",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…域（法說會說明）；已開發具AI功能的感測器，正推廣實體AI應用，機器人是潛在應用之一（法說會說明）"
+        },
+        {
           "code": "3228",
           "name": "金麗科",
           "added": true,
@@ -1655,6 +1671,14 @@
           "source": "captain.新領域",
           "match": "機器人",
           "snippet": "…er/Submount 產線，自用或提供代工（p15）；自走搬運機器人、光纖無人機、FPGA SFP 等新品（p18）。"
+        },
+        {
+          "code": "4935",
+          "name": "茂林-KY",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…026年第四季至2027年開始貢獻營收（法說會說明）；佈局AI與機器人相關光學應用，預計2027年展現成果（法說會說明）"
         },
         {
           "code": "5209",
@@ -2999,8 +3023,8 @@
       ]
     },
     "低軌衛星": {
-      "count": 45,
-      "addedCount": 44,
+      "count": 46,
+      "addedCount": 45,
       "members": [
         {
           "code": "1536",
@@ -3177,6 +3201,14 @@
           "source": "captain.新領域",
           "match": "低軌衛星",
           "snippet": "低軌衛星：內部目標 2027 年起相關營收占集團 10% 以上（p18）…"
+        },
+        {
+          "code": "5483",
+          "name": "中美晶",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "低軌衛星",
+          "snippet": "…產，集團以P-PERC製程搭配自研背電極接觸（MWT）電池設計，低軌衛星用產品已通過多項驗證，正推進終端導入（p7、p10、p24）；台…"
         },
         {
           "code": "5543",
@@ -4175,8 +4207,8 @@
       ]
     },
     "邊緣AI": {
-      "count": 65,
-      "addedCount": 62,
+      "count": 67,
+      "addedCount": 64,
       "members": [
         {
           "code": "2331",
@@ -4475,6 +4507,14 @@
           "snippet": "…I影像分析、高速對焦AI追蹤、多鏡頭熱影像（p8）；工業高光譜與邊緣運算AI相機（p8、p9）；手持式與內視鏡醫療成像（p8）"
         },
         {
+          "code": "6150",
+          "name": "撼訊",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "邊緣AI",
+          "snippet": "…（p20、p22；法說會說明）；子公司撼與科技推出SPARKLE邊緣AI系統，採用Intel Core Ultra或Xeon平台搭配Ar…"
+        },
+        {
           "code": "6152",
           "name": "百一",
           "added": true,
@@ -4627,6 +4667,14 @@
           "snippet": "由硬體銷售延伸至 AI 軟硬整合解決方案，推出邊緣 AI 一體機，聚焦 Manufacturing／Enterprise…"
         },
         {
+          "code": "7919",
+          "name": "禾蒼",
+          "added": true,
+          "source": "captain.新領域摘要",
+          "match": "邊緣AI",
+          "snippet": "整合邊緣AI攝影機與影像推理平台，拓展智慧城市及國防應用"
+        },
+        {
           "code": "7939",
           "name": "技宸",
           "added": true,
@@ -4701,8 +4749,8 @@
       ]
     },
     "AI伺服器": {
-      "count": 188,
-      "addedCount": 180,
+      "count": 190,
+      "addedCount": 182,
       "members": [
         {
           "code": "1504",
@@ -5217,6 +5265,14 @@
           "snippet": "…Wireless、Edge AI／Smart Sensors、AI Server／Data Center Power Mgmt.（p16）；AI…"
         },
         {
+          "code": "3217",
+          "name": "優群",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI伺服器",
+          "snippet": "…亦規劃採用（法說會說明）；LP5 SOCAMM2：應用於HPC與AI伺服器（p14），尚未量產，與兩家EMS廠測試中，預期2026年第二至…"
+        },
+        {
           "code": "3219",
           "name": "倚強科",
           "added": true,
@@ -5575,6 +5631,14 @@
           "source": "captain.新領域",
           "match": "AI 伺服器",
           "snippet": "石英纖維（Q 布）對應 AI 伺服器/HPC、5G/6G 高速基板與 IC 載板，2025 M9+Q…"
+        },
+        {
+          "code": "5483",
+          "name": "中美晶",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI伺服器",
+          "snippet": "…放量，並透過併購弘潔科技跨入半導體設備清洗服務（p9）；朋程布局AI伺服器與高壓直流電應用，宏捷科拓展無人機、低軌衛星及光學雷達應用（p9…"
         },
         {
           "code": "5536",
@@ -6211,8 +6275,8 @@
       ]
     },
     "HVDC": {
-      "count": 31,
-      "addedCount": 31,
+      "count": 32,
+      "addedCount": 32,
       "members": [
         {
           "code": "1623",
@@ -6349,6 +6413,14 @@
           "source": "captain.新領域",
           "match": "HVDC",
           "snippet": "…o 廠建構 BBU 美國在地製造（11kW、5.5kW、3kW、HVDC）（p25）；無人機與 Quantum Systems、Vant…"
+        },
+        {
+          "code": "5483",
+          "name": "中美晶",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "高壓直流",
+          "snippet": "…併購弘潔科技跨入半導體設備清洗服務（p9）；朋程布局AI伺服器與高壓直流電應用，宏捷科拓展無人機、低軌衛星及光學雷達應用（p9）"
         },
         {
           "code": "5543",
@@ -8247,8 +8319,8 @@
       ]
     },
     "碳化矽/氮化鎵": {
-      "count": 30,
-      "addedCount": 30,
+      "count": 31,
+      "addedCount": 31,
       "members": [
         {
           "code": "1723",
@@ -8345,6 +8417,14 @@
           "source": "captain.新領域",
           "match": "碳化矽",
           "snippet": "…atsink（BGA封裝）、濺鍍石墨銅片（SSD）、ALSiC鋁碳化矽材料上蓋（GPU上蓋片）、高剛性散熱銅箔（AI Server、電…"
+        },
+        {
+          "code": "5483",
+          "name": "中美晶",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "碳化矽",
+          "snippet": "…密蘇里廠部分射頻與光子產品已量產，德州新廠已完成客戶認證，12吋碳化矽（SiC）晶圓仍在客戶驗證階段（p8、p15）；續日的屋頂型防火…"
         },
         {
           "code": "6173",
@@ -9559,8 +9639,8 @@
       ]
     },
     "國防軍工": {
-      "count": 47,
-      "addedCount": 47,
+      "count": 48,
+      "addedCount": 48,
       "members": [
         {
           "code": "1460",
@@ -9865,6 +9945,14 @@
           "source": "captain.新領域",
           "match": "國防",
           "snippet": "…實驗室驗證，與海外系統廠合作準備進入終端客戶場域驗證（p12）。國防與航太：雷達與通訊用相控陣列模組已少量出貨海外國防客戶，多家國防…"
+        },
+        {
+          "code": "7919",
+          "name": "禾蒼",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "國防",
+          "snippet": "…服務創造持續性收入（p14）；在台灣透過大型系統整合商拓展政府與國防市場（p15）"
         },
         {
           "code": "7926",

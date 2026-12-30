@@ -4,11 +4,11 @@
   "listed": {
    "label": "上市",
    "count": 1098,
-   "cap": 127058194172938,
+   "cap": 127059576854256,
    "pe": 15.26,
-   "ps": 1.48,
+   "ps": 1.46,
    "peWeighted": 18.59,
-   "psWeighted": 2.0,
+   "psWeighted": 1.97,
    "withPE": 881,
    "withPS": 1092
   },
@@ -17,9 +17,9 @@
    "count": 907,
    "cap": 8573341333745,
    "pe": 16.68,
-   "ps": 1.81,
+   "ps": 1.78,
    "peWeighted": 17.06,
-   "psWeighted": 2.19,
+   "psWeighted": 2.16,
    "withPE": 678,
    "withPS": 902
   },
@@ -28,9 +28,9 @@
    "count": 380,
    "cap": 1293313599836,
    "pe": null,
-   "ps": 2.35,
+   "ps": 2.27,
    "peWeighted": null,
-   "psWeighted": 2.6,
+   "psWeighted": 2.54,
    "withPE": 0,
    "withPS": 351
   }
