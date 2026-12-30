@@ -38,7 +38,7 @@
       { k: "mark", t: "判斷", cls: "sh-mark", v: (s) => s.mark, get: markCell, text: true },
       { k: "rev", t: "近 3 個月營收年增", v: (s) => s.revYoy, get: (s) => tick(s, "rev") + signed(s.revYoy) },
       { k: "gm", t: "最新一季毛利率", v: (s) => s.gmYoy, get: (s) => s.gm == null ? NA
-        : `${tick(s, "gm")}${s.gm.toFixed(1)}%${small(s.stale ? `${esc(s.q)}，財報太舊` : `${s.gmYoy == null ? "去年同季無資料" : `比去年同季 ${signed(s.gmYoy, 1, "")}`}${s.q === state.data.asOf.quarter ? "" : `<br>${esc(s.q)}`}`)}` },
+        : `${tick(s, "gm")}${s.gm.toFixed(1)}%${small(s.stale ? `${esc(s.q)}，財報太舊` : `${s.gmYoy == null ? "去年同季無資料" : s.gmAgo != null ? `去年同季是負的（${s.gmAgo.toFixed(1)}%）<br>比三年中位數 ${signed(s.gmYoy, 1, "")}` : `比去年同季 ${signed(s.gmYoy, 1, "")}`}${s.q === state.data.asOf.quarter ? "" : `<br>${esc(s.q)}`}`)}` },
       { k: "con", t: "合約負債年增", v: (s) => s.conYoy, get: (s) => s.conYoy == null ? NA
         : tick(s, "con") + signed(s.conYoy, 0) + small(`占營收 ${s.conShare.toFixed(1)}%`) },
       ...wide([{ k: "rise", t: "毛利率：以前到現在", v: (s) => s.done.now - s.done.old,

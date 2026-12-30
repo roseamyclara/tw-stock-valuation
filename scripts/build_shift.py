@@ -18,6 +18,8 @@
              營收    最近三個月營收合計年增 20% 以上（生技 25%）
              毛利率  最新一季比去年同季高 2 個百分點以上，而且前一季也比去年同季高 1 個百分點以上
                      （生技只看最新一季，高 3 個百分點以上）
+                     去年同季毛利率是負的時候，改和截至去年同季的 12 季中位數比（中位數也是負的就當 0），
+                     不然只是從虧損恢復原狀，也會算成大幅進步
              合約負債 年增 50% 以上，而且金額有最近四季營收的 3% 以上
   confirmed  毛利率已確認：說了，最近四季平均毛利率比以前高 10 個百分點以上，而且最近 6 季每一季都比以前高 6 個百分點以上。
              以前的毛利率＝歷史上任意連續 12 季毛利率中位數的最低值；至少要有 20 季資料。
@@ -197,6 +199,16 @@ def peers_up(codes, tags: dict, gm_yoy: dict[str, float]) -> dict[str, list]:
     return out
 
 
+def gm_change(gm: dict, q: int) -> tuple[float, bool] | None:
+    """(毛利率比去年同季增減幾個百分點, 去年同季是不是負的)；負的時候改和截至去年同季的 12 季中位數比，最低當 0"""
+    if q not in gm or q - 4 not in gm:
+        return None
+    base = gm[q - 4]
+    if base >= 0:
+        return gm[q] - base, False
+    return gm[q] - max(0.0, statistics.median(gm[k] for k in range(q - 3 - BASE, q - 3) if k in gm)), True
+
+
 def stage_of(bio: bool, rev, gm, con, done: dict | None) -> tuple[str, list[str]]:
     """gm 是 (最新季年增減, 前一季年增減)，缺的是 None"""
     proof = []
@@ -250,15 +262,18 @@ def main() -> int:
     asof = date.fromisoformat((read_json(DATA_DIR / "invest" / "last.json", {}) or {}).get("asOf") or max(index))
     market = returns(sorted((d, v) for d, v in index.items() if d <= asof.isoformat()), [], asof)
 
-    gm_yoy, parsed = {}, {}
+    gm_yoy, weak_base, parsed = {}, set(), {}
     for r in rows:
         c = r["c"]
         gm, om = margins(fins[c])
         last = max(gm, default=None)
         fresh = last is not None and q_index(q_now) - last <= 1
         parsed[c] = (gm, om, last, fresh)
-        if fresh and last - 4 in gm:
-            gm_yoy[c] = gm[last] - gm[last - 4]
+        change = gm_change(gm, last) if fresh else None
+        if change:
+            gm_yoy[c] = change[0]
+            if change[1]:
+                weak_base.add(c)
     together = peers_up([r["c"] for r in rows if r.get("i") != BIO], tags, gm_yoy)
 
     out = []
@@ -271,7 +286,7 @@ def main() -> int:
         gm, om, last, fresh = parsed[c]
         rev = revenue_yoy(fins[c].get("rev") or {}, m_now)
         now = gm_yoy.get(c)
-        prev = gm[last - 1] - gm[last - 5] if fresh and last - 1 in gm and last - 5 in gm else None
+        prev = (gm_change(gm, last - 1) or (None,))[0] if fresh else None
         con = contract(op.get(c), (read_json(DATA_DIR / "operating" / f"{c}.json", {}) or {}).get("periods") or {})
         if con and q_index(q_now) - q_index(con[2]) > 1:
             con = None
@@ -290,6 +305,8 @@ def main() -> int:
                 **judge(c, book, c in together)}
         if last is not None and not fresh:
             item["stale"] = True
+        if c in weak_base:
+            item["gmAgo"] = round(gm[last - 4], 2)
         if done:
             item["done"] = done
         if item["mark"] == PEERS:

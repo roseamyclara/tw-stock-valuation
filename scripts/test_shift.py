@@ -57,6 +57,23 @@ class ProofTests(unittest.TestCase):
         self.assertIsNone(B.contract(row, periods))
 
 
+class WeakBaseTests(unittest.TestCase):
+    def test_normal_base_is_last_year(self):
+        self.assertEqual(B.gm_change(quarters([10.0, 0, 0, 0, 25.0]), END), (15.0, False))
+        self.assertEqual(B.gm_change(quarters([0.0, 9, 9, 9, 5.0]), END), (5.0, False))
+        self.assertIsNone(B.gm_change(quarters([10.0, 0, 0, 25.0]), END))
+
+    def test_negative_base_uses_three_year_median(self):
+        back = quarters([24.0] * 11 + [-242.0, -9.0, 18.0, 24.0, 16.0])
+        self.assertEqual(B.gm_change(back, END), (-8.0, True))                     # 只是恢復原狀
+        better = quarters([2.0] * 11 + [-6.5, 5.0, 10.0, 30.0, 47.5])
+        self.assertEqual(B.gm_change(better, END), (45.5, True))
+
+    def test_median_never_below_zero(self):
+        self.assertEqual(B.gm_change(quarters([-50.0] * 12 + [0, 0, 0, 9.0]), END), (9.0, True))
+        self.assertEqual(B.gm_change(quarters([-14.0, 0, 0, 0, -2.7]), END), (-2.7, True))   # 上市不久也能算，現在還是負的不算進步
+
+
 class ConfirmTests(unittest.TestCase):
     def test_new_level_held_six_quarters(self):
         gm = quarters([10.0] * 14 + [22.0] * 6)
