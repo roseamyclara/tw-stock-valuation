@@ -1,8 +1,8 @@
 {
   "themes": {
     "無人機": {
-      "count": 100,
-      "addedCount": 99,
+      "count": 101,
+      "addedCount": 100,
       "members": [
         {
           "code": "1536",
@@ -757,6 +757,14 @@
           "snippet": "轉型無人機產業：大型單旋翼（農業、消防、植保）與 VTOL（軍用偵打一體、…"
         },
         {
+          "code": "8163",
+          "name": "達方",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "…戶導入時間較長（法說會說明）；綠能事業從電動自行車延伸至機器人及無人機，預期相關電池與充電器在2026年下半年貢獻的營收增加（法說會說…"
+        },
+        {
           "code": "8171",
           "name": "天宇",
           "added": true,
@@ -1125,8 +1133,8 @@
       ]
     },
     "機器人": {
-      "count": 144,
-      "addedCount": 144,
+      "count": 146,
+      "addedCount": 146,
       "members": [
         {
           "code": "1104",
@@ -1721,6 +1729,14 @@
           "snippet": "…言模型用 DWB DRAM（p.17）；Physical AI 機器人平台 XINK（p.18-23）；USB Host Contro…"
         },
         {
+          "code": "5410",
+          "name": "國眾",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…灣深耕計畫，開發Medicore FHIR醫療資訊中台、AI輔助機器人與4K手術轉播系統（p28、p31）；發展多語音控GPT ATM…"
+        },
+        {
           "code": "5452",
           "name": "佶優",
           "added": true,
@@ -2207,6 +2223,14 @@
           "source": "captain.新領域",
           "match": "機器人",
           "snippet": "…人供應鏈：打入全球最大掃地機器人供應鏈，深圳禮興廠主力客戶為石頭機器人（p5、p12）。客戶前期協同開發：客戶產品開發前期（ESI）協…"
+        },
+        {
+          "code": "8163",
+          "name": "達方",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…CC，客戶導入時間較長（法說會說明）；綠能事業從電動自行車延伸至機器人及無人機，預期相關電池與充電器在2026年下半年貢獻的營收增加（…"
         },
         {
           "code": "8171",
@@ -3023,8 +3047,8 @@
       ]
     },
     "低軌衛星": {
-      "count": 46,
-      "addedCount": 45,
+      "count": 48,
+      "addedCount": 47,
       "members": [
         {
           "code": "1536",
@@ -3195,6 +3219,14 @@
           "snippet": "…先進材料（2024年，半導體散熱材料）（p3）。PCB成長動能—低軌衛星、終端設備、無人機：低軌衛星含On Board Computer…"
         },
         {
+          "code": "5410",
+          "name": "國眾",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "LEO",
+          "snippet": "…在企業內網處理會議紀錄與文件檢索（p29～p30、p32）；開發LEO KM-GPT企業知識庫、LeoQ多模態AI代理平台及LEO A…"
+        },
+        {
           "code": "5457",
           "name": "宣德",
           "added": true,
@@ -3307,6 +3339,14 @@
           "snippet": "PTFE 高頻基板設備（通訊、車用、低軌衛星）（p.10）；泰國春武里設服務據點（p.5）。"
         },
         {
+          "code": "6761",
+          "name": "穩得",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "低軌衛星",
+          "snippet": "…心及工業電源系統（p5～p6）；網通領域布局1.6T高速交換器與低軌衛星地面接收器（p4）；土城大電力實驗室整合電磁相容（EMC）、冷卻…"
+        },
+        {
           "code": "6792",
           "name": "詠業",
           "added": true,
@@ -3397,8 +3437,8 @@
       ]
     },
     "液冷散熱": {
-      "count": 69,
-      "addedCount": 65,
+      "count": 72,
+      "addedCount": 68,
       "members": [
         {
           "code": "1569",
@@ -3665,6 +3705,14 @@
           "snippet": "推出相容氟化液的液冷散熱泵浦切入液冷散熱（p10），已獲專案、2026Q1 開始交貨…"
         },
         {
+          "code": "4582",
+          "name": "聚恆-創",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "液冷",
+          "snippet": "…ELink 聚能網」可遠端監控表後儲能、以毫秒級速度控制充放電，液冷型電池系統已取得VPC認證（p32～p33、p40）；公司正開發…"
+        },
+        {
           "code": "5009",
           "name": "榮剛",
           "added": true,
@@ -3729,6 +3777,14 @@
           "snippet": "…14）；延伸半導體散熱片、與台灣某綠能公司合作伺服器維修與風冷改液冷（p13）。車用電子：開拓日系新客戶與電子後視鏡攝像頭（p17、…"
         },
         {
+          "code": "6435",
+          "name": "大中",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "液冷",
+          "snippet": "…LL、sTOLL、LFPAK 88封裝（p6），並持續開發伺服器液冷用MOSFET（法說會說明）；PC：規劃Dr. MOS、雙N與單…"
+        },
+        {
           "code": "6515",
           "name": "穎崴",
           "added": true,
@@ -3751,6 +3807,14 @@
           "source": "captain.新領域摘要",
           "match": "水冷",
           "snippet": "無人機動力、新型封測基板、AI 水冷（p10、法說彙整）"
+        },
+        {
+          "code": "6761",
+          "name": "穩得",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "CDU",
+          "snippet": "…（HVDC）電源推出碳化矽元件，並為AI伺服器與冷卻液分配裝置（CDU）開發漏液感測系統（p5）；整合式三相四線濾波器兼具濾波與抗雷擊…"
         },
         {
           "code": "6791",
@@ -4161,8 +4225,8 @@
       ]
     },
     "固態電池": {
-      "count": 5,
-      "addedCount": 5,
+      "count": 6,
+      "addedCount": 6,
       "members": [
         {
           "code": "1710",
@@ -4203,12 +4267,20 @@
           "source": "captain.新領域",
           "match": "固態電池",
           "snippet": "…型非消費性應用，投入中型疊片／捲繞電芯、無人機動力電池、半固態／固態電池、XNO及5KWh儲能／BMS／BBU系統開發（p10）；與台灣…"
+        },
+        {
+          "code": "6761",
+          "name": "穩得",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "固態電池",
+          "snippet": "…00V高壓直流架構（p3、p7～p8）；龜山實驗室可測試固態及半固態電池，設有200組充放電通道及9間獨立防爆測試間（p10）"
         }
       ]
     },
     "邊緣AI": {
-      "count": 67,
-      "addedCount": 64,
+      "count": 69,
+      "addedCount": 66,
       "members": [
         {
           "code": "2331",
@@ -4435,6 +4507,14 @@
           "snippet": "…線纜與 CSP 合作；線性重驅動器鎖定 AI 伺服器 OSFP；邊緣 AI 運算（法說彙整）。"
         },
         {
+          "code": "4995",
+          "name": "晶達",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "邊緣AI",
+          "snippet": "邊緣AI顯示器與透明顯示器正由客戶驗證（法說會說明）；整合顯示與運算模組…"
+        },
+        {
           "code": "5203",
           "name": "訊連",
           "added": true,
@@ -4497,6 +4577,14 @@
           "source": "captain.新領域",
           "match": "AI邊緣運算",
           "snippet": "…；商用加值代理技鋼科技、微星科技、技宸科技、技嘉科技、安提國際（AI邊緣運算）、資安產品、台灣康普、神雲科技、傲索科技等（p13、p18、p…"
+        },
+        {
+          "code": "5410",
+          "name": "國眾",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "邊緣AI",
+          "snippet": "…4K手術轉播系統（p28、p31）；發展多語音控GPT ATM與邊緣AI金融防詐系統（p30、p34）；研發LEO DDA數據決策支援平…"
         },
         {
           "code": "5489",
@@ -4749,8 +4837,8 @@
       ]
     },
     "AI伺服器": {
-      "count": 190,
-      "addedCount": 182,
+      "count": 193,
+      "addedCount": 185,
       "members": [
         {
           "code": "1504",
@@ -5593,6 +5681,14 @@
           "snippet": "2027年深化地端AI Server布局、從代理走向加值整合：算力基礎（多品牌GPU伺服器、AI工作…"
         },
         {
+          "code": "5410",
+          "name": "國眾",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI資料中心",
+          "snippet": "國眾規劃將硬體銷售搭配長期軟體訂閱，為企業建置AI資料中心，並以Rosetta BOX在企業內網處理會議紀錄與文件檢索（p…"
+        },
+        {
           "code": "5443",
           "name": "均豪",
           "added": true,
@@ -5871,6 +5967,14 @@
           "source": "captain.新領域摘要",
           "match": "AI 伺服器",
           "snippet": "車用電流感測、機器人、AI 伺服器風扇（p3）"
+        },
+        {
+          "code": "6761",
+          "name": "穩得",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI伺服器",
+          "snippet": "針對高壓直流（HVDC）電源推出碳化矽元件，並為AI伺服器與冷卻液分配裝置（CDU）開發漏液感測系統（p5）；整合式三相四…"
         },
         {
           "code": "6791",
@@ -6209,6 +6313,14 @@
           "snippet": "…級測試 2026Q3 小量生產（法說彙整）；GaN/SiC 於 AI 伺服器 800VDC HVDC 架構（p32-34）。"
         },
         {
+          "code": "8163",
+          "name": "達方",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI伺服器",
+          "snippet": "…加（法說會說明）；高容值、高層數積層陶瓷電容器（MLCC）受惠於AI伺服器需求，另開發工業電源用、耐壓逾100V的大尺寸MLCC，客戶導入…"
+        },
+        {
           "code": "8171",
           "name": "天宇",
           "added": true,
@@ -6275,8 +6387,8 @@
       ]
     },
     "HVDC": {
-      "count": 32,
-      "addedCount": 32,
+      "count": 33,
+      "addedCount": 33,
       "members": [
         {
           "code": "1623",
@@ -6453,6 +6565,14 @@
           "source": "captain.新領域",
           "match": "HVDC",
           "snippet": "AI 伺服器/資料中心：BBU、電源系統、HVDC 架構，伺服器 12V/48V 散熱與 Sidecar（p.18…"
+        },
+        {
+          "code": "6761",
+          "name": "穩得",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "HVDC",
+          "snippet": "針對高壓直流（HVDC）電源推出碳化矽元件，並為AI伺服器與冷卻液分配裝置（CDU）開…"
         },
         {
           "code": "6840",
@@ -6759,8 +6879,8 @@
       ]
     },
     "800G/1.6T光通訊": {
-      "count": 45,
-      "addedCount": 45,
+      "count": 46,
+      "addedCount": 46,
       "members": [
         {
           "code": "2241",
@@ -7057,6 +7177,14 @@
           "source": "captain.新領域",
           "match": "高速光通訊",
           "snippet": "CPO 次世代高速光通訊：與國際光通訊廠共同開發 CPO 光學模組（p12），colli…"
+        },
+        {
+          "code": "6761",
+          "name": "穩得",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "1.6T",
+          "snippet": "…功能，應用涵蓋資料中心及工業電源系統（p5～p6）；網通領域布局1.6T高速交換器與低軌衛星地面接收器（p4）；土城大電力實驗室整合電磁…"
         },
         {
           "code": "6789",
@@ -7764,9 +7892,9 @@
           "code": "7918",
           "name": "創鉅材料",
           "added": true,
-          "source": "ryza.expansion",
+          "source": "captain.新領域",
           "match": "先進封裝",
-          "snippet": "次世代記憶體、先進封裝靶材；Ru 靶材通過主要晶圓代工廠驗證（p5）；未來 3–5 年…"
+          "snippet": "創鉅聚焦前段先進製程、先進封裝及次世代記憶體材料，團隊在光洋科分拆前開發的釕（Ru）靶材於20…"
         },
         {
           "code": "7930",
@@ -8319,8 +8447,8 @@
       ]
     },
     "碳化矽/氮化鎵": {
-      "count": 31,
-      "addedCount": 31,
+      "count": 33,
+      "addedCount": 33,
       "members": [
         {
           "code": "1723",
@@ -8345,6 +8473,14 @@
           "source": "captain.新領域摘要",
           "match": "SiC",
           "snippet": "HUSD 血糖監測、SWIR、SiC/GaN（p9-11）"
+        },
+        {
+          "code": "2342",
+          "name": "茂矽",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "碳化矽",
+          "snippet": "碳化矽（SiC）製程平台：提供平面式及溝槽式MOSFET、JFET製程…"
         },
         {
           "code": "2459",
@@ -8497,6 +8633,14 @@
           "source": "captain.新領域",
           "match": "GaN",
           "snippet": "下一代 Power Stage 送樣 GPU 平台廠驗證；GaN 驅動 IC 拓展至儲能、BBU 及車用電池；MOSFET 由低…"
+        },
+        {
+          "code": "6761",
+          "name": "穩得",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "碳化矽",
+          "snippet": "針對高壓直流（HVDC）電源推出碳化矽元件，並為AI伺服器與冷卻液分配裝置（CDU）開發漏液感測系統（…"
         },
         {
           "code": "6920",
@@ -8771,8 +8915,8 @@
       ]
     },
     "儲能": {
-      "count": 84,
-      "addedCount": 75,
+      "count": 85,
+      "addedCount": 76,
       "members": [
         {
           "code": "1504",
@@ -9037,6 +9181,14 @@
           "source": "captain.新領域",
           "match": "儲能",
           "snippet": "…自適應照明與感測整合平台（p43）。多角化：節能環保（智慧燈桿、儲能專案）、AI產業（智慧城市、智慧交通、智慧住宅、共同開發Micr…"
+        },
+        {
+          "code": "4582",
+          "name": "聚恆-創",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "聚恆自研的「H-ELink 聚能網」可遠端監控表後儲能、以毫秒級速度控制充放電，液冷型電池系統已取得VPC認證（p32…"
         },
         {
           "code": "4754",
