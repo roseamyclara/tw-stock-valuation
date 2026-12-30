@@ -10,6 +10,7 @@
   利潤率新高       最新一季毛利率／營業利益率／淨利率高於 2013Q1 起所有前期，至少 12 季歷史。
   月營收新高       最新月份單月營收高於 2013-01 起所有前期，至少 24 個月歷史。
   合約負債新高     最新一季合約負債（總額，未揭露總額時用流動）高於 2022Q1 起所有前期，至少 4 季。
+                   金額來自財報附註的公司，中間若有哪一季有財報但還沒查到金額，就不判定新高。
   P/S 分位         目前 P/S 對照 2013 起每月 P/S（不含本月）：≥ 第 95 百分位、≤ 第 5 百分位、
                    或高於歷史最大值；至少 36 個月歷史。
 """
@@ -63,7 +64,8 @@ def price_records(rows, month_end, stock_hist, daily_dates, daily, today: str):
     highs, lows = [], []
     for code, r in rows.items():
         p = r.get("p")
-        if not finite(p) or p <= 0:
+        # pd：當天沒有成交，p 是之前的價格，不能算今天創新高或新低
+        if not finite(p) or p <= 0 or r.get("pd"):
             continue
         series = sorted(month_end.get(code, []))
         # 發行股數跳動：只保留最後一次跳動之後的月份
@@ -114,6 +116,17 @@ def latest_beats(series: dict[str, float | None], min_prior: int, newest: str | 
     return None
 
 
+def contract_series(periods: dict) -> dict[str, float]:
+    """各季合約負債。附註是一份一份補查的，中間缺季時無法確定是新高，整檔不判定。"""
+    series = {k: (v.get("contractTotal") if v.get("contractTotal") is not None else v.get("contractCurrent"))
+              for k, v in periods.items()}
+    known = [k for k in sorted(series) if series[k] is not None]
+    if any("notes" in (periods[k].get("contractTotalSource"), periods[k].get("contractCurrentSource")) for k in known):
+        if any(known[0] < k < known[-1] and series[k] is None and finite(periods[k].get("revenue")) for k in periods):
+            return {}
+    return series
+
+
 def main() -> int:
     latest = read_json(DATA_DIR / "latest.json", []) or []
     rows = {str(r["c"]): r for r in latest if is_stock(str(r.get("c", "")))}
@@ -132,10 +145,7 @@ def main() -> int:
         ps_hist[code] = d.get("psHist") or []
         fin[code] = read_json(DATA_DIR / "fin_history" / f"{code}.json", {}) or {}
         op = read_json(DATA_DIR / "operating" / f"{code}.json", {}) or {}
-        contract[code] = {
-            k: (v.get("contractTotal") if v.get("contractTotal") is not None else v.get("contractCurrent"))
-            for k, v in (op.get("periods") or {}).items()
-        }
+        contract[code] = contract_series(op.get("periods") or {})
 
     lists: dict[str, list] = {}
     lists["price_high"], lists["price_low"] = price_records(

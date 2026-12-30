@@ -14,6 +14,9 @@
   const fmt = (v, d = 2) =>
     v === null || v === undefined || Number.isNaN(v) ? null : Number(v).toFixed(d);
 
+  /** 當天沒有成交時 pd 是最後成交日，在價格旁標出來。 */
+  const priceDay = (r) => (r.pd ? `<small class="profit-period">${r.pd.slice(0, 4) === new Date().getFullYear().toString() ? "" : r.pd.slice(0, 4) + "/"}${r.pd.slice(5).replace("-", "/")} 成交</small>` : "");
+
   const human = (n) => {
     if (n === null || n === undefined) return null;
     const a = Math.abs(n);
@@ -513,6 +516,24 @@
     hit.addEventListener("pointerleave", hide);
   }
 
+  /** 集團與入股：每個關聯附持股、來源與日期（data/relations/links.json，第一次打開個股頁才載入）；沒有關聯就整段不顯示 */
+  let linksP = null;
+  async function loadRelations(code, box) {
+    if (!box) return;
+    const doc = await (linksP || (linksP = getJSON("data/relations/links.json", { stocks: {} })));
+    const rows = doc && doc.stocks && doc.stocks[code];
+    if (!box.isConnected || !rows || !rows.length) return;
+    const tag = (x) => `<span class="tag static rel-tag${x.m ? " rel-media" : ""}">${esc(x.t)}</span>`;
+    const own = rows.filter((x) => x.k !== "d"), head = box.closest(".panel")?.querySelector(".rel-head");
+    if (head && own.length) { head.innerHTML = own.map(tag).join(""); head.hidden = false; }
+    box.innerHTML = `<h4>集團與入股</h4>
+      <p class="note">依公司向證交所、櫃買中心與公開資訊觀測站申報的持股，以及國發基金公布的投資名單整理；只有媒體報導、公司自述，或現在是否還持有查不到的，會標明。</p>
+      <ul class="rel-list">${rows.map((x) => `<li>
+        ${tag(x)}
+        <div class="rel-body"><div>${esc(x.d)}</div><div class="rel-src">${x.u && /^https:\/\//.test(x.u)
+          ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.s)}</a>` : esc(x.s)}</div></div></li>`).join("")}</ul>`;
+  }
+
   async function loadHolders(code, box) {
     if (!box) return;
     const doc = await getJSON(`data/tdcc_weekly/${code}.json`, null);
@@ -664,6 +685,12 @@
       return `<div class="op-kpi"><div class="k">${title}</div><div class="v">${value == null ? "—" : human(value)}</div><div class="op-sub"><span>${period || "尚無資料"}</span><span>YoY ${period ? (cell(opDelta(period, field, "yoy"), 1, true)) : "—"}</span></div></div>`;
     };
 
+    // 最近一期的附註金額沒通過自動檢查：說明原因，不拿舊的數字冒充最新
+    const heldPeriod = [...opLabels].reverse().find((p) => opPeriods[p]?.contractHold);
+    const hold = heldPeriod && heldPeriod >= (latestOpValue("contractObserved")[0] || "") ? opPeriods[heldPeriod].contractHold : null;
+    const holdNote = hold ? `<p class="note">${heldPeriod} 的合約負債待確認：附註讀到 ${human(hold.value)}，${hold.why === "over"
+      ? `超過${hold.refName} ${human(hold.ref)}` : `和 ${hold.refPeriod} 的 ${human(hold.ref)} 差太多`}，對過財報原文前先不列入。</p>` : "";
+
     const psHistory = d.psHist || [];
     const psAvailable = psHistory.filter(p => p.v != null);
     const psHasEstimates = psAvailable.some(p => p.basis === "估算");
@@ -689,8 +716,9 @@
       ${tagsOf(base.c).length
         ? `<div class="panel-tags">${tagsOf(base.c).map((t) => `<span class="tag static">${esc(t)}</span>`).join("")}</div>`
         : ""}
+      <div class="panel-tags rel-head" hidden></div>
       <div class="kv">
-        <div><div class="k">股價</div><div class="v">${fmt(base.p) ?? "—"}</div></div>
+        <div><div class="k">股價</div><div class="v">${fmt(base.p) ?? "—"}${priceDay(base)}</div></div>
         <div><div class="k">本益比</div><div class="v">${fmt(base.pe) ?? "—"}</div></div>
         <div><div class="k">股價營收比</div><div class="v">${fmt(base.ps) ?? "—"}${base.ps != null && base.ps_basis === "估算" ? '<span class="est">估</span>' : ""}</div></div>
         <div><div class="k">淨值比</div><div class="v">${fmt(base.pb) ?? "—"}</div></div>
@@ -701,6 +729,7 @@
       ${hasConferences
         ? (confLink ? `<div class="links">${confLink}</div>` : "")
         : `<div class="links" hidden style="display:none"></div>`}
+      <div class="relations"></div>
       <div class="research"></div>
       <h4>營收</h4>
       <p class="note">最新月份 ${rev.ym || "—"}${
@@ -726,7 +755,7 @@
         <div><div class="k">外匯損益占淨利%</div><div class="v">${cell(fxValue(base), 1, true)}</div></div>
       </div>
       <h4>營運先行指標</h4>
-      <p class="note">客戶暫收款獨立儲存。合計圖非會計科目，只供營運觀察；合約負債使用已揭露總額，未揭露總額時使用流動部分。缺值維持空白，不以 0 代替。</p>
+      <p class="note">客戶暫收款獨立儲存。合計圖非會計科目，只供營運觀察；合約負債使用已揭露總額，未揭露總額時使用流動部分。缺值維持空白，不以 0 代替。</p>${holdNote}
       <div class="op-summary">
         ${opSummaryBox("合約負債（總額／流動）", "contractObserved")}
         ${opSummaryBox("客戶暫收款", "customerReceiptsTotal")}
@@ -843,6 +872,7 @@
     loadResearch(code, ov.querySelector(".research"));
     // 股權分散：同樣按需載入
     loadHolders(code, ov.querySelector(".holders"));
+    loadRelations(code, ov.querySelector(".relations"));
 
     const opSeries = (field, mode) => opLabels.map(period => {
       const raw = opPeriods[period] && opPeriods[period][field];
@@ -969,6 +999,6 @@
     prefetchStock,
     ensureRecords,
     fxRecord, fxValue, RECORD_KINDS,
-    util: { fmt, human, esc, cell, getJSON },
+    util: { fmt, human, esc, cell, getJSON, priceDay },
   };
 })();

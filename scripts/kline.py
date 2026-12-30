@@ -465,6 +465,19 @@ def first_days(codes: set[str]) -> dict[str, tuple[str, str]]:
     return first
 
 
+# 往前查會漏掉的上櫃個股：{代號: (從哪個月往前, 官方掛牌月)}，一路查到掛牌月，中間沒資料也不停。
+# 前五檔停牌超過四個月（6130 停牌期間亞全改名基因，掛牌日相同），後七檔 2007 年上半年由興櫃轉上櫃、
+# 開頭是興櫃所以不在 old_targets 裡。2026-12-28 用櫃買中心公司基本資料的上櫃日期逐檔核對過；
+# 6190、4111、6122 掛牌日也較早，但官方在 2002 年以前查不到（只有孤立的 1999-05-07 一天），不補。
+SINCE = {
+    "5321": ("2007-03", "1996-12"), "6130": ("2011-12", "2002-03"), "4413": ("2006-11", "1999-07"),
+    "5302": ("1995-10", "1994-01"), "5011": ("2003-11", "1999-05"),
+    "3402": ("2007-07", "2007-01"), "3206": ("2007-07", "2007-01"), "3294": ("2007-07", "2007-04"),
+    "8040": ("2007-07", "2007-04"), "3303": ("2007-07", "2007-05"), "8234": ("2007-07", "2007-06"),
+    "1582": ("2007-07", "2007-01"),
+}
+
+
 def old_targets(first: dict[str, tuple[str, str]]) -> dict[str, str]:
     """整批行情起點之前可能已在上櫃的個股 → 要往前查的第一個月份。
 
@@ -475,7 +488,7 @@ def old_targets(first: dict[str, tuple[str, str]]) -> dict[str, str]:
     for code, (d, m) in first.items():
         if (m == "o" and d < "2007-08-15") or (m == "l" and "2004-02-20" < d < "2007-08-15"):
             out[code] = d[:7]
-    return out
+    return out | {c: a for c, (a, _) in SINCE.items() if c in first}
 
 
 def prev_month(ym: str) -> str:
@@ -483,8 +496,8 @@ def prev_month(ym: str) -> str:
     return f"{y - (m == 1)}-{(m - 2) % 12 + 1:02d}"
 
 
-def walk_back(month, code: str, path: Path, start: str, deadline: float) -> bool:
-    """用 month(代號, 日) 逐月往前查到連續四個月沒資料為止；每查 24 個月存一次。回傳這檔是否查完。"""
+def walk_back(month, code: str, path: Path, start: str, deadline: float, since: str = "9999") -> bool:
+    """用 month(代號, 日) 逐月往前查到連續四個月沒資料為止，但至少查到 since；每查 24 個月存一次。回傳這檔是否查完。"""
     doc = read_json(path, None) or {"next": start, "empty": 0, "rows": {}}
     n = 0
     while doc["next"]:
@@ -495,7 +508,7 @@ def walk_back(month, code: str, path: Path, start: str, deadline: float) -> bool
         doc["rows"].update(got)
         doc["empty"] = 0 if got else doc["empty"] + 1
         ym = prev_month(doc["next"])
-        doc["next"] = None if doc["empty"] >= 4 or ym < OLDEST else ym
+        doc["next"] = None if (doc["empty"] >= 4 and ym < since) or ym < OLDEST else ym
         n += 1
         if n % 24 == 0:
             write_json(path, doc)
@@ -511,7 +524,7 @@ def fetch_old(c: Client, deadline: float) -> bool:
     fails = 0
     for i, code in enumerate(todo, 1):
         try:
-            if not walk_back(c.month, code, out / f"{code}.json", targets[code], deadline):
+            if not walk_back(c.month, code, out / f"{code}.json", targets[code], deadline, SINCE.get(code, ("", "9999"))[1]):
                 log("時間到，先收工")
                 return False
             fails = 0
@@ -652,7 +665,7 @@ def write_index(idx: dict, codes: set[str], splits: dict[str, list], out: Path =
 
 # ---------------------------------------------------------------- 整理成網站資料
 
-RENAMED = {("絡達", "達發")}   # 前兩個字不同但查證過是同一家改名的
+RENAMED = {("絡達", "達發"), ("亞全", "基因")}   # 前兩個字不同但查證過是同一家改名的
 
 
 def same_company(a: str, b: str) -> bool:

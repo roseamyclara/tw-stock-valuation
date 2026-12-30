@@ -1,0 +1,48 @@
+name: 法人買賣超與融資融券
+
+# 融資融券餘額約 21:30 後才公布，每日更新那時多半已經跑完，所以由「每日更新排程器」在 21:30、22:30 另外觸發這個。
+# 只補最近幾天還沒定案的日報（一天最多四次請求），改寫 docs/data/chips/ 的當年分檔。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chips-daily
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -q -r requirements.txt "scrapling[fetchers]==0.5.4"
+
+      - name: 更新
+        working-directory: scripts
+        run: python -m unittest test_chips && python chips.py daily
+
+      - name: commit 資料
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/chips
+          if git diff --staged --quiet; then
+            echo "沒有新資料"
+            exit 0
+          fi
+          git commit -m "法人買賣超與融資融券 $(TZ=Asia/Taipei date +%Y-%m-%d)"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 15))
+          done
+          exit 1

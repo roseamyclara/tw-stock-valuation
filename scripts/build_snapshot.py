@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 
 import sys
+from datetime import date
 from functools import lru_cache
 from statistics import median
 from typing import Any
@@ -160,6 +161,16 @@ def merge(
         v = val.get(code, {})
         i = inc.get(code, {})
 
+        # 剛從興櫃轉上市櫃（或上櫃轉上市）的個股，舊市場的營收表還留著它；
+        # 新市場已經有報價時不能被舊市場那筆沒有報價的紀錄蓋掉，只補上較新的營收。
+        old = stocks.get(code)
+        if old and old["_quoted"] and code not in val:
+            if r and (roc_ym(r.get("ym")) or (0, 0)) > (roc_ym(old["_rev"].get("ym")) or (0, 0)):
+                old["_rev"] = r
+            old["_inc"] = old["_inc"] or i
+            old["i"] = old["i"] or r.get("industry")
+            continue
+
         name = p.get("name") or v.get("name") or r.get("name") or ""
         px = v.get("price")
         shares = p.get("shares")
@@ -176,10 +187,50 @@ def merge(
             **({"peReason": v["peReason"]} if v.get("peReason") else {}),
             "pb": rnd(v.get("pb")),
             "dy": rnd(v.get("dy")),
+            "_quoted": code in val,
             "_shares": shares,
             "_rev": r,
             "_inc": i,
         }
+
+
+CAP_MAX_AGE = 30      # 最後成交超過這麼多天（長期停牌）就不再拿來算市值
+
+
+def shares_changed(row: list | None, since: date) -> bool:
+    """invest/shares.json 的一列 [日序, 千股, 相隔天數, 增減, ...]，since 之後股數變動是否超過 5%。"""
+    if not row:
+        return False
+    day, now = row[0], row[1]
+    then = now
+    for gap, diff in zip(row[2::2], row[3::2]):
+        day, now = day + gap, now + diff
+        if day <= (since - date(1970, 1, 1)).days:
+            then = now
+    return abs(now - then) > then * 0.05
+
+
+def fill_last_price(stocks: dict[str, dict], day: date | None) -> int:
+    """當天沒有成交價（官方給 0 或空白）的個股改用最近一次成交的收盤價，成交日記在 pd。"""
+    last = (read_json(DATA_DIR / "invest" / "last.json", {}) or {}).get("p") or {}
+    shares = (read_json(DATA_DIR / "invest" / "shares.json", {}) or {}).get("s") or {}
+    filled = 0
+    for code, s in stocks.items():
+        if s["p"]:
+            continue
+        s["p"] = None
+        if not (day and last.get(code)):
+            continue
+        traded, price = date.fromisoformat(last[code][0]), last[code][1] / 100
+        s["p"] = rnd(price)
+        filled += 1
+        if traded != day:
+            s["pd"] = traded.isoformat()
+        # 存託憑證的股數是原股，停牌期間減資的股數和舊價格對不上，都不能相乘
+        if (s["_shares"] and not s["n"].endswith("-DR") and (day - traded).days <= CAP_MAX_AGE
+                and not shares_changed(shares.get(code), traded)):
+            s["cap"] = round(price * s["_shares"])
+    return filled
 
 
 # --------------------------------------------------------------- 指標計算
@@ -306,7 +357,8 @@ def finalise(stocks: dict[str, dict]) -> list[dict]:
         hist = fundamentals.get(code, {})
         r = s.pop("_rev", {}) or {}
         i = s.pop("_inc", {}) or {}
-        shares = s.pop("_shares", None)
+        s.pop("_shares", None)
+        s.pop("_quoted", None)
 
         parsed = roc_ym(r.get("ym"))
         ttm, basis = ttm_revenue(code, r, parsed, hist.get("rev_cum") or {})
@@ -429,6 +481,7 @@ def main() -> int:
         log("錯誤：完全沒有抓到任何個股資料")
         return 1
 
+    log(f"當天沒有成交、改用最近成交價：{fill_last_price(stocks, day)} 檔")
     update_fundamentals(stocks)
     rows = finalise(stocks)
     data_date = day.isoformat() if day else None

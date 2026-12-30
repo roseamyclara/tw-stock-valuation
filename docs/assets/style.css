@@ -559,7 +559,7 @@ svg.chart .crosshair { stroke: var(--color-axis); stroke-width: 1; stroke-dashar
 svg.chart circle.pt { stroke: var(--color-paper); stroke-width: 2; }
 
 /* 個股 K 線圖（kline.js）：紅漲綠跌，夠寬時漲為空心、跌為實心，不只靠顏色分辨 */
-.kline.kl-loading { min-height: 480px; }
+.kline.kl-loading { min-height: 680px; }
 .kline + .links, .kline + .research > h4:first-child { margin-top: var(--space-lg); }
 .kline + .links { padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
 .kl-bar { display: flex; flex-wrap: wrap; gap: 0 var(--space-xs); }
@@ -602,6 +602,13 @@ svg.kl-chart:focus-visible { outline: 2px solid var(--color-focus); outline-offs
 .kl-tag { fill: var(--color-ink); }
 .kl-tag-text { fill: var(--color-paper); font-size: 12px; font-variant-numeric: tabular-nums; }
 .kl-retry { margin-left: var(--space-xs); }
+/* 成交量下面的法人買賣超與融資融券圖（資料由 chips.js 提供） */
+.kl-sub { margin-top: var(--space-sm); }
+.kl-flow { fill: var(--kl); fill-opacity: 0.8; }
+.kl-none { fill: var(--cell-empty); }
+.kl-line { fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.kl-line-m { stroke: var(--color-accent); }
+.kl-line-s { stroke: var(--color-ink-2); }
 @media (max-width: 700px) {
   .kl-read { min-height: 3em; }
   .kl-bar .op-controls { width: auto; flex: 1 1 0; }
@@ -1091,7 +1098,18 @@ svg.kl-chart:focus-visible { outline: 2px solid var(--color-focus); outline-offs
   border-style: solid;
   background: var(--color-paper-2);
 }
-.tag.is-active {
+/* 集團／入股／共同人物：藍色外框和業務標籤區隔；只有媒體報導的用虛線 */
+.tag.rel-tag {
+  background: var(--color-accent-wash);
+  border-color: var(--color-accent-line);
+  color: var(--color-ink);
+}
+.tag.rel-tag.rel-media {
+  background: transparent;
+  border-style: dashed;
+}
+.tag.is-active,
+.tag.rel-tag.is-active {
   background: var(--color-accent);
   color: var(--color-accent-ink);
   border-color: var(--color-accent);
@@ -1625,43 +1643,89 @@ td.ind {
 }
 #tbl tr:hover td:first-child,
 #tbl tr:hover td:nth-child(2) { background: var(--color-paper-2); }
-/* 搜尋時代號前面多一欄「出現次數」：次數、代號、名稱三欄一起固定在左側 */
+/* 搜尋時代號前面多「勾選」與「出現次數」兩欄：勾選、次數、代號、名稱四欄一起固定在左側 */
 #stocks .table-scroll:has(#tbl.has-hits) {
-  scroll-padding-left: calc(var(--tbl-hits-w) + var(--tbl-col1-w) + var(--tbl-col2-w) + 4px);
+  scroll-padding-left: calc(var(--tbl-pick-w) + var(--tbl-hits-w) + var(--tbl-col1-w) + var(--tbl-col2-w) + 4px);
 }
 #stocks .table-scroll,
-#tbl { --tbl-hits-w: 62px; }
+#tbl { --tbl-pick-w: 44px; --tbl-hits-w: 62px; }
 #tbl.has-hits th:first-child,
 #tbl.has-hits td:first-child {
-  width: var(--tbl-hits-w);
-  min-width: var(--tbl-hits-w);
-  max-width: var(--tbl-hits-w);
-  text-align: right;
+  width: var(--tbl-pick-w);
+  min-width: var(--tbl-pick-w);
+  max-width: var(--tbl-pick-w);
+  padding: 0;
+  text-align: center;
 }
 #tbl.has-hits th:nth-child(2),
 #tbl.has-hits td:nth-child(2) {
-  width: var(--tbl-col1-w);
-  min-width: var(--tbl-col1-w);
-  max-width: var(--tbl-col1-w);
-  left: var(--tbl-hits-w);
+  width: var(--tbl-hits-w);
+  min-width: var(--tbl-hits-w);
+  max-width: var(--tbl-hits-w);
+  left: var(--tbl-pick-w);
+  text-align: right;
   border-right: 0;
 }
 #tbl.has-hits th:nth-child(3),
+#tbl.has-hits td:nth-child(3),
+#tbl.has-hits th:nth-child(4),
+#tbl.has-hits td:nth-child(4) {
+  position: sticky;
+  text-align: left;
+}
+#tbl.has-hits th:nth-child(3),
 #tbl.has-hits td:nth-child(3) {
+  width: var(--tbl-col1-w);
+  min-width: var(--tbl-col1-w);
+  max-width: var(--tbl-col1-w);
+  left: calc(var(--tbl-pick-w) + var(--tbl-hits-w));
+}
+#tbl.has-hits th:nth-child(4),
+#tbl.has-hits td:nth-child(4) {
   width: var(--tbl-col2-w);
   min-width: var(--tbl-col2-w);
   max-width: var(--tbl-col2-w);
-  position: sticky;
-  left: calc(var(--tbl-hits-w) + var(--tbl-col1-w));
-  text-align: left;
+  left: calc(var(--tbl-pick-w) + var(--tbl-hits-w) + var(--tbl-col1-w));
   white-space: normal;
   overflow-wrap: break-word;
   border-right: var(--rule-hair) solid var(--color-rule-2);
 }
-#tbl.has-hits th:nth-child(3) { z-index: 3; background: var(--color-paper-2); }
-#tbl.has-hits td:nth-child(3) { z-index: 2; background: var(--color-paper); }
-#tbl.has-hits tr:hover td:nth-child(3) { background: var(--color-paper-2); }
-#tbl.has-hits th:nth-child(4) { text-align: left; }
+#tbl.has-hits th:nth-child(3),
+#tbl.has-hits th:nth-child(4) { z-index: 3; background: var(--color-paper-2); }
+#tbl.has-hits td:nth-child(3),
+#tbl.has-hits td:nth-child(4) { z-index: 2; background: var(--color-paper); }
+#tbl.has-hits tr:hover td:nth-child(3),
+#tbl.has-hits tr:hover td:nth-child(4) { background: var(--color-paper-2); }
+#tbl.has-hits th:nth-child(5) { text-align: left; }
+.pick input,
+.pick-all input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  vertical-align: middle;
+  cursor: pointer;
+}
+#tbl th.pick label {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.pick-all { display: none; }   /* 手機卡片沒有表頭，全選放在卡片上方 */
+@media (max-width: 860px) {
+  .pick-all:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: var(--hit);
+    padding: 0 var(--space-2xs);
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+  .pick-all input { width: 22px; height: 22px; }
+}
+#toBacktest.is-off { opacity: .55; }
 #tbl td.hits { font-weight: 600; }
 .hit-parts {
   display: block;
@@ -1889,6 +1953,16 @@ th[data-k="rev_note"] { cursor: grab; text-align: left; }
   gap: var(--space-sm);
 }
 .scard-id { min-width: 0; flex: 1 1 auto; }
+/* 勾選框的觸控範圍往卡片左上外推，字的位置不變 */
+.scard .pick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--hit);
+  height: var(--hit);
+  margin: calc(var(--space-xs) * -1) calc(var(--space-xs) * -1) calc(var(--space-xs) * -1) calc(var(--space-sm) * -1);
+}
+.scard .pick input { width: 22px; height: 22px; }
 .scard-name {
   display: flex;
   align-items: center;
@@ -2066,6 +2140,19 @@ th[data-k="rev_note"] { cursor: grab; text-align: left; }
   gap: var(--space-2xs);
   margin-top: var(--space-xs);
 }
+
+.panel-tags[hidden] { display: none; }
+.rel-list { list-style: none; margin: var(--space-xs) 0 0; padding: 0; }
+.rel-list li {
+  display: grid;
+  grid-template-columns: minmax(96px, max-content) 1fr;
+  gap: var(--space-xs);
+  padding: var(--space-xs) 0;
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+.rel-list .tag { justify-self: start; align-self: start; white-space: normal; }
+.rel-body { min-width: 0; overflow-wrap: anywhere; font-size: var(--text-sm); }
+.rel-src { color: var(--color-muted); font-size: var(--text-xs); }
 
 /* Hairline-divided KPI strip (no card-inside-card) */
 .kv {
@@ -3177,6 +3264,7 @@ footer a:hover {
   #tbl tr:hover td:first-child,
   #tbl tr:hover td:nth-child(2),
   #tbl.has-hits tr:hover td:nth-child(3),
+  #tbl.has-hits tr:hover td:nth-child(4),
   .rec-table tr:hover td:first-child,
   .rec-table tr:hover td:nth-child(2) { background: var(--color-paper); }
 }

@@ -6,7 +6,8 @@
  *                       splits:{代號: [[新股開始買賣日, 1 股換幾股]]}, only:[只先開放的代號]（全部開放後就沒有）, pending:[更早的價格還沒補完的代號]}
  *   d/<代號>.json        分年檔以前的全部日線，欄位以差值壓縮（見 decodeBase）
  *   y/<年>/<前兩碼>.json  該年日線，同前兩碼的個股放一起；每日更新只改寫這一層
- * 價格一律是整數（元 × 100），未還原權息；面額變更前的價格在這裡換算成新股。週線、月線在這裡由日線合成。 */
+ * 價格一律是整數（元 × 100），未還原權息；面額變更前的價格在這裡換算成新股。週線、月線在這裡由日線合成。
+ * 成交量下面的法人買賣超與融資融券圖：資料由 chips.js 提供，日期軸、縮放與游標和 K 線共用。 */
 (() => {
   "use strict";
 
@@ -148,7 +149,15 @@
   const lots = (v) => (v >= 1e8 ? `${(v / 1e8).toFixed(2)} 億張` : v >= 1e6 ? `${(v / 1e4).toFixed(0)} 萬張`
     : v >= 1e5 ? `${(v / 1e4).toFixed(1)} 萬張` : v >= 1 ? `${Math.round(v).toLocaleString("en-US")} 張` : "不到 1 張");
 
-  const core = { decodeBase, decodeYear, joinRows, applySplits, groupRows, unfinished, marketChanges, niceTicks, timeTicks, weekOf, monthOf, toDay, toISO, lots, axisPrice };
+  /** 買賣超、增減：帶正負號的張數 */
+  const signed = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.round(Math.abs(v)).toLocaleString("en-US")} 張`;
+  /** 直軸上的張數：大的用萬，免得超出右邊的空間 */
+  const axisLots = (v) => {
+    const a = Math.abs(v), sign = v < 0 ? "−" : "";
+    return a >= 1e4 ? `${sign}${(a / 1e4).toLocaleString("en-US", { maximumFractionDigits: a >= 1e6 ? 0 : a >= 1e5 ? 1 : 2 })}萬` : `${sign}${a.toLocaleString("en-US", { maximumFractionDigits: 1 })}`;
+  };
+
+  const core = { signed, axisLots, decodeBase, decodeYear, joinRows, applySplits, groupRows, unfinished, marketChanges, niceTicks, timeTicks, weekOf, monthOf, toDay, toISO, lots, axisPrice };
   if (typeof module !== "undefined" && module.exports) { module.exports = core; return; }
 
   // ---------------------------------------------------------------- 載入
@@ -193,7 +202,11 @@
   const PERIOD_NAME = { d: "日線", w: "週線", m: "月線" };
   const RANGES = [["3m", "3 個月", 92], ["1y", "1 年", 366], ["3y", "3 年", 1096], ["10y", "10 年", 3653], ["all", "全部", Infinity]];
   const DEFAULT_RANGE = { d: "3m", w: "1y", m: "all" };
-  const MIN_BARS = 15, MAX_STEP = 18;
+  // 成交量下面那張圖可以選的項目；換個股、換期間都維持上次選的
+  const CHIPS = [["sum", "三大法人"], ["f", "外資"], ["i", "投信"], ["d", "自營商"], ["margin", "融資融券"]];
+  const CHIP_NAME = { sum: "三大法人合計", f: "外資", i: "投信", d: "自營商" };
+  let chipKind = "sum";
+  const MIN_BARS = 15, MAX_STEP = 18, SUB_H = 148;
   const NS = "http://www.w3.org/2000/svg";
   const el = (n, a, text) => {
     const e = document.createElementNS(NS, n);
@@ -242,7 +255,13 @@
       </div>
       <div class="kl-read" aria-live="off"></div>
       <svg class="chart kl-chart" tabindex="0" role="img"></svg>
+      <div class="kl-sub" hidden>
+        <div class="kl-bar"><div class="op-controls" role="group" aria-label="法人買賣超與融資融券">${CHIPS.map(([k, n]) => button("chip", k, n)).join("")}</div></div>
+        <div class="kl-read" aria-live="off"></div>
+        <svg class="chart kl-chart kl-chips" role="img" height="${SUB_H}"></svg>
+      </div>
       <p class="note kl-note"></p>`;
+    const sub = box.querySelector(".kl-sub"), subRead = sub.querySelector(".kl-read"), subSvg = sub.querySelector("svg");
     const svg = box.querySelector("svg"), read = box.querySelector(".kl-read"), note = box.querySelector(".kl-note");
     const series = {};
     const st = { period: "d", range: "3m", from: 0, count: 0, cursor: -1 };
@@ -254,6 +273,10 @@
     const plot = el("g", {}), cross = el("g", {}), hit = el("rect", { class: "hit", x: 0, y: 0 });
     clip.append(clipRect);
     svg.append(clip, plot, cross, hit);
+    const subClipRect = el("rect", { x: 0, y: 0 }), subClip = el("clipPath", { id: "klSubClip" });
+    const subPlot = el("g", {}), subCross = el("g", {}), subHit = el("rect", { class: "hit", x: 0, y: 0 });
+    subClip.append(subClipRect);
+    subSvg.append(subClip, subPlot, subCross, subHit);
 
     note.textContent = `${toISO(rows[0].t)} 至 ${toISO(rows[rows.length - 1].t)}，共 ${rows.length.toLocaleString("en-US")} 個有成交的交易日。`
       + (pending ? "更早的價格還在補，補好會自動加上。" : "")
@@ -299,6 +322,179 @@
       if (st.from !== old) { st.range = ""; render(); }
     }
 
+    // ---- 法人買賣超與融資融券
+    let chips = null;          // {rows, info}；還沒載入是 null
+    let chipError = false;
+    const LATE = "這天的資料還沒更新";
+    const aligned = {};
+    const chipBars = () => aligned[st.period] || (aligned[st.period] = window.Chips.align(chips.rows, bars(),
+      st.period === "d" ? (t) => t : st.period === "w" ? weekOf : monthOf));
+    /** 為什麼這一根沒有數字 */
+    function chipGap(bar, margin) {
+      if (bar.m === "e") return margin ? "興櫃不能融資融券" : "興櫃沒有官方的法人買賣超資料";
+      const key = margin ? "m" : "f", from = chips.info.start[bar.m][key];
+      if (toISO(bar.t) < from) return (chips.info.pending || []).includes(bar.m + key) ? `${from} 起才有資料，更早的還在補` : `${MARKET[bar.m]}的官方資料從 ${from} 開始`;
+      // done 記最近二十天各市場查到了哪些表；有一邊逾時沒抓到時，不能說成官方沒有
+      const iso = toISO(bar.t), done = chips.info.done || {}, days = Object.keys(done);
+      if (iso > chips.info.asOf[key]) return LATE;
+      if (days.length && iso >= days[0] && !(done[iso] || "").split(",").includes(bar.m + key)) return LATE;
+      return margin ? "不在官方的融資融券名單上" : "官方沒有這天的資料";
+    }
+    function loadChips() {
+      if (!window.Chips) return;
+      sub.hidden = false;
+      chipError = false;
+      subRead.textContent = "法人與融資融券資料載入中…";
+      window.Chips.load(code).then((got) => {
+        if (!box.isConnected) return;
+        chips = { ...got, rows: window.Chips.applySplits(got.rows, splits.map(([d, n]) => [toDay(d), n])) };
+        if (!chips.rows.length) {   // 從頭到尾都在興櫃的個股：留一句話就好，不放空圖
+          sub.querySelector(".kl-bar").hidden = subSvg.hidden = true;
+          subRead.textContent = bars().every((r) => r.m === "e") ? "興櫃沒有官方的三大法人買賣超資料，也不能融資融券。" : "還沒有這檔的法人買賣超與融資融券資料。";
+          chips = null;
+          return;
+        }
+        note.textContent += "買賣超和餘額都以張計（1,000 股），零股四捨五入；外資不含外資自營商。週線、月線的買賣超是區間合計，融資融券是區間最後一天的餘額。";
+        const all = bars(), { m: mk } = all[all.length - 1], start = chips.info.start[mk], first = toISO(all[0].t);
+        const short = start && [["買賣超", "f"], ["融資融券", "m"]].filter(([, k]) => (chips.info.pending || []).includes(mk + k) && first < start[k]);
+        if (short && short.length) note.textContent += `目前${short.map(([name, k]) => `${name}從 ${start[k]}`).join("、")}開始，更早的還在補，底色區段不是沒有買賣。`;
+        render();
+      }).catch((err) => {
+        console.error("法人與融資融券載入失敗", err);
+        if (!box.isConnected) return;
+        chipError = true;
+        subRead.innerHTML = `法人與融資融券資料讀取失敗。<button type="button" class="kl-retry">重新載入</button>`;
+        subRead.querySelector("button").addEventListener("click", loadChips);
+      });
+    }
+    const span = { d: "", w: "（整週）", m: "（整月）" };
+    function showChips(i) {
+      if (!chips || chipError) return;
+      const margin = chipKind === "margin";
+      const has = (x) => x && (margin ? x.m != null : x.f != null);
+      // 沒有指著哪一根時看最新的；當天還沒公布就退回最近有公布的那天，並標日期
+      let day = "";
+      if (st.cursor < 0 && !has(chipBars()[i]) && chipGap(bars()[i], margin) === LATE) {
+        let k = i;
+        while (k > 0 && !has(chipBars()[k])) k--;
+        if (has(chipBars()[k])) { i = k; day = `（${toISO(bars()[k].t).slice(5).replace("-", "/")}）`; }
+      }
+      const bar = bars()[i], r = chipBars()[i];
+      const cls = (v) => (v > 0 ? "pos" : v < 0 ? "neg" : "");
+      const item = (name, v) => `<span>${name} <b class="${cls(v)}">${signed(v)}</b></span>`;
+      if (margin) {
+        if (!has(r)) { subRead.innerHTML = `<strong>融資融券</strong><span>${chipGap(bar, true)}</span>`; return; }
+        const level = (name, v, dv) => `<span>${name} <b>${Math.round(v).toLocaleString("en-US")} 張</b>${dv == null ? "" : `（<b class="${cls(dv)}">${signed(dv)}</b>）`}</span>`;
+        subRead.innerHTML = `<strong>融資融券${day}</strong>${level("融資餘額", r.m, r.dm)}${level("融券餘額", r.s, r.ds)}`
+          + (r.m > 0 ? `<span>券資比 <b>${(r.s / r.m * 100).toFixed(2)}%</b></span>` : "");
+        return;
+      }
+      if (!has(r)) { subRead.innerHTML = `<strong>買賣超${span[st.period]}</strong><span>${chipGap(bar, false)}</span>`; return; }
+      subRead.innerHTML = `<strong>${CHIP_NAME[chipKind]}${r[chipKind] < 0 ? "賣超" : r[chipKind] > 0 ? "買超" : "買賣超"}${day || span[st.period]}</strong><span><b class="${cls(r[chipKind])}">${signed(r[chipKind])}</b></span>`
+        + (chipKind === "sum" ? item("外資", r.f) + item("投信", r.i) + item("自營商", r.d) : "");
+    }
+
+    /** 下圖：買賣超畫從 0 往上下的長條；融資、融券餘額差很多倍，分兩排各用各的刻度 */
+    function renderChips(W, M, step, X, from, to, dates) {
+      box.querySelectorAll("[data-kl-chip]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.klChip === chipKind)));
+      if (!chips) return;
+      const H = SUB_H, top = 20, bottom = H - 6, plotW = W - M.l - M.r;   // 上面留一行放名稱，不壓到圖
+      const margin = chipKind === "margin", b = bars(), rows = chipBars();
+      subSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      subSvg.setAttribute("height", H);
+      for (const e of [subClipRect, subHit]) for (const [k, v] of [["x", M.l], ["width", plotW], ["height", H]]) e.setAttribute(k, v);
+      const frag = document.createDocumentFragment();
+      const has = (r) => r && (margin ? r.m != null : r.f != null);
+      dates.forEach((x) => frag.append(el("line", { class: "gridline", x1: x, x2: x, y1: top, y2: bottom })));
+
+      // 沒有官方資料的區段鋪底色並寫原因，和「買賣超是 0」分得開
+      for (let i = from; i < to; i++) {
+        if (has(rows[i])) continue;
+        const why = chipGap(b[i], margin);
+        let j = i;
+        while (j + 1 < to && !has(rows[j + 1]) && chipGap(b[j + 1], margin) === why) j++;
+        const x0 = Math.max(M.l, X(i) - step / 2), x1 = Math.min(W - M.r, X(j) + step / 2);
+        frag.append(el("rect", { class: "kl-none", x: x0, y: top, width: Math.max(0, x1 - x0), height: bottom - top }));
+        // 放得下整句就寫整句，窄的地方退成短句；完整的起始日期在圖下說明裡也有
+        const wide = (t) => [...t].reduce((n, c) => n + (c > "\u2fff" ? 12 : 7), 0) + 8;
+        const text = [why, why.endsWith("還在補") ? "更早的還在補" : ""].find((t) => t && x1 - x0 > wide(t));
+        if (text) frag.append(el("text", { class: "tick", x: (x0 + x1) / 2, y: (top + bottom) / 2 + 4, "text-anchor": "middle" }, text));
+        i = j;
+      }
+
+      const g = el("g", { "clip-path": "url(#klSubClip)" });
+      const grid = (Y, lo, hi, n) => {
+        const few = niceTicks(lo, hi, n);
+        for (const v of few.length > 1 ? few : niceTicks(lo, hi, n + 1)) {
+          const y = Y(v);
+          if (!Number.isInteger(v) || (v !== 0 && !margin && Math.abs(y - Y(0)) < 12)) continue;
+          frag.append(el("line", { class: v === 0 && !margin ? "axis" : "gridline", x1: M.l, x2: W - M.r, y1: y, y2: y }),
+            el("text", { class: "tick", x: W - M.r + 6, y: y + 4 }, axisLots(v)));
+        }
+      };
+      if (margin) {
+        const mid = (top + bottom) / 2;
+        [["m", "融資餘額（張）", top, mid - 9], ["s", "融券餘額（張）", mid + 11, bottom]].forEach(([k, name, a, z]) => {
+          let lo = Infinity, hi = -Infinity;
+          for (let i = from; i < to; i++) if (has(rows[i])) { lo = Math.min(lo, rows[i][k]); hi = Math.max(hi, rows[i][k]); }
+          if (hi < lo) return;
+          const pad = (hi - lo) * 0.1 || Math.max(1, hi * 0.02);
+          const y0 = Math.max(0, lo - pad), y1 = hi + pad;
+          const Y = (v) => z - (v - y0) / (y1 - y0) * (z - a);
+          grid(Y, y0, y1, 2);
+          let d = "", pen = false;
+          for (let i = from; i < to; i++) {
+            if (!has(rows[i])) { pen = false; continue; }
+            const at = `${X(i).toFixed(1)},${Y(rows[i][k]).toFixed(1)}`;
+            // 前後都沒資料的單獨一點畫成短橫線，才看得到
+            d += pen ? `L${at}` : has(rows[i + 1]) && i + 1 < to ? `M${at}` : `M${at}h2`;
+            pen = true;
+          }
+          g.append(el("path", { class: `kl-line kl-line-${k}`, d }));
+          g.append(el("text", { class: "kl-mark", x: M.l + 4, y: a - 6 }, name));
+        });
+      } else {
+        let lo = 0, hi = 0;
+        for (let i = from; i < to; i++) if (has(rows[i])) { lo = Math.min(lo, rows[i][chipKind]); hi = Math.max(hi, rows[i][chipKind]); }
+        if (from < to && rows.slice(from, to).some(has)) {
+          const still = hi === lo;    // 整段都是 0：0 線放中間，寫一句話，免得像沒載入
+          if (still) { hi = 0.9; lo = -0.9; }
+          const pad = (hi - lo) * 0.05;
+          if (hi > 0) hi += pad;
+          if (lo < 0) lo -= pad;
+          const Y = (v) => bottom - (v - lo) / (hi - lo) * (bottom - top), zero = Y(0);
+          grid(Y, lo, hi, 5);
+          if (still) frag.append(el("text", { class: "tick", x: M.l + plotW / 2, y: zero - 8, "text-anchor": "middle" }, "這段期間沒有買賣超"));
+          const path = { up: "", down: "" };
+          const w = step >= 4 ? Math.min(step - Math.max(1, step * 0.25), 13) : step >= 1 ? Math.max(0.8, step * 0.8) : 1;
+          const put = (x, v) => {
+            if (!v) return;
+            // 再小也留 0.6 像素，看得出有買賣超
+            const y = v > 0 ? Math.min(Y(v), zero - 0.6) : Math.max(Y(v), zero + 0.6);
+            path[v > 0 ? "up" : "down"] += `M${(x - w / 2).toFixed(1)},${zero.toFixed(1)}V${y.toFixed(1)}h${w.toFixed(1)}V${zero.toFixed(1)}z`;
+          };
+          if (step >= 1) {
+            for (let i = from; i < to; i++) if (has(rows[i])) put(X(i), rows[i][chipKind]);
+          } else {
+            // 一個像素欄有好幾根時，買超和賣超各畫最大的那根
+            let col = null, most = 0, least = 0;
+            const flush = () => { if (col != null) { put(col + 0.5, most); put(col + 0.5, least); } };
+            for (let i = from; i < to; i++) {
+              const x = Math.floor(X(i));
+              if (x !== col) { flush(); col = x; most = least = 0; }
+              if (has(rows[i])) { most = Math.max(most, rows[i][chipKind]); least = Math.min(least, rows[i][chipKind]); }
+            }
+            flush();
+          }
+          for (const k of ["up", "down"]) if (path[k]) g.append(el("path", { class: `kl-flow kl-${k}`, d: path[k] }));
+          g.append(el("text", { class: "kl-mark", x: M.l + 4, y: top - 6 }, `${CHIP_NAME[chipKind]}買賣超（張）`));
+        }
+      }
+      frag.append(g);
+      subPlot.replaceChildren(frag);
+      subSvg.setAttribute("aria-label", `${code} ${PERIOD_NAME[st.period]}${margin ? "融資餘額與融券餘額" : `${CHIP_NAME[chipKind]}買賣超`}，${toISO(b[from].t0)} 至 ${toISO(b[to - 1].t)}。數字見上方讀數列。`);
+    }
+
     // ---- 讀數列
     function showRead(i) {
       const b = bars(), r = b[i], prev = b[i - 1];
@@ -314,6 +510,7 @@
         + parts.map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join("")
         + (diff == null ? "" : `<span>漲跌 <b class="${dir}">${sign}${price(Math.abs(diff))}（${sign}${(Math.abs(diff) / prev.c * 100).toFixed(2)}%）</b></span>`)
         + `<span>量 <b>${lots(r.v)}</b></span>`;
+      showChips(i);
     }
 
     // ---- 畫圖
@@ -353,12 +550,13 @@
         frag.append(el("line", { class: "gridline", x1: M.l, x2: W - M.r, y1: y, y2: y }),
           el("text", { class: "tick", x: W - M.r + 6, y: y + 4 }, axisPrice(v, tickStep)));
       });
-      const dates = timeTicks(b, from, to, step);
+      const dates = timeTicks(b, from, to, step), dateX = [];
       if (!dates.length) frag.append(el("text", { class: "tick", x: X(from) - step / 2, y: H - 7 }, toISO(b[from].t0)));
       dates.forEach(([i, label]) => {
         const x = X(i) - step / 2;
         const half = label.length * 3.5;
         if (x < M.l + half || x > W - M.r - half) return;
+        dateX.push(x);
         frag.append(el("line", { class: "gridline", x1: x, x2: x, y1: M.t, y2: H - M.b }),
           el("text", { class: "tick", x, y: H - 7, "text-anchor": "middle" }, label));
       });
@@ -454,6 +652,7 @@
       frag.append(g);
       plot.replaceChildren(frag);
       geo = { X, Y, M, W, H, step, plotW, from, to };
+      renderChips(W, M, step, X, from, to, dateX);
       svg.setAttribute("aria-label", `${code} ${PERIOD_NAME[st.period]} K 線圖，${toISO(b[from].t0)} 至 ${toISO(b[to - 1].t)}，最高 ${price(b[hiI].h)}，最低 ${price(b[loI].l)}，最新 ${price(b[b.length - 1].c)}。左右方向鍵可逐根查看。`);
       box.querySelectorAll("[data-kl-period]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.klPeriod === st.period)));
       box.querySelectorAll("[data-kl-range]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.klRange === st.range)));
@@ -464,6 +663,7 @@
       const n = bars().length;
       st.cursor = i >= 0 && i < n ? i : -1;
       cross.replaceChildren();
+      subCross.replaceChildren();
       if (st.cursor < 0) { showRead(n - 1); return; }
       const r = bars()[st.cursor], x = geo.X(st.cursor), y = geo.Y(r.c);
       showRead(st.cursor);
@@ -473,6 +673,7 @@
         el("line", { class: "crosshair", x1: geo.M.l, x2: geo.W - geo.M.r, y1: y, y2: y }),
         el("rect", { class: "kl-tag", x: geo.W - geo.M.r + 1, y: y - 9, width: geo.M.r - 1, height: 18, rx: 3 }),
         el("text", { class: "kl-tag-text", x: geo.W - geo.M.r + 6, y: y + 4 }, price(r.c)));
+      subCross.append(el("line", { class: "crosshair", x1: x, x2: x, y1: 0, y2: SUB_H }));
     }
     const barAt = (clientX) => {
       const x = clientX - svg.getBoundingClientRect().left;
@@ -484,55 +685,57 @@
     let drag = null, pinch = 0, frame = 0;
     const later = (fn) => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fn); };
     const spread = () => { const [a, c] = [...touches.values()]; return Math.max(20, Math.abs(a - c)); };
-    svg.addEventListener("pointerdown", (e) => {
-      if (e.pointerType === "mouse" && e.button !== 0) return;
-      touches.set(e.pointerId, e.clientX);
-      svg.setPointerCapture(e.pointerId);
-      if (touches.size === 2) { drag = null; pinch = spread(); return; }
-      if (touches.size > 2) return;
-      drag = { x: e.clientX, from: st.from, moved: false };
-    });
-    svg.addEventListener("pointermove", (e) => {
-      if (touches.has(e.pointerId)) touches.set(e.pointerId, e.clientX);
-      if (pinch && touches.size === 2) {
-        const now = spread(), k = pinch / now;
-        const [a, c] = [...touches.values()];
-        const at = ((a + c) / 2 - svg.getBoundingClientRect().left - geo.M.l) / geo.plotW;
-        pinch = now;
-        zoom(k, Math.max(0, Math.min(1, at)));
-        return;
-      }
-      if (drag) {
-        const dx = e.clientX - drag.x;
-        if (!drag.moved && Math.abs(dx) < 5) return;
-        if (!drag.moved) { drag.moved = true; st.cursor = -1; svg.classList.add("kl-dragging"); }
-        const target = drag.from - dx / geo.step;
-        later(() => pan(target - st.from));
-        return;
-      }
-      if (e.pointerType === "mouse") setCursor(barAt(e.clientX));
-    });
-    const up = (e) => {
-      const was = drag;
-      touches.delete(e.pointerId);
-      if (touches.size < 2) pinch = 0;
-      drag = null;
-      svg.classList.remove("kl-dragging");
-      if (was && !was.moved && e.type === "pointerup") setCursor(barAt(e.clientX));
-    };
-    svg.addEventListener("pointerup", up);
-    svg.addEventListener("pointercancel", up);
-    svg.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !drag) setCursor(-1); });
-    svg.addEventListener("wheel", (e) => {
-      // 直向滾動留給頁面；橫向滾動平移，Ctrl／⌘＋滾輪或觸控板兩指縮放
-      if (e.ctrlKey || e.metaKey) {
-        e.preventDefault();
-        zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.01), Math.max(0, Math.min(1, (e.clientX - svg.getBoundingClientRect().left - geo.M.l) / geo.plotW)));
-      } else if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-        e.preventDefault();
-        pan(e.deltaX / geo.step);
-      }
-    }, { passive: false });
+    for (const pad of [svg, subSvg]) {
+      pad.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        touches.set(e.pointerId, e.clientX);
+        pad.setPointerCapture(e.pointerId);
+        if (touches.size === 2) { drag = null; pinch = spread(); return; }
+        if (touches.size > 2) return;
+        drag = { x: e.clientX, from: st.from, moved: false };
+      });
+      pad.addEventListener("pointermove", (e) => {
+        if (touches.has(e.pointerId)) touches.set(e.pointerId, e.clientX);
+        if (pinch && touches.size === 2) {
+          const now = spread(), k = pinch / now;
+          const [a, c] = [...touches.values()];
+          const at = ((a + c) / 2 - svg.getBoundingClientRect().left - geo.M.l) / geo.plotW;
+          pinch = now;
+          zoom(k, Math.max(0, Math.min(1, at)));
+          return;
+        }
+        if (drag) {
+          const dx = e.clientX - drag.x;
+          if (!drag.moved && Math.abs(dx) < 5) return;
+          if (!drag.moved) { drag.moved = true; st.cursor = -1; pad.classList.add("kl-dragging"); }
+          const target = drag.from - dx / geo.step;
+          later(() => pan(target - st.from));
+          return;
+        }
+        if (e.pointerType === "mouse") setCursor(barAt(e.clientX));
+      });
+      const up = (e) => {
+        const was = drag;
+        touches.delete(e.pointerId);
+        if (touches.size < 2) pinch = 0;
+        drag = null;
+        pad.classList.remove("kl-dragging");
+        if (was && !was.moved && e.type === "pointerup") setCursor(barAt(e.clientX));
+      };
+      pad.addEventListener("pointerup", up);
+      pad.addEventListener("pointercancel", up);
+      pad.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !drag) setCursor(-1); });
+      pad.addEventListener("wheel", (e) => {
+        // 直向滾動留給頁面；橫向滾動平移，Ctrl／⌘＋滾輪或觸控板兩指縮放
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+          zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.01), Math.max(0, Math.min(1, (e.clientX - svg.getBoundingClientRect().left - geo.M.l) / geo.plotW)));
+        } else if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+          e.preventDefault();
+          pan(e.deltaX / geo.step);
+        }
+      }, { passive: false });
+    }
     svg.addEventListener("keydown", (e) => {
       const n = bars().length, cur = st.cursor < 0 ? n - 1 : st.cursor;
       const go = { ArrowLeft: st.cursor < 0 ? cur : cur - 1, ArrowRight: cur + 1, Home: 0, End: n - 1 }[e.key];
@@ -553,9 +756,11 @@
 
     box.querySelectorAll("[data-kl-period]").forEach((x) => x.addEventListener("click", () => setPeriod(x.dataset.klPeriod)));
     box.querySelectorAll("[data-kl-range]").forEach((x) => x.addEventListener("click", () => applyRange(x.dataset.klRange)));
+    box.querySelectorAll("[data-kl-chip]").forEach((x) => x.addEventListener("click", () => { chipKind = x.dataset.klChip; render(); }));
     box.querySelectorAll("[data-kl-zoom]").forEach((x) => x.addEventListener("click", () => zoom(Number(x.dataset.klZoom), 1)));
 
     setPeriod("d");
+    loadChips();
     let width = svg.clientWidth;
     if (typeof ResizeObserver === "function") {
       const ro = new ResizeObserver(() => {

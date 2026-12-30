@@ -32,9 +32,10 @@
   const mopsUrl = (r) => `https://mopsov.twse.com.tw/mops/web/t05st03?TYPEK=${MOPS_TYPE[r.m] || "sii"}&co_id=${r.c}`;
 
   const state = {
-    rows: [], view: [], meta: null, market: null, tags: {}, movers: null, history: null,
+    rows: [], view: [], meta: null, market: null, tags: {}, relTags: {}, movers: null, history: null,
     tdcc: { date: null, base: null, d: {} },
-    performance: { stocks: {} }, returnPeriod: "d1", revenueNotes: {}, profitGrowth: {stocks:{}}, fxGains: {stocks:{}}, operating: {stocks:{}}, insider: {stocks:{}}, selectedColumns: ["p", "cap", "priceReturn", "pe", "ps", "rev_yoy", "rev_cum", "contract_yoy", "customer_receipts_yoy", "net_yoy", "rev_note"],
+    capital: { d: {} },
+    performance: { stocks: {} }, returnPeriod: "d1", revenueNotes: {}, profitGrowth: {stocks:{}}, fxGains: {stocks:{}}, operating: {stocks:{}}, insider: {stocks:{}}, selectedColumns: ["p", "cap", "capital", "priceReturn", "pe", "ps", "rev_yoy", "rev_cum", "contract_yoy", "customer_receipts_yoy", "net_yoy", "rev_note"],
     // sorts: [{k, dir}]，最多 3 個，陣列順序就是優先序（索引 0 最優先）
     // 空陣列代表沒設任何條件，套用 DEFAULT_SORTS
     sorts: [], filterMarket: "", industry: "", tag: "", q: "", searchMode: "or",
@@ -42,6 +43,12 @@
   };
 
   const tagsOf = (code) => state.tags[code] || [];
+  // 集團／入股／共同人物標籤（data/relation_tags.json，由官方持股申報算出）：[{t 文字, k 類別, m 媒體報導, d 說明}]
+  // 另外放，不併進業務標籤，漲跌幅排行的族群才不會被集團打散。搜尋、點標籤篩選與出現次數兩種都算。
+  const relTagsOf = (code) => state.relTags[code] || [];
+  const allTagsOf = (code) => [...tagsOf(code), ...relTagsOf(code).map((x) => x.t)];
+  const relTagHtml = (code) => relTagsOf(code).map((x) =>
+    `<button type="button" class="tag rel-tag${x.m ? " rel-media" : ""}${state.tag === x.t ? " is-active" : ""}" data-tag="${esc(x.t)}" title="${esc(x.d)}">${esc(x.t)}</button>`);
 
   // 搜尋也比對個股面板「法說會重點」的文字：索引檔 data/research/captain_search.json（{代號: 文字}，
   // 由 scripts/import_research.py 產生），第一次輸入搜尋字時才載入；載入完成後再套用篩選。
@@ -61,6 +68,9 @@
   // 計數範圍與搜尋比對的文字相同：代號、名稱、業務標籤、法說會重點（純代號搜尋不含法說會重點）。
   let hitCounts = null, hitTerms = [];
   const timesIn = (text, q) => text.split(q).length - 1;
+  // picked：搜尋結果裡勾選、準備加入策略回測的代號。換關鍵字就清掉；切市場、產業或排序時保留，但只算目前列出的。
+  const picked = new Set();
+  const pickedCodes = () => state.view.filter((r) => picked.has(r.c)).map((r) => r.c);
   const capHitMark = (c) => (capHits.has(c) ? ` <span class="cap-hit" title="搜尋字出現在法說會重點">法說會</span>` : "");
 
   const RETURN_PERIODS = { d1: "1日", w1: "1週", m1: "30天", m3: "3個月", ytd: "今年迄今", y1: "1年", y3: "3年", y5: "5年" };
@@ -89,7 +99,7 @@
 
   // ---------------------------------------------------------------- 工具（與個股面板 stock-panel.js 共用）
   const SP = window.StockPanel;
-  const { fmt, human, esc, cell, getJSON } = SP.util;
+  const { fmt, human, esc, cell, getJSON, priceDay } = SP.util;
 
   const insiderTransferCell = (code) => {
     const v = insiderTransferValue(code), d = insiderTransferDate(code);
@@ -351,6 +361,36 @@
     return cell(operatingChangeValue(r, changeField, kind), 1, true);
   }
 
+  // 合約負債：預設流動部分；財報沒有分流動與非流動時改用總額，只有非流動時顯示非流動，都會標明
+  // 空白的原因：[格子裡的小字, 說明]
+  const CONTRACT_WHY = {
+    not_mentioned: ["未揭露", "財報沒有揭露合約負債餘額"], stated_none: ["沒有", "公司在財報寫明沒有合約負債"],
+    nil: ["沒有", "財報上這一期的餘額是「-」"], unreadable: ["讀不到", "財報有提到，但讀不出金額"], unchecked: ["還沒查", "還沒查到財報附註，不代表沒有"],
+    review: ["待確認", "附註讀到的金額沒通過自動檢查，對過財報原文前先不顯示"],
+  };
+  const holdText = (h, period) => h.why === "same" ? `${period} 附註讀到 ${human(h.value)}，和待確認的 ${h.refPeriod} 出自同一份財報` : h.why === "over"
+    ? `${period} 附註讀到 ${human(h.value)}，超過${h.refName} ${human(h.ref)}`
+    : `${period} 附註讀到 ${human(h.value)}，和 ${h.refPeriod} 的 ${human(h.ref)} 差太多`;
+  function contractOf(r) {
+    const d = operatingOf(r.c);
+    if (d.contractWhy) return { v: null, change: {}, why: CONTRACT_WHY[d.contractWhy], whyPeriod: d.contractWhyPeriod };   // 最近一份財報沒有餘額，不拿舊的數字頂替
+    const k = ["contractCurrent", "contractTotal", "contractNoncurrent"].find((x) => d[x] != null) || "contractCurrent";
+    return { v: d[k] ?? null, period: d[`${k}Period`] || "", change: d[`${k}Change`] || {}, basis: { contractTotal: "總額", contractNoncurrent: "非流動" }[k] || "", why: CONTRACT_WHY.unchecked };
+  }
+  const blankCell = (small, why) => `<span class="na" title="${esc(why)}">—</span><small class="profit-period">${esc(small)}</small>`;
+  const contractBlank = (x) => blankCell(x.why[0], `${x.whyPeriod ? `${x.whyPeriod} ` : ""}${x.why[1]}`);
+  function contractChangeCell(r, kind) {
+    const x = contractOf(r), v = x.change[kind];
+    if (v != null) return cell(v, 1, true);
+    if (x.v == null) return contractBlank(x);
+    return blankCell("無法比較", `${x.period} 有金額，但${kind === "yoy" ? "去年同期" : "上一季"}沒有金額或是 0`);
+  }
+  function contractCell(r) {
+    const x = contractOf(r);
+    if (x.v == null) return contractBlank(x);
+    return `<span title="${esc(x.period)}；${{ 總額: "總額，財報沒有分流動與非流動", 非流動: "只有非流動部分" }[x.basis] || "流動部分"}">${human(x.v)}</span><small class="profit-period">${esc(x.period)}${x.basis && ` ${x.basis}`}</small>`;
+  }
+
   /** 關鍵字出現次數；兩個以上關鍵字時，下方小字列出各自的次數（順序同輸入順序） */
   const hitTotal = (r) => hitCounts?.get(r.c)?.total ?? null;
   const hitDetail = (r) => hitTerms.map((q, i) => `「${q}」${hitCounts.get(r.c).each[i]} 次`).join("、");
@@ -361,7 +401,18 @@
     return `<span title="${esc(hitDetail(r))}">${h.total}</span>${parts}`;
   }
 
+  const pickBox = (r) => `<input type="checkbox" data-pick="${r.c}" aria-label="勾選 ${esc(r.n)}（${r.c}）"${picked.has(r.c) ? " checked" : ""}>`;
+
+  // 股本：官方公司基本資料的實收資本額（data/capital.json，scripts/capital.py 每日更新），單位元
+  const capitalOf = (code) => state.capital.d[code] ?? null;
+  function capitalCell(r) {
+    const v = capitalOf(r.c);
+    if (v != null) return `<span title="實收資本額 ${v.toLocaleString("en-US")} 元">${human(v)}</span>`;
+    return `<span class="na" title="${state.capital.gone?.includes(r.c) ? "已不繼續公開發行，官方不再提供" : "查不到官方資料"}">—</span>`;
+  }
+
   const COLS = [
+    { k: "pick", t: "全選", cls: "pick", get: pickBox },
     { k: "hits", t: "出現次數", sel: "關鍵字出現次數", cls: "hits", get: hitCell, val: hitTotal },
     { k: "c", t: "代號", cls: "code", get: (r) => r.c },
     { k: "n", t: "名稱", cls: "name-cell", get: (r) => `${esc(r.n)} <span class="mkt">${LABEL[r.m]}</span>${capHitMark(r.c)}` },
@@ -369,20 +420,22 @@
       k: "i", t: "業務標籤", cls: "ind",
       // 有業務標籤就顯示業務標籤；沒有的話退回官方產業別（樣式做區隔，一眼看得出來源不同）
       get: (r) => {
-        const ts = tagsOf(r.c);
+        const ts = tagsOf(r.c), rel = relTagHtml(r.c);
         if (ts.length) {
-          return ts.map((t) => `<button type="button" class="tag${state.tag === t ? " is-active" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join(" ");
+          return ts.map((t) => `<button type="button" class="tag${state.tag === t ? " is-active" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).concat(rel).join(" ");
         }
-        return r.i ? `<button type="button" class="tag ind-tag${state.industry === r.i ? " is-active" : ""}" data-ind="${esc(r.i)}">${esc(r.i)}</button>` : '<span class="na">—</span>';
+        const ind = r.i ? [`<button type="button" class="tag ind-tag${state.industry === r.i ? " is-active" : ""}" data-ind="${esc(r.i)}">${esc(r.i)}</button>`] : [];
+        return ind.concat(rel).join(" ") || '<span class="na">—</span>';
       },
     },
-    { k: "p", t: "股價", get: (r) => cell(r.p) },
+    { k: "p", t: "股價", get: (r) => cell(r.p) + priceDay(r) },
     { k: "priceReturn", t: "漲跌幅%", get: (r) => cell(returnOf(r.c), 2, true), val: (r) => returnOf(r.c) },
     { k: "insider_transfer", t: "最新轉讓申報", sel: "內部人最新轉讓申報", get: (r) => insiderTransferCell(r.c), val: (r) => insiderTransferValue(r.c) },
     { k: "insider_holding", t: "最新持股增減", sel: "內部人最新持股增減", get: (r) => insiderHoldingCell(r.c), val: (r) => insiderHoldingChange(r.c) },
     { k: "fromLow52", t: "距52週低點%", get: (r) => cell(performanceOf(r.c).fromLow52, 2, true), val: (r) => performanceOf(r.c).fromLow52 },
     { k: "fromHigh52", t: "距52週高點%", get: (r) => cell(performanceOf(r.c).fromHigh52, 2, true), val: (r) => performanceOf(r.c).fromHigh52 },
     { k: "cap", t: "市值", get: (r) => human(r.cap) ?? '<span class="na">—</span>' },
+    { k: "capital", t: "股本", tip: "公司登記的實收資本額，含特別股與私募股", get: capitalCell, val: (r) => capitalOf(r.c) },
     { k: "pe", t: "本益比", get: (r) => cell(r.pe) },
     { k: "ps", t: "股價營收比", get: (r) => (r.ps == null ? '<span class="na">—</span>' : cell(r.ps) + (r.ps_basis === "估算" ? '<span class="est">估</span>' : "")) },
     { k: "pb", t: "淨值比", get: (r) => cell(r.pb) },
@@ -390,9 +443,9 @@
     { k: "rev_yoy", t: "月營收年增%", get: (r) => revenueCell(r, "yoy"), val: (r) => r.rev && r.rev.yoy },
     { k: "rev_note", t: "營收變動說明", cls: "revenue-note-cell", get: revenueNote },
     { k: "rev_cum", t: "累計年增%", get: (r) => revenueCell(r, "cum_yoy"), val: (r) => r.rev && r.rev.cum_yoy },
-    { k: "contract", t: "合約負債", sel: "合約負債－流動", get: (r) => operatingAmountCell(r, "contractCurrent", "contractCurrentPeriod"), val: (r) => operatingOf(r.c).contractCurrent ?? null },
-    { k: "contract_qoq", t: "合約負債QoQ%", get: (r) => operatingChangeCell(r, "contractCurrentChange", "qoq"), val: (r) => operatingChangeValue(r, "contractCurrentChange", "qoq") },
-    { k: "contract_yoy", t: "合約負債YoY%", get: (r) => operatingChangeCell(r, "contractCurrentChange", "yoy"), val: (r) => operatingChangeValue(r, "contractCurrentChange", "yoy") },
+    { k: "contract", t: "合約負債", sel: "合約負債－流動", get: contractCell, val: (r) => contractOf(r).v },
+    { k: "contract_qoq", t: "合約負債QoQ%", get: (r) => contractChangeCell(r, "qoq"), val: (r) => contractOf(r).change.qoq ?? null },
+    { k: "contract_yoy", t: "合約負債YoY%", get: (r) => contractChangeCell(r, "yoy"), val: (r) => contractOf(r).change.yoy ?? null },
     { k: "customer_receipts", t: "客戶暫收款", sel: "客戶暫收款", get: (r) => operatingAmountCell(r, "customerReceiptsTotal", "customerReceiptsPeriod"), val: (r) => operatingOf(r.c).customerReceiptsTotal ?? null },
     { k: "customer_receipts_qoq", t: "客戶暫收款QoQ%", get: (r) => operatingChangeCell(r, "customerReceiptsChange", "qoq"), val: (r) => operatingChangeValue(r, "customerReceiptsChange", "qoq") },
     { k: "customer_receipts_yoy", t: "客戶暫收款YoY%", get: (r) => operatingChangeCell(r, "customerReceiptsChange", "yoy"), val: (r) => operatingChangeValue(r, "customerReceiptsChange", "yoy") },
@@ -412,8 +465,9 @@
     { k: "big_chg", t: "月增減", sel: "大戶持股月增減", get: (r) => cell(tdccOf(r.c)[1], 2, true), val: (r) => tdccOf(r.c)[1] },
   ];
 
-  const FIXED_COLUMNS = ["hits", "c", "n", "i"];   // hits 只在有輸入搜尋字時出現
-  const visibleCols = () => [...FIXED_COLUMNS.filter(k => k !== "hits" || hitCounts), ...state.selectedColumns].map(k => COLS.find(c => c.k === k));
+  const FIXED_COLUMNS = ["pick", "hits", "c", "n", "i"];
+  const SEARCH_COLUMNS = ["pick", "hits"];   // 只在有輸入搜尋字時出現
+  const visibleCols = () => [...FIXED_COLUMNS.filter(k => hitCounts || !SEARCH_COLUMNS.includes(k)), ...state.selectedColumns].map(k => COLS.find(c => c.k === k));
   const columnLabel = c => c.k === "priceReturn" ? "漲跌幅（可選期間）" : (c.sel || c.t);
   let draggedColumn = null;
 
@@ -493,7 +547,7 @@
   }
 
   // 手機排序選單只放有意義的數值欄位
-  const SORTABLE = ["priceReturn", "insider_transfer", "insider_holding", "fromLow52", "fromHigh52", "cap", "p", "pe", "ps", "pb", "dy", "rev_yoy", "rev_cum",
+  const SORTABLE = ["priceReturn", "insider_transfer", "insider_holding", "fromLow52", "fromHigh52", "cap", "capital", "p", "pe", "ps", "pb", "dy", "rev_yoy", "rev_cum",
                     "contract", "contract_qoq", "contract_yoy",
                     "customer_receipts", "customer_receipts_qoq", "customer_receipts_yoy",
                     "inventory", "inventory_qoq", "inventory_yoy",
@@ -532,8 +586,9 @@
       ? `<span class="sort-ind" aria-hidden="true">${s.dir > 0 ? "↑" : "↓"}<b>${i + 1}</b></span>`
       : "";
 
+    if (c.k === "pick") return `<th class="pick" data-letter="${String.fromCharCode(65 + columnIndex)}" data-k="pick" title="勾選或取消全部搜尋結果"><label><input type="checkbox" data-pick-all>${c.t}</label></th>`;
     if (c.k === "rev_note") return `<th draggable="true" data-letter="${String.fromCharCode(65 + columnIndex)}" data-k="rev_note" title="公司申報原文；拖曳可移動或移出表格">${c.t}</th>`;
-    const tip = c.k === "ps" ? `市值 ÷ 截至最新申報月的連續 12 個月營收總額，資料不足時以「估」標示推估值。｜${HEAD_HINT}` : c.k === "hits" ? HITS_HINT : c.sel ? `${c.sel}｜${HEAD_HINT}` : HEAD_HINT;
+    const tip = c.k === "ps" ? `市值 ÷ 截至最新申報月的連續 12 個月營收總額，資料不足時以「估」標示推估值。｜${HEAD_HINT}` : c.k === "hits" ? HITS_HINT : c.sel || c.tip ? `${c.sel || c.tip}｜${HEAD_HINT}` : HEAD_HINT;
     if (c.k === "priceReturn") return `<th draggable="${!FIXED_COLUMNS.includes(c.k)}" data-letter="${String.fromCharCode(65 + columnIndex)}" data-k="${c.k}" aria-sort="${aria}" title="${HEAD_HINT}">
       <button type="button" class="return-sort" aria-label="排序漲跌幅">${c.t}${ind}</button>
       <select class="return-period" aria-label="選擇漲跌幅期間">${periodOptions()}</select></th>`;
@@ -547,13 +602,44 @@
     bindReturnPeriod();
     thead.querySelectorAll("th").forEach(th => {
       th.addEventListener("click", e => {
-        if (th.dataset.k !== "rev_note" && !e.target.closest("select")) sortBy(th.dataset.k);
+        if (!["rev_note", "pick"].includes(th.dataset.k) && !e.target.closest("select")) sortBy(th.dataset.k);
       });
       const key = th.dataset.k;
       if (!FIXED_COLUMNS.includes(key)) {
         bindColumnDrag(th, key);
         bindColumnDrop(th, false, key);
       }
+    });
+    syncPicks();
+  }
+
+  /** 全選框與「加入策略回測」按鈕跟著勾選走；沒有搜尋時不用勾，按鈕加入目前列出的全部 */
+  function syncPicks() {
+    const n = hitCounts ? pickedCodes().length : 0, total = state.view.length;
+    document.querySelectorAll("[data-pick-all]").forEach((box) => {
+      box.checked = n > 0 && n === total;
+      box.indeterminate = n > 0 && n < total;
+      box.disabled = !total;
+    });
+    $("pickAll").hidden = !hitCounts || !total;
+    $("pickAllText").textContent = `全選 ${total} 檔`;
+    const btn = $("toBacktest");
+    btn.textContent = n ? `加入策略回測（${n} 檔）` : "加入策略回測";
+    btn.title = hitCounts ? (n ? "把勾選的個股放進策略回測" : "先勾選個股，才能加入策略回測") : "把目前列出的個股全部放進策略回測";
+    btn.classList.toggle("is-off", !!hitCounts && !n);
+  }
+
+  /** 勾選框：表格與手機卡片共用；全選包含「顯示更多」還沒列出來的 */
+  function bindPicks() {
+    $("stocks").addEventListener("change", (e) => {
+      const { pick, pickAll } = e.target.dataset;
+      if (pick !== undefined) picked[e.target.checked ? "add" : "delete"](pick);
+      else if (pickAll !== undefined) {
+        const on = e.target.checked;
+        state.view.forEach((r) => picked[on ? "add" : "delete"](r.c));
+        document.querySelectorAll("#stocks [data-pick]").forEach((box) => { box.checked = on; });
+      } else return;
+      syncPicks();
     });
   }
 
@@ -732,17 +818,18 @@
     state.waiting = false;
     const isAnd = state.searchMode === "and";
     const hadHits = !!hitCounts;
+    if (terms.join("\n") !== hitTerms.join("\n")) picked.clear();
     hitTerms = terms;
     hitCounts = terms.length ? new Map() : null;
     let v = state.rows.filter((r) => {
       if (state.filterMarket && r.m !== state.filterMarket) return false;
       if (state.industry && r.i !== state.industry) return false;
-      if (state.tag && !tagsOf(r.c).includes(state.tag)) return false;
+      if (state.tag && !allTagsOf(r.c).includes(state.tag)) return false;
       // 空白分隔的條件依 searchMode 採 OR（任一符合）或 AND（全部符合）；市場、產業與標籤篩選仍同時適用。
       if (terms.length) {
         const code = (r.c || "").toLowerCase();
         const name = (r.n || "").toLowerCase();
-        const tags = tagsOf(r.c).map((t) => t.toLowerCase());
+        const tags = allTagsOf(r.c).map((t) => t.toLowerCase());
         const hitBasic = (q) => code.includes(q) || name.includes(q) || tags.some((t) => t.includes(q));
         const basicMatched = isAnd ? terms.every(hitBasic) : terms.some(hitBasic);
         if (!basicMatched) {
@@ -792,20 +879,22 @@
     const tags = ts.length
       ? ts.map((t) => `<button type="button" class="tag${state.tag === t ? " is-active" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")
       : (r.i ? `<button type="button" class="tag ind-tag${state.industry === r.i ? " is-active" : ""}" data-ind="${esc(r.i)}">${esc(r.i)}</button>` : "");
-    const metrics = visibleCols().filter(c => !["hits", "c", "n", "i", "p", "cap"].includes(c.k))
+    const rel = relTagHtml(r.c).join("");
+    const metrics = visibleCols().filter(c => !["pick", "hits", "c", "n", "i", "p", "cap"].includes(c.k))
       .map(c => [c.k === "priceReturn" ? RETURN_PERIODS[state.returnPeriod] + "漲跌幅%" : (c.sel || c.t), c.get(r)]);
     return `<div class="scard" data-c="${r.c}" role="button" tabindex="0">
       <div class="scard-top">
+        ${hitCounts ? `<label class="pick">${pickBox(r)}</label>` : ""}
         <div class="scard-id">
           <div class="scard-name"><span class="nm">${esc(r.n)}</span><span class="mkt">${LABEL[r.m]}</span>${capHitMark(r.c)}</div>
           <div class="scard-code">${hitTotal(r) == null ? "" : `<span class="scard-hits" title="${esc(hitDetail(r))}">出現 ${hitTotal(r)} 次${hitTerms.length > 1 ? `（${hitCounts.get(r.c).each.join("＋")}）` : ""}</span>`}${r.c}</div>
         </div>
         <div class="scard-price">
-          ${state.selectedColumns.includes("p") ? `<div class="p">${fmt(r.p) ?? "—"}</div>` : ""}
+          ${state.selectedColumns.includes("p") ? `<div class="p">${fmt(r.p) ?? "—"}${priceDay(r)}</div>` : ""}
           ${state.selectedColumns.includes("cap") ? `<div class="cap">市值 ${human(r.cap) ?? "—"}</div>` : ""}
         </div>
       </div>
-      ${tags ? `<div class="scard-tags">${tags}</div>` : ""}
+      ${tags || rel ? `<div class="scard-tags">${tags}${rel}</div>` : ""}
       <div class="scard-metrics">
         ${metrics.map(([k, v]) => `<div class="m"><div class="mk">${k}</div><div class="mv">${v}</div></div>`).join("")}
       </div>
@@ -857,6 +946,7 @@
     });
 
     renderTagMembers();
+    syncPicks();
 
     $("more").hidden = state.view.length <= state.shown;
     syncOverflowHint();
@@ -864,6 +954,8 @@
 
     // 點標籤是篩選，不是打開個股。再點一次同一個就取消。
     const onPick = (el, code) => (e) => {
+      const pick = e.target.closest(".pick");   // 勾選框：不打開個股；點到框外的空白也算勾選
+      if (pick) { if (e.target === pick && pick.matches("td")) pick.querySelector("input").click(); return; }
       const tag = e.target.closest(".tag");
       if (tag) {
         e.stopPropagation();
@@ -888,6 +980,7 @@
     $("cards").querySelectorAll(".scard").forEach((el) => {
       el.addEventListener("click", onPick(el, el.dataset.c));
       el.addEventListener("keydown", (e) => {
+        if (e.target.closest(".pick")) return;
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openStock(el.dataset.c); }
       });
     });
@@ -969,13 +1062,14 @@
     rows: () => state.rows,
     row: (code) => state.rowByCode && state.rowByCode.get(code),
     openStock,
-    /** 首頁目前列出的全部個股（不只畫面上那幾列）與條件說明；搜尋還沒跑完回 null */
+    /** 首頁要放進策略回測的個股與條件說明：有搜尋時是勾選的（searched 為 true），沒搜尋時是目前列出的全部；搜尋還沒跑完回 null */
     view() {
       if (state.waiting) return null;
       const q = state.q.trim().split(/[\s\u3000]+/u).filter(Boolean);
       const label = [q.length ? `搜尋「${q.join(state.searchMode === "and" ? " 且 " : " 或 ")}」` : "",
         LABEL[state.filterMarket], state.industry, state.tag ? `標籤「${state.tag}」` : ""].filter(Boolean).join("、");
-      return { codes: state.view.map((r) => r.c), label: label || "全部個股" };
+      const all = state.view.map((r) => r.c), codes = hitCounts ? pickedCodes() : all;
+      return { codes, searched: !!hitCounts, label: (label || "全部個股") + (codes.length < all.length ? `勾選 ${codes.length} 檔` : "") };
     },
     /** 換到某一頁；個股面板開著就先收掉 */
     go(page) {
@@ -986,6 +1080,8 @@
     /** 換頁時呼叫 f(頁名)；資料已載入的話立刻先呼叫一次 */
     onPage(f) { pageListeners.push(f); if (started) f(shownPage); },
   };
+
+  bindPicks();
 
   // ---------------------------------------------------------------- 事件
   /** attr = data-* 屬性名，key = state 上的欄位名 */
@@ -1665,7 +1761,7 @@
 
   // ---------------------------------------------------------------- 啟動
   (async function init() {
-    const [meta, market, rows, tags, movers, history, tdcc, performance, revenueNotes, profitGrowth, operating, insider, fxGains] = await Promise.all([
+    const [meta, market, rows, tags, movers, history, tdcc, performance, revenueNotes, profitGrowth, operating, insider, fxGains, relTags, capital] = await Promise.all([
       getJSON("data/meta.json", null),
       getJSON("data/market.json", null),
       getJSON("data/latest.json", []),
@@ -1679,6 +1775,8 @@
       getJSON("data/operating_latest.json", {stocks:{}}),
       getJSON("data/insider_flows.json?v=20261017-irb110", {stocks:{}}),
       getJSON("data/fx_gains.json", {stocks:{}}),
+      getJSON("data/relation_tags.json", {stocks:{}}),
+      getJSON("data/capital.json", null),
     ]);
     state.meta = meta; state.market = market;
     state.revenueNotes = revenueNotes || {};
@@ -1687,6 +1785,8 @@
     state.operating = operating || {stocks:{}};
     state.insider = insider || {stocks:{}};
     state.rows = rows || []; state.tags = tags || {}; state.movers = movers;
+    state.relTags = (relTags && relTags.stocks) || {};
+    if (capital && capital.d) state.capital = capital;
     state.rowByCode = new Map(state.rows.map((r) => [r.c, r]));
     state.history = history;
     if (performance && performance.stocks) state.performance = performance;
@@ -1728,6 +1828,22 @@
     if (revenueCoverage) {
       const months = [...new Set(state.rows.map(r => r.rev?.ym).filter(Boolean))].sort();
       revenueCoverage.textContent = `營收資料月份：${months.join("、") || "尚無資料"}。各公司依申報進度更新；快照更新時間不代表最新營收已公告。`;
+    }
+
+    const capitalNote = $("capitalNote");
+    if (capitalNote && state.capital.asOf) {
+      capitalNote.textContent = `股本是公司登記的實收資本額，含特別股與私募股，資料日 ${state.capital.asOf}；增資、減資要等公司更新基本資料後才會反映。`;
+    }
+
+    const review = $("contractReview");
+    if (review) {
+      const held = state.rows.filter((r) => operatingOf(r.c).contractHold);
+      review.hidden = !held.length;
+      review.innerHTML = held.length ? `合約負債待確認 ${held.length} 檔，對過財報原文前先不顯示金額：` + held.map((r) => {
+        const d = operatingOf(r.c);
+        return `<a href="?stock=${r.c}" data-c="${r.c}">${r.c} ${esc(r.n)}</a>（${esc(holdText(d.contractHold, d.contractWhyPeriod))}）`;
+      }).join("、") + "。" : "";
+      review.querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openStock(a.dataset.c); }));
     }
 
     const cov = $("tagCoverage");

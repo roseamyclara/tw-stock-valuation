@@ -221,6 +221,15 @@ jobs:
             fi
 
             sleep_until "$slot_epoch" "時段 ${target_date} ${slot}"
+            # 融資融券餘額約 21:30 後才公布，比每日更新晚，由 chips.yml 單獨補（只有幾次請求）。
+            case "$slot" in
+              21:30|22:30)
+                if [ "${DRY_RUN:-0}" = "1" ]; then
+                  echo "[$(taipei_now_str)] [DRY_RUN] 模擬執行 gh workflow run chips.yml --ref main"
+                elif ! gh workflow run chips.yml --repo "$GH_REPO" --ref main; then
+                  echo "::warning::無法觸發 chips.yml (時段 ${target_date} ${slot})"
+                fi ;;
+            esac
             # 備援排程提早 2–3 分鐘。接力時也要查已完成和排隊中的更新。
             extra=false
             lead=180
