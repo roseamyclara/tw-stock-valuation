@@ -2,8 +2,8 @@ name: 財報附註漸進回補
 
 on:
   schedule:
-    # 台北凌晨跑，避開盤中與主要每日更新時段。
-    - cron: "40 2 * * *"
+    # 台北清晨跑，排在「營運先行指標更新」（03:20，約 70 分鐘）之後，避免兩個流程同時改同一批檔案。
+    - cron: "10 5 * * *"
       timezone: "Asia/Taipei"
   workflow_dispatch:
 
@@ -45,9 +45,9 @@ jobs:
         if: steps.ready.outputs.ready == 'true'
         working-directory: scripts
         run: |
-          # iXBRL 可以較快批次掃；PDF 對官方站台負擔較大，因此每日限額。
-          # 未輪到 PDF 的公司會保留 pending_pdf，隔天自動接續，不會被誤標為沒有。
-          python build_note_disclosures.py --max-requests 180 --max-pdf 18
+          # 先查合約負債空白的公司，一份財報就有本期、去年底、去年同期；單線、每 5 秒一次請求，
+          # 被限流就停下來。沒輪到或連線失敗的隔天接著查，不會被誤標為沒有。
+          python build_note_disclosures.py --max-pdf 150 --max-minutes 90
 
       - name: 驗證台積電與百德資料後才發布
         if: steps.ready.outputs.ready == 'true'
