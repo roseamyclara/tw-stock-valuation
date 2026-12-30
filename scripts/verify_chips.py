@@ -1,4 +1,4 @@
-"""暫時：把整理好的網站資料和官方頁面重新查到的數字逐檔比對（每種資料、每兩年抽一天），並檢查格式。"""
+"""暫時：把整理好的網站資料和官方頁面重新查到的數字逐檔比對（每種資料、每年抽一天），並檢查格式。"""
 import json, random, sys
 from datetime import date
 import kline as K, chips
@@ -37,7 +37,7 @@ def compare(label, d, official, at, market):
 for key in chips.START:
     lo, hi = idx["start"][key[0]][key[1]], idx["asOf"][key[1]]
     if not lo: continue
-    for y in range(int(lo[:4]), int(hi[:4]) + 1, 2):
+    for y in range(int(lo[:4]), int(hi[:4]) + 1):
         pool = [d for d in days if lo <= d <= hi and d[:4] == str(y)]
         if not pool: continue
         d = rnd.choice(pool)
@@ -45,7 +45,7 @@ for key in chips.START:
         if key[1] == "f": compare(key, d, {k: [lots(v) for v in x] for k, x in got.items()}, (0, 1, 2), key[0])
         else: compare(key, d, got, (3, 4), key[0])
 # 另一份官方報表交叉核對：T86 時期的外資欄對「外資及陸資買賣超彙總表」
-for y in range(2013, 2027, 3):
+for y in range(2013, 2027):
     pool = [d for d in days if d[:4] == str(y) and idx["start"]["l"]["f"] and idx["start"]["l"]["f"] <= d <= idx["asOf"]["f"]]
     if not pool: continue
     d = rnd.choice(pool)

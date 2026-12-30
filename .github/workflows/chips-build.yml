@@ -37,10 +37,10 @@ jobs:
       - run: mv chips_l/* chips_raw/ && du -sh chips_raw/*
       - name: 整理
         working-directory: scripts
-        run: rm -rf ../docs/data/chips && /usr/bin/time -v python chips.py build && python chips.py daily && du -sh ../docs/data/chips/*
+        run: rm -rf ../docs/data/chips && /usr/bin/time -v python chips.py build --since 2023-12-01 && python chips.py daily && du -sh ../docs/data/chips/*
       - name: 核對
         working-directory: scripts
-        run: '[ ! -f verify_chips.py ] || python verify_chips.py'
+        run: '[ ! -f verify_chips.py ] || { python verify_chips.py 7 && python verify_chips.py 30; }'
       - name: 推到 data/chips
         if: success() || failure()
         run: |

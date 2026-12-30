@@ -509,6 +509,8 @@ def cmd_build(args) -> int:
     for k in START:
         for p in sorted((RAW / k).glob("*.json.gz")):
             for d, rows in json.loads(gzip.decompress(p.read_bytes())).items():
+                if d < args.since:
+                    continue
                 if not rows:
                     holes[k].append(d)
                     continue
@@ -634,7 +636,9 @@ def main() -> int:
     f.add_argument("--max-minutes", type=float, default=330)
     f.add_argument("--limit", type=int, default=0, help="最多查幾份（試跑用）")
     f.set_defaults(run=cmd_fetch)
-    sub.add_parser("build").set_defaults(run=cmd_build)
+    b = sub.add_parser("build")
+    b.add_argument("--since", default="", help="只整理這天以後（分批上線用，預設全部）")
+    b.set_defaults(run=cmd_build)
     sub.add_parser("daily").set_defaults(run=cmd_daily)
     args = ap.parse_args()
     return args.run(args)
