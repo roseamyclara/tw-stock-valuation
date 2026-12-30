@@ -357,7 +357,7 @@
         note.textContent += "買賣超和餘額都以張計（1,000 股），零股四捨五入；外資不含外資自營商。週線、月線的買賣超是區間合計，融資融券是區間最後一天的餘額。";
         const all = bars(), { m: mk } = all[all.length - 1], start = chips.info.start[mk], first = toISO(all[0].t);
         const short = start && [["買賣超", "f"], ["融資融券", "m"]].filter(([, k]) => (chips.info.pending || []).includes(mk + k) && first < start[k]);
-        if (short && short.length) note.textContent += `目前${short.map(([name, k]) => `${name}從 ${start[k]}`).join("、")}開始，更早的還在補，底色區段不是沒有買賣。`;
+        if (short && short.length) note.textContent += `目前${short.map(([name, k]) => `${name}從 ${start[k]}`).join("、")} 開始，更早的還在補，底色區段不是沒有買賣。`;
         render();
       }).catch((err) => {
         console.error("法人與融資融券載入失敗", err);
