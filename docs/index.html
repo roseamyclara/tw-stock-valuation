@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="assets/mobile.css">
 <link rel="stylesheet" href="assets/sidebar.css?v=20261227-side">
 <link rel="stylesheet" href="assets/invest.css?v=20261227-redraw">
+<link rel="stylesheet" href="assets/shift.css?v=20261231-shift">
 </head>
 <body class="has-side off-hours" data-auth="google">
 
@@ -56,6 +57,7 @@
       <li><a href="#movers" data-page="movers"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16V9M10 16V4M16 16v-5"/></svg><span>漲跌幅排行與族群</span></a></li>
       <li><a href="#records" data-page="records"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 14 4.5-5 3.5 3 5-7M12.5 5h4v4"/></svg><span>創新高與新低榜</span></a></li>
       <li><a href="screener.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5h13l-5 6v4.5l-3-1.5v-3z"/></svg><span>三率篩選</span></a></li>
+      <li><a href="#shift" data-page="shift"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6.5h9l-2.8-3M16.5 13.5h-9l2.8 3"/></svg><span>轉型觀察名單</span></a></li>
     </ul>
     <p class="side-h" id="sideH2">我的投資</p>
     <ul class="side-nav" aria-labelledby="sideH2">
@@ -160,6 +162,59 @@
       </div></div>
       <button type="button" class="more" id="recordMore" style="display:none">顯示更多</button>
     </div>
+  </section>
+
+  <!-- ============ 轉型觀察名單（shift.js；資料由 scripts/build_shift.py 每天重算） ============ -->
+  <section class="section page" id="shiftSection" data-page="shift" hidden>
+    <div class="section-head">
+      <h2>轉型觀察名單</h2>
+      <p class="note" id="shiftNote">載入中…</p>
+    </div>
+    <p class="iv-warn"><strong>這是研究清單，不是買進訊號。</strong>照這份名單買，回測沒有穩定贏過大盤。名單幾乎都只用網站上的資料比對，還沒有查證公司說法。</p>
+    <div class="seg-scroll">
+      <div class="seg" id="shiftList" role="group" aria-label="選擇名單" style="--n:2">
+        <button type="button" data-v="all" aria-pressed="true">全市場</button>
+        <button type="button" data-v="bio" aria-pressed="false">生技醫療</button>
+      </div>
+      <div class="seg" id="shiftStage" role="group" aria-label="選擇階段" style="--n:4">
+        <button type="button" data-v="said" aria-pressed="false">說了</button>
+        <button type="button" data-v="proof" aria-pressed="true">有證據</button>
+        <button type="button" data-v="confirmed" aria-pressed="false">毛利率已確認</button>
+        <button type="button" data-v="faded" aria-pressed="false">確認後轉弱</button>
+      </div>
+    </div>
+    <div class="sh-filters">
+      <label>這一年的股價<select id="shiftPrice">
+        <option value="">全部</option>
+        <option value="behind">沒贏大盤</option>
+        <option value="ahead">贏大盤，但不到 60%</option>
+        <option value="hot">已漲 60% 以上</option>
+      </select></label>
+      <label>判斷<select id="shiftMark"></select></label>
+      <label class="sh-sort">排序<select id="shiftSort"></select></label>
+    </div>
+    <p class="note" id="shiftRule"></p>
+    <p class="count" id="shiftCount" role="status"></p>
+    <div class="stock-cards" id="shiftCards"></div>
+    <div class="table-shell"><div class="table-scroll" tabindex="0" role="region" aria-label="轉型觀察名單表格，可上下左右捲動">
+      <table class="rec-table"><thead><tr id="shiftHead"></tr></thead><tbody id="shiftBody"></tbody></table>
+    </div></div>
+    <button type="button" class="more" id="shiftMore" hidden>顯示更多</button>
+    <details class="disclosure"><summary>規則和限制</summary>
+      <ul class="iv-rules">
+        <li><b>說了</b>：法說會重點的「新領域」提到網站追蹤的題材（例如矽光子、機器人、先進封裝），或寫到轉型、跨足、切入、併購、試產、送樣這類字。生技醫療只要「新領域」有內容就算。</li>
+        <li><b>有證據</b>：說了，而且下面三項至少兩項成立。最近三個月營收年增 20% 以上（生技 25%）；最新一季毛利率比去年同季高 2 個百分點以上，前一季也高 1 個百分點以上（生技只看最新一季，高 3 個百分點以上）；合約負債年增 50% 以上，而且有最近四季營收的 3% 以上。</li>
+        <li><b>毛利率已確認</b>：說了，最近四季平均毛利率比以前高 10 個百分點以上，而且最近 6 季每一季都比以前高 6 個百分點以上。「以前」是歷史上任意連續 12 季毛利率中位數的最低值，至少要有 20 季資料。</li>
+        <li><b>確認後轉弱</b>：符合「毛利率已確認」，但最新一季毛利率比去年同季低超過 5 個百分點，或營業利益是負的。</li>
+        <li>一家公司只放在走得最遠的那一格。金融保險不收。</li>
+        <li><b>景氣漲價</b>、<b>轉型</b>、<b>本業改善</b>是人工判斷。<b>同業齊漲</b>是程式的提醒：同一個業務標籤至少 5 家，毛利率年增減的中位數高 5 個百分點以上，可能是景氣而不是轉型。其他都是<b>待判斷</b>，程式不會自動寫成轉型。</li>
+        <li>營收和毛利率是最慢出現的證據，等到「毛利率已確認」時，股價常常已經漲過。所以每一檔都附上 6、12、24 個月的漲跌幅，和同期加權指數比。</li>
+        <li>第一次提到新業務是哪一天，目前查不到，所以沒有列。</li>
+        <li>漲跌幅已還原配股、減資和面額變更，不含現金股息，加權指數也不含股息。興櫃用成交均價；興櫃減資查不到的，漲幅可能偏高。</li>
+        <li>每家用自己最新公布的一季。財報落後全市場超過一季的，毛利率和合約負債不採計。只在半年報和年報公布毛利率的公司，常常算不出「有證據」和「已確認」。</li>
+        <li>每天收盤後重算，財報和營收公布後也會重算。</li>
+      </ul>
+    </details>
   </section>
 
   <!-- ============ 模擬投資（invest-sim.js） ============ -->
@@ -420,7 +475,8 @@
 <script src="assets/invest-ui.js?v=20261227-redraw"></script>
 <script src="assets/mover-range.js?v=20261225-range"></script>
 <script src="assets/holder-change.js?v=20261225-holders"></script>
-<script src="assets/app.js?v=20261230-ps"></script>
+<script src="assets/app.js?v=20261231-shift"></script>
+<script src="assets/shift.js?v=20261231-shift"></script>
 <script src="assets/invest-sim.js?v=20261227-redraw"></script>
 <script src="assets/invest-backtest.js?v=20261227-pick"></script>
 <script src="assets/op-ui.js?v=20261215-mobile"></script>

@@ -236,6 +236,14 @@ jobs:
         run: python -m unittest test_screener && python build_screener.py
         continue-on-error: true
 
+      # 轉型觀察名單：股價、營收每天變；財報更新後由「歷年月營收與利潤率」再算一次。人工判斷在 scripts/shift_labels.json，不會被改寫
+      - name: 轉型觀察名單
+        if: steps.evening.outputs.skip != 'true'
+        working-directory: scripts
+        run: python -m unittest test_shift && python build_shift.py
+        timeout-minutes: 5
+        continue-on-error: true
+
       - name: commit 資料
         if: steps.evening.outputs.skip != 'true'
         run: |
