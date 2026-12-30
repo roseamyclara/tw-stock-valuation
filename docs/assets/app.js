@@ -588,7 +588,7 @@
 
     if (c.k === "pick") return `<th class="pick" data-letter="${String.fromCharCode(65 + columnIndex)}" data-k="pick" title="勾選或取消全部搜尋結果"><label><input type="checkbox" data-pick-all>${c.t}</label></th>`;
     if (c.k === "rev_note") return `<th draggable="true" data-letter="${String.fromCharCode(65 + columnIndex)}" data-k="rev_note" title="公司申報原文；拖曳可移動或移出表格">${c.t}</th>`;
-    const tip = c.k === "hits" ? HITS_HINT : c.sel || c.tip ? `${c.sel || c.tip}｜${HEAD_HINT}` : HEAD_HINT;
+    const tip = c.k === "ps" ? `市值 ÷ 截至最新申報月的連續 12 個月營收總額，資料不足時以「估」標示推估值。｜${HEAD_HINT}` : c.k === "hits" ? HITS_HINT : c.sel || c.tip ? `${c.sel || c.tip}｜${HEAD_HINT}` : HEAD_HINT;
     if (c.k === "priceReturn") return `<th draggable="${!FIXED_COLUMNS.includes(c.k)}" data-letter="${String.fromCharCode(65 + columnIndex)}" data-k="${c.k}" aria-sort="${aria}" title="${HEAD_HINT}">
       <button type="button" class="return-sort" aria-label="排序漲跌幅">${c.t}${ind}</button>
       <select class="return-period" aria-label="選擇漲跌幅期間">${periodOptions()}</select></th>`;

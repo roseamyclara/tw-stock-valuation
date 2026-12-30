@@ -720,7 +720,7 @@
       <div class="kv">
         <div><div class="k">股價</div><div class="v">${fmt(base.p) ?? "—"}${priceDay(base)}</div></div>
         <div><div class="k">本益比</div><div class="v">${fmt(base.pe) ?? "—"}</div></div>
-        <div><div class="k">股價營收比</div><div class="v">${fmt(base.ps) ?? "—"}</div></div>
+        <div><div class="k">股價營收比</div><div class="v">${fmt(base.ps) ?? "—"}${base.ps != null && base.ps_basis === "估算" ? '<span class="est">估</span>' : ""}</div></div>
         <div><div class="k">淨值比</div><div class="v">${fmt(base.pb) ?? "—"}</div></div>
         <div><div class="k">市值</div><div class="v">${human(base.cap) ?? "—"}</div></div>
       </div>

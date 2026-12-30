@@ -107,6 +107,66 @@ class RevenueTests(unittest.TestCase):
             self.assertEqual(result["rev"]["yoy"], 34.82)
             self.assertEqual(result["rev"]["mom"], 19.15)
             self.assertEqual(result["ps"], 3.11)
+            self.assertEqual(result["ps_basis"], "估算")
+
+    def test_ps_uses_consecutive_months_and_latest_filing(self):
+        monthly = {f"2025-{m:02}": 10 for m in range(1, 13)}
+        monthly.update({"2025-02": 0, "2026-01": 999, "2026-02": 999})
+        filing = {"ym": "11501", "month": 20}
+        def calculate():
+            return build_snapshot.finalise({"1234": {"cap": 120000, "_rev": filing}})[0]
+
+        with tempfile.TemporaryDirectory() as tmp, patch("build_snapshot.DATA_DIR", Path(tmp)):
+            history = Path(tmp) / "fin_history" / "1234.json"
+            history.parent.mkdir()
+            history.write_text(json.dumps({"rev": monthly}))
+            row = calculate()
+            self.assertEqual((row["ps"], row["ps_basis"]), (1, "實際"))
+            del monthly["2025-07"]
+            history.write_text(json.dumps({"rev": monthly}))
+            filing["cum"] = 20
+            self.assertEqual(calculate()["ps_basis"], "估算")
+            filing["ym"] = "2025-12"
+            row = calculate()
+            self.assertEqual((row["ps"], row["ps_basis"]), (6, "實際"))
+            del filing["cum"]
+            cond = Path(tmp) / "invest" / "cond" / "rev-2025-07.json"
+            cond.parent.mkdir(parents=True)
+            cond.write_text(json.dumps({"1234": [-10, None, None, 999]}))
+            row = calculate()
+            self.assertEqual((row["ps"], row["ps_basis"]), (1.2, "實際"))
+
+    def test_ps_restatements_and_saved_cumulative_totals(self):
+        filing = {"cum": 400, "cum_ly": 300, "month": 1}
+        saved = {"2025-12": 500}
+        with tempfile.TemporaryDirectory() as tmp, patch("build_snapshot.DATA_DIR", Path(tmp)):
+            def calculate():
+                return build_snapshot.ttm_revenue("1234", filing, (2026, 11), saved)
+
+            self.assertEqual(calculate(), (600, "實際"))
+            filing["cum_ly"] = 0
+            self.assertEqual(calculate(), (900, "實際"))
+            del filing["cum_ly"]
+            self.assertEqual(calculate()[1], "估算")
+            saved["2025-11"] = 450
+            self.assertEqual(calculate(), (450, "實際"))
+            filing["cum_ly"] = 650
+            history = Path(tmp) / "fin_history" / "1234.json"
+            history.parent.mkdir()
+            history.write_text(json.dumps({"rev": {"2025-12": 55}}))
+            self.assertEqual(calculate(), (455, "實際"))
+
+    def test_complete_prior_months_survive_unverified_annual_totals(self):
+        filing = {"cum": 80, "cum_ly": 150}
+        with tempfile.TemporaryDirectory() as tmp, patch("build_snapshot.DATA_DIR", Path(tmp)):
+            history = Path(tmp) / "fin_history" / "1234.json"
+            history.parent.mkdir()
+            monthly = {f"2026-{m:02}": 10 for m in range(2, 13)}
+            history.write_text(json.dumps({"rev": monthly}))
+            for saved in ({}, {"2026-12": 120}, {"2026-12": 300, "2026-01": 150}):
+                with self.subTest(saved=saved):
+                    result = build_snapshot.ttm_revenue("1234", filing, (2027, 1), saved)
+                    self.assertEqual(result, (190, "實際"))
 
     def test_january_fetches_previous_year(self):
         with patch('revenue.S.fetch', return_value=[]), patch('revenue.fetch_month', return_value=[]) as fetch:
