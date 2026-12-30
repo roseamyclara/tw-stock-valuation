@@ -26,7 +26,7 @@
 換季：每家用自己最新公布的一季。落後全市場最新季超過一季的，財報條件不採計（stale）。
 股價：配股、減資、面額變更已還原，不含現金股息；大盤用加權指數，同樣不含股息。
 判斷：程式分不出漲價和真的轉型。人工判斷只來自 shift_labels.json；同族群毛利率一起上升的，另外標
-  「同業齊漲」提醒可能是景氣，其他是「待判斷」。程式不會自動寫成轉型。
+  「同業齊漲」提醒可能是景氣（生技醫療不看這項），其他是「待判斷」。程式不會自動寫成轉型。
 """
 from __future__ import annotations
 
@@ -259,7 +259,7 @@ def main() -> int:
         parsed[c] = (gm, om, last, fresh)
         if fresh and last - 4 in gm:
             gm_yoy[c] = gm[last] - gm[last - 4]
-    together = peers_up([r["c"] for r in rows], tags, gm_yoy)
+    together = peers_up([r["c"] for r in rows if r.get("i") != BIO], tags, gm_yoy)
 
     out = []
     for r in rows:

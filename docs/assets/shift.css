@@ -13,6 +13,7 @@
   font: inherit;
 }
 .sh-sort { display: none !important; }
+#shiftList { min-width: 180px; }
 #shiftStage { min-width: 600px; }
 #shiftSection .table-scroll { --c1: 56px; --c2: 104px; scroll-padding-left: calc(var(--c1) + var(--c2) + 4px); }
 #shiftSection .rec-table { width: 100%; min-width: 1040px; font-size: var(--text-xs); line-height: 1.4; }
