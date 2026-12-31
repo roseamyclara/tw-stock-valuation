@@ -420,7 +420,7 @@
         // 放得下整句就寫整句，窄的地方退成短句；完整的起始日期在圖下說明裡也有
         const wide = (t) => [...t].reduce((n, c) => n + (c > "\u2fff" ? 12 : 7), 0) + 8;
         const text = [why, why.endsWith("還在補") ? "更早的還在補" : why.endsWith("開始") ? "官方沒有更早的資料" : ""].find((t) => t && x1 - x0 > wide(t));
-        if (text) frag.append(el("text", { class: "tick", x: (x0 + x1) / 2, y: (top + bottom) / 2 + 4, "text-anchor": "middle" }, text));
+        if (text) frag.append(el("text", { class: "tick", x: (x0 + x1) / 2, y: (margin ? (top + (top + bottom) / 2 - 9) / 2 : (top + bottom) / 2) + 4, "text-anchor": "middle" }, text));     // 融資融券分兩排，寫在上排，不壓到「融券餘額」
         i = j;
       }
 
