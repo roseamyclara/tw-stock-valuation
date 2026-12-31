@@ -37,7 +37,7 @@ TXT = lambda s: re.sub(r"\s+", " ", re.sub(r"<[^>]+>|&nbsp;", " ", s)).strip()
 def listing(code, y):
     t = call("GET", URL, params={"step": "1", "colorchg": "1", "co_id": code, "year": y - 1911, "mtype": "A"}).content.decode("big5", "replace")
     if ".pdf" not in t and re.search("稍後|過量|頻繁", t): raise Throttled(TXT(t)[-80:])
-    if '.pdf' not in t: print('  空的索引', code, y, len(t), TXT(t)[:400], '|', re.findall(r'name=["\']?(\w+)', t)[:20])
+    if '.pdf' not in t: print('  空的索引', code, y, re.sub(r'\s+', ' ', t[t.lower().find('<body'):])[:3500])
     out = []
     for row in re.split(r"(?i)<tr", t):
         f = re.search(r"(\w+\.pdf)", row)
