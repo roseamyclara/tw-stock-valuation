@@ -58,6 +58,7 @@ OTC_PAGES = {
 }
 FINAL_HOUR = {"f": 18, "m": 22}     # 當天這個時間以後查到的才算定案
 FIRST_HOUR = 15                     # 當天這個時間以前還不會公布，不必查
+RECHECK_HOUR = 8                    # 官方有時當晚或隔天清晨還會修正（多半是投信），隔天這個時間以後再查一次才不再查
 LOOKBACK = 10
 COLS = "tfidms"
 
@@ -575,6 +576,7 @@ def apply_day(rows: dict[str, Rows], key: str, iso: str, got: dict, markets: dic
 def update_days(idx: dict, data: dict[str, dict[str, Rows]], markets_on, now, fetch) -> int:
     """把還沒定案的日報查一次；回傳有新資料的份數。markets_on(日期) → {代號: 市場}；fetch(市場種類, 日)。"""
     done, changed = idx["done"], 0
+    again = idx.setdefault("again", {})     # {日期: 當天抓的、隔天還要再查一次的表}
     today = now.date()
     for back in range(LOOKBACK, -1, -1):
         d = today - timedelta(days=back)
@@ -586,7 +588,8 @@ def update_days(idx: dict, data: dict[str, dict[str, Rows]], markets_on, now, fe
             continue
         for key in START:
             have = set(filter(None, done.get(iso, "").split(",")))
-            if key in have:
+            redo = set(filter(None, again.get(iso, "").split(",")))
+            if key in have and (d == today or key not in redo):
                 continue
             try:
                 got = fetch(key, d)
@@ -602,7 +605,10 @@ def update_days(idx: dict, data: dict[str, dict[str, Rows]], markets_on, now, fe
             idx["asOf"][key[1]] = max(idx["asOf"][key[1]], iso)
             if final:
                 done[iso] = ",".join(sorted(have | {key}))
+                settled = d < today - timedelta(days=1) or (d < today and now.hour >= RECHECK_HOUR)
+                again[iso] = ",".join(sorted(redo - {key} if settled else redo | {key}))
     idx["done"] = {k: done[k] for k in sorted(done)[-2 * LOOKBACK:]}
+    idx["again"] = {k: again[k] for k in sorted(again) if again[k] and k >= (today - timedelta(days=LOOKBACK)).isoformat()}
     return changed
 
 

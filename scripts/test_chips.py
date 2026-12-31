@@ -206,9 +206,21 @@ class Daily(unittest.TestCase):
         self.assertEqual(data["2026"]["2330"]["2026-12-29"], [-655, 690, 953, 27238, 16])
         self.assertEqual(data["2026"]["5347"]["2026-12-29"], [1, 0, 0, None, None])
         self.assertEqual(idx["done"]["2026-12-29"], "lf,lm,of")
-        _, asked = self.run_days(idx, data, datetime(2026, 12, 30, 13, 40), {("om", "2026-12-29"): {"5347": [7000, 50]}})
-        self.assertEqual(asked, ["om 2026-12-29"])
+        _, asked = self.run_days(idx, data, datetime(2026, 12, 29, 23, 4), margin)
+        self.assertEqual(asked, ["om 2026-12-29"])      # 當晚定案的表，同一晚不再查
+        # 隔天再查一次：官方修正過的數字要換掉；清晨查到的還不算，8 點後查過才停
+        fixed = margin | {("lf", "2026-12-29"): {"2330": [-654543, 700906, 952984]}, ("om", "2026-12-29"): {"5347": [7000, 50]}}
+        _, asked = self.run_days(idx, data, datetime(2026, 12, 30, 2, 35), fixed)
+        self.assertEqual(asked, ["lf 2026-12-29", "lm 2026-12-29", "of 2026-12-29", "om 2026-12-29"])
+        self.assertEqual(data["2026"]["2330"]["2026-12-29"], [-655, 701, 953, 27238, 16])
         self.assertEqual(data["2026"]["5347"]["2026-12-29"], [1, 0, 0, 7000, 50])
+        broken = fixed | {("lf", "2026-12-29"): K.Unexpected("x")}
+        self.assertEqual(len(self.run_days(idx, data, datetime(2026, 12, 30, 13, 40), broken)[1]), 4)
+        self.assertEqual(idx["again"], {"2026-12-29": "lf"})        # 沒查到的下次再查，數字先留著
+        self.assertEqual(data["2026"]["2330"]["2026-12-29"], [-655, 701, 953, 27238, 16])
+        self.assertEqual(self.run_days(idx, data, datetime(2026, 12, 30, 14, 40), fixed)[1], ["lf 2026-12-29"])
+        self.assertEqual(self.run_days(idx, data, datetime(2026, 12, 30, 15, 40), fixed)[1], [])
+        self.assertEqual((idx["again"], idx["done"]["2026-12-29"]), ({}, "lf,lm,of,om"))
 
     def test_listed_without_trades_is_zero_and_emerging_untouched(self):
         idx, data = self.index(), {"2026": {}}
