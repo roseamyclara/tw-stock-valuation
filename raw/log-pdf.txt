@@ -207,3 +207,41 @@
 15:58:37 4127 202603_4127_AI1.pdf 1295217 23366 0 24s
 15:59:13 7960 202602_7960_AI1.pdf 1358090 24292 2 36s
 15:59:13 本輪 13 剩 317 gap 7.8
+01:02:48 1410 202603_1410_AI1.pdf 960494 22031 3 18s
+01:03:02   重試 0 ps://doc.twse.com.tw/server-java/t57sb01 HTTPSConnectionPool(host='doc.twse.com.tw', port=443): Max retries exceeded with url: /server-java/t57sb01 (Caused by NameResolutionError("H
+01:03:22   重試 1 ps://doc.twse.com.tw/server-java/t57sb01 HTTPSConnectionPool(host='doc.twse.com.tw', port=443): Max retries exceeded with url: /server-java/t57sb01 (Caused by NameResolutionError("H
+01:04:13 1480 202602_1480_AI2.pdf 1327045 19702 1 85s
+01:04:36 2330 202603_2330_AI1.pdf 6393437 47941 3 23s
+01:05:00 3042 202603_3042_AI1.pdf 1643363 48355 3 23s
+01:05:23 3305 202603_3305_AI1.pdf 1185843 44304 3 23s
+01:05:46 4426 202603_4426_AI1.pdf 2282782 20994 4 23s
+01:06:09 4807 202603_4807_AI1.pdf 1080981 30721 3 24s
+01:06:33 5016 202603_5016_AI1.pdf 1631871 31953 2 23s
+01:06:56 6035 202602_6035_AI2.pdf 1029277 23707 3 24s
+01:07:18   重試 0 /pdf/202602_6705_AI2_20261231_090710.pdf HTTPSConnectionPool(host='doc.twse.com.tw', port=443): Max retries exceeded with url: /pdf/202602_6705_AI2_20261231_090710.pdf (Caused by Na
+01:07:41 6705 202602_6705_AI2.pdf 1259561 20581 3 45s
+01:07:54   重試 0 ps://doc.twse.com.tw/server-java/t57sb01 HTTPSConnectionPool(host='doc.twse.com.tw', port=443): Max retries exceeded with url: /server-java/t57sb01 (Caused by NameResolutionError("H
+01:08:47   重試 0 /pdf/202602_6946_AI1_20261231_090816.pdf HTTPSConnectionPool(host='doc.twse.com.tw', port=443): Max retries exceeded with url: /pdf/202602_6946_AI1_20261231_090816.pdf (Caused by Ne
+01:09:48   重試 1 /pdf/202602_6946_AI1_20261231_090816.pdf HTTPSConnectionPool(host='doc.twse.com.tw', port=443): Max retries exceeded with url: /pdf/202602_6946_AI1_20261231_090816.pdf (Caused by Ne
+01:11:09   重試 2 /pdf/202602_6946_AI1_20261231_090816.pdf HTTPSConnectionPool(host='doc.twse.com.tw', port=443): Max retries exceeded with url: /pdf/202602_6946_AI1_20261231_090816.pdf (Caused by Ne
+01:12:11 6946 202602_6946_AI1.pdf 1150951 33679 6 270s
+01:12:34 7815 202602_7815_AI2.pdf 1265163 23315 4 24s
+01:12:48   重試 0 ps://doc.twse.com.tw/server-java/t57sb01 HTTPSConnectionPool(host='doc.twse.com.tw', port=443): Max retries exceeded with url: /server-java/t57sb01 (Caused by NameResolutionError("H
+01:13:32   重試 1 ps://doc.twse.com.tw/server-java/t57sb01 HTTPSConnectionPool(host='doc.twse.com.tw', port=443): Max retries exceeded with url: /server-java/t57sb01 (Caused by NewConnectionError("HT
+01:14:56 7850 202602_7850_AI1.pdf 1414968 29522 1 142s
+01:15:20 7858 202602_7858_AI1.pdf 1518417 31318 2 23s
+01:15:43 7925 202602_7925_AI1.pdf 1417941 29478 1 23s
+01:16:07 7966 202602_7966_AI1.pdf 1264181 21434 5 23s
+01:16:30 8098 202602_8098_AI2.pdf 1932247 23516 2 24s
+01:16:55 2449 202603_2449_AI1.pdf 857699 59863 2 25s
+01:17:17 2947 202603_2947_AI1.pdf 625223 18247 3 22s
+01:17:40 3473 202602_3473_AI2.pdf 944171 20223 4 23s
+01:18:05 5859 202602_5859_AI2.pdf 2236720 137326 47 25s
+01:18:28 6020 202603_6020_AI1.pdf 6346936 0 0 24s
+01:18:50 6243 202603_6243_AI2.pdf 749615 35002 2 22s
+01:19:14 6467 202603_6467_AI2.pdf 521883 15676 4 24s
+01:19:36   重試 0 /pdf/202602_7754_AI2_20261231_091928.pdf HTTPSConnectionPool(host='doc.twse.com.tw', port=443): Max retries exceeded with url: /pdf/202602_7754_AI2_20261231_091928.pdf (Caused by Na
+01:19:58 7754 202602_7754_AI2.pdf 532406 17479 5 44s
+01:20:21 7978 202602_7978_AI1.pdf 1366850 26390 5 24s
+01:20:45 7986 202602_7986_AI2.pdf 904947 26393 6 23s
+01:20:45 本輪 27 剩 0 gap 7.8
