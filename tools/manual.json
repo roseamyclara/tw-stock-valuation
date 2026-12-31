@@ -396,5 +396,29 @@
  },
  "6969-2026Q3": {
   "why": "not_mentioned"
+ },
+ "6610-2026Q2": {
+  "dates": {
+   "2026-06-30": {
+    "current": null,
+    "noncurrent": 2759000,
+    "total": 2759000
+   },
+   "2025-12-31": {
+    "current": null,
+    "noncurrent": 2759000,
+    "total": 2759000
+   },
+   "2025-06-30": {
+    "current": null,
+    "noncurrent": 2759000,
+    "total": 2759000
+   },
+   "2024-12-31": {
+    "current": null,
+    "noncurrent": 2759000,
+    "total": 2759000
+   }
+  }
  }
 }
