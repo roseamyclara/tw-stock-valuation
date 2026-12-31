@@ -85,6 +85,8 @@ class Parse(unittest.TestCase):
                        "自營商<br>買股數", "自營商<br>賣股數", "自營淨<br>買股數", "三大法人<br>買賣超股數")
                 + cell("5347   ", "世界    ", "954,000", "1,742,000", "-788,000", "0", "23,000", "-23,000", "20,000", "100,000", "-80,000", "-891,000"))
         self.assertEqual(chips.parse_otc_flow_page(text, d), {"5347": [-788000, -23000, -80000]})
+        glued = text.removesuffix("</TD></tr>") + "\r\n<script>(function(){var a='<tr><td>1';})();</script></body></html>"
+        self.assertEqual(chips.parse_otc_flow_page(glued, d), {"5347": [-788000, -23000, -80000]})     # 檔尾被塞程式碼
         self.assertIsNone(chips.parse_otc_flow_page("<html>查無資料</html>", d))
         d = date(2006, 12, 29)
         text = (cell("單位：張 ", " 951229  ")

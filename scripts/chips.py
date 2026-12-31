@@ -152,6 +152,7 @@ def parse_otc_flow(text: str, day: date) -> dict | None:
 def page_rows(text: str) -> list[list[str]]:
     """櫃買歷史網頁檔的表格 → 每列非空白的儲存格文字。"""
     out = []
+    text = re.sub(r"(?is)<script\b.*?(</script\s*>|\Z)", "", text)      # 站台會在檔尾塞一段程式碼，黏在最後一格
     for tr in re.split(r"(?i)<tr\b", text)[1:]:
         cells = [html.unescape(re.sub(r"<[^>]*>", "", td.partition(">")[2])).replace("\xa0", " ").strip()
                  for td in re.split(r"(?i)<td\b", tr)[1:]]

@@ -21,6 +21,10 @@ rnd = random.Random(int(sys.argv[1]) if len(sys.argv) > 1 else 7)
 c = K.Client(tries=4, backoff=10)
 days = chips.trading_days()
 total = wrong = 0
+failed = []
+# 補歷史時一度讀不出來的兩天，和各官方報表換格式前後的頭幾天，都固定核對
+EXTRA = {"of": ["2004-06-01", "2006-12-26", "2006-12-27", "2006-12-29"], "om": ["2003-08-01", "2006-12-29"],
+         "lf": ["2004-12-17", "2012-04-30", "2012-05-02"], "lm": ["2004-02-11"]} if len(sys.argv) < 2 or sys.argv[1] == "7" else {}
 def compare(label, d, official, at, market):
     global total, wrong
     n = w = 0
@@ -40,10 +44,14 @@ for key in chips.START:
     for y in range(int(lo[:4]), int(hi[:4]) + 1):
         pool = [d for d in days if lo <= d <= hi and d[:4] == str(y)]
         if not pool: continue
-        d = rnd.choice(pool)
-        got = chips.fetch_day(c, key, date.fromisoformat(d)) or {}
-        if key[1] == "f": compare(key, d, {k: [lots(v) for v in x] for k, x in got.items()}, (0, 1, 2), key[0])
-        else: compare(key, d, got, (3, 4), key[0])
+        for d in dict.fromkeys([rnd.choice(pool)] + [x for x in EXTRA.get(key, []) if x[:4] == str(y)]):
+          try:
+            got = chips.fetch_day(c, key, date.fromisoformat(d)) or {}
+          except (K.Blocked, K.Unexpected) as exc:
+            failed.append((key, d)); print("   讀不到", key, d, str(exc)[:80]); continue
+          if not got: failed.append((key, d)); print("   官方回空", key, d); continue
+          if key[1] == "f": compare(key, d, {k: [lots(v) for v in x] for k, x in got.items()}, (0, 1, 2), key[0])
+          else: compare(key, d, got, (3, 4), key[0])
 # 另一份官方報表交叉核對：T86 時期的外資欄對「外資及陸資買賣超彙總表」
 for y in range(2013, 2027):
     pool = [d for d in days if d[:4] == str(y) and idx["start"]["l"]["f"] and idx["start"]["l"]["f"] <= d <= idx["asOf"]["f"]]
@@ -52,3 +60,5 @@ for y in range(2013, 2027):
     got = c.get(chips.URLS["TWT38U"].format(d=date.fromisoformat(d)), lambda t: chips.parse_one(t, date.fromisoformat(d))) or {}
     compare("TWT38U", d, {k: [lots(v)] for k, v in got.items()}, (0,), "l")
 print(f"合計比對 {total} 檔次，不符 {wrong}")
+print("沒比到", failed)
+sys.exit(1 if wrong or len(failed) > 5 else 0)
