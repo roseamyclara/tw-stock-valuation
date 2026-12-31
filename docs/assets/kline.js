@@ -358,6 +358,8 @@
         const all = bars(), { m: mk } = all[all.length - 1], start = chips.info.start[mk], first = toISO(all[0].t);
         const short = start && [["買賣超", "f"], ["融資融券", "m"]].filter(([, k]) => (chips.info.pending || []).includes(mk + k) && first < start[k]);
         if (short && short.length) note.textContent += `目前${short.map(([name, k]) => `${name}從 ${start[k]}`).join("、")} 開始，更早的還在補，底色區段不是沒有買賣。`;
+        const m0 = all[0].m, from0 = chips.info.start[m0];      // 轉過市場的看最早那段
+        if (!(short && short.length) && from0 && (first < from0.f || first < from0.m)) note.textContent += `${MARKET[m0]}的官方資料，買賣超最早到 ${from0.f}、融資融券最早到 ${from0.m}，更早的鋪底色，不是沒有買賣。`;
         render();
       }).catch((err) => {
         console.error("法人與融資融券載入失敗", err);
@@ -417,7 +419,7 @@
         frag.append(el("rect", { class: "kl-none", x: x0, y: top, width: Math.max(0, x1 - x0), height: bottom - top }));
         // 放得下整句就寫整句，窄的地方退成短句；完整的起始日期在圖下說明裡也有
         const wide = (t) => [...t].reduce((n, c) => n + (c > "\u2fff" ? 12 : 7), 0) + 8;
-        const text = [why, why.endsWith("還在補") ? "更早的還在補" : ""].find((t) => t && x1 - x0 > wide(t));
+        const text = [why, why.endsWith("還在補") ? "更早的還在補" : why.endsWith("開始") ? "官方沒有更早的資料" : ""].find((t) => t && x1 - x0 > wide(t));
         if (text) frag.append(el("text", { class: "tick", x: (x0 + x1) / 2, y: (top + bottom) / 2 + 4, "text-anchor": "middle" }, text));
         i = j;
       }
