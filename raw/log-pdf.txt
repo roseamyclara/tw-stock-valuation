@@ -245,3 +245,9 @@
 01:20:21 7978 202602_7978_AI1.pdf 1366850 26390 5 24s
 01:20:45 7986 202602_7986_AI2.pdf 904947 26393 6 23s
 01:20:45 本輪 27 剩 0 gap 7.8
+01:23:44 畫面 2947:2026Q3:27
+01:23:58   重試 0 ps://doc.twse.com.tw/server-java/t57sb01 HTTPSConnectionPool(host='doc.twse.com.tw', port=443): Max retries exceeded with url: /server-java/t57sb01 (Caused by NameResolutionError("H
+01:24:27 畫面 6467:2026Q3:19
+01:26:51 畫面 7754:2026Q2:21
+01:27:10 畫面 7978:2026Q2:32
+01:27:10 本輪 0 剩 0 gap 7.8
