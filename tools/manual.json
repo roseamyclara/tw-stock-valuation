@@ -1,233 +1,400 @@
 {
-"5340-2026Q3": {
-"dates": {
-"2026-09-30": {
-"current": 31000,
-"noncurrent": null,
-"total": 31000
-},
-"2025-12-31": {
-"current": 31000,
-"noncurrent": null,
-"total": 31000
-},
-"2025-09-30": {
-"current": 31000,
-"noncurrent": null,
-"total": 31000
-},
-"2024-12-31": {
-"current": 32000,
-"noncurrent": null,
-"total": 32000
-}
-}
-},
-"1537-2026Q3": {
-"dates": {
-"2026-09-30": {
-"current": 44806000,
-"noncurrent": null,
-"total": 44806000
-},
-"2025-12-31": {
-"current": 30044000,
-"noncurrent": null,
-"total": 30044000
-},
-"2025-09-30": {
-"current": 30813000,
-"noncurrent": null,
-"total": 30813000
-},
-"2024-12-31": {
-"current": 46243000,
-"noncurrent": null,
-"total": 46243000
-}
-}
-},
-"9942-2026Q3": {
-"dates": {
-"2026-09-30": {
-"current": 11733000,
-"noncurrent": null,
-"total": 11733000
-},
-"2025-12-31": {
-"current": 14103000,
-"noncurrent": null,
-"total": 14103000
-},
-"2025-09-30": {
-"current": 11255000,
-"noncurrent": null,
-"total": 11255000
-},
-"2024-12-31": {
-"current": 6112000,
-"noncurrent": null,
-"total": 6112000
-}
-}
-},
-"8938-2026Q3": {
-"dates": {
-"2026-09-30": {
-"current": null,
-"noncurrent": null,
-"total": 33852000
-},
-"2025-12-31": {
-"current": null,
-"noncurrent": null,
-"total": 19857000
-},
-"2025-09-30": {
-"current": null,
-"noncurrent": null,
-"total": 28594000
-},
-"2024-12-31": {
-"current": null,
-"noncurrent": null,
-"total": 26990000
-}
-}
-},
-"2201-2026Q3": {
-"why": "not_mentioned"
-},
-"2008-2026Q3": {
-"note": "附註以元為單位",
-"dates": {
-"2026-09-30": {
-"current": 2495040,
-"noncurrent": null,
-"total": 2495040
-},
-"2025-12-31": {
-"current": 277952,
-"noncurrent": null,
-"total": 277952
-},
-"2025-09-30": {
-"current": 2779117,
-"noncurrent": null,
-"total": 2779117
-}
-}
-},
-"3051-2026Q3": {
-"dates": {
-"2026-09-30": {
-"current": 1541000,
-"noncurrent": null,
-"total": 1541000
-},
-"2025-12-31": {
-"current": 1101000,
-"noncurrent": null,
-"total": 1101000
-},
-"2025-09-30": {
-"current": 4134000,
-"noncurrent": null,
-"total": 4134000
-},
-"2024-12-31": {
-"current": 2791000,
-"noncurrent": null,
-"total": 2791000
-}
-}
-},
-"3356-2026Q3": {
-"dates": {
-"2026-09-30": {
-"current": 3487000,
-"noncurrent": null,
-"total": 3487000
-},
-"2025-12-31": {
-"current": 3378000,
-"noncurrent": null,
-"total": 3378000
-},
-"2025-09-30": {
-"current": 3970000,
-"noncurrent": null,
-"total": 3970000
-},
-"2024-12-31": {
-"current": 4740000,
-"noncurrent": null,
-"total": 4740000
-}
-}
-},
-"5520-2026Q3": {
-"dates": {
-"2025-12-31": {
-"current": 571000,
-"noncurrent": null,
-"total": 571000
-},
-"2025-09-30": {
-"current": 571000,
-"noncurrent": null,
-"total": 571000
-},
-"2024-12-31": {
-"current": 476000,
-"noncurrent": null,
-"total": 476000
-}
-},
-"why": "nil"
-},
-"2947-2026Q3": {
-"dates": {
-"2026-09-30": {
-"current": 5191000,
-"noncurrent": null,
-"total": 5191000
-},
-"2025-12-31": {
-"current": 7607000,
-"noncurrent": null,
-"total": 7607000
-},
-"2025-09-30": {
-"current": 5670000,
-"noncurrent": null,
-"total": 5670000
-},
-"2024-12-31": {
-"current": 5847000,
-"noncurrent": null,
-"total": 5847000
-}
-}
-},
-"6467-2026Q3": {
-"why": "nil",
-"dates": {
-"2024-12-31": {
-"current": null,
-"noncurrent": null,
-"total": 707000
-}
-}
-},
-"7754-2026Q2": {
-"why": "nil",
-"dates": {
-"2024-12-31": {
-"current": null,
-"noncurrent": null,
-"total": 192732000
-}
-}
-}
+ "5340-2026Q3": {
+  "dates": {
+   "2026-09-30": {
+    "current": 31000,
+    "noncurrent": null,
+    "total": 31000
+   },
+   "2025-12-31": {
+    "current": 31000,
+    "noncurrent": null,
+    "total": 31000
+   },
+   "2025-09-30": {
+    "current": 31000,
+    "noncurrent": null,
+    "total": 31000
+   },
+   "2024-12-31": {
+    "current": 32000,
+    "noncurrent": null,
+    "total": 32000
+   }
+  }
+ },
+ "1537-2026Q3": {
+  "dates": {
+   "2026-09-30": {
+    "current": 44806000,
+    "noncurrent": null,
+    "total": 44806000
+   },
+   "2025-12-31": {
+    "current": 30044000,
+    "noncurrent": null,
+    "total": 30044000
+   },
+   "2025-09-30": {
+    "current": 30813000,
+    "noncurrent": null,
+    "total": 30813000
+   },
+   "2024-12-31": {
+    "current": 46243000,
+    "noncurrent": null,
+    "total": 46243000
+   }
+  }
+ },
+ "9942-2026Q3": {
+  "dates": {
+   "2026-09-30": {
+    "current": 11733000,
+    "noncurrent": null,
+    "total": 11733000
+   },
+   "2025-12-31": {
+    "current": 14103000,
+    "noncurrent": null,
+    "total": 14103000
+   },
+   "2025-09-30": {
+    "current": 11255000,
+    "noncurrent": null,
+    "total": 11255000
+   },
+   "2024-12-31": {
+    "current": 6112000,
+    "noncurrent": null,
+    "total": 6112000
+   }
+  }
+ },
+ "8938-2026Q3": {
+  "dates": {
+   "2026-09-30": {
+    "current": null,
+    "noncurrent": null,
+    "total": 33852000
+   },
+   "2025-12-31": {
+    "current": null,
+    "noncurrent": null,
+    "total": 19857000
+   },
+   "2025-09-30": {
+    "current": null,
+    "noncurrent": null,
+    "total": 28594000
+   },
+   "2024-12-31": {
+    "current": null,
+    "noncurrent": null,
+    "total": 26990000
+   }
+  }
+ },
+ "2201-2026Q3": {
+  "why": "not_mentioned"
+ },
+ "2008-2026Q3": {
+  "note": "附註以元為單位",
+  "dates": {
+   "2026-09-30": {
+    "current": 2495040,
+    "noncurrent": null,
+    "total": 2495040
+   },
+   "2025-12-31": {
+    "current": 277952,
+    "noncurrent": null,
+    "total": 277952
+   },
+   "2025-09-30": {
+    "current": 2779117,
+    "noncurrent": null,
+    "total": 2779117
+   }
+  }
+ },
+ "3051-2026Q3": {
+  "dates": {
+   "2026-09-30": {
+    "current": 1541000,
+    "noncurrent": null,
+    "total": 1541000
+   },
+   "2025-12-31": {
+    "current": 1101000,
+    "noncurrent": null,
+    "total": 1101000
+   },
+   "2025-09-30": {
+    "current": 4134000,
+    "noncurrent": null,
+    "total": 4134000
+   },
+   "2024-12-31": {
+    "current": 2791000,
+    "noncurrent": null,
+    "total": 2791000
+   }
+  }
+ },
+ "3356-2026Q3": {
+  "dates": {
+   "2026-09-30": {
+    "current": 3487000,
+    "noncurrent": null,
+    "total": 3487000
+   },
+   "2025-12-31": {
+    "current": 3378000,
+    "noncurrent": null,
+    "total": 3378000
+   },
+   "2025-09-30": {
+    "current": 3970000,
+    "noncurrent": null,
+    "total": 3970000
+   },
+   "2024-12-31": {
+    "current": 4740000,
+    "noncurrent": null,
+    "total": 4740000
+   }
+  }
+ },
+ "5520-2026Q3": {
+  "dates": {
+   "2025-12-31": {
+    "current": 571000,
+    "noncurrent": null,
+    "total": 571000
+   },
+   "2025-09-30": {
+    "current": 571000,
+    "noncurrent": null,
+    "total": 571000
+   },
+   "2024-12-31": {
+    "current": 476000,
+    "noncurrent": null,
+    "total": 476000
+   }
+  },
+  "why": "nil"
+ },
+ "2947-2026Q3": {
+  "dates": {
+   "2026-09-30": {
+    "current": 5191000,
+    "noncurrent": null,
+    "total": 5191000
+   },
+   "2025-12-31": {
+    "current": 7607000,
+    "noncurrent": null,
+    "total": 7607000
+   },
+   "2025-09-30": {
+    "current": 5670000,
+    "noncurrent": null,
+    "total": 5670000
+   },
+   "2024-12-31": {
+    "current": 5847000,
+    "noncurrent": null,
+    "total": 5847000
+   }
+  }
+ },
+ "6467-2026Q3": {
+  "why": "nil",
+  "dates": {
+   "2024-12-31": {
+    "current": null,
+    "noncurrent": null,
+    "total": 707000
+   }
+  }
+ },
+ "7754-2026Q2": {
+  "why": "nil",
+  "dates": {
+   "2024-12-31": {
+    "current": null,
+    "noncurrent": null,
+    "total": 192732000
+   }
+  }
+ },
+ "1441-2026Q3": {
+  "dates": {
+   "2026-09-30": {
+    "current": 5659000,
+    "noncurrent": null,
+    "total": 5659000
+   },
+   "2025-12-31": {
+    "current": 11287000,
+    "noncurrent": null,
+    "total": 11287000
+   },
+   "2025-09-30": {
+    "current": 4369000,
+    "noncurrent": null,
+    "total": 4369000
+   },
+   "2024-12-31": {
+    "current": 9699000,
+    "noncurrent": null,
+    "total": 9699000
+   }
+  }
+ },
+ "3268-2026Q3": {
+  "dates": {
+   "2026-09-30": {
+    "current": 3836000,
+    "noncurrent": null,
+    "total": 3836000
+   },
+   "2025-12-31": {
+    "current": 1969000,
+    "noncurrent": null,
+    "total": 1969000
+   },
+   "2025-09-30": {
+    "current": 1213000,
+    "noncurrent": null,
+    "total": 1213000
+   },
+   "2024-12-31": {
+    "current": 1072000,
+    "noncurrent": null,
+    "total": 1072000
+   }
+  }
+ },
+ "3710-2026Q3": {
+  "dates": {
+   "2026-09-30": {
+    "current": 32667000,
+    "noncurrent": null,
+    "total": 32667000
+   },
+   "2025-12-31": {
+    "current": 22584000,
+    "noncurrent": null,
+    "total": 22584000
+   },
+   "2025-09-30": {
+    "current": 20710000,
+    "noncurrent": null,
+    "total": 20710000
+   },
+   "2024-12-31": {
+    "current": 15699000,
+    "noncurrent": null,
+    "total": 15699000
+   }
+  }
+ },
+ "4161-2026Q3": {
+  "dates": {
+   "2026-09-30": {
+    "current": 5751000,
+    "noncurrent": null,
+    "total": 5751000
+   },
+   "2025-12-31": {
+    "current": 3559000,
+    "noncurrent": null,
+    "total": 3559000
+   },
+   "2025-09-30": {
+    "current": 2167000,
+    "noncurrent": null,
+    "total": 2167000
+   },
+   "2024-12-31": {
+    "current": 5143000,
+    "noncurrent": null,
+    "total": 5143000
+   }
+  }
+ },
+ "7840-2026Q2": {
+  "dates": {
+   "2026-06-30": {
+    "current": 1904000,
+    "noncurrent": null,
+    "total": 1904000
+   },
+   "2025-12-31": {
+    "current": 3099000,
+    "noncurrent": null,
+    "total": 3099000
+   },
+   "2025-06-30": {
+    "current": 2257000,
+    "noncurrent": null,
+    "total": 2257000
+   },
+   "2024-12-31": {
+    "current": 1723000,
+    "noncurrent": null,
+    "total": 1723000
+   }
+  }
+ },
+ "8458-2026Q2": {
+  "dates": {
+   "2026-06-30": {
+    "current": 911000,
+    "noncurrent": 786000,
+    "total": 1697000
+   },
+   "2025-12-31": {
+    "current": 2397000,
+    "noncurrent": 964000,
+    "total": 3361000
+   },
+   "2025-06-30": {
+    "current": 3560000,
+    "noncurrent": 1271000,
+    "total": 4831000
+   },
+   "2024-12-31": {
+    "current": 2375000,
+    "noncurrent": 1580000,
+    "total": 3955000
+   }
+  }
+ },
+ "6810-2026Q2": {
+  "dates": {
+   "2024-12-31": {
+    "current": 78000,
+    "noncurrent": null,
+    "total": 78000
+   }
+  },
+  "why": "nil"
+ },
+ "7776-2026Q2": {
+  "dates": {
+   "2024-12-31": {
+    "current": 3233000,
+    "noncurrent": null,
+    "total": 3233000
+   }
+  },
+  "why": "nil"
+ },
+ "6969-2026Q3": {
+  "why": "not_mentioned"
+ }
 }
