@@ -1,8 +1,8 @@
 {
   "themes": {
     "無人機": {
-      "count": 101,
-      "addedCount": 100,
+      "count": 100,
+      "addedCount": 99,
       "members": [
         {
           "code": "1536",
@@ -547,14 +547,6 @@
           "source": "captain.新領域",
           "match": "無人機",
           "snippet": "…吋當量），用於先進封裝 TGV（p7；法說彙整）；矽光子鍍膜、無人機 NIR 光學鍍膜、AI+AR Glass 高折玻璃（p8-9）…"
-        },
-        {
-          "code": "6791",
-          "name": "虎門科技",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "無人載具",
-          "snippet": "…熱）、RecurDyn多體系統動力學（精密高速運動控制、機器人、無人載具）、SIGMASOFT注射成型虛擬成型優化（p31）；模擬搭配檢…"
         },
         {
           "code": "6792",
@@ -1141,8 +1133,8 @@
       ]
     },
     "機器人": {
-      "count": 148,
-      "addedCount": 148,
+      "count": 147,
+      "addedCount": 147,
       "members": [
         {
           "code": "1104",
@@ -2025,14 +2017,6 @@
           "snippet": "推出產線線邊倉智能化方案：智能櫃系統、AGV 配送、機器人自動補料及 AI 智能補給（p7-9）；系統整合投入 AI 與專…"
         },
         {
-          "code": "6791",
-          "name": "虎門科技",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "機器人",
-          "snippet": "…儲能櫃散熱）、RecurDyn多體系統動力學（精密高速運動控制、機器人、無人載具）、SIGMASOFT注射成型虛擬成型優化（p31）；…"
-        },
-        {
           "code": "6792",
           "name": "詠業",
           "added": true,
@@ -2331,8 +2315,8 @@
       ]
     },
     "矽光子": {
-      "count": 31,
-      "addedCount": 31,
+      "count": 32,
+      "addedCount": 32,
       "members": [
         {
           "code": "1597",
@@ -2511,6 +2495,14 @@
           "snippet": "…K 片（12 吋當量），用於先進封裝 TGV（p7；法說彙整）；矽光子鍍膜、無人機 NIR 光學鍍膜、AI+AR Glass 高折玻璃…"
         },
         {
+          "code": "6791",
+          "name": "虎門科技",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "矽光子",
+          "snippet": "…ceda IPKISS光子設計平台，整合光子IP與設計工具，切入矽光子及共同封裝光學（CPO）（p22）；2026年完成SAP S/4…"
+        },
+        {
           "code": "6830",
           "name": "汎銓",
           "added": true,
@@ -2585,8 +2577,8 @@
       ]
     },
     "CPO": {
-      "count": 62,
-      "addedCount": 62,
+      "count": 63,
+      "addedCount": 63,
       "members": [
         {
           "code": "1597",
@@ -2834,7 +2826,7 @@
           "added": true,
           "source": "captain.新領域",
           "match": "CPO",
-          "snippet": "CPO（共同封裝光學）：簡報以 Broadcom 51.2T TH5-…"
+          "snippet": "CPO（共同封裝光學）：簡報列出 Broadcom CPO 路線，Ge…"
         },
         {
           "code": "4979",
@@ -2947,6 +2939,14 @@
           "source": "captain.新領域",
           "match": "CPO",
           "snippet": "CPO 次世代高速光通訊：與國際光通訊廠共同開發 CPO 光學模組（p…"
+        },
+        {
+          "code": "6791",
+          "name": "虎門科技",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "CPO",
+          "snippet": "…光子設計平台，整合光子IP與設計工具，切入矽光子及共同封裝光學（CPO）（p22）；2026年完成SAP S/4HANA顧問團隊建置，…"
         },
         {
           "code": "6854",
@@ -3501,8 +3501,8 @@
       ]
     },
     "液冷散熱": {
-      "count": 73,
-      "addedCount": 69,
+      "count": 72,
+      "addedCount": 68,
       "members": [
         {
           "code": "1569",
@@ -3887,14 +3887,6 @@
           "source": "captain.新領域",
           "match": "CDU",
           "snippet": "…（HVDC）電源推出碳化矽元件，並為AI伺服器與冷卻液分配裝置（CDU）開發漏液感測系統（p5）；整合式三相四線濾波器兼具濾波與抗雷擊…"
-        },
-        {
-          "code": "6791",
-          "name": "虎門科技",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "水冷",
-          "snippet": "…料散熱與電學性能）、Flownex熱流系統模擬（氫能、AI伺服器水冷、儲能櫃散熱）、RecurDyn多體系統動力學（精密高速運動控制…"
         },
         {
           "code": "6805",
@@ -4909,8 +4901,8 @@
       ]
     },
     "AI伺服器": {
-      "count": 196,
-      "addedCount": 189,
+      "count": 195,
+      "addedCount": 188,
       "members": [
         {
           "code": "1504",
@@ -5697,6 +5689,14 @@
           "snippet": "企業級/AI 伺服器 B2B（法說彙整）"
         },
         {
+          "code": "4977",
+          "name": "眾達-KY",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI 伺服器",
+          "snippet": "…段，業界量產時程普遍指向 2028 年之後（法說會說明）；品固 AI 伺服器關鍵機構件：免工具、單手快拆設計，符合 CSP 機房標準，關鍵定…"
+        },
+        {
           "code": "5007",
           "name": "三星",
           "added": true,
@@ -6073,14 +6073,6 @@
           "snippet": "針對高壓直流（HVDC）電源推出碳化矽元件，並為AI伺服器與冷卻液分配裝置（CDU）開發漏液感測系統（p5）；整合式三相四…"
         },
         {
-          "code": "6791",
-          "name": "虎門科技",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "AI伺服器",
-          "snippet": "…（半導體材料散熱與電學性能）、Flownex熱流系統模擬（氫能、AI伺服器水冷、儲能櫃散熱）、RecurDyn多體系統動力學（精密高速運動…"
-        },
-        {
           "code": "6805",
           "name": "富世達",
           "added": true,
@@ -6393,14 +6385,6 @@
           "snippet": "…0 天）搶佔 AI Datacenter 商機（p10）。集團 AIDC 整案輸出：大世科負責 AI 算力基礎設施部署與資安防護 24/…"
         },
         {
-          "code": "8103",
-          "name": "瀚荃",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "AI伺服器",
-          "snippet": "AI伺服器電力連接器（AI Power）切入480V UPS、HVDC P…"
-        },
-        {
           "code": "8162",
           "name": "微矽電子-創",
           "added": true,
@@ -6483,8 +6467,8 @@
       ]
     },
     "HVDC": {
-      "count": 33,
-      "addedCount": 33,
+      "count": 32,
+      "addedCount": 32,
       "members": [
         {
           "code": "1623",
@@ -6733,14 +6717,6 @@
           "source": "captain.新領域",
           "match": "HVDC",
           "snippet": "…；新設「AIDC 高效電源與散熱」部門，整合研發能量發展新世代 HVDC 設備與各種散熱技術，並計畫設置自有 AIDC 機房以實地驗證新…"
-        },
-        {
-          "code": "8103",
-          "name": "瀚荃",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "HVDC",
-          "snippet": "AI伺服器電力連接器（AI Power）切入480V UPS、HVDC Power、SST、Side car、Power Shelf（…"
         },
         {
           "code": "8162",
@@ -8551,8 +8527,8 @@
       ]
     },
     "碳化矽/氮化鎵": {
-      "count": 34,
-      "addedCount": 34,
+      "count": 35,
+      "addedCount": 35,
       "members": [
         {
           "code": "1723",
@@ -8633,6 +8609,14 @@
           "source": "captain.新領域",
           "match": "第三代半導體",
           "snippet": "第三代半導體規格（高壓、高頻、高功率、高溫）元件；高階電子元件切入智能產品（…"
+        },
+        {
+          "code": "3628",
+          "name": "盈正",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "碳化矽",
+          "snippet": "…年第四季推出，每模組50kW，系統最高2MW，Kronos 2及碳化矽（SiC）UPS分別預計2027年第三、四季推出，後者每模組12…"
         },
         {
           "code": "3691",
@@ -8829,8 +8813,8 @@
       ]
     },
     "氫能": {
-      "count": 24,
-      "addedCount": 23,
+      "count": 23,
+      "addedCount": 22,
       "members": [
         {
           "code": "1229",
@@ -8969,14 +8953,6 @@
           "snippet": "…品產業、工業製造、化學與石化產業、農園藝企業、供冷網路數據中心、氫能、辦公室／購物中心／飯店、公共設施／教育機構、長者中心／醫院（p…"
         },
         {
-          "code": "6791",
-          "name": "虎門科技",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "氫能",
-          "snippet": "…料設計（半導體材料散熱與電學性能）、Flownex熱流系統模擬（氫能、AI伺服器水冷、儲能櫃散熱）、RecurDyn多體系統動力學（…"
-        },
-        {
           "code": "6869",
           "name": "雲豹能源",
           "added": true,
@@ -9027,8 +9003,8 @@
       ]
     },
     "儲能": {
-      "count": 87,
-      "addedCount": 78,
+      "count": 85,
+      "addedCount": 77,
       "members": [
         {
           "code": "1504",
@@ -9263,14 +9239,6 @@
           "snippet": "…比 37%、年增 4.53 億元（p.13；法說彙整）；太陽能與儲能系統（p.4）。"
         },
         {
-          "code": "3628",
-          "name": "盈正",
-          "added": false,
-          "source": "captain.新領域",
-          "match": "儲能",
-          "snippet": "大型模組化 UPS 與整合儲能的 Hybrid UPS（p24）；500kVA、1MW 以上自…"
-        },
-        {
           "code": "3631",
           "name": "晟楠",
           "added": true,
@@ -9485,14 +9453,6 @@
           "source": "captain.新領域",
           "match": "儲能",
           "snippet": "…Stage 送樣 GPU 平台廠驗證；GaN 驅動 IC 拓展至儲能、BBU 及車用電池；MOSFET 由低壓延伸至中壓（法說彙整）…"
-        },
-        {
-          "code": "6791",
-          "name": "虎門科技",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "儲能",
-          "snippet": "…與電學性能）、Flownex熱流系統模擬（氫能、AI伺服器水冷、儲能櫃散熱）、RecurDyn多體系統動力學（精密高速運動控制、機器…"
         },
         {
           "code": "6803",
@@ -9729,8 +9689,8 @@
       ]
     },
     "長照": {
-      "count": 21,
-      "addedCount": 20,
+      "count": 19,
+      "addedCount": 18,
       "members": [
         {
           "code": "2317",
@@ -9747,14 +9707,6 @@
           "source": "captain.新領域",
           "match": "長照",
           "snippet": "AI 邊緣產品 Plus One：C3V 已獲割草機、無人機、長照訂單；C5 預計 2026 年底發表、明年量產，應用於機械臂（V…"
-        },
-        {
-          "code": "2640",
-          "name": "大車隊",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "長照",
-          "snippet": "…P 標籤化精準廣告投放（p9）；AI 派遣與低碳車隊（p10）；長照接送擴大（法說彙整）。"
         },
         {
           "code": "2947",
@@ -9843,14 +9795,6 @@
           "source": "captain.新領域",
           "match": "高齡居家照護",
           "snippet": "…料＋高分子特用化學＋智慧通訊控股平台；通訊事業結合 IoT 開發高齡居家照護方案（p.27、p.29、法說彙整）。"
-        },
-        {
-          "code": "5481",
-          "name": "新華",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "長照",
-          "snippet": "…事業：積極拓展其他經營合作（簡報 p9）；其他投資事業：投資合作長照經營事業布局，評估其他產業投資機會（簡報 p9；法說彙整）"
         },
         {
           "code": "5519",
