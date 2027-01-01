@@ -258,6 +258,10 @@ class UnreadableReport(ValueError):
     """掃描圖檔之類，再抓一次也讀不到。"""
 
 
+class NoReport(RuntimeError):
+    """官方站正常回應，但沒有這一期的財報（存託憑證、還沒申報）：不是連線失敗，不該讓整批停下"""
+
+
 class Throttled(RuntimeError):
     """官方站說下載過量：要停下來等，不換路徑。"""
 
@@ -268,6 +272,7 @@ class NoteValues(dict):
         super().__init__(*args, **kwargs)
         self.conflicts = set()
         self.history: dict[str, dict[str, int | None]] = {}
+        self.face: dict[str, list[str]] = {}        # 期別 -> 主表自己列出一行的合約負債類別
         self.why: str | None = None
 
 
@@ -868,6 +873,8 @@ def parse_report_pages(pages: list[str], period: str) -> NoteValues:
             out[key] = old[key]
     for key, value in contract_row(contract["dates"].get(quarter_end(period))).items():
         out[key] = value
+    names = {"current": "contractCurrent", "noncurrent": "contractNoncurrent"}
+    out.face = {f"{day[:4]}Q{int(day[5:7]) // 3}": [names[k] for k in kinds] for day, kinds in contract["face"].items()}
     out.history = {
         f"{day[:4]}Q{int(day[5:7]) // 3}": contract_row(row)
         for day, row in contract["dates"].items() if day != quarter_end(period)
@@ -955,9 +962,10 @@ class NoteClient:
     def financial_report_pdf(self, code: str, period: str) -> tuple[bytes, str]:
         """Download the official quarterly PDF through doc.twse.com.tw."""
         year, _quarter = split_period_for_pdf(period)
-        listing = self.doc("GET", DOC_DOWNLOAD, params={
-            "step": "1", "colorchg": "1", "co_id": code, "year": str(year - 1911), "mtype": "A",
-        }).content.decode("big5", errors="replace")
+        query = {"step": "1", "colorchg": "1", "co_id": code, "year": str(year - 1911), "mtype": "A"}
+        listing = self.doc("GET", DOC_DOWNLOAD, params=query).content.decode("big5", errors="replace")
+        if ".pdf" not in listing and "check2858" in listing:    # 金控先出現「選母公司或子公司」的頁面，要再選一次
+            listing = self.doc("GET", DOC_DOWNLOAD, params={**query, "check2858": "Y"}).content.decode("big5", errors="replace")
         filename = select_quarter_pdf_filename(listing, code, period)
         if not filename:
             if ".pdf" not in listing and _BUSY_RE.search(listing):
@@ -1052,6 +1060,8 @@ class NoteClient:
             except requests.RequestException as exc:
                 last_error = exc
 
+        if last_error is None:
+            raise NoReport(f"{code} {period} 官方沒有這一期的電子財報")
         raise RuntimeError(f"{code} {period} iXBRL 下載失敗：{last_error}")
 
 def parse_report(content: bytes, period: str) -> dict[str, int | None]:
@@ -1095,6 +1105,7 @@ def apply_disclosures(
         row.pop("contractWhy", None)
 
     contract_keys = CONTRACT_FIELDS
+    drop_face_zero(row, parsed)
     listed = [row[k] for k in ("contractCurrent", "contractNoncurrent")
               if row.get(k) is not None and row.get(f"{k}Source") in (None, "balance_sheet")]
     for key in contract_keys:
@@ -1144,6 +1155,20 @@ def apply_disclosures(
     else:
         row["notesStatus"] = "pdf_pending"
 
+def drop_face_zero(row: dict[str, Any], values: dict[str, int | None]) -> None:
+    """官方電子檔的 0 是主表沒有這一行（晶技的合約負債帳列其他流動負債）；附註寫了金額就用附註的"""
+    if row.get("contractCurrent") == 0 and row.get("contractCurrentSource") in (None, "balance_sheet") and values.get("contractCurrent"):
+        row["contractCurrent"] = row["contractCurrentSource"] = None
+
+
+def note_face(row: dict[str, Any], kinds: list[str] | None) -> None:
+    """記下財報的資產負債表自己列出哪一類合約負債（官方電子檔有時沒給），自動檢查會用到"""
+    if kinds:
+        row["contractOnFace"] = sorted(kinds)
+    else:
+        row.pop("contractOnFace", None)
+
+
 def apply_history(
     periods: dict[str, dict[str, Any]], parsed: dict[str, int | None], filename: str,
 ) -> list[str]:
@@ -1151,8 +1176,10 @@ def apply_history(
     filled = []
     for period, values in getattr(parsed, "history", {}).items():
         row = periods.get(period)
-        if row is None or row.get("contractCurrent") is not None or row.get("contractTotal") is not None \
-                or row.get("contractHold"):
+        if row is None or row.get("contractHold"):
+            continue
+        drop_face_zero(row, values)
+        if row.get("contractCurrent") is not None or row.get("contractTotal") is not None:
             continue
         listed, noted = row.get("contractNoncurrent"), values.get("contractNoncurrent")
         if None not in (listed, noted) and listed != noted:
@@ -1164,6 +1191,7 @@ def apply_history(
                 row.setdefault("status", {})[key] = "reported_in_notes"
         row["data_source"] = "notes"
         row["contractFrom"] = filename
+        note_face(row, getattr(parsed, "face", {}).get(period))
         row.pop("contractWhy", None)
         filled.append(period)
     return filled
@@ -1220,7 +1248,7 @@ def plan_jobs(
         period = latest if files_report(stock, latest) else previous_quarter(latest)
         row = periods.get(period) or {}
         fresh = row.get("notesChecked") and not refresh
-        rank = (-(stock.get("cap") or 0), code)
+        rank = (row.get("notesStatus") == "retry", -(stock.get("cap") or 0), code)     # 上次抓不到的排同組最後
         if listed_on_face(row):
             if not fresh or (row.get("notesParserVersion") or 0) < 2:
                 third.append((rank, period))
@@ -1229,10 +1257,10 @@ def plan_jobs(
         elif any(row.get(k) is not None for k in CONTRACT_FIELDS):
             before = previous_quarter(period)
             old = periods.get(before) or {}
-            if files_report(stock, before) and not any(old.get(k) is not None for k in CONTRACT_FIELDS) \
+            if files_report(stock, before) and not any(old.get(k) for k in CONTRACT_FIELDS) \
                     and old.get("notesParserVersion") != PARSER_VERSION:
                 second.append((rank, before))
-    return [(rank[1], period) for group in (first, second, sorted(third)[:max(0, max_listed)])
+    return [(rank[-1], period) for group in (first, second, sorted(third)[:max(0, max_listed)])
             for rank, period in sorted(group)]
 
 
@@ -1247,7 +1275,14 @@ def read_one(client: NoteClient, code: str, period: str) -> tuple[NoteValues, st
         why = "unreadable"
     except FileNotFoundError:
         why = None
-    content, _ = client.download(code, period)
+    try:
+        content, _ = client.download(code, period)
+    except NoReport:
+        if why is None:
+            raise
+        parsed = empty_note_values()        # 只有掃描圖檔的 PDF：查過了，讀不到
+        parsed.why = why
+        return parsed, "mops_pdf_notes", filename, True
     parsed = parse_report(content, period)
     if not any(parsed.get(key) is not None for key in CONTRACT_FIELDS):
         parsed.why = why
@@ -1319,6 +1354,7 @@ def main() -> int:
             for key in ("notesPdfError", "notesIxbrlError", "notesError"):
                 row.pop(key, None)
             apply_disclosures(row, parsed, "C", source, complete=complete)
+            note_face(row, parsed.face.get(period) if isinstance(parsed, NoteValues) else None)
             also = apply_history(periods_map, parsed, filename or "") if complete else []
             done += 1
             failed_in_a_row = 0
@@ -1326,7 +1362,7 @@ def main() -> int:
                 found.append(f"{code} {period}" + (f"（連同 {'、'.join(also)}）" if also else ""))
         except Exception as exc:  # noqa: BLE001
             # 連線或官方站的問題下次再試，不會被當成「沒有揭露」
-            failed_in_a_row += 1
+            failed_in_a_row = 0 if isinstance(exc, NoReport) else failed_in_a_row + 1
             if isinstance(exc, Throttled):
                 client.slow_down()
             row["notesChecked"] = False

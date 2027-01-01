@@ -672,13 +672,15 @@ def merge_balance_sheet(
             # A face-statement omission is not a deletion of a verified note.
             if value is None and row.get(key) is not None:
                 continue
+            if value == 0 and row.get(key) and row.get(f"{key}Source") == "notes":
+                continue            # 電子檔的 0 是主表沒有這一行，附註才有金額
             row[key] = value
             if key.startswith("contract"):
                 row[f"{key}Source"] = "balance_sheet" if value is not None else None
         for key in ("otherCurrentLiabilities", "otherNoncurrentLiabilities", "otherLiabilities"):
             if item.get(key) is not None:
                 row[key] = item[key]
-        if row.get("contractHold") and any(item.get(k) is not None for k in ("contractCurrent", "contractTotal")):
+        if row.get("contractHold") and any(item.get(k) for k in ("contractCurrent", "contractTotal")):
             del row["contractHold"]         # 主表列出來了，附註那個可疑的金額就不用了
             row.pop("contractWhy", None)
         drop_partial_total(row)

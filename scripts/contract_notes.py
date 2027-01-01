@@ -40,8 +40,8 @@ def about_balance(page: str) -> bool:
     """這一頁有合約負債的表格、標題或餘額敘述，不只是會計政策裡的一句話。"""
     lines = [_OTHER_KINDS.sub("", squeeze(line)) for line in str(page).split("\n")]
     return not no_balance(page) and any(
-        re.match(r"(?:\(?[一二三四五六七八九十0-9A-Za-z]{1,4}[).、])*(?:合約資產(?:及|與|和))?合約負債(?!之變動|係|於|主要|。)", line) or
-        re.search(r"之合約負債|合約負債[^。]{0,12}(?:如下|餘額|金額)|無[^。]{0,20}合約負債", line) for line in lines)
+        re.match(r"(?:\(?[一二三四五六七八九十0-9A-Za-z]{1,4}[).、])*(?:合約資產(?:及|與|和))?合約負債(?!之變動|係|於|主要|。|\([\d,]+\)$)", line) or
+        re.search(r"之合約負債|合約負債(?!期初)[^。]{0,12}(?:如下|餘額|金額)|無[^。]{0,20}合約負債", line) for line in lines)
 
 
 def squeeze(text: Any) -> str:
@@ -98,6 +98,7 @@ def header_dates(line: str, following: str = "") -> tuple[list[str] | None, int]
 def split_row(line: str) -> tuple[str, list[str]]:
     """把一列拆成 (標題, 金額)；標題裡的附註編號不算金額。"""
     text = line.replace("＄", "$").replace("，", ",").strip()
+    text = re.sub(r"^\d{2}[0-9xX]{2}\s+(?=[\u4e00-\u9fff])", "", text)      # 主表每列前面的科目代號
     text = re.sub(r"\(\s*(?=\d[\d,]*\s*\))", "(", text)
     m = re.search(r"\$|\s{2,}(?=\(?\d|[-－—–─]{1,2}(?:\s|$))|\s(?=\(?\d{1,3}(?:,\d{3})+)", text)
     if re.match(r"^(\$|\(?\d[\d,]*\)?(\s|$)|[-－—–─]{1,2}(\s|$))", text):
@@ -168,11 +169,15 @@ _PAGE_NO = re.compile(r"^[-－–—~～]\d{1,3}[-－–—~～]$")
 _FIGURE = re.compile(r"(?<![\d,])\d{1,3}(?:,\d{3})+")
 
 
+def is_face(page: str) -> bool:
+    """資產負債表主表那一頁"""
+    return "資產負債表" in squeeze(page)[:200]
+
+
 def unit_mismatch(pages: Iterable[str]) -> bool:
     """主表用仟元、附註卻用元（高興昌 2026Q3 就是）：附註頁的數字比主表最大的還大十倍以上，單位不能照套。"""
     biggest = lambda group: max((int(x.replace(",", "")) for page in group for x in _FIGURE.findall(page)), default=0)
     pages = list(pages)
-    is_face = lambda page: "資產負債表" in squeeze(page)[:200]
     face = biggest(p for p in pages if is_face(p) and "流動負債" in squeeze(p))
     return bool(face) and biggest(p for p in pages if about_balance(p) and not is_face(p)) > 10 * face
 
@@ -189,10 +194,16 @@ def total_of(rows: list[list[int | None]]) -> list[int | None]:
     return out
 
 
+_RELATED = re.compile("關係人(?:類別|名稱)")
+# 「本集團認列客戶合約收入相關之合約負債（帳列其他流動負債）如下：」下面只有一列「合計」
+_INTRO = re.compile(r"相關之合約負債(\([^()]*\))?如下:?$")
+
+
 def candidates(page: str) -> list[dict[str, Any]]:
     """一頁裡每一個合約負債餘額：{dates, values, kind, label}；values 是 None 表示有這一列但讀不出來"""
     raw = [line.rstrip() for line in page.split("\n") if line.strip() and not _PAGE_NO.match(squeeze(line))]
     dates: list[str] = []
+    partial = False             # 這張表是關係人交易（表頭有關係人名稱欄），只列出一部分
     heading = section = ""      # section：同一個附註裡單獨一行的「流動」「非流動」小標
     out: list[dict[str, Any]] = []
 
@@ -280,20 +291,31 @@ def candidates(page: str) -> list[dict[str, Any]]:
         found, used = dates_at(i)
         if found is not None:
             dates = found if len(set(found)) == len(found) else []
+            partial = bool(_RELATED.search(squeeze("".join(raw[max(0, i - 2): i + used]))))
             i += used
             continue
         line = raw[i]
         label, amounts = split_row(line)
         z = clean_label(label).rstrip(":")
         if re.match(r"\s*(?:[(（]?[一二三四五六七八九十]+[)）、]|\d{1,2}\.)", line):
-            section = heading = ""
+            section, heading, partial = "", "", False
         if not amounts and z in ("流動", "非流動"):
             section = z
         if not amounts and len(z) < 40 and "。" not in z and re.search(r"其他(?:非)?流動負債|其他負債|客戶合約|合約餘額|合約負債$", z):
             heading = z
+        intro = None if amounts or partial else _INTRO.search(z)
+        if intro and i + 1 < len(raw):
+            found, used = dates_at(i + 1)
+            at = i + 1 + used
+            only, more = split_row(raw[at]) if found and at < len(raw) else ("", [])
+            if squeeze(only) == "合計" and fit(more, len(found)) and len(set(found)) == len(found):
+                dates = found
+                emit(fit(more, len(found)), liquidity(intro[1] or ""), "合約負債" + (intro[1] or ""))
+                i = at + 1
+                continue
         around = squeeze("".join(raw[max(0, i - 2): i + 3]))
         if not z.startswith("合約負債") or len(z) > 60 or "。" in z or _CHANGE.search(re.sub(r"\([^()]*\)", "", z)) \
-                or re.search("關係人類別|關係人名稱|關聯企業", around):      # 關係人交易表只列出其中一部分
+                or partial or re.search("關係人類別|關係人名稱|關聯企業", around):      # 關係人交易表只列出其中一部分
             i += 1
             continue
         # 標題折行：括號沒關上就接下一行
@@ -321,7 +343,7 @@ def candidates(page: str) -> list[dict[str, Any]]:
 
 _LOOSE = re.compile(rf"(?:({_N}{{3,4}})年)?({_N}{{1,2}})月({_N}{{1,3}})日")
 _MONEY = re.compile(r"(\$?)(\d[\d,]*)(百萬元|仟元|千元|元)?")
-_NONE = re.compile(r"(?:並?無|沒有|未有)[^。,，;；]{0,24}合約負債|合約負債:?(?:無此情形|無。|不適用)")
+_NONE = re.compile(r"(?:並?無|沒有|未有)[^。,，;；]{0,24}合約負債|合約負債:?(?:無此情形|無。|不適用|(?:餘額)?為\$?0(?![\d,.]))")
 
 
 def narrative(page: str, factor: int) -> list[dict[str, Any]]:
@@ -331,7 +353,8 @@ def narrative(page: str, factor: int) -> list[dict[str, Any]]:
         at = sentence.rfind("合約負債")
         if at < 0 or not mentions(sentence):
             continue
-        begin, tail = max(sentence.rfind("截至", 0, at), sentence.rfind("於民國", 0, at), 0), sentence[at:]
+        begin = max([m.start() for m in re.finditer(rf"截至|於(?=民國|{_N}{{3}}年)", sentence[:at])], default=0)
+        tail = sentence[at:]
         near = sentence[begin or max(0, at - 60):]
         if "關係人" in near or not re.search(r"餘額|金額|合約負債(?:\([^()]*\))?(?:分別)?[為計]", near):
             continue
@@ -344,7 +367,7 @@ def narrative(page: str, factor: int) -> list[dict[str, Any]]:
                 dates.append(iso(year, m, d))
         money = [int(a.replace(",", "")) * (FACTOR.get(u, 1) if u else factor) for d, a, u in _MONEY.findall(tail) if d or u]
         if dates and None not in dates and len(dates) == len(money) == len(set(dates)):
-            out.append({"dates": dates, "values": money, "kind": liquidity("", tail)})
+            out.append({"dates": dates, "values": money, "kind": liquidity("", tail), "whole": tail.startswith("合約負債(")})
     return out
 
 
@@ -365,10 +388,15 @@ def read_contract(pages: list[str], factor: int | None = None) -> dict[str, Any]
     nil: set[str] = set()           # 表上寫「-」的日期
     whole = squeeze("".join(pages))
     where = {m[1] for m in _WHERE.finditer(whole) if mentions(m[0])}
+    face: dict[str, set[str]] = {}      # 日期 → 資產負債表主表自己列出一行的類別
     for page in pages:
         if no_balance(page):
             continue
         for c in candidates(page):
+            if is_face(page) and c["values"] and c["kind"]:
+                for d, v in zip(c["dates"], c["values"]):
+                    if v:
+                        face.setdefault(d, set()).add(c["kind"])
             if c["values"] is None:
                 bad.append(c)
                 continue
@@ -384,8 +412,8 @@ def read_contract(pages: list[str], factor: int | None = None) -> dict[str, Any]
                     seen.setdefault(d, {}).setdefault(name, set()).add(v * factor)
         for c in narrative(page, factor):
             for d, v in zip(c["dates"], c["values"]):
-                if d[5:] in QUARTER_ENDS:
-                    seen.setdefault(d, {}).setdefault(c["kind"] or "total", set()).add(v)
+                for kind in {c["kind"] or "total"} | ({"total"} if c["whole"] else set()) if d[5:] in QUARTER_ENDS else ():
+                    seen.setdefault(d, {}).setdefault(kind, set()).add(v)
     out: dict[str, dict[str, int | None]] = {}
     conflicts = []
     for d, kinds in seen.items():
@@ -400,6 +428,8 @@ def read_contract(pages: list[str], factor: int | None = None) -> dict[str, Any]
             cur, non = (tot, None) if where == {"流動"} else (None, tot)
         if tot is None:
             tot = cur + non if None not in (cur, non) else None
+        if tot is None and cur is None and "合約餘額" in whole and not re.search(r"合約負債[^。非]{0,6}流動", whole):
+            tot = non                   # 合約餘額表只有非流動這一列：全部就是它
         out[d] = {"current": cur, "noncurrent": non, "total": tot}
     stated_none = bool(_NONE.search(whole)) and not out and not conflicts
-    return {"dates": out, "conflicts": conflicts, "bad": bad, "factor": factor, "none": stated_none, "nil": sorted(nil - set(out))}
+    return {"dates": out, "conflicts": conflicts, "bad": bad, "factor": factor, "face": {d: sorted(k) for d, k in face.items()}, "none": stated_none, "nil": sorted(nil - set(out))}
