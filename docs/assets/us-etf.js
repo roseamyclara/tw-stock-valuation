@@ -274,7 +274,10 @@
       shards[key] = sh;
       companies = co;
       const d = sh[t] || {};
-      const tags = e.c.map((i) => `<button type="button" class="tag" data-cat="${i}">${esc(ix.cats[i].c)}${e.x && e.x[i] ? ` ${e.x[i]}%` : ""}</button>`).join("");
+      // 自己的分類全列；依持股算的題材只列比重最高的 6 個，不然手機上一打開都是標籤
+      const byW = Object.keys(e.x || {}).map(Number).sort((a, b) => e.x[b] - e.x[a]);
+      const shownCats = [...e.c.filter((i) => !(e.x && e.x[i])), ...byW.slice(0, 6)];
+      const tags = shownCats.map((i) => `<button type="button" class="tag" data-cat="${i}">${esc(ix.cats[i].c)}${e.x && e.x[i] ? ` ${e.x[i]}%` : ""}</button>`).join("");
       const first = (d.h || []).filter((h) => !h.s).reduce((s, h) => s + h.w, 0);
       const facts = [
         ["發行公司", e.i], ["追蹤指數", d.ix || (d.act ? "主動型，由經理人選股" : "")], ["費用率", e.e != null ? `每年 ${e.e}%` : ""],
