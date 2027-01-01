@@ -1,7 +1,7 @@
 """財報附註的合約負債讀法。文字節錄自官方財報 PDF（檔名寫在各測試），欄位間距照原文。"""
 import unittest
 
-from contract_notes import header_dates, read_contract, tidy, unit_factor, unit_mismatch
+from contract_notes import about_balance, header_dates, read_contract, tidy, unit_factor, unit_mismatch
 
 K = 1_000
 
@@ -170,6 +170,74 @@ class ContractNotes(unittest.TestCase):
         self.assertEqual(header_dates("115年1月1日至9月30日      114年1月1日至9月30日"), ([], 1))
         self.assertEqual(header_dates("115年9月30日  114年12月31日")[0], ["2026-09-30", "2025-12-31"])
         self.assertEqual(tidy("\uf98e"), "年")
+
+    def test_related_party_table_is_only_a_part_202602_6035_and_3473(self):
+        whole = "                115.6.30   114.12.31   114.6.30\n 合約負債      171,257     94,580     191,004\n"
+        part = ("4.應付關係人款項\n    帳列項目     關係人名稱      115.6.30  114.12.31  114.6.30\n"
+                "   應付帳款     臺北市政府     $   802    7,513     316\n                其他         4,395    3,631    3,303\n"
+                "                           $  5,197   11,144    3,619\n    合約負債     臺北市政府    $  4,876    2,716     -\n"
+                "              國泰世華商業銀行    5,000    2,500    5,000\n")
+        got = read_contract([whole, part], K)
+        self.assertEqual((got["dates"]["2026-06-30"]["total"], got["conflicts"]), (171_257_000, []))
+        chih = ("         合約負債(帳列其他流動負債)   $  7,209   11,702    8,500\n")
+        lines = ("3.應收關係人款項、合約資產及合約負債\n     帳列項目      關係人類別/名稱    115.6.30   114.12.31   114.6.30\n"
+                 "   應收帳款     互動國際    $   1,302      -      4,007\n   合約資產     互動國際    $   33,019    37,207     -\n"
+                 "   合約負債(帳列其    互動國際\n   他流動負債)            $   6,414    10,230     6,414\n")
+        got = read_contract(["        115.6.30   114.12.31   114.6.30\n" + chih, lines], K)
+        self.assertEqual(got["dates"]["2025-12-31"], {"current": 11_702_000, "noncurrent": None, "total": 11_702_000})
+        self.assertEqual(got["conflicts"], [])
+
+    def test_only_a_total_row_under_the_sentence_202603_6243(self):
+        text = """
+     (2) 合約餘額
+          本公司認列客戶合約收入相關之合約負債（帳列其他流動負債科目項下）如下:
+                          115.09.30          114.12.31         114.09.30         114.01.01
+          合        計                 $21                 $-             $430                  $-
+"""
+        self.assertEqual(self.day(text), {"current": 21_000, "noncurrent": None, "total": 21_000})
+        self.assertEqual(self.day(text, "2025-09-30")["total"], 430_000)
+
+    def test_line_on_the_balance_sheet_itself_202602_7978(self):
+        text = """
+          合  併  資  產  負  債  表
+                      115 年 6 月 30 日     114 年 12 月 31 日 114 年 6 月 30 日
+      負債及權益       附註     金     額    %   金          額    %   金          額    %
+2130     合約負債－流動              六(十六)              27,315     -        15,736    -         17,737    -
+2150     應付票據                 七(二)                    -     -           472    -             89    -
+"""
+        got = read_contract([text], K)
+        self.assertEqual([got["dates"][d]["current"] for d in ("2026-06-30", "2025-12-31", "2025-06-30")], [27_315_000, 15_736_000, 17_737_000])
+        self.assertEqual(got["face"]["2026-06-30"], ["current"])
+
+    def test_only_noncurrent_is_the_whole_202602_7966(self):
+        text = """
+     (二) 合約餘額
+                      115年6月30日  114年12月31日  114年6月30日  114年1月1日
+     應收帳款（含關係人）   $ 113,914  $ 111,534  $ 108,520  $  94,681
+     合約負債－非流動     $  14,795  $  -  $  -  $  -
+"""
+        self.assertEqual(self.day(text, "2026-06-30"), {"current": None, "noncurrent": 14_795_000, "total": 14_795_000})
+        self.assertIsNone(self.day(text + "合約負債－流動請詳附註。", "2026-06-30")["total"])
+
+    def test_sentence_after_company_name(self):      # 202603_3325
+        page = """115年9月30日 114年12月31日
+        應收帳款 $ 5,000 $ 6,000
+        合併公司於 115 年 9 月 30 日暨 114 年 12 月 31 日及 9 月 30 日
+        來自商品銷貨之合約負債（帳列其他流動負債）餘額分別為 5,236
+        仟元、6,540 仟元及 6,222 仟元。合約負債之變動主要係來自滿足履
+        約義務之時點與客戶付款時點之差異。"""
+        got = read_contract([page], K)["dates"]
+        self.assertEqual({d: v["total"] for d, v in got.items()},
+                         {"2026-09-30": 5236000, "2025-12-31": 6540000, "2025-09-30": 6222000})
+
+    def test_zero_in_words_and_opening_balance_sentence(self):
+        self.assertTrue(read_contract(["1.本集團認列客戶合約收入相關之合約負債為$0。"], K)["none"])       # 202602_6999
+        self.assertFalse(read_contract(["本集團認列之合約負債為$0.5億。"], K)["none"])
+        self.assertFalse(about_balance("民國一一四年一月一日合約負債期初餘額於民國一一四年一月一日至六月三十"))   # 202602_6979
+
+    def test_disposed_subsidiary_is_not_a_balance_202603_2449(self):
+        self.assertFalse(about_balance("負  債\n合約負債  (19,810)\n應付帳款  (862,448)"))
+        self.assertTrue(about_balance("合約負債(帳列其他流動負債)如附表"))
 
 
 if __name__ == "__main__":

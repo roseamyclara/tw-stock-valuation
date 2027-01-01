@@ -3,8 +3,10 @@
 只檢查從財報附註讀來的金額（資產負債表主表列出的是官方電子檔，不檢查）：
 1. 超過科目：附註的合約負債帳列在「其他流動負債」「其他非流動負債」裡，不可能比那個科目還大。
    非流動的和其他非流動負債比；財報沒分流動與非流動時，和兩個科目的合計比。
+   資產負債表自己列出一行合約負債、金額也相同的（contractOnFace），不在「其他」裡，不比。
    金融業的資產負債表不分流動與非流動，改和「其他負債」比。
 2. 差太多：和前一個有金額的季別相差 JUMP_TIMES 倍以上、而且差額超過 JUMP_AMOUNT。
+   官方電子檔的 0 常是「主表沒有這一行」，不算有金額，不拿來比。
    金額小的公司一兩筆訂單就會差很多倍，所以兩個條件都要成立。
 3. 同一份財報：最近一期超過科目時，同一份財報補上的去年底、去年同期多半錯在同一處；
    那兩期自己還沒有科目可以比的話，一起保留。
@@ -58,7 +60,10 @@ def over_account(row: dict[str, Any], noted: list[str]) -> dict[str, Any] | None
         checks.append(("contractTotal", current + noncurrent, "其他流動與非流動負債合計"))
     if current is None and noncurrent is None:
         checks = [(k, row.get("otherLiabilities"), "其他負債") for k in FIELDS]
+    on_face = row.get("contractOnFace") or []
     for key, limit, name in checks:
+        if key in on_face or (key == "contractTotal" and on_face):
+            continue
         if key in noted and limit is not None and row[key] > limit:
             return {"why": "over", "value": row[key], "ref": limit, "refName": name}
     return None
@@ -101,7 +106,7 @@ def review(periods: dict[str, dict[str, Any]], confirmed: dict[str, int] | None 
                 held.append(period)
                 now = None
         for k in FIELDS:
-            if now and row.get(k) is not None:
+            if now and row.get(k):
                 last[k] = (period, row[k])
     for period in [p for p in held if periods[p]["contractHold"]["why"] == "over" and periods[p].get("notesPdfFilename")]:
         for other, row in periods.items():
