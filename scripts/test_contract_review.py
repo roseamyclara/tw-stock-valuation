@@ -82,6 +82,26 @@ class ContractReview(unittest.TestCase):
         review(rows, {})
         self.assertEqual((rows["2026Q3"]["contractCurrent"], rows["2026Q3"].get("contractTotal")), (200_000_000, None))
 
+    def test_own_line_on_the_balance_sheet_is_not_inside_the_other_account_202602_7966(self):
+        row = lambda **more: {"2026Q2": {**note(14_795_000), "contractNoncurrent": 14_795_000, "contractNoncurrentSource": "notes",
+                                         "otherCurrentLiabilities": 6_197_000, "otherNoncurrentLiabilities": 1_627_000, **more}}
+        self.assertEqual(review(row()), ["2026Q2"])
+        self.assertEqual(review(row(contractOnFace=["contractNoncurrent"])), [])
+
+    def test_zero_on_the_balance_sheet_is_not_an_amount_to_compare_with_202603_3042(self):
+        zero = {"contractCurrent": 0, "contractCurrentSource": "balance_sheet"}
+        rows = {"2025Q4": note(17_579_000, 17_579_000), "2026Q2": dict(zero), "2026Q3": note(21_228_000, 21_228_000)}
+        self.assertEqual(review(rows), [])
+        rows["2026Q3"] = note(217_228_000, 217_228_000)
+        self.assertEqual(review(rows), ["2026Q3"])
+        self.assertEqual(rows["2026Q3"]["contractHold"]["refPeriod"], "2025Q4")
+
+    def test_zero_from_the_data_file_does_not_replace_the_note(self):
+        docs = {"3042": {"periods": {"2026Q3": note(21_228_000, 21_228_000)}}}
+        merge_balance_sheet(docs, {"3042": {"c": "3042", "n": "晶技", "i": "電子零組件業", "m": "listed"}}, "2026Q3",
+                            {"3042": {"companyReturned": True, "contractCurrent": 0}})
+        self.assertEqual(docs["3042"]["periods"]["2026Q3"]["contractCurrent"], 21_228_000)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,7 +5,7 @@ import unittest
 from build_note_disclosures import (
     parse_ixbrl_html, parse_pdf_note_text, apply_disclosures,
     empty_note_values, merge_value, apply_history, is_contract_text, parse_report_pages, pdf_amount_multiplier,
-    plan_jobs, select_quarter_pdf_filename, UnreadableReport,
+    NoReport, NoteClient, plan_jobs, read_one, select_quarter_pdf_filename, UnreadableReport,
 )
 from build_operating_leads import merge_balance_sheet
 from validate_operating import validate_tsmc
@@ -226,6 +226,51 @@ class NoteDisclosureParserTests(unittest.TestCase):
         self.assertEqual(apply_history(periods, parsed, "202603_2317_AI1.pdf"), ["2025Q4"])
         self.assertEqual(periods["2025Q4"]["contractCurrent"], 43_885_740_000)
         self.assertEqual(periods["2025Q3"]["contractCurrent"], 7)
+
+    def test_missing_report_is_not_a_connection_failure(self):
+        # 9103 等存託憑證在官方站沒有電子財報，連續五檔就讓 12/31 那次提早停下
+        class Page:
+            content = "檔案不存在".encode()
+            def raise_for_status(self): pass
+        client = NoteClient()
+        client.wait = lambda: None
+        client.session.get = lambda *a, **k: Page()
+        with self.assertRaises(NoReport):
+            client.download("9103", "2026Q3")
+        client.financial_report_pdf = lambda *a: (_ for _ in ()).throw(UnreadableReport("掃描圖檔"))     # 第一保
+        parsed, _, _, complete = read_one(client, "2852", "2026Q3")
+        self.assertEqual((parsed.why, complete), ("unreadable", True))
+        rows = {"9103": {"periods": {"2026Q3": {"notesStatus": "retry"}}}, "4743": {"periods": {}}}
+        meta = {"9103": {"cap": 9, "m": "listed"}, "4743": {"cap": 1, "m": "listed"}}
+        self.assertEqual([c for c, _ in plan_jobs(rows, meta, "2026Q3")], ["4743", "9103"])
+
+    def test_holding_company_index_asks_twice(self):     # 金控先出現選公司的頁面
+        client, asked = NoteClient(), []
+        class Page:
+            def __init__(self, text): self.content = text.encode("big5")
+        def doc(method, url, **k):
+            query = k.get("params") or k.get("data") or {}
+            asked.append(query)
+            if not query:
+                return type("P", (), {"content": b"%PDF-1.4"})()
+            if query["step"] == "9":
+                return Page('<a href="/pdf/202603_2881_AI1_1.pdf">x</a>')
+            return Page("202603_2881_AI1.pdf" if query.get("check2858") else "<input name='check2858' value='Y'>")
+        client.doc = doc
+        self.assertEqual(client.financial_report_pdf("2881", "2026Q3")[1], "202603_2881_AI1.pdf")
+        self.assertEqual([q.get("check2858") for q in asked[:2]], [None, "Y"])
+
+    def test_zero_on_the_balance_sheet_gives_way_to_the_note(self):
+        # 晶技：合約負債帳列其他流動負債，官方電子檔寫 0
+        note = "115年9月30日  114年12月31日  114年9月30日\n合約負債－流動  $ 21,228  $ 17,579  $ 16,556"
+        parsed = parse_report_pages(self.report(note), "2026Q3")
+        zero = lambda: {"contractCurrent": 0, "contractCurrentSource": "balance_sheet"}
+        periods = {"2025Q4": zero(), "2026Q2": zero(), "2026Q3": zero()}
+        self.assertEqual(apply_history(periods, parsed, "202603_3042_AI1.pdf"), ["2025Q4"])
+        self.assertEqual((periods["2025Q4"]["contractCurrent"], periods["2025Q4"]["contractCurrentSource"]), (17_579_000, "notes"))
+        apply_disclosures(periods["2026Q3"], parsed, "C")
+        self.assertEqual(periods["2026Q3"]["contractCurrent"], 21_228_000)
+        self.assertEqual(periods["2026Q2"]["contractCurrent"], 0)
 
     def test_face_lists_only_noncurrent_part(self):
         # 友達：主表只列非流動，流動部分在附註
