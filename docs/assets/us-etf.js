@@ -175,7 +175,7 @@
     if (hidden) { list = list.slice(0, fold); empty = empty.slice(0, Math.max(0, fold - listed)); }
     $("catTitle").textContent = state.group ? `${state.group}：${down ? "哪一類跌最多" : "哪一類漲最多"}` : (down ? "哪一類跌最多" : "哪一類漲最多");
     $("catNote").textContent = state.group
-      ? "依中位數排序，點一下只看那一類。"
+      ? `${/療法與疾病|依持股判斷/.test(state.group) ? "這些主題多半沒有專屬的 ETF，所以用持股裡相關公司的比重來歸類。" : ""}依中位數排序，點一下只看那一類。`
       : `共 ${all} 個細分類，先列前 ${listed} 個。依中位數排序，點一下只看那一類；要看其他的，用上面的「大類」選。`;
     $("catList").innerHTML = list.map((x) => {
       const c = ix.cats[x.i];
