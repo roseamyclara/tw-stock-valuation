@@ -1,8 +1,8 @@
 {
   "themes": {
     "無人機": {
-      "count": 101,
-      "addedCount": 100,
+      "count": 100,
+      "addedCount": 99,
       "members": [
         {
           "code": "1536",
@@ -106,7 +106,7 @@
           "added": true,
           "source": "captain.新領域",
           "match": "無人機",
-          "snippet": "無人載具衛星方案（V200 無人機天線）（p22、p26）；船舶通訊韌性 E26/E27，與船舶中…"
+          "snippet": "…預警系統，並向海洋委員會申請科專補助（p22）；三大成長面向包括無人機整合、商用海事衛星與軍用海事衛星（p21）；Videosoft客…"
         },
         {
           "code": "2455",
@@ -347,14 +347,6 @@
           "source": "captain.新領域",
           "match": "無人機",
           "snippet": "…mount 產線，自用或提供代工（p15）；自走搬運機器人、光纖無人機、FPGA SFP 等新品（p18）。"
-        },
-        {
-          "code": "5011",
-          "name": "久陽",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "無人載具",
-          "snippet": "…26年6月起橋頭廠不再出租，進行產業轉型（p4）；積極評估AI、無人載具等新興產業金屬材料應用"
         },
         {
           "code": "5236",
@@ -2307,8 +2299,8 @@
       ]
     },
     "矽光子": {
-      "count": 30,
-      "addedCount": 30,
+      "count": 31,
+      "addedCount": 31,
       "members": [
         {
           "code": "1597",
@@ -2397,6 +2389,14 @@
           "source": "captain.新領域",
           "match": "矽光子",
           "snippet": "…戶導入，MPO 廠區與產線建設進行中（p13）；與工研院合作研發矽光子與光耦合（FAU）技術，持續推進合作研發與工程驗證，評估試產線及…"
+        },
+        {
+          "code": "5011",
+          "name": "久陽",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "矽光子",
+          "snippet": "…點雷射商品化時程為2026年第四季光源晶片設計、2027年第四季矽光子耦合驗證、2028年第二季試產線良率爬升、2028年第四季AI算…"
         },
         {
           "code": "5297",
@@ -3047,8 +3047,8 @@
       ]
     },
     "低軌衛星": {
-      "count": 48,
-      "addedCount": 47,
+      "count": 49,
+      "addedCount": 48,
       "members": [
         {
           "code": "1536",
@@ -3121,6 +3121,14 @@
           "source": "captain.新領域",
           "match": "低軌衛星",
           "snippet": "…通交換機 800V HVDC 輔助電源與 CRPS（p.12）；低軌衛星電源模組、濾波器、雷射能量傳輸（p.13）。"
+        },
+        {
+          "code": "2424",
+          "name": "隴華",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "低軌衛星",
+          "snippet": "…外唯一有能力自主建置衛星系統及提供衛星營運的民間企業；預計透過與低軌衛星公司合作建立主站，並積極取得低軌衛星營運執照（p5、p23）；2…"
         },
         {
           "code": "2455",
@@ -4837,8 +4845,8 @@
       ]
     },
     "AI伺服器": {
-      "count": 193,
-      "addedCount": 185,
+      "count": 194,
+      "addedCount": 187,
       "members": [
         {
           "code": "1504",
@@ -4903,6 +4911,14 @@
           "source": "captain.新領域",
           "match": "AI 伺服器",
           "snippet": "高頻高速 Low Dk（FLD1/FLD2）順應 AI 伺服器需求（p.18）；IC 載板用 Low CTE（FLE）4Q25…"
+        },
+        {
+          "code": "2012",
+          "name": "春雨",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI資料中心",
+          "snippet": "…直整合優勢，深耕高值化產品，強化海外布局及市場競爭力（p19）；AI資料中心及科技廠房持續擴建，帶動鋼構需求與高強度扣件商機（p19）；台灣…"
         },
         {
           "code": "2020",
@@ -5047,14 +5063,6 @@
           "source": "captain.新領域",
           "match": "AI 伺服器",
           "snippet": "工業電子（含 AI 伺服器電源、網通、散熱周邊）營收占比由 8% 升至 14%，另鎖定網通…"
-        },
-        {
-          "code": "2356",
-          "name": "英業達",
-          "added": false,
-          "source": "captain.新領域摘要",
-          "match": "AI 伺服器",
-          "snippet": "2027 年 AI 伺服器 GPU／ASIC 高雙位數成長、L10/L11 比重增加（法說…"
         },
         {
           "code": "2357",
@@ -5319,6 +5327,14 @@
           "source": "captain.新領域",
           "match": "AI 伺服器",
           "snippet": "…ra Labs PCIe Gen5/Gen6、CXL 晶片切入 AI 伺服器（法說彙整）。"
+        },
+        {
+          "code": "3057",
+          "name": "喬鼎",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI資料中心",
+          "snippet": "…延伸性及OEM／ODM客製化儲存產品，涵蓋媒體與娛樂、監控系統、AI資料中心與企業IT（p8）；旗艦儲存產品陸續量產出貨，包括Pegasus…"
         },
         {
           "code": "3071",
@@ -6879,8 +6895,8 @@
       ]
     },
     "800G/1.6T光通訊": {
-      "count": 46,
-      "addedCount": 46,
+      "count": 47,
+      "addedCount": 47,
       "members": [
         {
           "code": "2241",
@@ -7009,6 +7025,14 @@
           "source": "captain.新領域",
           "match": "1.6T",
           "snippet": "…（p11-16）；電子事業切入 CPO／CPC，與智邦合作開發 1.6T、3.2T 產品（法說彙整）。"
+        },
+        {
+          "code": "3339",
+          "name": "泰谷",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "800G",
+          "snippet": "…331奈米，輸出功率50、70、100毫瓦，主力為70毫瓦，對應800G光轉換器，目前已進入製程段試產；預估2027年第二季量產後營運將…"
         },
         {
           "code": "3354",
@@ -7253,8 +7277,8 @@
       ]
     },
     "先進封裝": {
-      "count": 92,
-      "addedCount": 91,
+      "count": 90,
+      "addedCount": 89,
       "members": [
         {
           "code": "1560",
@@ -7319,14 +7343,6 @@
           "source": "captain.新領域",
           "match": "先進封裝",
           "snippet": "…AI 眼鏡、WiFi、低軌衛星、玻璃天線）、光通訊光引擎、半導體先進封裝玻璃核心基板（法說彙整）。"
-        },
-        {
-          "code": "2454",
-          "name": "聯發科",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "先進封裝",
-          "snippet": "…448G SerDes、3.5D 封裝技術；與美國 IDM 合作先進封裝（EMIB-T）（法說彙整）。"
         },
         {
           "code": "2467",
@@ -7559,14 +7575,6 @@
           "source": "captain.新領域",
           "match": "先進封裝",
           "snippet": "半導體新事業：先進封裝應用膜材與先進封裝製程材料（p11），2026Q1 開始出貨模材…"
-        },
-        {
-          "code": "5011",
-          "name": "久陽",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "先進封裝",
-          "snippet": "…投資合一特用材料（持股71.43%），切入半導體PVD濺鍍靶材及先進封裝PRP靶材製造，目標2026年內送樣測試（p6、p16）；自20…"
         },
         {
           "code": "5234",
@@ -8225,17 +8233,9 @@
       ]
     },
     "ASIC": {
-      "count": 27,
-      "addedCount": 26,
+      "count": 26,
+      "addedCount": 25,
       "members": [
-        {
-          "code": "2356",
-          "name": "英業達",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "ASIC",
-          "snippet": "2027 年伺服器 GPU 與 ASIC 出貨量及營收均可望高雙位數成長（法說彙整）；L10/L11 出…"
-        },
         {
           "code": "2436",
           "name": "偉詮電",
@@ -8249,8 +8249,8 @@
           "name": "聯發科",
           "added": false,
           "source": "captain.新領域",
-          "match": "ASIC",
-          "snippet": "資料中心 ASIC：第二代專案按計畫進行，9 月首批 AI 加速器出貨；448G…"
+          "match": "客製化晶片",
+          "snippet": "…及單晶片、ARM架構運算單晶片、物聯網、電視，以及消費性與企業級客製化晶片服務（p19）；簡報未說明個別新產品的進度與時程"
         },
         {
           "code": "3017",
@@ -8915,8 +8915,8 @@
       ]
     },
     "儲能": {
-      "count": 85,
-      "addedCount": 76,
+      "count": 86,
+      "addedCount": 77,
       "members": [
         {
           "code": "1504",
@@ -9053,6 +9053,14 @@
           "source": "captain.新領域",
           "match": "儲能",
           "snippet": "…2026年6月底）（p7、p18）；ESG綠能授信跨足地熱發電、儲能電站（p19）。證券數位與財富管理：精進下單平台、拓展電子商務、…"
+        },
+        {
+          "code": "2890",
+          "name": "永豐金",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "…排台灣上市公司赴海外路演及舉辦論壇（p5、p17）；拓展太陽能、儲能設備及風力融資，2026年9月底綠能融資餘額較年初增11%，另推…"
         },
         {
           "code": "3003",
@@ -9601,8 +9609,8 @@
       ]
     },
     "長照": {
-      "count": 23,
-      "addedCount": 22,
+      "count": 21,
+      "addedCount": 20,
       "members": [
         {
           "code": "2317",
@@ -9701,14 +9709,6 @@
           "snippet": "…場與超低溫冷鏈服務（p.19、p.23）；長期整合集團洗腎中心及長照通路、為原廠建構客製化物流中心（p.23）。"
         },
         {
-          "code": "4175",
-          "name": "杏一",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "長照",
-          "snippet": "配合長照 3.0 推動智慧化輔具租賃（法說彙整）；OMO 線上預約體驗導…"
-        },
-        {
           "code": "4303",
           "name": "信立",
           "added": true,
@@ -9779,20 +9779,12 @@
           "source": "ryza.expansion",
           "match": "長照",
           "snippet": "由醫院機器人延伸至長照與居家陪伴機器人，長期布局通用型照護人形機器人（p13）；海外經…"
-        },
-        {
-          "code": "9912",
-          "name": "偉聯",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "長照",
-          "snippet": "…式涵蓋企業福委會、保險公司、勞動部、衛福部、醫藥公司、健檢中心、長照中心、醫療院所、遠距醫療、社區藥局、保健食品、健身中心等通路，收…"
         }
       ]
     },
     "國防軍工": {
-      "count": 48,
-      "addedCount": 48,
+      "count": 49,
+      "addedCount": 49,
       "members": [
         {
           "code": "1460",
@@ -9849,6 +9841,14 @@
           "source": "captain.新領域",
           "match": "國防",
           "snippet": "…（p16）；五大目標市場為智慧醫療、半導體設備、智慧倉儲、工業／國防巡檢與eVTOL（p14）；宇鑽浙江廠預計2028年底完成擴廠，…"
+        },
+        {
+          "code": "2424",
+          "name": "隴華",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "軍用",
+          "snippet": "…請科專補助（p22）；三大成長面向包括無人機整合、商用海事衛星與軍用海事衛星（p21）；Videosoft客戶由2025年56家增至…"
         },
         {
           "code": "2897",
@@ -10283,8 +10283,8 @@
       ]
     },
     "量子運算": {
-      "count": 10,
-      "addedCount": 10,
+      "count": 9,
+      "addedCount": 9,
       "members": [
         {
           "code": "2313",
@@ -10301,14 +10301,6 @@
           "source": "captain.新領域",
           "match": "量子電腦",
           "snippet": "…anel Fanout 封裝設備（法說彙整）；代理 IQM 超導量子電腦（p17）。"
-        },
-        {
-          "code": "4120",
-          "name": "友華",
-          "added": true,
-          "source": "captain.新領域",
-          "match": "量子計算",
-          "snippet": "…o 獲 TFDA 領證通知（p.5）；子公司參與睿泉生技（AI、量子計算製藥技術）種子輪（p.5）。"
         },
         {
           "code": "5201",
