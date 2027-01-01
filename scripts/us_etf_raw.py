@@ -14,14 +14,17 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import html
 import io
 import json
 import os
 import re
 import sys
+import threading
 import time
 import zipfile
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import requests
@@ -228,12 +231,117 @@ def rr(out: Path, since: int) -> None:
     dump(out / "prospectus.json.gz", facts)
 
 
+_lock = threading.Lock()
+_next = [0.0]
+
+
+def polite(url: str) -> str | None:
+    """SEC 上限每秒 10 次，這裡全部執行緒合計每秒 6 次。"""
+    for i in range(4):
+        with _lock:
+            wait = _next[0] - time.monotonic()
+            _next[0] = max(time.monotonic(), _next[0]) + 1 / 6
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            r = requests.get(url, headers=HEAD, timeout=90)
+            if r.status_code == 200:
+                return r.text
+            if r.status_code == 404:
+                return None
+        except requests.RequestException:
+            pass
+        time.sleep(5 * (i + 1))
+    return None
+
+
+def parse_nport(xml: str, top: int = 40) -> dict:
+    def tag(t: str, s: str) -> str:
+        m = re.search(rf"<(?:\w+:)?{t}>([^<]*)</", s)
+        return html.unescape(m.group(1)).strip() if m else ""
+
+    out = {"d": tag("repPdDate", xml), "net": float(tag("netAssets", xml) or 0), "h": []}
+    cat, cty, items = defaultdict(float), defaultdict(float), []
+    for s in re.findall(r"<(?:\w+:)?invstOrSec>(.*?)</(?:\w+:)?invstOrSec>", xml, re.S):
+        try:
+            w = float(tag("pctVal", s) or 0)
+        except ValueError:
+            w = 0.0
+        ac = tag("assetCat", s) or (re.search(r'assetConditional desc="([^"]*)"', s) or [0, "?"])[1]
+        co = tag("invCountry", s) or "?"
+        cat[ac] += w
+        cty[co] += w
+        row = {"w": round(w, 4), "n": tag("name", s), "t": tag("title", s), "c": tag("cusip", s), "cat": ac, "cty": co}
+        for k, a in (("isin", "isin"), ("tk", "ticker")):
+            m = re.search(rf'<(?:\w+:)?{a} value="([^"]*)"', s)
+            if m:
+                row[k] = m.group(1)
+        pf = tag("payoffProfile", s)
+        if pf and pf != "Long":
+            row["pf"] = pf
+        m = re.search(r'derivCat="([^"]*)"', s)
+        if m:
+            row["dv"] = m.group(1)
+        items.append(row)
+    items.sort(key=lambda r: -abs(r["w"]))
+    out["h"], out["n"] = items[:top], len(items)
+    out["cat"] = {k: round(v, 2) for k, v in cat.items() if abs(v) >= 0.5}
+    out["cty"] = {k: round(v, 2) for k, v in sorted(cty.items(), key=lambda x: -x[1])[:12] if abs(v) >= 0.5}
+    d = out["d"]
+    ret = {}
+    for m in re.finditer(r"<(?:\w+:)?monthlyTotReturn ([^>]*)/?>", xml):
+        a = dict(re.findall(r'(\w+)="([^"]*)"', m.group(1)))
+        if d and a.get("classId"):
+            n = int(d[:4]) * 12 + int(d[5:7]) - 1
+            for back, k in ((2, "rtn1"), (1, "rtn2"), (0, "rtn3")):
+                try:
+                    ret.setdefault(a["classId"], {})[f"{(n - back) // 12}-{(n - back) % 12 + 1:02d}"] = float(a[k])
+                except (KeyError, ValueError):
+                    pass
+    out["ret"] = ret
+    return out
+
+
+def latest(out: Path, since: int) -> None:
+    """每檔 ETF 最新一份公開的 N-PORT（季資料集要等下一季才出，這裡直接讀申報檔）。"""
+    uni = universe()
+    byname = {v["ticker"]: int(v["cik_str"]) for v in get("/files/company_tickers.json").json().values()}
+    todo = {u["s"]: t for t, u in uni.items() if "s" in u}
+    for t, u in uni.items():
+        if "s" not in u and t in byname:
+            todo[str(byname[t]).zfill(10)] = t
+    print("待查", len(todo), flush=True)
+
+    def one(key: str):
+        page = polite(f"{SEC}/cgi-bin/browse-edgar?action=getcompany&CIK={key}&type=NPORT-P&count=10&output=atom")
+        m = re.search(r"<filing-href>([^<]+)</filing-href>", page or "")
+        if not m:
+            return key, None
+        base = m.group(1).rsplit("/", 1)[0]
+        xml = polite(base + "/primary_doc.xml")
+        if not xml or "invstOrSec" not in xml:
+            return key, None
+        got = parse_nport(xml)
+        got["a"] = re.search(r"(\d{10}-\d\d-\d{6})", m.group(1)).group(1) if re.search(r"(\d{10}-\d\d-\d{6})", m.group(1)) else base.rsplit("/", 1)[1]
+        got["cik"] = base.split("/data/")[1].split("/")[0]
+        return key, got
+
+    res = {}
+    with ThreadPoolExecutor(8) as ex:
+        for i, (key, got) in enumerate(ex.map(one, todo)):
+            if got:
+                res[key if key.startswith("S") else todo[key]] = got
+            if i % 500 == 0:
+                print(i, len(res), flush=True)
+    dump(out / "latest.json.gz", res)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["ftd", "nport", "rr"])
+    ap.add_argument("what", choices=["ftd", "nport", "rr", "latest"])
     ap.add_argument("out", type=Path)
     ap.add_argument("--from", dest="since", type=int, default=2009)
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    {"ftd": ftd, "nport": nport, "rr": rr}[a.what](a.out, a.since)
+    {"ftd": ftd, "nport": nport, "rr": rr, "latest": latest}[a.what](a.out, a.since)
     sys.exit(0)
