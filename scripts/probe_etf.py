@@ -1,31 +1,31 @@
-"""美股 ETF 資料來源探測（暫時）。"""
-import json, re, time, requests, os, io, zipfile
-UA={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126 Safari/537.36"}
+"""美股 ETF 資料來源探測（暫時）：證管會 FTD 收盤價對 ETF 的涵蓋率、N-PORT 欄位。"""
+import csv, io, os, re, time, zipfile, requests, json
+from collections import defaultdict
 SEC={"User-Agent":os.environ.get("SEC_CONTACT") or "tw-stock-valuation github actions"}
-def g(n,u,h=UA,k=600,pat=None):
-    try:
-        r=requests.get(u,headers=h,timeout=40)
-        print(f"## {n} {r.status_code} {len(r.content)}B {r.headers.get('content-type')}\n{r.text[:k]!r}")
-        if pat:
-            for p in pat: print('   ',p,[x[:300] for x in re.findall(p,r.text)[:6]])
-        return r
-    except Exception as e: print("##",n,"ERR",str(e)[:150])
-r=g("iex-hist","https://iextrading.com/api/1.0/hist",k=100)
-try:
-    d=r.json(); ks=sorted(d); print(len(ks),ks[0],ks[-1]); 
-    for x in d[ks[-1]]: print({k:v for k,v in x.items() if k!='link'},x['link'][:80])
-    for x in d[ks[0]]: print({k:v for k,v in x.items() if k!='link'})
-except Exception as e: print(e)
-g("iex-terms","https://iextrading.com/trading/market-data/",k=10,pat=[r'href="([^"]*(?:[Tt]erm|legal|hist)[^"]*)"'])
-g("iex-hist-terms","https://iextrading.com/iex-historical-data-terms/",k=3000)
-# SEC
-g("ftd","https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data",SEC,k=10,pat=[r'href="([^"]+\.zip)"'])
-for n,u in [("nport","https://www.sec.gov/files/dera/data/form-n-port-data-sets/2026q3_nport.zip"),("rr","https://www.sec.gov/files/dera/data/mutual-fund-prospectus-risk/return-summary-data-sets/2026q3_rr1.zip")]:
-    t=time.time(); r=requests.get(u,headers=SEC,timeout=600,stream=True); p=f"/tmp/{n}.zip"
-    with open(p,"wb") as f:
-        for c in r.iter_content(1<<20): f.write(c)
-    z=zipfile.ZipFile(p); print("##",n,os.path.getsize(p),round(time.time()-t))
-    for i in z.infolist():
-        print(i.filename,i.file_size)
-        if i.filename.endswith(('.tsv','.txt')):
-            with z.open(i) as f: print('   ',[f.readline().decode('utf8','replace')[:700] for _ in range(3)])
+B="https://www.sec.gov"
+def get(u): 
+    r=requests.get(B+u if u[0]=="/" else u,headers=SEC,timeout=300); r.raise_for_status(); time.sleep(.2); return r
+nt=requests.get("https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt",timeout=60).text
+etf={}
+for r in csv.DictReader(io.StringIO(nt),delimiter="|"):
+    if r["ETF"]=="Y" and r["Test Issue"]=="N": etf[r["Symbol"]]=r["Security Name"]
+print("## ETFs",len(etf))
+page=get("/data-research/sec-markets-data/fails-deliver-data").text
+zs=re.findall(r'href="([^"]+cnsfails\d{6}[ab]?\.zip)"',page); print("## files",len(zs),zs[0],zs[-1])
+days=defaultdict(dict)
+for u in zs[:8]:
+    z=zipfile.ZipFile(io.BytesIO(get(u).content)); 
+    txt=z.read(z.namelist()[0]).decode("latin1").splitlines()
+    if u==zs[0]: print(txt[:3],txt[-3:])
+    for l in txt[1:]:
+        p=l.split("|")
+        if len(p)>=6 and p[2] in etf and p[5] not in(".",""): days[p[0]][p[2]]=p[5]
+ds=sorted(days); print("## days",len(ds),ds[0],ds[-1])
+print([(d,len(days[d])) for d in ds][-25:])
+cnt=defaultdict(int)
+for d in ds:
+    for s in days[d]: cnt[s]+=1
+n=len(ds); print("## ever",len(cnt),[sum(1 for c in cnt.values() if c>=n*q) for q in (.9,.7,.5,.3,.1)])
+for s in "SPY QQQ XBI ARKG IBB HELX BBC BBP GNOM CNCR IDNA QTUM ARKX JEDI UFO SBIO PBE PTH AGNG IHF CNRG DRNZ ITA VNQ XLRE IYR MSOS BUG WCLD AIQ BOTZ ROBO URA URNM NLR LIT REMX COPX GDX SIL PICK XME JETS PEJ KBE KRE KIE IAK BITO IBIT".split():
+    print(s,cnt.get(s,0),etf.get(s,"--none")[:60],[days[d].get(s) for d in ds[-8:]])
+print("##end")
