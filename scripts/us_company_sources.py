@@ -58,7 +58,49 @@ TOPICS = {
     "聽力與耳科": r"hearing loss|otolog",
     "皮膚科與醫美": r"dermatolog|aesthetic|botulinum",
 }
-TOPIC_RX = {k: re.compile(v, re.I if not re.search(r"\\b(ADC|MASH|ALS|AAV|HIV|RSV)", v) else 0) for k, v in TOPICS.items()}
+# 其他新興題材，同樣用年報關鍵字判斷
+TOPICS_TECH = {
+    "小型模組化反應爐（SMR）": r"small modular (?:nuclear )?reactor|\bSMRs?\b|advanced reactor|microreactor",
+    "核融合": r"nuclear fusion|fusion energy",
+    "電動垂直起降飛行器（eVTOL）": r"\beVTOL\b|air taxi|advanced air mobility",
+    "低軌衛星通訊": r"low[- ]earth[- ]orbit|\bLEO\b|satellite constellation|direct[- ]to[- ](?:device|cell)",
+    "火箭發射": r"launch vehicle|orbital launch|rocket launch",
+    "液冷與散熱": r"liquid cool|direct[- ]to[- ]chip|immersion cooling|thermal management",
+    "共同封裝光學與矽光子": r"co-?packaged optic|silicon photonics|optical transceiver|optical interconnect",
+    "高頻寬記憶體（HBM）": r"high[- ]bandwidth memory|\bHBM\d?\b",
+    "先進封裝": r"advanced packaging|chiplet|CoWoS|hybrid bonding",
+    "碳化矽與氮化鎵": r"silicon carbide|gallium nitride|\bSiC\b|\bGaN\b",
+    "客製化 AI 晶片（ASIC）": r"custom (?:silicon|AI|accelerator|ASIC)|\bASICs?\b|\bXPUs?\b",
+    "穩定幣": r"stablecoin",
+    "比特幣挖礦": r"bitcoin min(?:ing|er)|hash ?rate",
+    "企業持有比特幣": r"bitcoin treasury|bitcoin holdings|our bitcoin",
+    "預測市場": r"prediction market|event contract",
+    "自駕計程車": r"robotaxi|autonomous ride|driverless",
+    "光達": r"\bLiDAR\b",
+    "AI 代理人": r"AI agents?|agentic",
+    "邊緣運算": r"edge computing|edge AI",
+    "數位孿生": r"digital twin",
+    "燃料電池": r"fuel cell",
+    "地熱": r"geothermal",
+    "大型儲能系統": r"energy storage system|battery energy storage|grid[- ]scale storage",
+    "資料中心用電": r"data center (?:load|demand|customers)|hyperscale",
+    "液化天然氣（LNG）": r"liquefied natural gas|\bLNG\b",
+    "碳捕捉": r"carbon capture",
+    "稀土磁鐵": r"rare earth|neodymium|permanent magnet",
+    "反無人機": r"counter[- ](?:UAS|drone|unmanned)",
+    "無人機與無人載具": r"unmanned (?:aerial|aircraft|systems)|\bUAS\b|\bUAV\b|drones?\b",
+    "高超音速武器": r"hypersonic",
+    "擴增與虛擬實境": r"augmented reality|virtual reality|mixed reality|smart glasses",
+    "先買後付": r"buy now,? pay later|\bBNPL\b",
+    "網路安全零信任": r"zero trust",
+    "太空國防": r"space-based|national security space|missile (?:warning|defense)",
+}
+_CASED = r"\b(ADC|MASH|ALS|AAV|HIV|RSV|SMR|LEO|HBM|SiC|ASIC|LNG|UAS|BNPL)"
+TOPIC_RX = {k: re.compile(v if re.search(_CASED, v.replace(r"\b", "")) is None else v, 0 if re.search(r"\\b\(?(?:ADC|MASH|SMR|LEO|HBM|SiC|ASIC|LNG)|ALS\\b|AAV|RSV", v) else re.I)
+            for k, v in {**TOPICS, **TOPICS_TECH}.items()}
+# 區分大小寫的規則裡，一般單字的句首大寫另外補上
+TOPIC_RX = {k: (re.compile(re.sub(r"(?<![\\\w])([a-z])(?=[a-z]{3})", lambda m: f"[{m[1].upper()}{m[1]}]", rx.pattern)) if not rx.flags & re.I else rx)
+            for k, rx in TOPIC_RX.items()}
 
 
 def text_of(doc: str) -> str:

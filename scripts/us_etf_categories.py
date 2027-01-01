@@ -59,7 +59,7 @@ RULES: list[tuple[str, str, str, str | None]] = [
     ("軟體與網路", "社群與媒體情緒", r"social sentiment|meme", None),
     ("軟體與網路", "5G 與次世代通訊", r"\b5G\b|nextg|connectivity|disruptive communications", r"\b5G\b.{0,40}(network|technolog)"),
     ("軟體與網路", "數位基礎建設", r"digital infrastructure|data & surveillance", None),
-    ("軟體與網路", "科技綜合", r"technolog|\btech\b|nasdaq next|innovation ETF|disrupt", None),
+    ("軟體與網路", "科技綜合", r"(?<!bio)technolog|\btech\b|nasdaq next|innovation ETF|disrupt", None),
     # ---------------------------------------------------------------- 國防太空與交通
     ("國防、太空與交通", "國防與航太", r"defen[cs]e(?! bond)(?!.*(momentum|allocation|sector))|aerospace|future security|warfare|transatlantic", None),
     ("國防、太空與交通", "無人機", r"drone|urban air", r"\bdrones?\b.{0,80}(compan|technolog|manufactur)"),
@@ -152,7 +152,7 @@ RULES: list[tuple[str, str, str, str | None]] = [
     ("加密貨幣與區塊鏈", "以太幣", r"\bether(eum)?\b", None),
     ("加密貨幣與區塊鏈", "Solana", r"solana|\bSOL\b", None),
     ("加密貨幣與區塊鏈", "XRP", r"\bXRP\b", None),
-    ("加密貨幣與區塊鏈", "其他加密幣", r"dogecoin|\bDOGE\b|litecoin|cardano|avalanche|chainlink|hedera|hbar|\bsui\b|polkadot|hyperliquid|stellar|\bnear\b|\binj\b|\btron\b|aptos", None),
+    ("加密貨幣與區塊鏈", "其他加密幣", r"zcash|dogecoin|\bDOGE\b|litecoin|cardano|avalanche|chainlink|hedera|hbar|\bsui\b|polkadot|hyperliquid|stellar|\bnear\b|\binj\b|\btron\b|aptos", None),
     ("加密貨幣與區塊鏈", "一籃子加密幣", r"crypto (index|5|core|basket)|crypto\b.*\b(20|10)|(20|10) crypto|digital asset (fund|index)|bitcoin & ether", None),
     ("加密貨幣與區塊鏈", "區塊鏈與加密產業股", r"blockchain|crypto (industry|infrastructure|equity)|digital asset (eco|debt)|digital transformation|onchain|bitcoin (adopter|standard|corporation|industry|miner)|skybridge", None),
     # ---------------------------------------------------------------- 國家與區域
@@ -249,9 +249,9 @@ GROUPS = list(dict.fromkeys(r[0] for r in RULES)) + ["槓桿與反向"]
 
 def leverage(name: str) -> float | None:
     """名稱寫明的每日槓桿倍數；反向為負。一般 ETF 回 None。"""
-    if re.search(r"ultra[- ]?short[- ](term|income|bond|duration|maturity|muni|government|treasury bond)|long/short|short[- ](term|duration|maturity|horizon)|ultrashort income|buffer|private", name, re.I):
+    if re.search(r"ultra[- ]?short[- ](term|income|bond|duration|maturity|muni|government|treasury bond)|long/short|short[- ](term|duration|maturity|horizon)|ultrashort income|buffer|private-public|private credit", name, re.I):
         return None
-    m = re.search(r"(?<![\w.])([-+]?)(\d(?:\.\d+)?)\s?[xX?](?![\w-])", name)
+    m = re.search(r"(?<![\w.])([-+]?)(\d(?:\.\d+)?)(?:\s?[xX?](?![\w-])|(?= (?:leveraged|inverse)\b))", name, re.I)
     bear = re.search(r"\b(bear|inverse|short|ultrashort)\b", name, re.I)
     if m:
         v = float(m.group(2))

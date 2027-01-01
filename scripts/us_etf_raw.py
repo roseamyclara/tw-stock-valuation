@@ -77,6 +77,7 @@ def ftd(out: Path, since: int) -> None:
     files = sorted(set(re.findall(r'href="([^"]+cnsfails(\d{6})([ab]?)\.zip)"', page)),
                    key=lambda x: (x[1], x[2]), reverse=True)
     files = [f for f in files if int(f[1][:4]) >= since]
+    (out / "ftd_last.txt").write_text(files[0][1] + files[0][2])
     cusips: set[str] = set()
     years = defaultdict(list)
     for i, (url, ym, half) in enumerate(files):
@@ -336,6 +337,15 @@ def latest(out: Path, since: int) -> None:
     dump(out / "latest.json.gz", res)
 
 
+def check(out: Path, since: int) -> None:
+    """給 workflow 用：印出 go=true／false。網站上記的最後一份檔名不是最新的，就要更新。"""
+    page = get("/data-research/sec-markets-data/fails-deliver-data").text
+    newest = max(re.findall(r"cnsfails(\d{6}[ab]?)\.zip", page))
+    index = Path(__file__).resolve().parent.parent / "docs" / "data" / "us" / "etf" / "index.json"
+    done = json.loads(index.read_text()).get("file", "") if index.exists() else ""
+    print("go=" + ("true" if newest > done else "false"))
+
+
 def cusip(out: Path, since: int) -> None:
     """CUSIP → 美國掛牌代號，取自最近半年的交割失敗檔（全市場）。"""
     page = get("/data-research/sec-markets-data/fails-deliver-data").text
@@ -352,10 +362,10 @@ def cusip(out: Path, since: int) -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["ftd", "nport", "rr", "latest", "cusip"])
+    ap.add_argument("what", choices=["ftd", "nport", "rr", "latest", "cusip", "check"])
     ap.add_argument("out", type=Path)
     ap.add_argument("--from", dest="since", type=int, default=2009)
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    {"ftd": ftd, "nport": nport, "rr": rr, "latest": latest, "cusip": cusip}[a.what](a.out, a.since)
+    {"ftd": ftd, "nport": nport, "rr": rr, "latest": latest, "cusip": cusip, "check": check}[a.what](a.out, a.since)
     sys.exit(0)
