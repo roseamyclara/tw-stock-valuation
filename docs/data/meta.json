@@ -1,6 +1,6 @@
 {
- "asOf": "2026-12-30",
- "updatedAt": "2026-12-31T02:34:52",
+ "asOf": "2026-12-31",
+ "updatedAt": "2027-01-01T02:55:16",
  "counts": {
   "listed": 1098,
   "otc": 907,
@@ -10,16 +10,16 @@
  "sources": {
   "listed_daily": 1091,
   "listed_profile": 1102,
-  "listed_revenue": 1096,
+  "listed_revenue": 1095,
   "listed_revenue_details": {
-   "targetMonth": "2026-11",
+   "targetMonth": "2026-12",
    "months": {
-    "2026-10": 2,
+    "2026-10": 1,
     "2026-11": 1094
    },
-   "currentMonthCount": 1094,
-   "olderMonthCount": 2,
-   "checkedAt": "2026-12-31T02:34:04+08:00",
+   "currentMonthCount": 0,
+   "olderMonthCount": 1095,
+   "checkedAt": "2027-01-01T02:53:49+08:00",
    "sources": [
     {
      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -27,31 +27,32 @@
      "status": "ok"
     },
     {
-     "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_10.csv",
-     "rows": 1094,
+     "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_11.csv",
+     "rows": 1092,
      "status": "ok"
     },
     {
-     "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_11.csv",
-     "rows": 1093,
-     "status": "ok"
+     "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_12.csv",
+     "rows": 0,
+     "status": "unavailable",
+     "error": "月營收 CSV 為空或資料月份不符"
     }
    ]
   },
   "listed_income": 1088,
-  "otc_quotes": 13862,
+  "otc_quotes": 13731,
   "otc_profile": 906,
   "otc_pe": 903,
   "otc_revenue": 907,
   "otc_revenue_details": {
-   "targetMonth": "2026-11",
+   "targetMonth": "2026-12",
    "months": {
     "2026-08": 1,
     "2026-11": 906
    },
-   "currentMonthCount": 906,
-   "olderMonthCount": 1,
-   "checkedAt": "2026-12-31T02:34:39+08:00",
+   "currentMonthCount": 0,
+   "olderMonthCount": 907,
+   "checkedAt": "2027-01-01T02:54:48+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
@@ -59,14 +60,15 @@
      "status": "ok"
     },
     {
-     "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_10.csv",
+     "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_11.csv",
      "rows": 906,
      "status": "ok"
     },
     {
-     "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_11.csv",
-     "rows": 906,
-     "status": "ok"
+     "url": "https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_115_12.csv",
+     "rows": 0,
+     "status": "unavailable",
+     "error": "月營收 CSV 為空或資料月份不符"
     }
    ]
   },
@@ -75,16 +77,16 @@
   "esb_profile": 374,
   "esb_revenue": 385,
   "esb_revenue_details": {
-   "targetMonth": "2026-11",
+   "targetMonth": "2026-12",
    "months": {
     "2026-08": 2,
     "2026-09": 1,
     "2026-10": 1,
     "2026-11": 381
    },
-   "currentMonthCount": 381,
-   "olderMonthCount": 4,
-   "checkedAt": "2026-12-31T02:34:52+08:00",
+   "currentMonthCount": 0,
+   "olderMonthCount": 385,
+   "checkedAt": "2027-01-01T02:55:16+08:00",
    "sources": [
     {
      "url": "https://www.tpex.org.tw/openapi/v1/t187ap05_R",
@@ -92,14 +94,15 @@
      "status": "ok"
     },
     {
-     "url": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_10.csv",
-     "rows": 360,
-     "status": "ok"
-    },
-    {
      "url": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_11.csv",
      "rows": 370,
      "status": "ok"
+    },
+    {
+     "url": "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_12.csv",
+     "rows": 0,
+     "status": "unavailable",
+     "error": "月營收 CSV 為空或資料月份不符"
     }
    ]
   }
