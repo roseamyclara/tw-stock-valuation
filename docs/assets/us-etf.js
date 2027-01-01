@@ -198,7 +198,7 @@
     $("rankCount").textContent = `符合 ${all.length.toLocaleString()} 檔，其中${down ? "下跌" : "上漲"} ${rows.length.toLocaleString()} 檔。` +
       (skip.length ? `沒列入：${skip.join("、")}（以全部 ${ix.etfs.length.toLocaleString()} 檔計）。` : "");
     $("rankList").innerHTML = rows.slice(0, state.shown).map(({ e, r, d0, d1 }) => {
-      const tags = e.c.map((i) => ix.cats[i]).filter((c) => c.g !== "槓桿與反向");
+      const tags = e.c.map((i) => ix.cats[i]).filter((c) => c.g !== "槓桿與反向" && !/療法與疾病|依持股判斷/.test(c.g));
       const picked = cat && e.x && e.x[state.cat];
       const off = !result.total && (d0 !== result.from || d1 !== result.to);
       return `<li data-t="${esc(e.t)}" tabindex="0" role="button" aria-label="${esc(e.t)} 詳細資料">
@@ -207,12 +207,12 @@
           tags.slice(0, 3).map((c) => `<span class="tag static">${esc(c.c)}</span>`).join("")}${
           off ? `<small class="ee-off">用 ${short(d0)} 到 ${short(d1)} 的價格</small>` : ""}</div></div>
         <span class="rr">${pct(r)}</span></li>`;
-    }).join("") || `<li class="empty">${cat && !result.rows.some((x) => x.e.c.includes(state.cat)) ? "這個分類在這段期間沒有可以算的 ETF。" : `這段期間沒有${down ? "下跌" : "上漲"}的 ETF。`}</li>`;
+    }).join("") || `<li class="empty">${cat && !result.rows.some((x) => x.e.c.includes(state.cat)) ? (ix.etfs.some((x) => x.c.includes(state.cat)) ? "這個分類在這段期間沒有可以算的 ETF。" : "目前沒有 ETF 的持股明顯偏向這個主題。") : `這段期間沒有${down ? "下跌" : "上漲"}的 ETF。`}</li>`;
     $("more").hidden = rows.length <= state.shown;
   }
   const describeTopic = (c) => c.g.startsWith("生技醫療：")
-    ? `沒有找到只投資「${c.c}」的 ETF。這裡列的是醫療類 ETF 裡，相關公司占持股 10% 以上的；比重越高，越貼近這個主題。`
-    : `這一類依持股判斷：相關公司占持股 15% 以上才列入，不代表 ETF 只投資這個主題。`;
+    ? `沒有找到只投資「${c.c}」的 ETF。這裡列的是醫療類 ETF 裡，相關公司占持股 8% 以上的（不到 5 檔時放寬到 4%）；比重越高，越貼近這個主題。`
+    : `這一類依持股判斷：相關公司占持股 15% 以上才列入（不到 5 檔時放寬到 6%），不代表 ETF 只投資這個主題。`;
   const render = () => { renderCats(); renderRank(); };
 
   // ------------------------------------------------------------ 詳細資料

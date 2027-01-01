@@ -26,7 +26,9 @@ from util import DATA_DIR, log, now_taipei, read_json, write_json
 
 OUT = DATA_DIR / "us" / "etf"
 HERE = Path(__file__).resolve().parent
-TOPIC_MIN = {"生技醫療：療法與疾病": 10.0, "新興題材：依持股判斷": 15.0}
+# 題材類：達到「門檻」就列入；夠格的不到 TOPIC_FILL 檔時，往下補到「最低」為止。至少要有兩家相關公司各占 1.5%。
+TOPIC_MIN = {"生技醫療：療法與疾病": (8.0, 4.0), "新興題材：依持股判斷": (15.0, 6.0)}
+TOPIC_FILL = 5
 THEME = {"人工智慧與機器人", "半導體與硬體", "軟體與網路", "國防、太空與交通", "能源", "礦業與原物料股", "REITs 與不動產", "金融",
          "消費", "工業、公用與通訊", "加密貨幣與區塊鏈"}
 
@@ -131,13 +133,24 @@ def holdings(f: dict, cusip: dict, n: int = 10) -> list[dict]:
 
 
 def topic_exposure(f: dict, cusip: dict, topics: dict[str, list[str]]) -> dict[str, float]:
-    acc: dict[str, float] = defaultdict(float)
+    acc: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
     for h in f["h"]:
         if h["cat"] == "EC" and "dv" not in h and h["w"] > 0:
             cid, _ = company_id(h, cusip)
-            for t in topics.get(ALIAS.get(cid, cid), ()):
-                acc[t] += h["w"]
-    return acc
+            cid = ALIAS.get(cid, cid)
+            for t in topics.get(cid, ()):
+                acc[t][cid] += h["w"]
+    return {t: sum(c.values()) for t, c in acc.items() if sum(w >= 1.5 for w in c.values()) >= 2}
+
+
+def topic_cutoffs(cand: dict[tuple[str, str], list[float]]) -> dict[tuple[str, str], float]:
+    out = {}
+    for k, ws in cand.items():
+        hi, lo = TOPIC_MIN[k[0]]
+        ws = sorted(ws, reverse=True)
+        n = sum(w >= hi for w in ws)
+        out[k] = hi if n >= TOPIC_FILL else max(lo, ws[min(TOPIC_FILL, len(ws)) - 1])
+    return out
 
 
 def fix_order(rets: dict, ends: dict[str, dict[str, tuple[str, float]]], quarter: dict[str, int]) -> int:
@@ -234,6 +247,7 @@ def main() -> None:
     for g, c, *_ in C.RULES:
         cat(g, c)
     etfs, shards = [], defaultdict(dict)
+    cand: dict[tuple[str, str], list[tuple[float, int]]] = defaultdict(list)     # 題材 → [(相關公司占比, 第幾檔 ETF)]
     for t, u in sorted(uni.items()):
         f = hold.get(u.get("s")) or hold.get(t) or {}
         pr = pro.get(u.get("s"), {})
@@ -253,17 +267,14 @@ def main() -> None:
                 labels = [("債券與現金", "綜合債券")]
             else:
                 labels = [("其他", "其他策略與尚無持股資料")]
-        ex = {}
         groups = {g for g, _ in labels}
         if topics and f and lev is None and "選擇權收益與下檔保護" not in groups:
             exp = topic_exposure(f, cusip, topics)
             for top, w in exp.items():
                 bio = top in BIO_TOPICS
                 g = "生技醫療：療法與疾病" if bio else "新興題材：依持股判斷"
-                if w >= TOPIC_MIN[g] and (bio and "生技醫療" in groups or not bio and groups & THEME):
-                    i = cat(g, top)
-                    labels.append((g, top))
-                    ex[i] = round(w, 1)
+                if bio and "生技醫療" in groups or not bio and groups & THEME:
+                    cand[(g, top)].append((w, len(etfs)))
         ids = list(dict.fromkeys(cat(g, c) for g, c in labels))
         fee = next((v[0] for k in ("net", "exp") for v in [pr.get(k, {}).get(u.get("k")) or next(iter(pr.get(k, {}).values()), None)] if v), None)
         row = {"t": t, "n": name, "i": issuer(name), "c": ids, "f": first.get(t)}
@@ -271,8 +282,6 @@ def main() -> None:
             row["l"] = lev
             if single:
                 row["s1"] = 1
-        if ex:
-            row["x"] = ex
         if fee:
             row["e"] = round(fee * 100, 2)
         if f:
@@ -308,6 +317,16 @@ def main() -> None:
                 line.append(float(f"{v:.5g}") if v is not None else None)
             det["ml"] = [a, line]
         shards[t[:2]][t] = det
+    cut = topic_cutoffs({k: [w for w, _ in v] for k, v in cand.items()})
+    for (g, top), v in sorted(cand.items(), key=lambda x: -len(x[1])):
+        for w, n in v:
+            if w >= cut[(g, top)]:
+                i = cat(g, top)
+                etfs[n]["c"].append(i)
+                etfs[n].setdefault("x", {})[i] = round(w, 1)
+    for top in BIO_TOPICS if topics else ():       # 沒有 ETF 達到最低比重的也留著，頁面會說目前沒有
+        if top != "聽力與耳科":
+            cat("生技醫療：療法與疾病", top)
     for k, v in shards.items():
         write_json(OUT / "d" / f"{k}.json", v)
 

@@ -1,3 +1,0 @@
-data/us-etf-co
-python us_company_sources.py us_company_list.json /tmp/out 0/1
-true # v2
