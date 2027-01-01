@@ -1,0 +1,20 @@
+name: 美股 ETF 來源探測（暫時）
+on:
+  push:
+    branches: [feat/us-etf]
+    paths: [scripts/probe_etf.py]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: scripts}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests
+      - run: python scripts/probe_etf.py
+        env:
+          SEC_CONTACT: ${{ vars.SEC_CONTACT }}
