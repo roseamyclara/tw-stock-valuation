@@ -1,31 +1,28 @@
 name: 美股 ETF 原始資料（暫時）
+# 改 .github/etf-job 並推上 feat/us-etf 就會執行：第一行是輸出分支，其餘是在 scripts/ 執行的指令
 on:
   push:
     branches: [feat/us-etf]
-    paths: [scripts/us_etf_raw.py, .github/workflows/etf-raw.yml]
+    paths: [.github/etf-job]
 permissions:
   contents: write
-concurrency:
-  group: etf-raw
 jobs:
   get:
-    strategy:
-      fail-fast: false
-      matrix:
-        what: [latest]
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
-        with: {sparse-checkout: scripts}
+        with: {sparse-checkout: "scripts\n.github"}
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install requests
-      - run: python scripts/us_etf_raw.py ${{ matrix.what }} /tmp/out
+      - working-directory: scripts
+        run: mkdir -p /tmp/out && tail -n +2 ../.github/etf-job | bash -eo pipefail
         env:
           SEC_CONTACT: ${{ vars.SEC_CONTACT }}
-      - name: 存到 data/us-etf-${{ matrix.what }} 分支
+      - name: 存到資料分支
         run: |
+          B=$(head -1 .github/etf-job)
           cd /tmp/out && git init -q && git checkout -q -b d && git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "美股 ETF 原始資料"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" d:data/us-etf-${{ matrix.what }}
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" d:"$B"

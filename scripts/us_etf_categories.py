@@ -232,7 +232,7 @@ RULES: list[tuple[str, str, str, str | None]] = [
     ("資產配置與另類策略", "管理期貨與趨勢", r"managed futures|trend", None),
     ("資產配置與另類策略", "多空與市場中立", r"long/short|market neutral|anti-beta|absolute return", None),
     ("資產配置與另類策略", "併購套利與事件", r"merger|event-driven", None),
-    ("資產配置與另類策略", "波動率", r"\bVIX\b|volatility (futures|index)|short-term futures|mid-term futures", None),
+    ("資產配置與另類策略", "波動率", r"\bVIX\b|volatility futures|mid-term futures", None),
     ("資產配置與另類策略", "風險平價與報酬堆疊", r"risk parity|return stacked", None),
     ("資產配置與另類策略", "實質資產與抗通膨", r"real assets?|inflation(?!.*(protected|linked))|hard assets", None),
     ("資產配置與另類策略", "外幣匯率", r"currencyshares|currency strategy|dollar (index|bullish|bearish)|\byen\b|\beuro\b(?!.*stoxx)|emerging currency", None),
@@ -271,6 +271,18 @@ def leverage(name: str) -> float | None:
     if re.search(r"^leverage shares?\b|^leverage ", name, re.I):
         return 2.0
     return None
+
+
+_BROAD = R(r"s&p|nasdaq|qqq|russell|dow|msci|ftse|semicond|biotech|treasury|year|gold|silver|oil|gas|bank|sector|real estate|energy|tech|"
+           r"health|financ|util|industr|consumer|material|retail|homebuild|aerospace|internet|vix|euro|yen|bond|small|mid|large|u\.s\.|china|korea|"
+           r"japan|brazil|mexico|india|emerging|eafe|taiwan|innovation|miner|cloud|cyber|robot|quantum|memory|dram|space|drone|ai and|magnificent|"
+           r"top 5|fang|transport|communication|corn|wheat|copper|platinum|palladium|uranium|nuclear|rare earth|travel|airline|crypto|photonic|"
+           r"pharma|dividend|growth|value|total|world|500|100|index|portfolio|triple threat|founder|lithography|bitcoin|ether|solana|xrp")
+
+
+def single_stock(name: str) -> bool:
+    """每日槓桿或反向、且標的是單一公司股票（名稱裡沒有任何指數、產業或商品字眼）。"""
+    return leverage(name) is not None and not _BROAD.search(re.sub(r"^(Corgi|Direxion|Defiance|T-Rex|Tradr|GraniteShares|Leverage Shares?|ProShares|MicroSectors|Tuttle Capital)", "", name, flags=re.I))
 
 
 def classify(name: str, strategy: str = "") -> list[tuple[str, str]]:

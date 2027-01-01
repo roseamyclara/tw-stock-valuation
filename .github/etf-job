@@ -1,0 +1,2 @@
+data/us-etf-cusip
+python us_etf_raw.py cusip /tmp/out

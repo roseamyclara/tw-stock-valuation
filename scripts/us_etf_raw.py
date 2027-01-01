@@ -336,12 +336,26 @@ def latest(out: Path, since: int) -> None:
     dump(out / "latest.json.gz", res)
 
 
+def cusip(out: Path, since: int) -> None:
+    """CUSIP → 美國掛牌代號，取自最近半年的交割失敗檔（全市場）。"""
+    page = get("/data-research/sec-markets-data/fails-deliver-data").text
+    files = sorted(set(re.findall(r'href="([^"]+cnsfails(\d{6}[ab]?)\.zip)"', page)), key=lambda x: x[1], reverse=True)[:13]
+    m: dict[str, list[str]] = {}
+    for url, _ in reversed(files):
+        z = zipfile.ZipFile(io.BytesIO(get(url).content))
+        for line in z.read(z.namelist()[0]).decode("latin1").splitlines()[1:]:
+            p = line.split("|")
+            if len(p) >= 6:
+                m[p[1]] = [p[2].strip(), p[4].strip()]
+    dump(out / "cusip.json.gz", m)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["ftd", "nport", "rr", "latest"])
+    ap.add_argument("what", choices=["ftd", "nport", "rr", "latest", "cusip"])
     ap.add_argument("out", type=Path)
     ap.add_argument("--from", dest="since", type=int, default=2009)
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    {"ftd": ftd, "nport": nport, "rr": rr, "latest": latest}[a.what](a.out, a.since)
+    {"ftd": ftd, "nport": nport, "rr": rr, "latest": latest, "cusip": cusip}[a.what](a.out, a.since)
     sys.exit(0)
