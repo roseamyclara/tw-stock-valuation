@@ -57,8 +57,9 @@ jobs:
             python us_etf_raw.py check . >> "$GITHUB_OUTPUT"
           fi
 
+      # 每天都取回一次：七天沒人用的快取會被 GitHub 清掉
       - name: 取回上次的持股申報
-        if: steps.check.outputs.go == 'true'
+        id: last
         uses: actions/cache/restore@v4
         with:
           path: etf_raw/latest.json.gz
@@ -72,12 +73,12 @@ jobs:
           for w in ftd nport rr cusip; do python us_etf_raw.py $w ../etf_raw; done
 
       - name: 讀最新持股申報
-        if: steps.check.outputs.holdings == 'true'
+        if: steps.check.outputs.go == 'true' && (steps.check.outputs.holdings == 'true' || steps.last.outputs.cache-matched-key == '')
         working-directory: scripts
         run: python us_etf_raw.py latest ../etf_raw
 
       - name: 存下持股申報
-        if: steps.check.outputs.holdings == 'true'
+        if: steps.check.outputs.go == 'true' && (steps.check.outputs.holdings == 'true' || steps.last.outputs.cache-matched-key == '')
         uses: actions/cache/save@v4
         with:
           path: etf_raw/latest.json.gz

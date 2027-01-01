@@ -333,6 +333,26 @@ SEC 要求 User-Agent 帶得到人的聯絡方式。GitHub Actions 會讀 repo v
 `SEC_CONTACT`（Settings → Secrets and variables → Actions → Variables）。
 **沒設定的話 SEC 會擋，第一次跑之前記得先設。**
 
+## 美股 ETF 排行（docs/etf.html）
+
+側邊欄的「美股 ETF 排行」：美國掛牌 ETF 依兩百多個細分類排漲跌幅，可選日、週、月、自訂區間；
+選「全部類別」是混合排名，每檔只算一次。點一檔會看到基本資料、前 10 大持股與持股公司的中文簡介。
+
+| 資料 | 來源 | 多久更新 |
+|---|---|---|
+| ETF 名單 | Nasdaq Trader 的上市清單 | 有新收盤價檔時一起更新 |
+| 收盤價 | 美國證管會（SEC）的交割失敗資料檔，檔內附前一個交易日收盤價 | SEC 每月公布兩次，晚兩到四週；workflow 每個美股交易日檢查 |
+| 含配息的月報酬、前 10 大持股、規模 | SEC 的 N-PORT 申報 | 每月 6 日重讀；申報本身晚約兩個月 |
+| 費用率、投資策略 | SEC 的公開說明書資料集 | 每季 |
+| 公司中文簡介 | `scripts/us_company_profiles.json`，逐家讀年報、季報、新聞稿寫成，每則附出處與日期 | **不會自動更新**；缺哪幾家看 `docs/data/us/etf/co_todo.json` |
+
+- 產生：`python us_etf_raw.py ftd|nport|rr|cusip|latest ../etf_raw`，再 `python build_us_etf.py ../etf_raw`。
+- 分類規則在 `scripts/us_etf_categories.py`（看名稱與公開說明書的投資策略）；療法、疾病與新興題材沒有專屬 ETF 的，
+  依持股公司的主題（`scripts/us_company_topics.json`）計算比重，達門檻才列入，頁面會標示比重。
+- 只看股價的漲跌幅已還原分割、不含配息。SEC 的檔案不會每天都有每一檔，缺的日子用前幾天內最近的收盤價，頁面會註明；
+  無法確認是分割還是真的大漲大跌的斷層，跨過斷層的區間不列入排行。
+- 測試：`cd scripts && python -m unittest test_us_etf && node test_us_etf.cjs`。
+
 ## 什麼會自動更新，什麼不會
 
 「每日更新」workflow 主要由「每日更新排程器」（`tw-dispatcher.yml`）在**台北時間 13:40、14:40、15:10、16:40、19:25**（週一至五）透過 `workflow_dispatch` 準時觸發，以避開 GitHub Actions 原生 `schedule` 的延遲問題；`update.yml` 本身的 13:37、14:37、15:07、16:37、19:23 排程保留作為備援。
@@ -363,6 +383,7 @@ SEC 要求 User-Agent 帶得到人的聯絡方式。GitHub Actions 會讀 repo v
 | 個股歷史頁 `stock/` | 每交易日重建，內容實際上每月變一次 | |
 | **業務標籤 `tags.json`／`tags_merged.json`** | 人工檔不動；合併檔隨每日更新自動重算 | `tags_merged.json` 以人工 `tags.json` 加上法說會重點新領域主題產生 |
 | 美股 `data/us/` | 每交易日 | 由「美股每日更新」workflow 產生，美東 16:17、17:17、19:17 |
+| 美股 ETF `data/us/etf/` | 每個美股交易日檢查，SEC 有新檔才更新（每月約兩次） | 由「美股 ETF 更新」workflow 產生，美東 20:40；公司簡介不會自動更新 |
 | 美股標籤 `data/us/tags.json` | **不會自動更新** | 由主題 ETF 持股反推，要更新得重跑產生器 |
 
 興櫃的 5／10／30 日漲幅是從本站開始收集後逐日累積的（官方沒有整批的興櫃歷史

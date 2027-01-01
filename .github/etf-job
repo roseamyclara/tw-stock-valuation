@@ -1,2 +1,2 @@
-data/us-etf-cusip
-python us_etf_raw.py cusip /tmp/out
+data/us-etf-co-test
+python us_company_sources.py us_company_list.json /tmp/out 0/180

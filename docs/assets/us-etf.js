@@ -243,13 +243,14 @@
       <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${ym(0)} 到 ${ym(v.length - 1)} 的月線，最低 ${lo}，最高 ${hi} 美元"><path d="${d}"/><text x="${L}" y="${H - 5}">${ym(0)}</text><text x="${W - R}" y="${H - 5}" text-anchor="end">${ym(v.length - 1)}</text></svg></figure>`;
   }
   const KIND = { DBT: "債券", STIV: "現金或短期投資", EP: "特別股", DE: "股權衍生品", DFE: "外匯衍生品", DCO: "商品衍生品", DIR: "利率衍生品", DO: "其他衍生品", DCR: "信用衍生品", RA: "附買回", LON: "貸款", "ABS-MBS": "不動產抵押債", "ABS-CBDO": "CLO／CDO", "ABS-O": "資產抵押債", RF: "基金", COMM: "商品" };
+  const twLink = (h) => h.tw ? `<p class="ee-src"><a href="./?stock=${h.tw}">看 ${h.tw} 在本站的個股頁</a></p>` : "";
   function company(h) {
     if (!h.id) return `<p class="ee-none">${KIND[h.k] ? `這一筆是${KIND[h.k]}，不是公司股票。` : "這一筆不是公司股票。"}</p>`;
     const p = companies[h.id];
-    if (!p) return `<p class="ee-none">這家公司的中文簡介還沒整理好。</p>`;
+    if (!p) return `<p class="ee-none">這家公司的中文簡介還沒整理好。</p>${twLink(h)}`;
     const line = (k, v) => `<dt>${k}</dt><dd>${v ? esc(v) : '<span class="ee-none">讀過的資料裡沒有寫到。</span>'}</dd>`;
     return `<dl class="ee-co">${line("主要在做什麼", p.do)}${line("現在打算做什麼", p.plan)}${line("跨入什麼新領域", p.new)}</dl>
-      <p class="ee-src">${p.inf ? "部分內容是依資料推論。" : ""}出處：${(p.src || []).map(([n, u, d]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>（${zhDate(d)}）`).join("、")}</p>`;
+      <p class="ee-src">${p.inf ? "部分內容是依一般了解或推論補充，不是出處原文。" : ""}出處：${(p.src || []).map(([n, u, d]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>（${zhDate(d)}）`).join("、")}</p>${twLink(h)}`;
   }
   async function openEtf(t, push = true) {
     const e = byT.get(t);

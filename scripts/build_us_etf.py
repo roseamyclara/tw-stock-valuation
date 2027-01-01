@@ -98,7 +98,10 @@ def company_id(h: dict, cusip: dict) -> tuple[str, str]:
     return (tk or isin or cu or re.sub(r"\W+", "", h["n"].upper())[:24]), tk
 
 
-ALIAS = {"GOOG": "GOOGL", "BRK.A": "BRK.B", "BRKA": "BRK.B", "BRKB": "BRK.B", "FOX": "FOXA", "NWS": "NWSA", "UA": "UAA", "LBTYK": "LBTYA", "HEI.A": "HEI"}
+# 同一家公司的不同代碼（GOOG／GOOGL、原股 ISIN／美國掛牌代號）併成一個
+ALIAS = json.loads((Path(__file__).resolve().parent / "us_company_alias.json").read_text())
+
+TW_ADR = {"TSM": "2330", "UMC": "2303", "ASX": "3711", "CHT": "2412"}   # 台股在本站有自己的頁面，詳細頁會連過去
 
 
 def holdings(f: dict, cusip: dict, n: int = 10) -> list[dict]:
@@ -116,6 +119,9 @@ def holdings(f: dict, cusip: dict, n: int = 10) -> list[dict]:
             row["t"] = tk
         if h["cty"] not in ("US", "?", "N/A", ""):
             row["c"] = h["cty"]
+        tw = re.match(r"TW000(\d{4})", h.get("isin") or "") or re.match(r"(\d{4})$", TW_ADR.get(tk, ""))
+        if tw and "id" in row:
+            row["tw"] = tw[1]
         if h.get("pf") == "Short" or h["w"] < 0:
             row["s"] = 1
         if h["cat"] not in ("EC",):
