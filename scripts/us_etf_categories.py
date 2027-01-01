@@ -72,7 +72,7 @@ RULES: list[tuple[str, str, str, str | None]] = [
     ("國防、太空與交通", "運輸物流", r"transportation(?! & tech)|freight|logistics", None),
     # ---------------------------------------------------------------- 能源
     ("能源", "能源綜合", r"(?<!clean )(?<!wind )(?<!renewable )(?<!green )(?<!future of )\benergy\b(?!.*(clean|transition|renew|storage|solar|drink|remediation))", None),
-    ("能源", "油氣探勘與生產", r"exploration|oil index|integrated oil", None),
+    ("能源", "油氣探勘與生產", r"exploration|exp\. ?& ?prod|oil index|integrated oil", None),
     ("能源", "油田服務", r"oil (services|equipment)|gas services", None),
     ("能源", "煉油", r"refiner", None),
     ("能源", "中游管線與 MLP", r"\bMLP\b|pipeline|energy infrastructure|midstream", None),
@@ -187,7 +187,7 @@ RULES: list[tuple[str, str, str, str | None]] = [
     ("美國大盤與投資風格", "美國整體市場", r"total (stock )?market|russell 3000|s&p 1500|broad market|u\.?s\.? equity market|bloomberg 3000", None),
     ("美國大盤與投資風格", "大型股", r"large[- ]?cap|largecap|russell 1000|russell top|mega ?cap|s&p 100\b", None),
     ("美國大盤與投資風格", "中型股", r"mid[- ]?cap|midcap", None),
-    ("美國大盤與投資風格", "小型股", r"small[- ]?cap|smallcap|russell 2000|\bSMID\b", None),
+    ("美國大盤與投資風格", "小型股", r"small[- ]?cap|smallcap|russell ?2000|\bSMID\b", None),
     ("美國大盤與投資風格", "微型股", r"micro[- ]?cap|microcap", None),
     ("美國大盤與投資風格", "科技七巨頭", r"magnificent|mag 7|munificent|\bFANG|MANGOS|hyperscale", None),
     ("美國大盤與投資風格", "成長股", r"\bgrowth\b(?!.*(covered|income|allocation))", None),
@@ -210,7 +210,7 @@ RULES: list[tuple[str, str, str, str | None]] = [
     ("選擇權收益與下檔保護", "緩衝與保本型", r"buffer|floor|protection|\bSOS\b|barrier|defined (outcome|protection)|structured alt|managed floor|accelerat", None),
     ("選擇權收益與下檔保護", "避險股票與尾部風險", r"hedged equity|tail risk|blackswan|equity hedge|hedged advantage", None),
     # ---------------------------------------------------------------- 債券
-    ("債券與現金", "短天期國庫券與現金", r"t-bill|0-3 month|1-3 month|3-12 month|money market|treasury bill|box ETF|floating rate treasury|0-1 year|ultra[- ]?short|short maturity", None),
+    ("債券與現金", "短天期國庫券與現金", r"t-bill|0-3 month|1-3 month|3-12 month|money market|treasury bill|box ETF|floating rate treasury|0-1 year|ultra[- ]short|ultrashort (?:income|treasury|bond|duration)|short maturity", None),
     ("債券與現金", "美國公債短中期", r"(1-3|3-7|2|3|5|7|1-5|short|intermediate).*(year|term).*(treasury|government)|treasury (1-3|3-7|7-10|2 year|5 year)|short-term treasury|intermediate-term treasury", None),
     ("債券與現金", "美國公債長天期", r"(20\+?|25\+|10-20|30|long).*(treasury|strips)|treasury.*(20|30|long)|extended duration|zero coupon", None),
     ("債券與現金", "抗通膨債", r"\bTIPS\b|inflation[- ]protected|inflation-linked", None),
@@ -249,6 +249,10 @@ GROUPS = list(dict.fromkeys(r[0] for r in RULES)) + ["槓桿與反向"]
 
 def leverage(name: str) -> float | None:
     """名稱寫明的每日槓桿倍數；反向為負。一般 ETF 回 None。"""
+    if re.search(r"^proshares ultra vix", name, re.I):
+        return 1.5
+    if re.search(r"^proshares short vix", name, re.I):
+        return -0.5
     if re.search(r"ultra[- ]?short[- ](term|income|bond|duration|maturity|muni|government|treasury bond)|long/short|short[- ](term|duration|maturity|horizon)|ultrashort income|buffer|private-public|private credit", name, re.I):
         return None
     m = re.search(r"(?<![\w.])([-+]?)(\d(?:\.\d+)?)(?:\s?[xX?](?![\w-])|(?= (?:leveraged|inverse)\b))", name, re.I)
@@ -262,7 +266,7 @@ def leverage(name: str) -> float | None:
         return -3.0
     if re.search(r"\bultrapro\b", name, re.I):
         return 3.0
-    if re.search(r"\bultrashort\b", name, re.I):
+    if re.search(r"^proshares ultrashort\b", name, re.I):
         return -2.0
     if re.search(r"^proshares ultra\b", name, re.I):
         return 2.0

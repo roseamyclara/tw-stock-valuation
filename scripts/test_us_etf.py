@@ -18,11 +18,13 @@ class Rules(unittest.TestCase):
             "ProShares UltraPro QQQ": 3, "ProShares UltraPro Short QQQ": -3, "ProShares UltraShort Gold": -2, "ProShares Ultra Gold": 2,
             "ProShares Short MSCI EAFE": -1, "Direxion Daily S&P Biotech Bear 3X ETF": -3, "T-Rex 2X Inverse MSTR Daily Target ETF": -2,
             "Tradr 1X Short Innovation Daily ETF": -1, "GraniteShares 1.25x Long TSLA Daily ETF": 1.25,
+            "ProShares Ultra VIX Short Term Futures ETF": 1.5, "ProShares Short VIX Short Term Futures ETF": -0.5, "ProShares UltraShort Bitcoin ETF": -2,
             "MicroSectors U.S. Big Banks -3 Inverse Leveraged ETNs": -3,
         }.items():
             self.assertEqual(C.leverage(name), want, name)
         for name in ("Vanguard Short-Term Bond ETF", "PIMCO Ultra Short Government Active Exchange-Traded Fund", "Invesco QQQ Trust, Series 1",
-                     "The Future Fund Long/Short ETF", "Global X 1-3 Month T-Bill ETF", "3D Printing ETF (The)", "iShares Short Treasury Bond ETF"):
+                     "The Future Fund Long/Short ETF", "Global X 1-3 Month T-Bill ETF", "3D Printing ETF (The)", "iShares Short Treasury Bond ETF",
+                     "F/m Ultrashort Treasury Inflation-Protected Security (TIPS) ETF", "F/m Accumulator Ultrashort Treasury Fund"):
             self.assertIsNone(C.leverage(name), name)
 
     def test_single_stock(self):
@@ -39,6 +41,8 @@ class Rules(unittest.TestCase):
         self.assertTrue(has("REX Drone ETF", "無人機"))
         self.assertTrue(has("iShares U.S. Real Estate ETF", "REITs 綜合"))
         self.assertFalse(has("iShares MSCI All Country Asia ex Japan ETF", "日本"))
+        self.assertFalse(has("ProShares UltraShort Bitcoin ETF", "短天期國庫券與現金"))
+        self.assertTrue(has("F/m Accumulator Ultrashort Treasury Fund", "短天期國庫券與現金"))
         self.assertFalse(has("VanEck Video Gaming and eSports ETF", "海運與航運"))
 
     def test_exclusions_in_strategy_do_not_count(self):

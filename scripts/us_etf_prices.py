@@ -77,8 +77,8 @@ def load_ftd(folder: Path, symbols: set[str]) -> dict[str, list[tuple[str, float
                     continue
                 raw[c].append((d, s, v, n))
                 if s in symbols:
-                    span = bysym[s].setdefault(c, [d, d, n])
-                    span[1] = d
+                    span = bysym[s].setdefault(c, [d, d, n, v, v])
+                    span[1], span[4] = d, v
     lo = min(r[0][0] for r in raw.values())
     hi = max(r[-1][0] for r in raw.values())
     iso = lambda d: f"{d[:4]}-{d[4:6]}-{d[6:]}"  # noqa: E731
@@ -87,18 +87,20 @@ def load_ftd(folder: Path, symbols: set[str]) -> dict[str, list[tuple[str, float
 
     out = {}
     for s in symbols:
-        spans = sorted(((v[0], v[1], c, v[2]) for c, v in bysym.get(s, {}).items()), key=lambda x: x[1], reverse=True)
+        spans = sorted(((v[0], v[1], c, v[2], v[3], v[4]) for c, v in bysym.get(s, {}).items()), key=lambda x: x[1], reverse=True)
         if not spans:
             continue
         chain = [spans[0]]
-        for sp in spans[1:]:                      # 往回接：同發行人，或名稱相近且時間接得上
+        for sp in spans[1:]:                      # 往回接：同發行人、名稱相近，或時間和價格都接得上
             head = chain[-1]
             gap = (date.fromisoformat(iso(head[0])) - date.fromisoformat(iso(sp[1]))).days
             same = sp[2][:6] == head[2][:6] or sp[3][:8].upper() == head[3][:8].upper()
+            if not same and -10 <= gap <= 15:     # 發行人改名（VanEck、Invesco）：代號沒斷、價格也接得上
+                same = 0.88 < sp[5] / head[4] < 1.14
             if same and -40 <= gap <= 75:
                 chain.append(sp)
         got: dict[str, tuple[float, str]] = {}
-        for i, (_, _, c, _) in enumerate(chain):
+        for i, (_, _, c, *_) in enumerate(chain):
             for d, sym, v, _n in raw[c]:
                 if i and sym != s:
                     continue

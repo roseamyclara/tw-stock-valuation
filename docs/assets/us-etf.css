@@ -76,7 +76,7 @@
 .ee-rets { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; background: var(--color-rule); border: var(--rule-hair) solid var(--color-rule); }
 .ee-rets > .note { grid-column: 1 / -1; margin: 0; padding: 12px; background: var(--color-paper); }
 .ee-ret { display: grid; gap: 2px; padding: 8px 10px; background: var(--color-paper); }
-.ee-ret span:first-child { font-size: var(--text-xs); color: var(--color-muted); }
+.ee-ret > span { font-size: var(--text-xs); color: var(--color-muted); }
 .ee-ret b { font-family: var(--font-outlier); font-size: var(--text-sm); font-weight: 500; }
 .ee-chart { margin: var(--space-md) 0 0; }
 .ee-chart figcaption { font-size: var(--text-xs); color: var(--color-muted); }
@@ -126,3 +126,4 @@
 }
 .ee-page .iv-rules { margin: var(--space-xs) 0 0; padding-left: 1.4em; max-width: 72ch; font-size: var(--text-sm); line-height: 1.7; color: var(--color-ink-2); }
 .ee-page .disclosure { margin-top: var(--space-lg); }
+.ee-page #etf { padding-top: 14px; }
