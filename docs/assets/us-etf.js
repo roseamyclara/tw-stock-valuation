@@ -191,7 +191,7 @@
   function renderRank() {
     const down = state.dir === "down", word = down ? "跌幅" : "漲幅";
     const all = visible();
-    const rows = all.filter((x) => (down ? x.r < 0 : x.r > 0)).sort((a, b) => (down ? a.r - b.r : b.r - a.r) || (a.t < b.t ? -1 : 1));
+    const rows = all.slice().sort((a, b) => (down ? a.r - b.r : b.r - a.r) || (a.t < b.t ? -1 : 1));
     const cat = state.cat != null ? ix.cats[state.cat] : null;
     $("rankTitle").textContent = `${cat ? cat.c : state.group || "全部類別"}${word}排行`;
     const from = result.total ? result.from.replace("-", "/") : zhDate(result.from), to = result.total ? result.to.replace("-", "/") : zhDate(result.to);
@@ -202,7 +202,7 @@
     if (result.young) skip.push(`${result.young.toLocaleString()} 檔那時還沒掛牌`);
     if (result.noPrice) skip.push(`${result.noPrice.toLocaleString()} 檔那幾天沒有${result.total ? "完整的月報酬" : "價格"}`);
     if (result.broken) skip.push(`${result.broken} 檔有無法確認的價格斷層`);
-    $("rankCount").textContent = `符合 ${all.length.toLocaleString()} 檔，其中${down ? "下跌" : "上漲"} ${rows.length.toLocaleString()} 檔。` +
+    $("rankCount").textContent = `符合 ${all.length.toLocaleString()} 檔，其中${down ? "下跌" : "上漲"} ${all.filter((x) => (down ? x.r < 0 : x.r > 0)).length.toLocaleString()} 檔。` +
       (skip.length ? `沒列入：${skip.join("、")}（以全部 ${ix.etfs.length.toLocaleString()} 檔計）。` : "");
     $("rankList").innerHTML = rows.slice(0, state.shown).map(({ e, r, d0, d1 }) => {
       const tags = e.c.map((i) => ix.cats[i]).filter((c) => c.g !== "槓桿與反向" && !/療法與疾病|依持股判斷/.test(c.g));
@@ -373,7 +373,7 @@
       const b = e.target.closest("[data-i]");
       if (!b) return;
       pickCat(state.cat === +b.dataset.i ? null : +b.dataset.i);
-      if (narrow()) $("rankCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      if (narrow() || $("rankCard").getBoundingClientRect().top < 0) $("rankCard").scrollIntoView({ behavior: "smooth", block: "start" });
     });
     $("rankList").addEventListener("click", (e) => { const li = e.target.closest("[data-t]"); if (li) openEtf(li.dataset.t); });
     $("rankList").addEventListener("keydown", (e) => {
