@@ -17,10 +17,16 @@ from pathlib import Path
 from us_etf_raw import SEC, dump, get, polite
 
 ANNUAL = ("10-K", "20-F", "40-F", "10-K405", "10-KT")
-PLAN = re.compile(r"\b(we (?:plan|intend|expect to|aim|are (?:developing|building|expanding|investing|constructing|launching|entering)|will (?:launch|begin|expand|build|invest))|"
-                  r"plans to|intends to|expects to (?:launch|begin|expand|complete|start|open)|expan(?:d|ding|sion) into|entered into (?:a|an) (?:definitive|agreement to acquire)|"
-                  r"to acquire|acquisition of|new (?:facility|platform|product|market|business)|strategic (?:partnership|collaboration)|phase [123I]+ (?:trial|study)|topline|pipeline)\b", re.I)
-NEWFIELD = re.compile(r"\b(expan\w+ into|enter(?:ed|ing)? (?:the|into the|new)|diversif\w+|new (?:market|business|segment|vertical|category|end market)|adjacent|transform\w*|acqui(?:red|re|sition)|launch\w*|first[- ]ever|beyond)\b", re.I)
+VERB = r"(?:launch|begin|start|expand|build|open|construct|introduce|commerciali[sz]e|initiate|submit|file (?:a|an|our)|complete|close|ramp|double|triple|invest|deploy|deliver|enter|bring|increase (?:our )?capacity|break ground|commence|acquire|spin|separate|develop|roll out|ship|report (?:topline|data))"
+PLAN = re.compile(rf"\b(?:we|company|it|management|partnership|trust)?\s*(?:also |currently |now )?(?:plans?|intends?|expects?|aims?|targets?|anticipates?) (?:to |that .{{0,60}}? will )(?:\w+ly )?{VERB}|"
+                  rf"(?:is|are|be|was|were|remains?) (?:expected|planned|scheduled|slated|on track|targeted|anticipated) (?:to |for )|\bwill (?:\w+ly )?{VERB}|\bannounced (?:plans|an agreement|a (?:definitive|strategic|new|multi)|the (?:launch|acquisition|expansion))|"
+                  r"definitive agreement|under construction|\bby (?:the end of |late |mid-?|early |year-end )?20(?:2[6-9]|3\d)\b|first half of 20|second half of 20", re.I)
+NEWFIELD = re.compile(r"\b(?:expan\w+ (?:our \w+ )?(?:into|beyond)|enter(?:ed|ing|s)? (?:the \w+ ?\w* (?:market|business|space)|new|into the)|entry into|diversif\w+ (?:into|our|beyond)|new (?:market|business|segment|vertical|categor|end market|platform|product|growth)|adjacent|first[- ]ever|"
+                      r"(?:recently|newly) (?:launched|acquired)|launched|unveiled|introduced|pivot|transition(?:ed|ing)? (?:to|into|from)|convert\w* .{0,40}(?:data center|AI)|robot\w*|quantum|humanoid|stablecoin|tokeniz\w*|agentic|data centers?)\b", re.I)
+ABOUT = re.compile(r"^(?:[“\"]?[A-Z][\w.,&’'“”\"()\- ]{1,140}?|We|Our company|The Company)(?:,[^,]{3,120},)? (?:is|are) (?:a|an|the|one|engaged|primarily|among|focused|dedicated|committed to developing)\b|"
+                   r"^(?:We|The Company|Our \w+ segment|[A-Z][\w&’'. ]{1,40}) (?:\w+ly )?(?:design|develop|manufactur|provide|operate|offer|own|sell|produce|deliver|market|explore|mine|acquire|invest|generate|distribute)\w*\b")
+ACCT = re.compile(r"fair value|amortiz|\bASC\b|\bASU\b|impairment|lease (?:liabilit|payment)|income tax|deferred tax|dividend|repurchase|notes? due|credit (?:facility|agreement)|purchase price|audit|GAAP|goodwill|stock-based|compensation|internal control|indenture|interest rate|covenant|"
+                  r"maturit|litigation|plaintiff|court|could (?:adversely|materially|harm)|may not|no assurance|cannot (?:predict|assure)|annual meeting|proxy|shareholder vote|backlog .{0,40}recogni", re.I)
 BOILER = re.compile(r"forward-looking|safe harbor|incorporated by reference|table of contents|webcast|conference call|non-GAAP|check mark|annual report on form", re.I)
 
 # 生技療法與疾病：關鍵字（年報全文次數）
@@ -131,15 +137,32 @@ def sentences(t: str) -> list[str]:
 
 
 def pick(ss: list[str], rx: re.Pattern, n: int, limit: int) -> list[str]:
-    out, size, seen = [], 0, set()
-    for s in ss:
-        if rx.search(s) and not BOILER.search(s) and s[:60] not in seen:
-            seen.add(s[:60])
+    """挑最像計畫或新領域的句子：有年份、公布、開始這類字的加分，會計與風險用語不要。"""
+    got, seen = [], set()
+    for i, s in enumerate(ss):
+        m = rx.findall(s)
+        if not m or BOILER.search(s) or ACCT.search(s) or s[:50] in seen:
+            continue
+        seen.add(s[:50])
+        got.append((min(len(m), 3) + 2 * bool(re.search(r"20(?:2[6-9]|3\d)", s)) + bool(re.search(r"announce|launch|begin|expand|first|new", s, re.I)) - i / 2000, i, s))
+    best, size, out = sorted(got, reverse=True)[:n], 0, []
+    for _, i, s in sorted(best, key=lambda x: x[1]):
+        if size + len(s) <= limit or not out:
             out.append(s)
             size += len(s)
-            if len(out) >= n or size > limit:
-                break
     return out
+
+
+def about(ss: list[str], limit: int = 900) -> str:
+    """說明公司做什麼的前幾句。"""
+    out, size = [], 0
+    for s in ss:
+        if ABOUT.search(s) and not BOILER.search(s) and not ACCT.search(s) and not re.search(r"(?i)incorporated (?:in|under)|emerging growth|exempted company|headquarter|telephone|filer", s):
+            out.append(s)
+            size += len(s)
+            if size > limit:
+                break
+    return " ".join(out)
 
 
 def fetch(cik: int, name: str) -> dict:
@@ -158,21 +181,21 @@ def fetch(cik: int, name: str) -> dict:
     if ann:
         u = url(ann[2], ann[3])
         t = text_of(polite(u) or "")
-        b = business(t)
-        ss = sentences(b)
-        out["annual"] = {"form": ann[0], "filed": ann[1], "period": ann[4], "url": u, "len": len(t),
-                         "about": " ".join(x for x in ss if not BOILER.search(x))[:1100],
-                         "plan": pick(ss[6:], PLAN, 5, 900), "new": pick(ss[6:], NEWFIELD, 4, 700)}
+        b = sentences(business(t))
+        whole = sentences(t[:400000])
+        a = about(b)
+        if len(a) < 250:
+            a = about(whole)
+        out["annual"] = {"form": ann[0], "filed": ann[1], "period": ann[4], "url": u, "len": len(t), "about": a[:1300],
+                         "plan": pick(b + whole, PLAN, 7, 1500), "new": pick(b + whole, NEWFIELD, 5, 1000)}
         kw = {k: len(rx.findall(t)) for k, rx in TOPIC_RX.items()}
         out["kw"] = {k: v for k, v in kw.items() if v >= 3}
     q = next((x for x in rows if x[0] == "10-Q"), None)
     if q and (not ann or q[1] > ann[1]):
         u = url(q[2], q[3])
         t = text_of(polite(u) or "")
-        i = [m.end() for m in re.finditer(r"(?i)management.s discussion and analysis", t)]
-        seg = t[i[1]: i[1] + 60000] if len(i) > 1 else t[20000:80000]
-        ss = sentences(seg)
-        out["q"] = {"filed": q[1], "url": u, "plan": pick(ss, PLAN, 4, 800), "new": pick(ss, NEWFIELD, 2, 400)}
+        ss = sentences(t)
+        out["q"] = {"filed": q[1], "url": u, "plan": pick(ss, PLAN, 6, 1200), "new": pick(ss, NEWFIELD, 3, 600)}
     k = next((x for x in rows if (x[0] == "8-K" and "2.02" in (x[5] or "")) or x[0] == "6-K"), None)
     if k:
         idx = polite(f"{SEC}/Archives/edgar/data/{cik}/{k[2].replace('-', '')}/index.json")
@@ -185,8 +208,8 @@ def fetch(cik: int, name: str) -> dict:
             u = url(k[2], ex or k[3])
             t = text_of(polite(u) or "")
             ss = sentences(t)
-            out["pr"] = {"form": k[0], "filed": k[1], "url": u, "head": " ".join(x for x in ss[:4] if not BOILER.search(x))[:500],
-                         "plan": pick(ss[3:], PLAN, 3, 600)}
+            out["pr"] = {"form": k[0], "filed": k[1], "url": u, "head": " ".join(x for x in ss[:5] if not BOILER.search(x))[:600],
+                         "plan": pick(ss, PLAN, 6, 1200), "new": pick(ss, NEWFIELD, 3, 600)}
     return out
 
 
