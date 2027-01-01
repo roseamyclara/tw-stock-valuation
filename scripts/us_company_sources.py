@@ -26,7 +26,7 @@ NEWFIELD = re.compile(r"\b(?:expan\w+ (?:our \w+ )?(?:into|beyond)|enter(?:ed|in
 ABOUT = re.compile(r"^(?:[“\"]?[A-Z][\w.,&’'“”\"()\- ]{1,140}?|We|Our company|The Company)(?:,[^,]{3,120},)? (?:is|are) (?:a|an|the|one|engaged|primarily|among|focused|dedicated|committed to developing)\b|"
                    r"^(?:We|The Company|Our \w+ segment|[A-Z][\w&’'. ]{1,40}) (?:\w+ly )?(?:design|develop|manufactur|provide|operate|offer|own|sell|produce|deliver|market|explore|mine|acquire|invest|generate|distribute)\w*\b")
 ACCT = re.compile(r"fair value|amortiz|\bASC\b|\bASU\b|impairment|lease (?:liabilit|payment)|income tax|deferred tax|dividend|repurchase|notes? due|credit (?:facility|agreement)|purchase price|audit|GAAP|goodwill|stock-based|compensation|internal control|indenture|interest rate|covenant|"
-                  r"maturit|litigation|plaintiff|court|could (?:adversely|materially|harm)|may not|no assurance|cannot (?:predict|assure)|annual meeting|proxy|shareholder vote|backlog .{0,40}recogni", re.I)
+                  r"not necessarily indicative|interim|lawsuit|expected (?:life|term)|volatilit|hedg|derivativ|proved (?:developed|undeveloped)|undeveloped reserves|non-cash|lease terms?|transition report|greenhouse|scope [12]|record date|performance obligation|remaining backlog|stock option|maturit|litigation|plaintiff|court|could (?:adversely|materially|harm)|may not|no assurance|cannot (?:predict|assure)|annual meeting|proxy|shareholder vote|backlog .{0,40}recogni", re.I)
 BOILER = re.compile(r"forward-looking|safe harbor|incorporated by reference|table of contents|webcast|conference call|non-GAAP|check mark|annual report on form", re.I)
 
 # 生技療法與疾病：關鍵字（年報全文次數）
@@ -187,7 +187,7 @@ def fetch(cik: int, name: str) -> dict:
         if len(a) < 250:
             a = about(whole)
         out["annual"] = {"form": ann[0], "filed": ann[1], "period": ann[4], "url": u, "len": len(t), "about": a[:1300],
-                         "plan": pick(b + whole, PLAN, 7, 1500), "new": pick(b + whole, NEWFIELD, 5, 1000)}
+                         "open": re.sub(r"\s+", " ", business(t)[:900]), "plan": pick(b + whole, PLAN, 7, 1500), "new": pick(b + whole, NEWFIELD, 5, 1000)}
         kw = {k: len(rx.findall(t)) for k, rx in TOPIC_RX.items()}
         out["kw"] = {k: v for k, v in kw.items() if v >= 3}
     q = next((x for x in rows if x[0] == "10-Q"), None)
