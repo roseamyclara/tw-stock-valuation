@@ -144,6 +144,7 @@
   }
 
   // ------------------------------------------------------------ 畫面
+  const narrow = () => matchMedia("(max-width: 860px)").matches;
   const inGroup = (e) => !state.group || e.c.some((i) => ix.cats[i].g === state.group);
   function visible() {
     const q = state.q.trim().toLowerCase();
@@ -165,11 +166,17 @@
     const max = Math.max(1, ...list.map((x) => Math.abs(x.med)));
     const all = list.length;
     if (!state.group) list = list.slice(0, 40);
-    const empty = state.group ? ix.cats.map((c, i) => ({ ...c, i })).filter((c) => c.g === state.group && !have.has(c.i)) : [];
+    // 窄螢幕先列幾類就好，不然要捲很久才看得到排行
+    const fold = narrow() && !state.allCats ? 6 : Infinity;
+    let empty = state.group ? ix.cats.map((c, i) => ({ ...c, i })).filter((c) => c.g === state.group && !have.has(c.i)) : [];
+    const hidden = Math.max(0, list.length + empty.length - fold), listed = list.length;
+    $("catMore").hidden = !hidden;
+    $("catMore").textContent = `看其他 ${hidden} 類`;
+    if (hidden) { list = list.slice(0, fold); empty = empty.slice(0, Math.max(0, fold - listed)); }
     $("catTitle").textContent = state.group ? `${state.group}：${down ? "哪一類跌最多" : "哪一類漲最多"}` : (down ? "哪一類跌最多" : "哪一類漲最多");
     $("catNote").textContent = state.group
       ? "依中位數排序，點一下只看那一類。"
-      : `共 ${all} 個細分類，先列前 ${list.length} 個。依中位數排序，點一下只看那一類；要看其他的，用上面的「大類」選。`;
+      : `共 ${all} 個細分類，先列前 ${listed} 個。依中位數排序，點一下只看那一類；要看其他的，用上面的「大類」選。`;
     $("catList").innerHTML = list.map((x) => {
       const c = ix.cats[x.i];
       return `<li><button type="button" class="ec${state.cat === x.i ? " is-on" : ""}" data-i="${x.i}" aria-pressed="${state.cat === x.i}">
@@ -189,7 +196,7 @@
     $("rankTitle").textContent = `${cat ? cat.c : state.group || "全部類別"}${word}排行`;
     const from = result.total ? result.from.replace("-", "/") : zhDate(result.from), to = result.total ? result.to.replace("-", "/") : zhDate(result.to);
     $("rankSpan").textContent = result.total ? `${from} 到 ${to}，含配息` : `${from} 到 ${to} 收盤，不含配息`;
-    $("catDesc").textContent = cat ? (cat.d || describeTopic(cat)) : "";
+    $("catDesc").textContent = cat ? `${cat.d || ""}${/療法與疾病|依持股判斷/.test(cat.g) ? describeTopic(cat) : ""}` : "";
     $("catClear").hidden = !cat;
     const skip = [];
     if (result.young) skip.push(`${result.young.toLocaleString()} 檔那時還沒掛牌`);
@@ -333,6 +340,11 @@
     $("etfNote").innerHTML = `美國掛牌的 ${n} 檔 ETF，分成 ${ix.cats.length} 個細分類，全部類別一起排時每檔只算一次。價格到 <strong>${zhDate(ix.to)}</strong>。`;
     $("asof").textContent = `價格到 ${zhDate(ix.to)}；持股申報日 ${zhDate(ix.holdings[0])} 到 ${zhDate(ix.holdings[1])}；整理時間 ${ix.updatedAt.replace("T", " ").slice(0, 16)}（台北）`;
     const groups = [...new Set(ix.cats.map((c) => c.g))];
+    for (const [g, after] of [["生技醫療：療法與疾病", "生技醫療"], ["新興題材：依持股判斷", "人工智慧與機器人"]]) {
+      if (!groups.includes(g) || !groups.includes(after)) continue;
+      groups.splice(groups.indexOf(g), 1);
+      groups.splice(groups.indexOf(after) + 1, 0, g);
+    }
     $("groupSel").innerHTML = '<option value="">全部類別</option>' + groups.map((g) => `<option>${esc(g)}</option>`).join("");
     const min = ix.months[0] + "-01";
     for (const id of ["rangeStart", "rangeEnd"]) { $(id).min = min; $(id).max = ix.to; }
@@ -361,7 +373,7 @@
       const b = e.target.closest("[data-i]");
       if (!b) return;
       pickCat(state.cat === +b.dataset.i ? null : +b.dataset.i);
-      if (matchMedia("(max-width: 860px)").matches) $("rankCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      if (narrow()) $("rankCard").scrollIntoView({ behavior: "smooth", block: "start" });
     });
     $("rankList").addEventListener("click", (e) => { const li = e.target.closest("[data-t]"); if (li) openEtf(li.dataset.t); });
     $("rankList").addEventListener("keydown", (e) => {
@@ -369,6 +381,7 @@
       e.preventDefault();
       openEtf(e.target.dataset.t);
     });
+    $("catMore").addEventListener("click", () => { state.allCats = true; renderCats(); });
     $("more").addEventListener("click", () => { state.shown += PAGE; renderRank(); });
     await update();
     const openHash = () => { const t = decodeURIComponent(location.hash.slice(1)).toUpperCase(); if (byT.has(t)) openEtf(t, false); };
