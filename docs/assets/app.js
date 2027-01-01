@@ -186,8 +186,8 @@
   }
 
   // ---------------------------------------------------------------- 分頁
-  // 個股指標為首頁；#movers 漲跌幅排行與族群、#records 創新高與新低榜、#sim 模擬投資、#backtest 策略回測
-  const PAGES = { stocks: "stocks", movers: "moversSection", records: "recordsSection", sim: "simSection", backtest: "backtestSection" };
+  // 個股指標為首頁；#movers 漲跌幅排行與族群、#records 創新高與新低榜、#shift 轉型觀察名單、#sim 模擬投資、#backtest 策略回測
+  const PAGES = { stocks: "stocks", movers: "moversSection", records: "recordsSection", shift: "shiftSection", sim: "simSection", backtest: "backtestSection" };
   const pageInHash = () => {
     const key = location.hash.slice(1);
     return Object.hasOwn(PAGES, key) ? key : "stocks";
