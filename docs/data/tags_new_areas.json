@@ -1,8 +1,8 @@
 {
   "themes": {
     "無人機": {
-      "count": 100,
-      "addedCount": 99,
+      "count": 101,
+      "addedCount": 100,
       "members": [
         {
           "code": "1536",
@@ -461,6 +461,14 @@
           "snippet": "…22）；顯示卡散熱模組 1 月起出貨、伺服器散熱模組送樣中；軍用無人機出貨（法說彙整）。"
         },
         {
+          "code": "6284",
+          "name": "佳邦",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "無人機",
+          "snippet": "…聯網與智慧座艙逐步普及至中低階車款，單車天線用量增加，穿戴裝置與無人機市場穩健成長（p9、p11）；Wi-Fi 8對電感規格要求提高，…"
+        },
+        {
           "code": "6426",
           "name": "統新",
           "added": true,
@@ -807,8 +815,8 @@
       ]
     },
     "人形機器人": {
-      "count": 39,
-      "addedCount": 39,
+      "count": 40,
+      "addedCount": 40,
       "members": [
         {
           "code": "1536",
@@ -1019,6 +1027,14 @@
           "snippet": "…r（MLO）；mSAP 延伸至 AR/VR、雲端、自駕、無人機；人形機器人 NPI；量子運算 OCS PCB（法說彙整）。"
         },
         {
+          "code": "6205",
+          "name": "詮欣",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "人形機器人",
+          "snippet": "…樣並獲客戶認可（法說會說明）；工業電腦業務拓展至邊緣運算，並看好人形機器人需求（法說會說明）"
+        },
+        {
           "code": "6230",
           "name": "尼得科超眾",
           "added": true,
@@ -1125,8 +1141,8 @@
       ]
     },
     "機器人": {
-      "count": 146,
-      "addedCount": 146,
+      "count": 148,
+      "addedCount": 148,
       "members": [
         {
           "code": "1104",
@@ -1833,6 +1849,14 @@
           "snippet": "…MLO）；mSAP 延伸至 AR/VR、雲端、自駕、無人機；人形機器人 NPI；量子運算 OCS PCB（法說彙整）。"
         },
         {
+          "code": "6205",
+          "name": "詮欣",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…獲客戶認可（法說會說明）；工業電腦業務拓展至邊緣運算，並看好人形機器人需求（法說會說明）"
+        },
+        {
           "code": "6220",
           "name": "岳豐",
           "added": true,
@@ -1879,6 +1903,14 @@
           "source": "captain.新領域",
           "match": "機器人",
           "snippet": "…。淳智創新：2026年11月成立，整合集團資訊系統經驗跨足AI與機器人整合Physical AI應用（法說彙整）。薄膜事業優化產品組合…"
+        },
+        {
+          "code": "6284",
+          "name": "佳邦",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "機器人",
+          "snippet": "…提高，也帶動三頻與多天線需求（p11）；佳邦配合各國產地要求拓展機器人與無人載具應用（p11）；將透過PSA集團開拓美國、歐洲及日本客…"
         },
         {
           "code": "6414",
@@ -2553,8 +2585,8 @@
       ]
     },
     "CPO": {
-      "count": 61,
-      "addedCount": 61,
+      "count": 62,
+      "addedCount": 62,
       "members": [
         {
           "code": "1597",
@@ -2845,6 +2877,14 @@
           "snippet": "…ar Clip）（p.15-22）；1.6T Loopback、CPO 光引擎、矽光子共同開發（p.24-28）；美國電信寬頻與 NE…"
         },
         {
+          "code": "6205",
+          "name": "詮欣",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "CPO",
+          "snippet": "…高密度可插拔（XPO）、近晶片封裝（NPO）延伸至共同封裝光學（CPO），鎖定雲端系統、智慧聯網及邊緣運算，液冷散熱另拓展至輔助駕駛（…"
+        },
+        {
           "code": "6239",
           "name": "力成",
           "added": true,
@@ -3047,8 +3087,8 @@
       ]
     },
     "低軌衛星": {
-      "count": 49,
-      "addedCount": 48,
+      "count": 51,
+      "addedCount": 50,
       "members": [
         {
           "code": "1536",
@@ -3211,6 +3251,14 @@
           "snippet": "…）；桃園龍潭三廠已動土興建，計劃導入高階五軸加工設備，布局航太、低軌衛星及機器人關節等精密零組件應用領域（中央社 2026/11/16）"
         },
         {
+          "code": "4934",
+          "name": "太極",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "低軌衛星",
+          "snippet": "…6），應用由電動車延伸至AI資料中心高壓電源、RF／5G／6G、低軌衛星與雷達，以及AI散熱、先進封裝、AR光學與光子元件（p25）；隱…"
+        },
+        {
           "code": "5243",
           "name": "乙盛-KY",
           "added": true,
@@ -3313,6 +3361,14 @@
           "source": "captain.新領域",
           "match": "低軌衛星",
           "snippet": "…計、預計明年下半年定案、今年不量產；車用產品已量產（法說彙整）。低軌衛星：已參與低軌衛星接收端天線設計，初期量體有限，未來各品牌採用衛星…"
+        },
+        {
+          "code": "6284",
+          "name": "佳邦",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "低軌衛星",
+          "snippet": "…I伺服器、加速卡及交換機市場（p9、p11）；一體成形電感已打入低軌衛星產業，非地面通訊與地面接收站加速商用部署，帶來更多天線與元件需求…"
         },
         {
           "code": "6426",
@@ -3445,8 +3501,8 @@
       ]
     },
     "液冷散熱": {
-      "count": 72,
-      "addedCount": 68,
+      "count": 73,
+      "addedCount": 69,
       "members": [
         {
           "code": "1569",
@@ -3751,6 +3807,14 @@
           "source": "captain.新領域",
           "match": "液冷",
           "snippet": "…開發完成（p16，法說彙整）；800V HVDC 大電流電源線、液冷散熱測漏線（p13）。"
+        },
+        {
+          "code": "6205",
+          "name": "詮欣",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "液冷",
+          "snippet": "…延伸至共同封裝光學（CPO），鎖定雲端系統、智慧聯網及邊緣運算，液冷散熱另拓展至輔助駕駛（p14～p15）；CPO方案整合高速訊號、…"
         },
         {
           "code": "6230",
@@ -4845,8 +4909,8 @@
       ]
     },
     "AI伺服器": {
-      "count": 194,
-      "addedCount": 187,
+      "count": 196,
+      "addedCount": 189,
       "members": [
         {
           "code": "1504",
@@ -5601,6 +5665,14 @@
           "snippet": "…）。高階光通訊布局：拓展 MPO 高密度光互連產品與應用，面向 AI 資料中心光互連，強化精密製程與品質管理，推進市場開發與客戶導入，MPO…"
         },
         {
+          "code": "4934",
+          "name": "太極",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI資料中心",
+          "snippet": "…6吋及8吋導電型、4吋及6吋半絕緣型（p6），應用由電動車延伸至AI資料中心高壓電源、RF／5G／6G、低軌衛星與雷達，以及AI散熱、先進封…"
+        },
+        {
           "code": "4938",
           "name": "和碩",
           "added": false,
@@ -5905,6 +5977,14 @@
           "snippet": "高效能運算散熱：目標市場為 Edge 與 IPC AI 伺服器及資料中心解決方案、伺服器系統／AI 交換器／儲存設備的氣冷解決…"
         },
         {
+          "code": "6284",
+          "name": "佳邦",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "AI伺服器",
+          "snippet": "…HBM）用防噴錫電感已大批量生產出貨，佳邦借助PSA集團資源拓展AI伺服器、加速卡及交換機市場（p9、p11）；一體成形電感已打入低軌衛星…"
+        },
+        {
           "code": "6291",
           "name": "沛亨",
           "added": true,
@@ -5921,12 +6001,12 @@
           "snippet": "…30 取代人工包裝拆包、盒內濕度可降至 10% 以下（p13）。AI 伺服器自動組裝線、自動包裝線、主機板測試組裝線列入自動化產業應用領域（…"
         },
         {
-          "code": "6449",
-          "name": "鈺邦",
+          "code": "6431",
+          "name": "光麗-KY",
           "added": true,
-          "source": "captain.新領域摘要",
-          "match": "AI 伺服器",
-          "snippet": "高規 CAP/Hybrid 擴大 AI 伺服器市占（p14）"
+          "source": "captain.新領域",
+          "match": "AI機櫃",
+          "snippet": "…少5%～10%電費（p13）；算麗智能AI設備銷售營運中，已布建AI機櫃，AI機房洽談中，並已簽署AI應用MOU（p10、p17）；台大…"
         },
         {
           "code": "6475",
@@ -6895,8 +6975,8 @@
       ]
     },
     "800G/1.6T光通訊": {
-      "count": 47,
-      "addedCount": 47,
+      "count": 49,
+      "addedCount": 49,
       "members": [
         {
           "code": "2241",
@@ -7139,12 +7219,28 @@
           "snippet": "南通廠以 mSAP 製程切入 AI 光通訊模組 800G/1.6T 高速 PCB，與 3-5 家客戶洽談、成功機率預估逾…"
         },
         {
+          "code": "6142",
+          "name": "友勁",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "800G",
+          "snippet": "…0G與400G產品送樣後已通過客戶驗證、完成量產準備並少量出貨，800G產品仍在研發（p12；法說會說明）；企業級網管型交換器由友勁自主…"
+        },
+        {
           "code": "6197",
           "name": "佳必琪",
           "added": true,
           "source": "captain.新領域",
           "match": "1.6T",
           "snippet": "…4V Busbar、Busbar Clip）（p.15-22）；1.6T Loopback、CPO 光引擎、矽光子共同開發（p.24-2…"
+        },
+        {
+          "code": "6205",
+          "name": "詮欣",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "1.6T",
+          "snippet": "高速傳輸由1.6T推進至3.2T，光引擎從高密度可插拔（XPO）、近晶片封裝（NP…"
         },
         {
           "code": "6291",
@@ -7277,8 +7373,8 @@
       ]
     },
     "先進封裝": {
-      "count": 90,
-      "addedCount": 89,
+      "count": 91,
+      "addedCount": 90,
       "members": [
         {
           "code": "1560",
@@ -7567,6 +7663,14 @@
           "source": "captain.新領域",
           "match": "先進封裝",
           "snippet": "…聲學開發平面喇叭用壓電材料，正與日本車廠洽談智慧座艙整合；半導體先進封裝用光學膜已送交終端客戶驗證"
+        },
+        {
+          "code": "4934",
+          "name": "太極",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "先進封裝",
+          "snippet": "…料中心高壓電源、RF／5G／6G、低軌衛星與雷達，以及AI散熱、先進封裝、AR光學與光子元件（p25）；隱形眼鏡（子公司永暘光學）：20…"
         },
         {
           "code": "4960",
@@ -8447,8 +8551,8 @@
       ]
     },
     "碳化矽/氮化鎵": {
-      "count": 33,
-      "addedCount": 33,
+      "count": 34,
+      "addedCount": 34,
       "members": [
         {
           "code": "1723",
@@ -8537,6 +8641,14 @@
           "source": "captain.新領域",
           "match": "SiC",
           "snippet": "…Q4 開始貢獻、計畫產能翻倍；印度漿料廠（法說彙整）；電池材料、SiC、玻璃基板送樣，預計 2026 年陸續貢獻（法說彙整）。"
+        },
+        {
+          "code": "4934",
+          "name": "太極",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "碳化矽",
+          "snippet": "…19；法說會說明），後續將配合申請CSA認證複證（法說會說明）；碳化矽材料（子公司盛新材料）：產品為6吋及8吋導電型、4吋及6吋半絕緣…"
         },
         {
           "code": "4971",
@@ -8915,8 +9027,8 @@
       ]
     },
     "儲能": {
-      "count": 86,
-      "addedCount": 77,
+      "count": 87,
+      "addedCount": 78,
       "members": [
         {
           "code": "1504",
@@ -9213,6 +9325,14 @@
           "source": "captain.新領域",
           "match": "儲能",
           "snippet": "…，公共／廠建工程深化公共工程服務、發揮集團整合優勢，智慧電網拓展儲能應用、掌握能源轉型契機（p11）。高階光通訊布局：拓展 MPO…"
+        },
+        {
+          "code": "4934",
+          "name": "太極",
+          "added": true,
+          "source": "captain.新領域",
+          "match": "儲能",
+          "snippet": "工商業儲能系統：單櫃容量261kWh、功率125kW，支援削峰填谷、備援供…"
         },
         {
           "code": "4939",
