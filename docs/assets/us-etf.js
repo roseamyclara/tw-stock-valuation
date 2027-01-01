@@ -214,7 +214,7 @@
           tags.slice(0, 3).map((c) => `<span class="tag static">${esc(c.c)}</span>`).join("")}${
           off ? `<small class="ee-off">用 ${short(d0)} 到 ${short(d1)} 的價格</small>` : ""}</div></div>
         <span class="rr">${pct(r)}</span></li>`;
-    }).join("") || `<li class="empty">${cat && !result.rows.some((x) => x.e.c.includes(state.cat)) ? (ix.etfs.some((x) => x.c.includes(state.cat)) ? "這個分類在這段期間沒有可以算的 ETF。" : "目前沒有 ETF 的持股明顯偏向這個主題。") : `這段期間沒有${down ? "下跌" : "上漲"}的 ETF。`}</li>`;
+    }).join("") || `<li class="empty">${cat && !result.rows.some((x) => x.e.c.includes(state.cat)) ? (ix.etfs.some((x) => x.c.includes(state.cat)) ? "這個分類在這段期間沒有可以算的 ETF。" : "目前沒有 ETF 的持股明顯偏向這個主題。") : "沒有符合的 ETF。"}</li>`;
     $("more").hidden = rows.length <= state.shown;
   }
   const describeTopic = (c) => c.g.startsWith("生技醫療：")
