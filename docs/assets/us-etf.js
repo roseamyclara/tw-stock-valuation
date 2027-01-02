@@ -11,6 +11,39 @@
   const months = {}, years = {}, shards = {};
   let companies = null;
 
+  // 每日價格（網站主人登入後才有，由 us-etf-daily.js 接上）。只放在記憶體，不存進瀏覽器。
+  let daily = null; // {to, days, splits, range(symbols, start, end)}
+  const extra = {}, fetched = new Map();
+  const lastDay = () => (daily ? daily.to : ix.to);
+  const tradeDays = () => (daily ? daily.days : ix.days);
+  const addExtra = (part) => { for (const [m, f] of Object.entries(C.toMonths(part))) extra[m] = C.mergeMonth(f, extra[m]); };
+  /** 這幾個日子附近的每日價格（往前五天，包含當天）。 */
+  async function needDaily(days) {
+    if (!daily) return;
+    const me = daily;
+    await Promise.all([...new Set(days)].filter((d) => d >= "2016-01-01").map((d) => {
+      if (!fetched.has(d)) {
+        fetched.set(d, me.range(ix.etfs.map((e) => e.t), C.addDays(d, -5), d).then((x) => { if (daily === me) addExtra(x); })
+          .catch((e) => { fetched.delete(d); throw e; }));
+      }
+      return fetched.get(d);
+    }));
+  }
+  async function needMonths(list) {
+    const need = [...new Set(list)];
+    await Promise.all(need.filter((m) => ix.months.includes(m)).map(async (m) => { months[m] ||= await getJSON(`px/${m}.json`); }));
+    return need;
+  }
+  const pick = (need) => Object.fromEntries(need.map((m) => [m, daily ? C.mergeMonth(months[m], extra[m]) : months[m]]).filter(([, f]) => f));
+  let guarded = null; // 檢查過斷層的分割紀錄
+  async function splitsNow() {
+    if (!daily) return splits;
+    if (guarded) return guarded;
+    await needDaily([daily.to]);
+    const need = await needMonths([...C.monthsFor(ix.to, 20), ...C.monthsFor(daily.to, 6)]);
+    return (guarded = C.jumpGaps({ etfs: ix.etfs, months: pick(need), splits: C.mergeSplits(splits, daily.splits, ix.to), after: ix.to, to: daily.to }));
+  }
+
   const cache = {};
   const getJSON = (p) => (cache[p] ||= fetch(BASE + p, { cache: "no-cache" }).then((r) => {
     if (!r.ok) throw new Error(`${p} ${r.status}`);
@@ -77,17 +110,17 @@
 
   // ------------------------------------------------------------ 區間
   const tradingOnOrBefore = (d) => {
-    const a = ix.days;
+    const a = tradeDays();
     if (d < a[0]) return d;
     let i = a.length - 1;
     while (i > 0 && a[i] > d) i--;
     return a[i];
   };
   function priceRange() {
-    const end = ix.to, n = ix.days.length;
+    const end = lastDay(), days = tradeDays(), n = days.length;
     switch (state.period) {
-      case "d1": return [ix.days[n - 2], end];
-      case "w1": return [ix.days[n - 6], end];
+      case "d1": return [days[n - 2], end];
+      case "w1": return [days[n - 6], end];
       case "m1": return [tradingOnOrBefore(C.addMonths(end, -1)), end];
       case "m3": return [tradingOnOrBefore(C.addMonths(end, -3)), end];
       case "ytd": return [tradingOnOrBefore(`${+end.slice(0, 4) - 1}-12-31`), end];
@@ -128,16 +161,17 @@
         const [start, end] = priceRange();
         if (!start || !end || start >= end) throw new RangeError("開始日期要早於結束日期。");
         const slack = C.slackFor(start, end);
-        const need = [...new Set([...C.monthsFor(start, slack), ...C.monthsFor(end, slack)])].filter((m) => ix.months.includes(m));
         $("rankList").classList.add("is-loading");
-        await Promise.all(need.map(async (m) => { months[m] ||= await getJSON(`px/${m}.json`); }));
+        if (daily) $("rangeError").textContent = "抓每日價格中…";
+        const [need, sp] = await Promise.all([needMonths([...C.monthsFor(start, slack), ...C.monthsFor(end, slack)]), splitsNow(), needDaily([start, end])]);
         if (my !== seq) return;
-        result = { ...C.byPrice({ etfs: ix.etfs, months, splits, start, end }), from: start, to: end, total };
+        $("rangeError").textContent = "";
+        result = { ...C.byPrice({ etfs: ix.etfs, months: pick(need), splits: sp, start, end }), from: start, to: end, total };
       }
       render();
     } catch (err) {
       if (my !== seq) return;
-      $("rangeError").textContent = err instanceof RangeError ? err.message : "資料載入失敗，請重新整理再試一次。";
+      $("rangeError").textContent = err instanceof RangeError || err.shown ? err.message : "資料載入失敗，請重新整理再試一次。";
     } finally {
       $("rankList").classList.remove("is-loading");
     }
@@ -227,13 +261,16 @@
   let opener = null;
   const ago = (d, s) => `<small class="ee-src">${s}，${zhDate(d)}</small>`;
   async function lineFor(e) {
-    const spans = [["1 天", ix.days[ix.days.length - 2]], ["1 週", ix.days[ix.days.length - 6]], ["1 個月", tradingOnOrBefore(C.addMonths(ix.to, -1))],
-      ["3 個月", tradingOnOrBefore(C.addMonths(ix.to, -3))], ["今年", tradingOnOrBefore(`${+ix.to.slice(0, 4) - 1}-12-31`)], ["1 年", tradingOnOrBefore(C.addMonths(ix.to, -12))]];
-    const need = new Set();
-    for (const [, s] of spans) { const k = C.slackFor(s, ix.to); for (const m of [...C.monthsFor(s, k), ...C.monthsFor(ix.to, k)]) if (ix.months.includes(m)) need.add(m); }
-    await Promise.all([...need].map(async (m) => { months[m] ||= await getJSON(`px/${m}.json`); }));
+    const end = lastDay(), days = tradeDays();
+    const spans = [["1 天", days[days.length - 2]], ["1 週", days[days.length - 6]], ["1 個月", tradingOnOrBefore(C.addMonths(end, -1))],
+      ["3 個月", tradingOnOrBefore(C.addMonths(end, -3))], ["今年", tradingOnOrBefore(`${+end.slice(0, 4) - 1}-12-31`)], ["1 年", tradingOnOrBefore(C.addMonths(end, -12))]];
+    const list = [];
+    for (const [, s] of spans) { const k = C.slackFor(s, end); list.push(...C.monthsFor(s, k), ...C.monthsFor(end, k)); }
+    const [need, sp, own] = await Promise.all([needMonths(list), splitsNow(), daily ? daily.range([e.t], C.addDays(C.addMonths(end, -12), -7), end) : null]);
+    const mine = own ? C.toMonths(own) : {}, see = pick(need);
+    for (const m of need) see[m] = C.mergeMonth(see[m], mine[m]) || { d: [], p: {} };
     return spans.map(([label, s]) => {
-      const r = C.byPrice({ etfs: [e], months, splits, start: s, end: ix.to });
+      const r = C.byPrice({ etfs: [e], months: see, splits: sp, start: s, end });
       return `<div class="ee-ret"><span>${label}</span><b>${r.rows.length ? pct(r.rows[0].r) : r.young ? "未滿" : r.broken ? "價格斷層" : "沒有價格"}</b></div>`;
     }).join("");
   }
@@ -288,7 +325,7 @@
       $("edBody").innerHTML = `
         <div class="ee-tags">${tags}</div>
         <div class="ee-rets" id="edRets"><p class="note">計算中…</p></div>
-        <p class="ee-src">收盤價到 ${zhDate(ix.to)}，不含配息。</p>
+        <p class="ee-src">收盤價到 ${zhDate(lastDay())}，不含配息。${daily ? `${zhDate(ix.to)} 之後是 IEX 交易所的價格，和官方收盤價會差一點。` : ""}</p>
         ${chart(d.ml)}
         <h3>基本資料</h3>
         <dl class="ee-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
@@ -330,6 +367,28 @@
   }
   let paintLev = () => {};
 
+  // ------------------------------------------------------------ 每日價格（給 us-etf-daily.js 用）
+  let ready = false, wanted = null;
+  /** next：{to, days, splits, range}；null 代表登出，回到公開資料。 */
+  function setDaily(next) {
+    wanted = next;
+    if (!ready) return;
+    const before = lastDay();
+    daily = next && next.to > ix.to ? { ...next, days: [...ix.days, ...next.days.filter((d) => d > ix.to)] } : null;
+    guarded = null;
+    fetched.clear();
+    for (const m of Object.keys(extra)) delete extra[m];
+    const to = lastDay();
+    $("rangeEnd").max = $("rangeStart").max = to;
+    if (state.to === before || state.to > to) state.to = $("rangeEnd").value = to;
+    if (state.from >= state.to) state.from = $("rangeStart").value = tradingOnOrBefore(C.addMonths(state.to, -6));
+    $("priceTo").textContent = zhDate(to);
+    result = null;
+    update();
+    if (dlg.open) dlg.close();
+  }
+  window.EtfPage = { setDaily, lastPublic: () => (ix ? ix.to : null) };
+
   // ------------------------------------------------------------ 啟動
   async function init() {
     try {
@@ -340,7 +399,7 @@
     }
     byT = new Map(ix.etfs.map((e) => [e.t, e]));
     const n = ix.etfs.length.toLocaleString();
-    $("etfNote").innerHTML = `美國掛牌的 ${n} 檔 ETF，分成 ${ix.cats.length} 個細分類，全部類別一起排時每檔只算一次。價格到 <strong>${zhDate(ix.to)}</strong>。`;
+    $("etfNote").innerHTML = `美國掛牌的 ${n} 檔 ETF，分成 ${ix.cats.length} 個細分類，全部類別一起排時每檔只算一次。價格到 <strong id="priceTo">${zhDate(ix.to)}</strong>。`;
     $("asof").textContent = `價格到 ${zhDate(ix.to)}；持股申報日 ${zhDate(ix.holdings[0])} 到 ${zhDate(ix.holdings[1])}；整理時間 ${ix.updatedAt.replace("T", " ").slice(0, 16)}（台北）`;
     const groups = [...new Set(ix.cats.map((c) => c.g))];
     for (const [g, after] of [["生技醫療：療法與疾病", "生技醫療"], ["新興題材：依持股判斷", "人工智慧與機器人"]]) {
@@ -386,7 +445,8 @@
     });
     $("catMore").addEventListener("click", () => { state.allCats = true; renderCats(); });
     $("more").addEventListener("click", () => { state.shown += PAGE; renderRank(); });
-    await update();
+    ready = true;
+    if (wanted) setDaily(wanted); else await update();
     const openHash = () => { const t = decodeURIComponent(location.hash.slice(1)).toUpperCase(); if (byT.has(t)) openEtf(t, false); };
     addEventListener("hashchange", openHash);
     openHash();

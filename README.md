@@ -351,7 +351,13 @@ SEC 要求 User-Agent 帶得到人的聯絡方式。GitHub Actions 會讀 repo v
   依持股公司的主題（`scripts/us_company_topics.json`）計算比重，達門檻才列入，頁面會標示比重。
 - 只看股價的漲跌幅已還原分割、不含配息。SEC 的檔案不會每天都有每一檔，缺的日子用前幾天內最近的收盤價，頁面會註明；
   無法確認是分割還是真的大漲大跌的斷層，跨過斷層的區間不列入排行。
-- 測試：`cd scripts && python -m unittest test_us_etf && node test_us_etf.cjs`。
+- **每日價格（只給網站主人）**：主人登入後，`docs/assets/us-etf-daily.js` 會向 Supabase 的 `us-etf-prices`
+  （`supabase/functions/us-etf-prices/index.ts`）要 IEX 交易所的每日收盤價，接在公開資料後面。
+  Alpaca 的資料不能轉給別人，所以價格只現抓、只放在該分頁的記憶體，**不可以寫進程式庫、資料檔、Actions 紀錄或公開頁面**。
+  密鑰 `ALPACA_KEY_ID`、`ALPACA_SECRET_KEY` 只放在 Supabase 的 Edge Functions → Secrets。
+  主人是後台管理員（`login_admins`），或 `ETF_OWNER_EMAIL` 指定、用 Google 登入的帳號。
+  「美股 ETF 每日價格核對」workflow 只拿得到彙總數字。
+- 測試：`cd scripts && python -m unittest test_us_etf && node test_us_etf.cjs && node --test test_us_etf_prices.cjs`。
 
 ## 什麼會自動更新，什麼不會
 

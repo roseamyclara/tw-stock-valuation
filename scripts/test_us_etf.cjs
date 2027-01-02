@@ -40,4 +40,24 @@ const years = { 2025: { AAA: [null, null, null, null, null, null, null, null, nu
 r = C.byMonths({ etfs: etfs.slice(0, 2), years, from: "2025-11", to: "2026-01" });
 assert.equal(get("AAA").r.toFixed(3), "-39.500");
 assert.equal(get("BBB"), undefined);
+// 每日價格接上公開資料：同一天用官方收盤價，其他天補上
+{
+  const sec = { d: ["2026-12-10", "2026-12-11"], p: { AAA: [10, 11], BBB: [null, 20] } };
+  const iex = C.toMonths({ d: ["2026-11-30", "2026-12-11", "2026-12-14", "2026-12-31"], p: { AAA: [9, 11.5, 12, 4.1], BBB: [null, null, null, 21], CCC: [5, 5, 5, 5] } });
+  assert.deepEqual(Object.keys(iex), ["2026-11", "2026-12"]);
+  const m = C.mergeMonth(sec, iex["2026-12"]);
+  assert.deepEqual(m.d, ["2026-12-10", "2026-12-11", "2026-12-14", "2026-12-31"]);
+  assert.deepEqual(m.p, { AAA: [10, 11, 12, 4.1], BBB: [null, 20, null, 21], CCC: [null, 5, 5, 5] });
+  assert.equal(C.mergeMonth(null, sec), sec);
+  const etfs = [{ t: "AAA", f: "2020-01-01" }, { t: "BBB", f: "2020-01-01" }], months = { "2026-11": iex["2026-11"], "2026-12": m };
+  const base = { s: { AAA: [["2020-01-01", 2]] }, g: {} };
+  const withSplit = C.mergeSplits(base, { AAA: [["2026-12-01", 9], ["2026-12-20", 1 / 3]] }, "2026-12-11");
+  assert.deepEqual(withSplit.s.AAA, [["2020-01-01", 2], ["2026-12-20", 1 / 3]], "公開資料那段的分割照原本的");
+  const go = (splits) => C.byPrice({ etfs, months, splits: C.jumpGaps({ etfs, months, splits, after: "2026-12-11", to: "2026-12-31" }), start: "2026-12-11", end: "2026-12-31" });
+  const ok = go(withSplit);
+  assert.ok(Math.abs(ok.rows[0].r - (4.1 * 3 / 11 - 1) * 100) < 1e-9);
+  const missing = go(base); // 有分割卻沒紀錄：不能當成大跌
+  assert.deepEqual([missing.broken, missing.rows.map((x) => x.t)], [1, ["BBB"]]);
+  assert.deepEqual(base, { s: { AAA: [["2020-01-01", 2]] }, g: {} }, "不改到原本的資料");
+}
 console.log("us-etf-core OK");

@@ -89,6 +89,47 @@ const EtfCore = (() => {
     return out;
   }
 
+  /** 把兩份同月的價格檔合起來；同一天兩邊都有時用第一份（官方收盤價）。 */
+  function mergeMonth(a, b) {
+    if (!a || !b) return a || b || null;
+    const d = [...new Set([...a.d, ...b.d])].sort(), p = {};
+    const ia = d.map((x) => a.d.indexOf(x)), ib = d.map((x) => b.d.indexOf(x));
+    for (const t of new Set([...Object.keys(a.p), ...Object.keys(b.p)])) {
+      const ra = a.p[t] || [], rb = b.p[t] || [];
+      p[t] = d.map((_, i) => ra[ia[i]] ?? rb[ib[i]] ?? null);
+    }
+    return { d, p };
+  }
+  /** 一段期間的價格（可能跨月）拆成月檔。 */
+  function toMonths({ d, p }) {
+    const out = {};
+    for (const m of new Set(d.map((x) => x.slice(0, 7)))) {
+      const idx = d.map((x, i) => [x, i]).filter(([x]) => x.startsWith(m)).map(([, i]) => i);
+      out[m] = { d: idx.map((i) => d[i]), p: Object.fromEntries(Object.entries(p).map(([t, a]) => [t, idx.map((i) => a[i])])) };
+    }
+    return out;
+  }
+  /** 合併分割紀錄：after 之後的用 more，之前的照原本。 */
+  function mergeSplits(base, more, after) {
+    const s = { ...base.s };
+    for (const [t, a] of Object.entries(more || {})) {
+      const add = a.filter(([d]) => d > after);
+      if (add.length) s[t] = [...(s[t] || []), ...add].sort((x, y) => (x[0] < y[0] ? -1 : 1));
+    }
+    return { s, g: { ...base.g } };
+  }
+  /** 官方資料最後一天和之後第一筆每日價格差太多、又沒有分割紀錄的，記成斷層，不拿來排行。 */
+  function jumpGaps({ etfs, months, splits, after, to }) {
+    const g = {};
+    for (const e of etfs) {
+      const a = priceNear(months, e.t, after, 20, after), b = priceNear(months, e.t, to, 6, to);
+      if (!a || !b || b[0] <= after) continue;
+      const r = b[1] / (a[1] * splitFactor(splits, e.t, a[0], b[0])), lim = e.l == null ? 1.8 : 1 + Math.abs(e.l) * 1.2;
+      if (r > lim || r < 1 / lim) g[e.t] = [...(splits.g[e.t] || []), [a[0], b[0]]];
+    }
+    return { s: splits.s, g: { ...splits.g, ...g } };
+  }
+
   const median = (a) => {
     if (!a.length) return null;
     const s = [...a].sort((x, y) => x - y), i = s.length >> 1;
@@ -105,6 +146,6 @@ const EtfCore = (() => {
     return box.map((v, i) => ({ i, n: v.length, med: median(v.map((x) => x.r)) })).filter((x) => x.n);
   }
 
-  return { addDays, addMonths, gapDays, monthsBetween, monthsFor, slackFor, priceNear, splitFactor, hasGap, byPrice, byMonths, byCategory, median };
+  return { addDays, addMonths, gapDays, monthsBetween, monthsFor, slackFor, priceNear, splitFactor, hasGap, byPrice, byMonths, byCategory, median, mergeMonth, toMonths, mergeSplits, jumpGaps };
 })();
 if (typeof module !== "undefined") module.exports = EtfCore;
