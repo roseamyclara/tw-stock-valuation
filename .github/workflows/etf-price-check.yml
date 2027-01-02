@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [feat/us-etf]
-    paths: [scripts/us_etf_issuer_check.json]
+    paths: [.github/etf-price-check]   # 上線前試跑用，合併前拿掉 push 這段
 
 permissions:
   contents: read
