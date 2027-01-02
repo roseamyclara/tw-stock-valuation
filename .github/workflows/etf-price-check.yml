@@ -1,0 +1,35 @@
+name: 美股 ETF 每日價格核對
+
+# 請 Supabase 的 us-etf-prices 自己核對 IEX 價格和官方收盤價，只印出彙總數字（有幾檔有價格、差多少）。
+# 這裡拿不到任何價格，也不需要 Alpaca 金鑰：用 GitHub 簽發的短期身分憑證證明是本專案。
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/us-etf]
+    paths: [.github/etf-price-check]   # 上線前試跑用，合併前拿掉 push 這段
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 核對
+        run: |
+          URL=$(grep -o 'https://[a-z0-9]*\.supabase\.co' docs/assets/supabase-config.js | head -1)
+          ANON=$(grep -o 'anonKey: "[^"]*"' docs/assets/supabase-config.js | cut -d'"' -f2)
+          FAIL=0
+          for PART in coverage close history splits issuer; do
+            TOKEN=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=us-etf-prices" | jq -r .value)
+            echo "== $PART"
+            curl -sS --max-time 150 -w '\nHTTP %{http_code}\n' -X POST "$URL/functions/v1/us-etf-prices" \
+              -H "Authorization: Bearer $ANON" -H "apikey: $ANON" -H "x-actions-token: $TOKEN" -H "Content-Type: application/json" \
+              -d "{\"mode\":\"check\",\"part\":\"$PART\"}" | tee /tmp/out.txt
+            grep -q 'HTTP 200' /tmp/out.txt || FAIL=1
+            sleep 40
+          done
+          exit $FAIL

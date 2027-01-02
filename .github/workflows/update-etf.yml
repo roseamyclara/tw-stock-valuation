@@ -1,0 +1,107 @@
+name: 美股 ETF 更新
+
+# 收盤價來自美國證管會每月兩次公布的交割資料檔，每個美股交易日都檢查一次，有新檔才重算。
+# 持股（N-PORT 申報）每月 6 日重新讀一次；其他日子用上次存下來的。
+# 和「美股每日更新」同一個 concurrency group，不會同時寫入；推送前會先接上最新的 main。
+on:
+  schedule:
+    - cron: "40 20 * * 1-5"
+      timezone: "America/New_York"
+    - cron: "10 9 6 * *"
+      timezone: "Asia/Taipei"
+  workflow_dispatch:
+    inputs:
+      holdings:
+        description: "重新讀取每檔 ETF 的最新持股申報（約一小時）"
+        type: boolean
+        default: false
+      force:
+        description: "沒有新檔也重算"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-update-us
+  cancel-in-progress: false
+
+env:
+  # SEC 要求 User-Agent 帶得到人的聯絡方式，和「美股每日更新」用同一個設定
+  SEC_CONTACT: ${{ vars.SEC_CONTACT }}
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: 有沒有新的收盤價檔
+        id: check
+        working-directory: scripts
+        run: |
+          H=${{ github.event.schedule == '10 9 6 * *' || inputs.holdings == true }}
+          echo "holdings=$H" >> "$GITHUB_OUTPUT"
+          if [ "$H" = true ] || [ "${{ inputs.force }}" = true ]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            python us_etf_raw.py check . >> "$GITHUB_OUTPUT"
+          fi
+
+      # 每天都取回一次：七天沒人用的快取會被 GitHub 清掉
+      - name: 取回上次的持股申報
+        id: last
+        uses: actions/cache/restore@v4
+        with:
+          path: etf_raw/latest.json.gz
+          key: etf-latest-${{ github.run_id }}
+          restore-keys: etf-latest-
+
+      - name: 抓原始資料
+        if: steps.check.outputs.go == 'true'
+        working-directory: scripts
+        run: |
+          for w in ftd nport rr cusip; do python us_etf_raw.py $w ../etf_raw; done
+
+      - name: 讀最新持股申報
+        if: steps.check.outputs.go == 'true' && (steps.check.outputs.holdings == 'true' || steps.last.outputs.cache-matched-key == '')
+        working-directory: scripts
+        run: python us_etf_raw.py latest ../etf_raw
+
+      - name: 存下持股申報
+        if: steps.check.outputs.go == 'true' && (steps.check.outputs.holdings == 'true' || steps.last.outputs.cache-matched-key == '')
+        uses: actions/cache/save@v4
+        with:
+          path: etf_raw/latest.json.gz
+          key: etf-latest-${{ github.run_id }}
+
+      - name: 重算
+        if: steps.check.outputs.go == 'true'
+        working-directory: scripts
+        run: python build_us_etf.py ../etf_raw && python -m unittest test_us_etf
+
+      - name: commit 資料
+        if: steps.check.outputs.go == 'true'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/us/etf
+          if git diff --staged --quiet; then
+            echo "資料無變化，跳過 commit"
+            exit 0
+          fi
+          git commit -m "美股 ETF 資料更新 $(TZ=Asia/Taipei date +%Y-%m-%d)"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
